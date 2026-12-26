@@ -7,33 +7,11 @@ arch=('x86_64')
 url="https://github.com/ZloyRadetski/kvarts"
 license=('GPL-3.0-or-later')
 # Depends ONLY on kwin + kscreenlocker + quickshell — no plasma-workspace, no xdg-desktop-portal-kde
-depends=(
-  'kwin'
-  'kscreenlocker'
-  'quickshell'
-  'qt6-base'
-  'qt6-declarative'
-  'pipewire'
-  'xdg-desktop-portal'
-  'xdg-desktop-portal-gtk'
-  'wl-clipboard'
-  'pam'
-  'polkit'
-  'gstreamer'
-  'gst-plugins-base'
-  'gst-plugins-good'
-  'gst-plugins-ugly'
-)
-optdepends=(
-  'zbar: QR code detection in screenshotter'
-  'tesseract: offline OCR in screenshotter'
-  'tesseract-data-eng: English OCR language pack'
-  'tesseract-data-rus: Russian OCR language pack'
-  'qt6ct: Qt6 application theming in Kvarts session'
-  'greetd: Kvarts login screen (kvarts-greeter)'
-  'plymouth: Kvarts boot splash (kvarts-splash)'
-)
-makedepends=('rust' 'cargo' 'gcc' 'pkgconf' 'clang' 'wayland-protocols')
+# one list of packages for this file, install.sh and the checks on GitHub
+. "${startdir:-$PWD}/packages.sh"
+depends=("${needed[@]}" gcc pkgconf vulkan-headers)   # for our KWin plugins, rebuilt after updates of KWin
+makedepends=("${build[@]}")
+optdepends=("${optional[@]}")
 provides=('kvarts')
 conflicts=('kvarts')
 install=kvarts.install

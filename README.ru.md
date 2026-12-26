@@ -103,27 +103,33 @@
 
 <h2><img src="docs/media/readme/install.ru.svg" alt="V. Установка" width="100%"></h2>
 
-Arch или CachyOS:
+Одна команда, для Arch, CachyOS и родственных систем:
 
 ```bash
-sudo pacman -S --needed git base-devel rust clang kwin kscreenlocker \
-  quickshell qt6-base qt6-declarative pipewire xdg-desktop-portal \
-  xdg-desktop-portal-gtk wl-clipboard libarchive 7zip ffmpeg
-git clone https://github.com/ZloyRadetski/kvarts.git
-cd kvarts
-./session/install.sh
+curl -fsSL https://raw.githubusercontent.com/ZloyRadetski/kvarts/main/install.sh | bash
 ```
 
-Скрипт всё соберёт, положит в домашнюю папку и один раз спросит пароль администратора ради системных файлов.
-Потом выйди из сеанса и выбери **Kvarts** на экране входа. Другие рабочие столы останутся как были.
+Она покажет недостающие пакеты и спросит, прежде чем их ставить; все они из официальных репозиториев. Потом соберёт Kvarts и
+положит его в домашнюю папку. Выйди из сеанса и выбери **Kvarts** на экране входа. Другие рабочие столы останутся как были.
+**Чтобы обновиться, запусти ту же команду ещё раз.**
 
 <details>
-<summary><b>Необязательные программы и обновление</b></summary>
+<summary><b>Вручную и подробности</b></summary>
 <br>
 
-- `libavif`, `libheif`, `librsvg`, `poppler`, `pandoc`, `libreoffice`: больше форматов в «Преобразовать в»
-- `zbar`, `tesseract`: чтение QR-кодов и текста со снимка экрана
-- `KVARTS_NO_ROOT=1 ./session/install.sh`: обновить только свои файлы, без пароля
+**Сначала прочитать, потом запустить:**
+
+```bash
+git clone https://github.com/ZloyRadetski/kvarts.git
+cd kvarts
+./install.sh
+```
+
+- `./install.sh --check` только назовёт недостающие пакеты, `--yes` поставит их без вопроса
+- список пакетов и что дают необязательные: [packaging/arch/packages.sh](packaging/arch/packages.sh)
+- исходники остаются в `~/.local/src/kvarts`; другую папку задаёт `KVARTS_SRC=…`
+- сеть настраивается через NetworkManager, Bluetooth через BlueZ: скрипт их ставит, но не включает
+- `KVARTS_NO_ROOT=1 ./session/install.sh` обновит только твои файлы, без пароля
 
 </details>
 

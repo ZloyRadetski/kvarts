@@ -103,27 +103,33 @@ Each slot runs in a process of its own, so a broken widget does not take the pan
 
 <h2><img src="docs/media/readme/install.svg" alt="V. Install" width="100%"></h2>
 
-Arch or CachyOS:
+One command, on Arch, CachyOS and their relatives:
 
 ```bash
-sudo pacman -S --needed git base-devel rust clang kwin kscreenlocker \
-  quickshell qt6-base qt6-declarative pipewire xdg-desktop-portal \
-  xdg-desktop-portal-gtk wl-clipboard libarchive 7zip ffmpeg
-git clone https://github.com/ZloyRadetski/kvarts.git
-cd kvarts
-./session/install.sh
+curl -fsSL https://raw.githubusercontent.com/ZloyRadetski/kvarts/main/install.sh | bash
 ```
 
-The script builds everything, puts it in your home folder and asks for the administrator password once, for the system files.
-Then log out and choose **Kvarts** on the login screen. Your other desktops stay as they are.
+It shows the missing packages and asks before installing them, all from the official repositories. Then it builds Kvarts and
+puts it into your home folder. Log out and choose **Kvarts** on the login screen. Your other desktops stay as they are.
+**To update, run the same command again.**
 
 <details>
-<summary><b>Optional programs and updates</b></summary>
+<summary><b>By hand, and the details</b></summary>
 <br>
 
-- `libavif`, `libheif`, `librsvg`, `poppler`, `pandoc`, `libreoffice`: more kinds under "Convert to"
-- `zbar`, `tesseract`: read QR codes and text from a screenshot
-- `KVARTS_NO_ROOT=1 ./session/install.sh`: update only your own files, without a password
+**Read it first, then run it:**
+
+```bash
+git clone https://github.com/ZloyRadetski/kvarts.git
+cd kvarts
+./install.sh
+```
+
+- `./install.sh --check` only names the missing packages, `--yes` installs them without a question
+- the packages, and what the optional ones add: [packaging/arch/packages.sh](packaging/arch/packages.sh)
+- the sources stay in `~/.local/src/kvarts`; `KVARTS_SRC=…` chooses another folder
+- network settings work through NetworkManager and Bluetooth through BlueZ: the script installs both but does not switch them on
+- `KVARTS_NO_ROOT=1 ./session/install.sh` updates only your own files, without a password
 
 </details>
 
