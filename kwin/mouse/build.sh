@@ -7,8 +7,8 @@ SO=$OUT/kwin/effects/plugins/kvartsmouse.so; B=$OUT/.build-mouse
 k() { kwriteconfig6 --file kwinrc --group MouseBindings --key "$1" "$2"; }
 native() {
   k CommandAllKey Meta; k CommandAll1 "$1"; k CommandAll2 Nothing; k CommandAll3 "$2"; k CommandAllWheel Nothing
-  # before KWin starts there is nobody to tell
-  [ -n "$BOOT" ] || busctl --user call org.kde.KWin /KWin org.kde.KWin reconfigure >/dev/null 2>&1
+  # before KWin starts, or in an install from a console, there is nobody to tell: that is no failure
+  [ -n "$BOOT" ] || busctl --user call org.kde.KWin /KWin org.kde.KWin reconfigure >/dev/null 2>&1 || true
 }
 want="$(cat "$HERE/kvarts-mouse.cpp" "$HERE/metadata.json" | sha256sum) $(stat -L -c '%n %Y %s' /usr/lib/libkwin.so* /usr/lib/libQt6Core.so* 2>/dev/null)"
 if [ -f "$SO" ] && [ "$(cat "$SO.built-for" 2>/dev/null)" = "$want" ]; then native Nothing Nothing; exit 0; fi
