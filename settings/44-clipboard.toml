@@ -1,0 +1,52 @@
+[page]
+id = "clipboard"
+group = "personal"
+order = 20
+tag = "CLP"
+title = "Clipboard"
+subtitle = "What you copied lately. Opens with Super+V; the keys are on the Shortcuts page."
+
+[[section]]
+id = "history"
+column = 0
+title = "History"
+
+  [[section.field]]
+  key = "clipboard.enabled"
+  kind = "toggle"
+  default = true
+  title = "Keep clipboard history"
+  desc = "Turn off to stop watching and storing what you copy."
+
+  [[section.field]]
+  key = "clipboard.max_items"
+  kind = "slider"
+  default = 50
+  min = 5
+  max = 200
+  step = 5
+  title = "History size"
+  desc = "Maximum number of copied items to keep (pinned items do not count)."
+
+  [[section.field]]
+  key = "clipboard.max_images"
+  kind = "slider"
+  default = 10
+  min = 0
+  max = 50
+  step = 1
+  title = "Images to keep"
+  desc = "0 disables storing copied images in RAM."
+
+[[section]]
+id = "style"
+column = 2
+title = "Menu style"
+
+  [[section.field]]
+  key = "slot.clipboard"
+  kind = "packages"
+  source = "clipboard"
+  default = "kvarts"
+  title = "Clipboard package"
+  desc = "A QML package in ~/.local/share/kvarts/clipboard."

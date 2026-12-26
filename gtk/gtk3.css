@@ -1,0 +1,62 @@
+
+/* GTK 3: node names and properties of its own */
+entry:focus, spinbutton:focus { border-color: @kvarts_strong; box-shadow: none; }
+spinbutton:not(.vertical) entry { border: none; background: none; box-shadow: none; }
+button { outline-style: none; }
+button:not(.flat):focus { border-color: @kvarts_strong; }
+decoration { border-radius: 8px 8px 0 0; box-shadow: 0 6px 24px rgba(0,0,0,.45), 0 0 0 1px @kvarts_line; }
+.popup decoration { border-radius: 6px; box-shadow: 0 3px 12px rgba(0,0,0,.4), 0 0 0 1px @kvarts_line; }
+window.background.popup { background-color: transparent; }
+tooltip.csd decoration { box-shadow: none; }
+headerbar { border-radius: 0; }
+window.csd > headerbar.titlebar, .titlebar { border-radius: 8px 8px 0 0; }
+.maximized .titlebar, .tiled .titlebar, .fullscreen .titlebar, .maximized decoration, .tiled decoration, .fullscreen decoration { border-radius: 0; }
+button.titlebutton { border-radius: 6px; min-width: 22px; min-height: 22px; padding: 2px; margin: 0; }
+scrolledwindow > border, .frame { border-color: @kvarts_line; }
+menubar, .menubar { background-color: @kvarts_paper; box-shadow: inset 0 -1px @kvarts_line; color: @theme_fg_color; }
+menubar > menuitem:hover { background-color: @kvarts_hover; box-shadow: none; color: @theme_fg_color; }
+menu, .menu, .context-menu { background-color: @theme_bg_color; border: 1px solid @kvarts_line; border-radius: 6px; color: @theme_fg_color; }
+.csd menu, .csd .menu, .csd .context-menu { border: none; }
+menu menuitem:hover, .menu menuitem:hover { background-color: @kvarts_hover; color: @theme_fg_color; }
+menu menuitem:disabled { color: @insensitive_fg_color; }
+menu separator { background-color: @kvarts_line; }
+popover, popover.background { background-color: @theme_bg_color; border: 1px solid @kvarts_line; border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,.4); }
+popover list, popover .view { background-color: transparent; }
+modelbutton.flat:hover, .menuitem.button.flat:hover { background-color: @kvarts_hover; }
+list { background-color: @theme_base_color; border-color: @kvarts_line; color: @theme_text_color; }
+row.activatable:hover:not(:selected) { background-color: @kvarts_button; }
+tooltip decoration { border-radius: 6px; }
+
+/* message boxes ("Save the changes?" of Electron apps). GTK 3 has no text-transform: the labels keep their letters.
+   No letter-spacing either: GTK 3 leaves it out of the width of a label, which then takes two lines. */
+messagedialog, messagedialog.background, messagedialog .dialog-vbox, messagedialog .titlebar {
+  background-color: @theme_bg_color; background-image: none; color: @theme_fg_color;
+}
+messagedialog.csd, messagedialog.csd.background { border-radius: 6px; }
+messagedialog.csd .dialog-vbox { border-radius: 0 0 6px 6px; }
+messagedialog.csd decoration {
+  border-radius: 6px; box-shadow: 0 6px 24px rgba(0,0,0,.45), 0 0 0 1px @kvarts_line;
+}
+messagedialog .titlebar {
+  border: none; border-radius: 6px 6px 0 0; box-shadow: none; min-height: 0; padding: 12px 18px 0;
+}
+messagedialog .titlebar .title { color: @insensitive_fg_color; font-weight: normal; font-size: 90%; }
+messagedialog .dialog-action-box, messagedialog .dialog-action-area { background: none; border: none; }
+messagedialog .dialog-action-area { padding: 0 12px 18px; }
+messagedialog .dialog-action-area button {
+  min-width: 88px; min-height: 0; margin: 0 6px; padding: 8px 16px; border-radius: 6px; outline: none;
+  border: 1px solid @kvarts_line;
+  background-image: none; background-color: @kvarts_button;
+  color: @theme_fg_color; box-shadow: none; text-shadow: none; -gtk-icon-shadow: none;
+  font-weight: bold; font-size: 90%;
+}
+messagedialog .dialog-action-area button:hover { background-color: @kvarts_hover; }
+messagedialog .dialog-action-area button:active { background-color: @kvarts_down; }
+messagedialog .dialog-action-area button:focus { border-color: @kvarts_strong; }
+messagedialog .dialog-action-area button:disabled { color: @insensitive_fg_color; }
+messagedialog .dialog-action-area button.default {
+  background-color: @theme_fg_color; border-color: @theme_fg_color; color: @theme_bg_color;
+}
+messagedialog .dialog-action-area button.default:hover { background-color: @kvarts_main_hover; }
+messagedialog .dialog-action-area button.default:active { background-color: @kvarts_main_down; }
+messagedialog .dialog-action-area button label { color: inherit; }

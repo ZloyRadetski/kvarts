@@ -1,0 +1,21 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml kvarts.toml
+msgid "Pinned clips"
+msgstr "Закреплённое"
+
+#: Main.qml
+msgid "Copied"
+msgstr "Скопировано"
+
+#: Main.qml
+msgid "Pin something in the clipboard history and it will be here"
+msgstr "Закрепите что-нибудь в истории буфера обмена, и оно появится здесь"
+
+#: kvarts.toml
+msgid "What you pinned in the clipboard, copied again by a click."
+msgstr "Закреплённое в буфере обмена, копируется щелчком."

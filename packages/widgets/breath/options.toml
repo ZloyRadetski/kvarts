@@ -1,0 +1,20 @@
+[[field]]
+key = "pattern"
+kind = "choice"
+title = "Rhythm, seconds"
+default = "box"
+choices = [
+  { value = "box", label = "Calm 4–4–4–4" },
+  { value = "sleep", label = "Sleep 4–7–8" },
+  { value = "even", label = "Even 5–5" },
+]
+
+[[field]]
+key = "minutes"
+kind = "slider"
+title = "How long"
+default = 3
+min = 1
+max = 15
+step = 1
+unit = " min"

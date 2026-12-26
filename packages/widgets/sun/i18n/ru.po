@@ -1,0 +1,59 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml kvarts.toml
+msgid "Sun"
+msgstr "Солнце"
+
+#: Main.qml
+msgid "polar night"
+msgstr "полярная ночь"
+
+#: Main.qml
+msgid "polar day"
+msgstr "полярный день"
+
+#: Main.qml
+msgid "{h} h {m} min"
+msgstr "{h} ч {m} мин"
+
+#: Main.qml
+msgid "Choose a city in the widget's settings"
+msgstr "Выберите город в настройках виджета"
+
+#: Main.qml
+msgid "Sunrise"
+msgstr "Восход"
+
+#: Main.qml
+msgid "Noon"
+msgstr "Полдень"
+
+#: Main.qml
+msgid "Sunset"
+msgstr "Закат"
+
+#: kvarts.toml
+msgid "Sunrise, sunset and where the sun is now."
+msgstr "Восход, закат и где солнце сейчас."
+
+#: options.toml
+msgid "City (else that of the time zone)"
+msgstr "Город (иначе — по часовому поясу)"
+
+#: options.toml
+msgid "Own latitude (south is below zero)"
+msgstr "Своя широта (юг — меньше нуля)"
+
+#: options.toml
+msgid "Own longitude (west is below zero)"
+msgstr "Своя долгота (запад — меньше нуля)"
+
+#~ msgid "Latitude (south is below zero)"
+#~ msgstr "Широта (южная — меньше нуля)"
+
+#~ msgid "Longitude (west is below zero)"
+#~ msgstr "Долгота (западная — меньше нуля)"

@@ -1,0 +1,19 @@
+id = "macos"
+version = "1.0.0"
+api = 1
+slot = "decoration"
+name = "macOS"
+description = "Traffic-light circles on the left, centred title."
+author = "Kvarts"
+order = 20
+
+[frame]
+layout = "close,minimize,maximize||"
+title_h = 32
+border = 1
+radius = 10
+btn_size = 24
+btn_gap = 2
+align = "center"
+show_title = true
+icons = "hover"

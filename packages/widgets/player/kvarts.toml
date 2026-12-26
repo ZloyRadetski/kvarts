@@ -1,0 +1,9 @@
+id = "player"
+version = "1.0.0"
+api = 1
+slot = "widget"
+name = "Player"
+description = "What is playing, with the buttons to control it."
+author = "Kvarts"
+order = 90
+permissions = ["media"]

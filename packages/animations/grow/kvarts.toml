@@ -1,0 +1,8 @@
+id = "grow"
+version = "1.0.0"
+api = 1
+slot = "animation"
+name = "Grow"
+description = "Grows from the side it opens from."
+author = "Kvarts"
+order = 20

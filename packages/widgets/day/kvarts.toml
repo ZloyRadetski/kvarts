@@ -1,0 +1,8 @@
+id = "day"
+version = "1.0.0"
+api = 1
+slot = "widget"
+name = "Day"
+description = "How much of the day, or of your working hours, is gone."
+author = "Kvarts"
+order = 22

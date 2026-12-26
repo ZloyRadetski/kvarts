@@ -1,0 +1,51 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml
+msgid "Stopwatch reset"
+msgstr ""
+
+#: Main.qml
+msgid "Timer reset"
+msgstr ""
+
+#: Main.qml
+msgid "Undo"
+msgstr ""
+
+#: Main.qml
+msgid "Time is up"
+msgstr ""
+
+#: Main.qml
+msgid "{n} min"
+msgstr ""
+
+#: Main.qml kvarts.toml
+msgid "Timer"
+msgstr ""
+
+#: Main.qml
+msgid "Stopwatch"
+msgstr ""
+
+#: Main.qml
+msgid "The wheel sets the minutes"
+msgstr ""
+
+#: Main.qml
+msgid "Pause"
+msgstr ""
+
+#: Main.qml
+msgid "Start"
+msgstr ""
+
+#: Main.qml
+msgid "Reset"
+msgstr ""
+
+#: kvarts.toml
+msgid "A countdown and a stopwatch."
+msgstr ""

@@ -1,0 +1,10 @@
+id = "network"
+version = "1.0.0"
+api = 1
+slot = "panel-part"
+name = "Network"
+description = "The network on the panel. Click for connections and Wi-Fi networks, airplane mode, a hotspot and QR codes."
+author = "Kvarts"
+icon = "network-wired"
+order = 11
+permissions = ["network"]

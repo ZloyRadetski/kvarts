@@ -1,0 +1,9 @@
+id = "kvarts"
+version = "1.0.0"
+api = 1
+slot = "shelf"
+name = "Kvarts shelf"
+description = "A small card that comes to the pointer when you shake what you are dragging: put things there, take them out elsewhere."
+author = "Kvarts"
+order = 10
+permissions = ["shelf", "windows.read"]

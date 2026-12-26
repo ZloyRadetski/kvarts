@@ -1,0 +1,25 @@
+#!/bin/sh
+# kvarts-locale LANG [FORMATS]  — system-wide locale for the session. Written where both
+# systemd --user (environment.d) and the Kvarts session script pick it up; new apps follow at next login.
+LANG_=${1:-en_US.UTF-8}; FMT=${2:-}
+[ -z "$FMT" ] && FMT=$LANG_
+mkdir -p "$HOME/.config/environment.d"
+CONF="$HOME/.config/environment.d/10-kvarts-locale.conf"
+before=$(cat "$CONF" 2>/dev/null)
+{
+  echo "LANG=$LANG_"
+  echo "LANGUAGE=${LANG_%%.*}"
+  for v in LC_TIME LC_NUMERIC LC_MONETARY LC_PAPER LC_MEASUREMENT; do echo "$v=$FMT"; done
+} > "$HOME/.config/environment.d/10-kvarts-locale.conf"
+cp "$HOME/.config/environment.d/10-kvarts-locale.conf" "$HOME/.config/locale.conf"
+# systemd --user services started later inherit it right away. Only these names: importing the whole environment
+# would hand every service whatever this script was started with (a test session's bus, a terminal's variables).
+systemctl --user set-environment LANG="$LANG_" LANGUAGE="${LANG_%%.*}" LC_TIME="$FMT" LC_NUMERIC="$FMT" LC_MONETARY="$FMT" LC_PAPER="$FMT" LC_MEASUREMENT="$FMT" 2>/dev/null
+# The shell's own texts follow a language change by themselves. Names of applications, and the language of
+# programs they start, come from the environment a process was born with: restart the two slots that show them.
+if [ -n "$before" ] && [ "$before" != "$(cat "$CONF")" ]; then
+  # reset-failed also forgets earlier starts: switching back and forth must not look like a crash loop
+  systemctl --user reset-failed kvarts-slot@panel.service kvarts-slot@launcher.service 2>/dev/null
+  systemctl --user try-restart kvarts-authd.service kvarts-slot@panel.service kvarts-slot@launcher.service 2>/dev/null
+fi
+exit 0

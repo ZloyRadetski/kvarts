@@ -1,0 +1,13 @@
+[package]
+name = "kvarts-config"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Kvarts settings schema (TOML manifests) and the config.toml store"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+anyhow.workspace = true
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "rayon"] }

@@ -1,0 +1,8 @@
+id = "squash"
+version = "1.0.0"
+api = 1
+slot = "animation"
+name = "Squash"
+description = "Unrolls from its edge."
+author = "Kvarts"
+order = 80

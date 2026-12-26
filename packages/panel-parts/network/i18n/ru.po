@@ -1,0 +1,236 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml Popup.qml
+msgid "Airplane mode"
+msgstr "Режим полёта"
+
+#: Main.qml
+msgid "Not connected"
+msgstr "Нет подключения"
+
+#: Main.qml Popup.qml
+msgid "Signal"
+msgstr "Сигнал"
+
+#: Main.qml
+msgid "Turn Wi-Fi off"
+msgstr "Выключить Wi-Fi"
+
+#: Main.qml
+msgid "Turn Wi-Fi on"
+msgstr "Включить Wi-Fi"
+
+#: Main.qml
+msgid "Turn airplane mode off"
+msgstr "Выключить режим полёта"
+
+#: Main.qml
+msgid "Turn airplane mode on"
+msgstr "Включить режим полёта"
+
+#: Main.qml
+msgid "Network settings…"
+msgstr "Настройки сети…"
+
+#: Main.qml
+msgid "Networks"
+msgstr "Сети"
+
+#: Popup.qml
+msgid "{n} B/s"
+msgstr "{n} Б/с"
+
+#: Popup.qml
+msgid "{n} KiB/s"
+msgstr "{n} КиБ/с"
+
+#: Popup.qml
+msgid "{n} MiB/s"
+msgstr "{n} МиБ/с"
+
+#: Popup.qml
+msgid "Hotspot"
+msgstr "Точка доступа"
+
+#: Popup.qml
+msgid "Share by QR"
+msgstr "Поделиться по QR"
+
+#: Popup.qml
+msgid "Hide the password"
+msgstr "Скрыть пароль"
+
+#: Popup.qml
+msgid "Show the password"
+msgstr "Показать пароль"
+
+#: Popup.qml
+msgid "Could not connect to {name}. Check the password."
+msgstr "Не удалось подключиться к {name}. Проверьте пароль."
+
+#: Popup.qml
+msgid "That did not work. Try again."
+msgstr "Не получилось. Попробуйте ещё раз."
+
+#: Popup.qml
+msgid "NetworkManager is not running"
+msgstr "NetworkManager не запущен"
+
+#: Popup.qml
+msgid "Connected"
+msgstr "Подключено"
+
+#: Popup.qml
+msgid "Connecting…"
+msgstr "Подключение…"
+
+#: Popup.qml
+msgid "Disconnect"
+msgstr "Отключить"
+
+#: Popup.qml
+msgid "IP address"
+msgstr "IP-адрес"
+
+#: Popup.qml
+msgid "Gateway"
+msgstr "Шлюз"
+
+#: Popup.qml
+msgid "MAC address"
+msgstr "MAC-адрес"
+
+#: Popup.qml
+msgid "Speed"
+msgstr "Скорость"
+
+#: Popup.qml
+msgid "{n} Mbit/s"
+msgstr "{n} Мбит/с"
+
+#: Popup.qml
+msgid "Security"
+msgstr "Защита"
+
+#: Popup.qml
+msgid "Device"
+msgstr "Устройство"
+
+#: Popup.qml
+msgid "Available"
+msgstr "Доступно"
+
+#: Popup.qml
+msgid "Search"
+msgstr "Поиск"
+
+#: Popup.qml
+msgid "Wi-Fi is off"
+msgstr "Wi-Fi выключен"
+
+#: Popup.qml
+msgid "Nothing found"
+msgstr "Ничего не найдено"
+
+#: Popup.qml
+msgid "Looking for networks…"
+msgstr "Поиск сетей…"
+
+#: Popup.qml
+msgid "Wrong password. Check it and try again."
+msgstr "Неверный пароль. Проверьте его и попробуйте ещё раз."
+
+#: Popup.qml
+msgid "Could not connect. Check the password and try again."
+msgstr "Не удалось подключиться. Проверьте пароль и попробуйте ещё раз."
+
+#: Popup.qml
+msgid "Saved"
+msgstr "Сохранена"
+
+#: Popup.qml
+msgid "Connect"
+msgstr "Подключить"
+
+#: Popup.qml
+msgid "Password"
+msgstr "Пароль"
+
+#: Popup.qml
+msgid "Hide"
+msgstr "Скрыть"
+
+#: Popup.qml
+msgid "Show"
+msgstr "Показать"
+
+#: Popup.qml
+msgid "Forget"
+msgstr "Забыть"
+
+#: Popup.qml
+msgid "Forget {name}? The password will have to be typed again."
+msgstr "Забыть {name}? Пароль придётся вводить заново."
+
+#: Popup.qml
+msgid "Cancel"
+msgstr "Отмена"
+
+#: Popup.qml
+msgctxt "network"
+msgid "Open"
+msgstr "Открытая"
+
+#: kvarts.toml
+msgid "The network on the panel. Click for connections and Wi-Fi networks, airplane mode, a hotspot and QR codes."
+msgstr "Значок сети на панели. Щелчок открывает подключения и сети Wi-Fi, режим полёта, точку доступа и QR-коды."
+
+#: kvarts.toml
+msgid "Network"
+msgstr "Сеть"
+
+#: settings.toml
+msgid "Menu width"
+msgstr "Ширина меню"
+
+#: settings.toml
+msgid "Open Wi-Fi settings"
+msgstr "Открыть настройки Wi-Fi"
+
+#: settings.toml
+msgid "Switch Wi-Fi"
+msgstr "Включить или выключить Wi-Fi"
+
+#: settings.toml
+msgid "Nothing"
+msgstr "Ничего"
+
+#: settings.toml
+msgid "Middle click"
+msgstr "Средний щелчок"
+
+#: settings.toml
+msgid "Menu: download and upload speed"
+msgstr "Меню: скорость загрузки и отдачи"
+
+#: settings.toml
+msgid "Menu: airplane mode"
+msgstr "Меню: режим полёта"
+
+#: settings.toml
+msgid "Menu: hotspot button"
+msgstr "Меню: кнопка точки доступа"
+
+#: settings.toml
+msgid "Network applet"
+msgstr "Апплет сети"
+
+#~ msgid "None"
+#~ msgstr "Нет"
+
+#~ msgid "Band"
+#~ msgstr "Диапазон"

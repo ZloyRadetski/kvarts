@@ -1,0 +1,23 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml
+msgid "Network"
+msgstr ""
+
+#: Main.qml
+msgid "Download"
+msgstr ""
+
+#: Main.qml
+msgid "Upload"
+msgstr ""
+
+#: kvarts.toml
+msgid "How fast the network is busy, both ways."
+msgstr ""
+
+#: kvarts.toml
+msgid "Traffic"
+msgstr ""

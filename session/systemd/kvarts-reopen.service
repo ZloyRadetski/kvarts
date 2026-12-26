@@ -1,0 +1,15 @@
+[Unit]
+Description=Kvarts: open the windows of the last session again
+PartOf=graphical-session.target
+After=kvarts-session.target kvarts-wmd.service
+
+[Service]
+# Once per session. While it is not "active", kvarts-wmd does not overwrite the remembered list (reopen.rs)
+Type=oneshot
+RemainAfterExit=yes
+TimeoutStartSec=infinity
+ExecStart=-%h/.local/bin/kvarts-wmd reopen
+# gives the programs their share of the processor back, even if it was killed half way
+ExecStopPost=-/usr/bin/systemctl --user set-property --runtime app.slice CPUWeight=100
+ExecStartPost=-/usr/bin/systemctl --user set-property --runtime app.slice CPUWeight=100
+Slice=session.slice

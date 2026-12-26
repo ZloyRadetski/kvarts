@@ -1,0 +1,86 @@
+# Settings of this boot splash. Shown on the Boot and Login page while it is the chosen package.
+extends = "boot"
+
+[[section]]
+id = "content"
+column = 0
+title = "Contents"
+
+  [[section.field]]
+  key = "boot-splash.ember.mark"
+  kind = "toggle"
+  default = true
+  title = "Show the mark"
+
+  [[section.field]]
+  key = "boot-splash.ember.wordmark"
+  kind = "text"
+  default = "KVARTS"
+  title = "Name under the mark"
+
+  [[section.field]]
+  key = "boot-splash.ember.spacing"
+  kind = "slider"
+  default = 14
+  title = "Letter spacing"
+  min = 0
+  max = 30
+  step = 1
+  unit = "px"
+
+  [[section.field]]
+  key = "boot-splash.ember.progress"
+  kind = "toggle"
+  default = true
+  title = "Progress line"
+
+  [[section.field]]
+  key = "boot-splash.ember.bar_width"
+  kind = "slider"
+  default = 180
+  title = "Progress line width"
+  min = 80
+  max = 600
+  step = 20
+  unit = "px"
+
+  [[section.field]]
+  key = "boot-splash.ember.pulse"
+  kind = "toggle"
+  default = true
+  title = "Breathing square"
+
+[[section]]
+id = "colors"
+column = 1
+title = "Colours"
+
+  [[section.field]]
+  key = "boot-splash.ember.background"
+  kind = "color"
+  default = "#1c1b19"
+  title = "Background"
+
+  [[section.field]]
+  key = "boot-splash.ember.ink"
+  kind = "color"
+  default = "#d4cdc3"
+  title = "Text and mark"
+
+  [[section.field]]
+  key = "boot-splash.ember.dim"
+  kind = "color"
+  default = "#a39c93"
+  title = "Secondary text"
+
+  [[section.field]]
+  key = "boot-splash.ember.line"
+  kind = "color"
+  default = "#3d3b37"
+  title = "Lines"
+
+  [[section.field]]
+  key = "boot-splash.ember.accent"
+  kind = "color"
+  default = "#e2342a"
+  title = "Square"

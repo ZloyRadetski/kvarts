@@ -1,0 +1,69 @@
+# Options of the volume applet. They appear on the Taskbar page while "volume" is in the layout.
+extends = "dock"
+
+[[section]]
+id = "volume"
+column = 1
+collapsed = true
+title = "Volume applet"
+
+  [[section.field]]
+  key = "panel-parts.volume.percent"
+  kind = "toggle"
+  default = false
+  title = "Volume percent next to the icon"
+
+  [[section.field]]
+  key = "panel-parts.volume.wheel"
+  kind = "toggle"
+  default = true
+  title = "Wheel over the icon changes the volume"
+
+  [[section.field]]
+  key = "panel-parts.volume.step"
+  kind = "slider"
+  default = 5
+  min = 1
+  max = 20
+  step = 1
+  unit = "%"
+  title = "Volume step"
+
+  [[section.field]]
+  key = "panel-parts.volume.middle"
+  kind = "choice"
+  default = "mute"
+  title = "Middle click"
+  choices = [
+    { value = "mute", label = "Mute" },
+    { value = "settings", label = "Open Sound settings" },
+    { value = "none", label = "Nothing" },
+  ]
+
+  [[section.field]]
+  key = "panel-parts.volume.width"
+  kind = "slider"
+  default = 420
+  min = 320
+  max = 560
+  step = 10
+  unit = "px"
+  title = "Menu width"
+
+  [[section.field]]
+  key = "panel-parts.volume.outputs"
+  kind = "toggle"
+  default = true
+  title = "Menu: choice of output"
+
+  [[section.field]]
+  key = "panel-parts.volume.inputs"
+  kind = "toggle"
+  default = true
+  title = "Menu: microphone"
+
+  [[section.field]]
+  key = "panel-parts.volume.apps"
+  kind = "toggle"
+  default = true
+  title = "Menu: volume of each program"

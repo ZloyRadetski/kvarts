@@ -1,0 +1,43 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml kvarts.toml
+msgid "Notifications"
+msgstr ""
+
+#: Main.qml
+msgid "Remove"
+msgstr ""
+
+#: Main.qml
+msgid "Notification removed"
+msgstr ""
+
+#: Main.qml
+msgid "Undo"
+msgstr ""
+
+#: Main.qml
+msgid "Nothing new"
+msgstr ""
+
+#: Main.qml
+msgid "Do not disturb"
+msgstr ""
+
+#: Main.qml
+msgid "Clear"
+msgstr ""
+
+#: Main.qml
+msgid "Notifications cleared"
+msgstr ""
+
+#: kvarts.toml
+msgid "What came while you were away."
+msgstr ""
+
+#: options.toml
+msgid "Show what they say"
+msgstr ""

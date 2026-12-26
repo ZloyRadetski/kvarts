@@ -1,0 +1,31 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: kvarts.toml
+msgid "A watch face: ticks, hands and the date."
+msgstr ""
+
+#: kvarts.toml
+msgid "Dial"
+msgstr ""
+
+#: options.toml
+msgid "Colour"
+msgstr ""
+
+#: options.toml
+msgid "Show seconds"
+msgstr ""
+
+#: options.toml
+msgid "Numerals"
+msgstr ""
+
+#: options.toml
+msgid "Date"
+msgstr ""
+
+#: options.toml
+msgid "Plate under the face"
+msgstr ""

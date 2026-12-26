@@ -1,0 +1,185 @@
+[page]
+id = "appearance"
+group = "look"
+order = 30
+tag = "LOOK"
+title = "Wallpaper"
+subtitle = "The desktop background. Colours, shape and fonts are on the Colours & fonts page."
+
+[[section]]
+id = "wallpaper"
+column = 2
+title = "Wallpaper"
+
+  [[section.field]]
+  key = "desktop.widgets"
+  scope = "monitor"
+  kind = "data"
+  default = "[]"
+  title = "Desktop widgets"
+
+  [[section.field]]
+  key = "desktop.action.widgets"
+  kind = "action"
+  apply = "kvarts-ctl popup widget_editor open"
+  button = "Edit"
+  title = "Edit widgets"
+  desc = "Opens the editor on the desktop itself: add widgets, move them, change their settings. Also in the desktop's right-click menu."
+
+  [[section.field]]
+  key = "desktop.depth"
+  scope = "monitor"
+  kind = "toggle"
+  default = false
+  title = "Depth effect"
+  desc = "Widgets can hide behind what is in the foreground of the wallpaper. The neural net for it is downloaded in the widget editor."
+
+  [[section.field]]
+  key = "desktop.depth_model"
+  kind = "choice"
+  default = "light"
+  title = "Depth model"
+  choices = [
+    { value = "light", label = "Fast model" },
+    { value = "quality", label = "Quality model" },
+    { value = "precise", label = "Precise model" },
+  ]
+
+  [[section.field]]
+  key = "desktop.parallax"
+  scope = "monitor"
+  kind = "toggle"
+  default = false
+  title = "Parallax"
+  desc = "The desktop drifts a little as the pointer moves over it."
+
+  [[section.field]]
+  key = "desktop.parallax_strength"
+  scope = "monitor"
+  when = { key = "desktop.parallax", is = true }
+  kind = "choice"
+  default = "medium"
+  title = "Parallax strength"
+  choices = [
+    { value = "light", label = "Weak" },
+    { value = "medium", label = "Medium" },
+    { value = "strong", label = "Strong" },
+  ]
+
+  [[section.field]]
+  key = "desktop.widget_shadow"
+  scope = "monitor"
+  kind = "toggle"
+  default = true
+  title = "Shadow under widgets"
+  desc = "Keeps the text of a widget readable over any picture. Off saves graphics memory and power on a weak computer."
+
+  [[section.field]]
+  key = "desktop.widget_ink"
+  scope = "monitor"
+  kind = "choice"
+  default = "auto"
+  choices = [
+    { value = "auto", label = "By the wallpaper" },
+    { value = "light", label = "Light" },
+    { value = "dark", label = "Dark" },
+  ]
+  title = "Text of widgets without a plate"
+  desc = "A clock or a date with nothing under it is light or dark by how bright the wallpaper is in that place. A colour set for one widget stays."
+
+  [[section.field]]
+  key = "wallpaper.path"
+  scope = "monitor"
+  kind = "packages"
+  source = "wallpapers"
+  default = ""
+  title = "Wallpaper"
+  desc = "Built-in, yours (~/.local/share/wallpapers) and the system's. Add a picture, a folder of them or a KDE wallpaper package."
+
+[[section]]
+id = "change"
+column = 0
+title = "Changing pictures"
+
+  [[section.field]]
+  key = "wallpaper.transition"
+  kind = "choice"
+  default = "fade"
+  title = "Effect"
+  desc = "How a new picture comes in: when you pick one, and in a slideshow."
+  choices = [
+    { value = "none", label = "None" },
+    { value = "fade", label = "Fade" },
+    { value = "slide", label = "Slide" },
+    { value = "zoom", label = "Zoom" },
+    { value = "wipe", label = "Wipe" },
+    { value = "circle", label = "Circle" },
+  ]
+
+  [[section.field]]
+  key = "anim.wallpaper_ms"
+  when = { key = "wallpaper.transition", is = ["fade", "slide", "zoom", "wipe", "circle"] }
+  kind = "slider"
+  default = 900
+  min = 0
+  max = 4000
+  step = 50
+  unit = "ms"
+  title = "Duration"
+
+  [[section.field]]
+  key = "anim.wallpaper_curve"
+  when = { key = "wallpaper.transition", is = ["fade", "slide", "zoom", "wipe", "circle"] }
+  kind = "choice"
+  default = "InOutSine"
+  title = "Curve"
+  choices = [
+    { value = "OutCubic", label = "Smooth stop" },
+    { value = "OutQuint", label = "Quick, long stop" },
+    { value = "OutBack", label = "Overshoot (Back)" },
+    { value = "InOutSine", label = "Soft in and out" },
+    { value = "InOutCubic", label = "Slow in and out" },
+    { value = "Linear", label = "Linear" },
+  ]
+
+[[section]]
+id = "slideshow"
+column = 1
+title = "Slideshow"
+
+  [[section.field]]
+  key = "wallpaper.slideshow"
+  scope = "monitor"
+  kind = "toggle"
+  default = false
+  title = "Change the picture by itself"
+  desc = "Goes through the pictures of a folder."
+
+  [[section.field]]
+  key = "wallpaper.folder"
+  scope = "monitor"
+  when = { key = "wallpaper.slideshow", is = true }
+  kind = "text"
+  default = ""
+  title = "Folder"
+  desc = "Empty: the folder of the chosen wallpaper."
+
+  [[section.field]]
+  key = "wallpaper.interval"
+  scope = "monitor"
+  when = { key = "wallpaper.slideshow", is = true }
+  kind = "number"
+  default = 10
+  min = 1
+  max = 1440
+  step = 1
+  unit = "min"
+  title = "Every"
+
+  [[section.field]]
+  key = "wallpaper.shuffle"
+  scope = "monitor"
+  when = { key = "wallpaper.slideshow", is = true }
+  kind = "toggle"
+  default = true
+  title = "In random order"

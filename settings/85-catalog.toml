@@ -1,0 +1,57 @@
+[page]
+id = "catalog"
+group = "system"
+order = 80
+tag = "PKG"
+title = "Package catalog"
+subtitle = "Install Kvarts packages from a git catalog (index.toml) or directly by git URL."
+
+[[section]]
+id = "repo"
+column = 0
+title = "Catalog repository"
+
+  [[section.field]]
+  key = "catalog.url"
+  kind = "text"
+  default = ""
+  title = "Catalog git URL"
+  desc = "Git repository containing an index.toml package catalog."
+
+  [[section.field]]
+  key = "catalog.action.sync"
+  kind = "action"
+  title = "Sync catalog"
+  desc = "Clone or pull index.toml from the catalog repository."
+
+[[section]]
+id = "direct"
+column = 1
+title = "Direct git install"
+
+  [[section.field]]
+  key = "catalog.git_url"
+  kind = "text"
+  transient = true
+  default = ""
+  title = "Package git URL"
+  desc = "Install any single Kvarts package directly from its git repository."
+
+  [[section.field]]
+  key = "catalog.action.install_url"
+  kind = "action"
+  title = "Install from git URL"
+
+[[section]]
+id = "browse"
+column = 2
+title = "Available packages"
+
+  [[section.field]]
+  key = "catalog.browse"
+  kind = "packages"
+  source = "catalog"
+  transient = true
+  default = ""
+  title = "Catalog"
+  desc = "Click a package to install it (requested permissions are shown before installing)."

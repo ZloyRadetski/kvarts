@@ -1,0 +1,679 @@
+import { ListView } from "std-widgets.slint";
+import { Tr } from "common.slint";
+import { Pal, Motion, Size, Cut, Btn, Ask } from "../../kvarts-ui/ui/kit.slint";
+import { Menu, MenuItem, Properties, Prop } from "menu.slint";
+import { NowPage, Page, Block, Mark } from "now.slint";
+export { Pal, Motion, Size, Tr, MenuItem, Prop, Page, Block, Mark }
+// Kvarts Task Manager — flat, mono numbers (docs/facet/look.md). Rust sets Pal and Tr.
+export struct ProcRow { kind: int, expandable: bool, expanded: bool, sel: bool, pid: string, name: string, icon: image, has-icon: bool, state: string, prio: string, user: string, threads: string, cpu: string, mem: string, disk: string, cmd: string, heat: float, gpu: string, vram: string }
+export struct Cpu { label: string, on: bool }
+export struct Tile { title: string, sub: string, spark: string, spark2: string, sel: bool }
+export struct Stat { label: string, value: string }
+// a small graph under the big one
+export struct Mini { title: string, value: string, area: string, line: string }
+// a part of the memory bar; start and frac are shares of the whole
+export struct Seg { name: string, value: string, start: float, frac: float }
+// a partition of a disk; frac < 0: how full it is is not known
+export struct Volume { name: string, info: string, room: string, frac: float }
+
+
+component Tab inherits Cut {
+    in property <string> text;
+    in property <bool> on;
+    callback clicked;
+    height: 28px;
+    size: Pal.r-ctl;
+    fill: ta.pressed ? Pal.plate : on || ta.has-hover ? Pal.raised : transparent;
+    Text {
+        text: root.text.to-uppercase();
+        color: root.on ? Pal.ink-bright : Pal.dim;
+        font-family: Pal.mono; font-size: Size.label; letter-spacing: 1.2px;
+        horizontal-alignment: center; vertical-alignment: center;
+    }
+    ta := TouchArea { clicked => { root.clicked(); } }
+}
+
+component Head inherits Rectangle {
+    in property <string> text;
+    in property <bool> right;
+    in property <int> sorted; // 0 no, 1 ascending, 2 descending
+    property <TextHorizontalAlignment> al: right ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
+    callback clicked;
+    callback menu(length, length);
+    background: ta.has-hover ? Pal.raised : transparent;
+    Text {
+        x: 8px; width: parent.width - 16px; height: parent.height;
+        text: root.text + (root.sorted == 1 ? " ▲" : root.sorted == 2 ? " ▼" : "");
+        color: root.sorted > 0 ? Pal.ink-bright : Pal.dim;
+        font-family: Pal.mono; font-size: Size.label; overflow: elide;
+        horizontal-alignment: root.al; vertical-alignment: center;
+    }
+    ta := TouchArea {
+        clicked => { root.clicked(); }
+        pointer-event(e) => {
+            if e.button == PointerEventButton.right && e.kind == PointerEventKind.down {
+                root.menu(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
+            }
+        }
+    }
+}
+
+component Search inherits Cut {
+    in property <string> placeholder;
+    callback edited(string);
+    callback move(int);
+    callback accept-row();
+    callback leave();
+    out property <bool> typing: input.has-focus;
+    public function type(s: string) {
+        input.text += s;
+        input.focus();
+        input.set-selection-offsets(10000, 10000);
+        root.edited(input.text);
+    }
+    public function enter() { input.focus(); input.select-all(); }
+    public function clear() {
+        if input.text != "" {
+            input.text = "";
+            root.edited("");
+        }
+    }
+    height: 28px;
+    size: Pal.r-ctl; fill: Pal.well; line: input.has-focus ? Pal.ink-bright : Pal.line;
+    input := TextInput {
+        x: 10px; width: parent.width - 20px; height: parent.height;
+        vertical-alignment: center; single-line: true;
+        color: Pal.ink-bright; font-family: Pal.mono; font-size: Size.label;
+        edited => { root.edited(self.text); }
+        key-pressed(e) => {
+            if e.text == Key.Escape { self.text = ""; root.edited(""); root.leave(); return accept; }
+            if e.text == Key.UpArrow { root.move(-1); return accept; }
+            if e.text == Key.DownArrow { root.move(1); return accept; }
+            if e.text == Key.Return { root.leave(); root.accept-row(); return accept; }
+            reject
+        }
+    }
+    Text { x: 10px; visible: input.text == ""; text: root.placeholder; vertical-alignment: center; color: Pal.faint; font-family: Pal.mono; font-size: Size.label; }
+}
+
+component Cell inherits Text {
+    in property <bool> num;
+    color: Pal.ink;
+    font-family: num ? Pal.mono : Pal.ui; font-size: Size.body; overflow: elide;
+    horizontal-alignment: num ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; vertical-alignment: center;
+}
+
+component Graph inherits Rectangle {
+    in property <string> area;
+    in property <string> line1;
+    in property <string> line2;
+    in property <string> top;
+    in property <string> left-note;
+    in property <string> right-note;
+    background: Pal.sheet; border-width: Pal.border; border-color: Pal.line;
+    for k in [1, 2, 3]: Rectangle { y: parent.height * k / 4; height: 1px; width: parent.width; background: Pal.line.with-alpha(0.55); }
+    for k in [1, 2, 3, 4, 5]: Rectangle { x: parent.width * k / 6; width: 1px; height: parent.height; background: Pal.line.with-alpha(0.3); }
+    Path { width: parent.width; height: parent.height; viewbox-width: 600; viewbox-height: 200; fit: fill; commands: root.area; fill: Pal.ink-bright.with-alpha(0.13); }
+    Path { width: parent.width; height: parent.height; viewbox-width: 600; viewbox-height: 200; fit: fill; commands: root.line2; stroke: Pal.dim; stroke-width: 1px; }
+    Path { width: parent.width; height: parent.height; viewbox-width: 600; viewbox-height: 200; fit: fill; commands: root.line1; stroke: Pal.ink-bright; stroke-width: 1.5px; }
+    Text { x: 6px; y: 4px; text: root.top; color: Pal.faint; font-family: Pal.mono; font-size: Size.label; }
+    Text { x: 6px; y: parent.height - 16px; text: root.left-note; color: Pal.faint; font-family: Pal.mono; font-size: Size.label; }
+    Text { x: parent.width - 6px - self.width; y: parent.height - 16px; text: root.right-note; color: Pal.faint; font-family: Pal.mono; font-size: Size.label; }
+}
+
+export component MainWindow inherits Window {
+    in property <string> wtitle: "Task Manager";
+    title: wtitle;
+    icon: @image-url("kvarts-taskmgr.svg");
+    preferred-width: 1280px; preferred-height: 760px; min-width: 820px; min-height: 600px;
+    background: Pal.paper;
+    default-font-family: Pal.ui;
+
+    in property <[ProcRow]> rows;       // Details
+    in property <[ProcRow]> prows;      // Processes
+    in property <int> sort-col;
+    in property <bool> sort-desc;
+    in property <int> psort-col;
+    in property <bool> psort-desc;
+    in property <bool> can-end;
+    in property <string> picked;
+    in property <string> msg;
+    in-out property <int> tab: 0;
+    callback sort(int);
+    callback psort(int);
+    callback proc-click(int);
+    callback proc-toggle(int);
+    callback detail-click(int);
+    callback end-task(bool);
+    callback end-tree();
+    callback priority-menu(length, length);
+    callback open-affinity();
+    callback proc-menu(int, length, length);
+    callback detail-menu(int, length, length);
+    callback columns-menu(length, length);
+    callback menu-action(int);
+    callback move(int);
+    callback fold(int);
+    callback open-props();
+    callback copy-command();
+    callback key-menu();
+    pure callback printable(string) -> bool;
+    in property <[MenuItem]> menu-items;
+    in property <int> menu-height;
+    in-out property <length> menu-x;
+    in-out property <length> menu-y;
+    in property <[Prop]> props;
+    in property <[string]> files;
+    in property <string> files-title;
+    // columns shown: Details by the indices of w, Processes by the indices of pw
+    in property <[bool]> dcols;
+    in property <[bool]> pcols;
+    // the row the keyboard went to: the list scrolls until it can be seen
+    in property <int> reveal-seq;
+    in property <length> reveal-y;
+    in property <length> reveal-h;
+    public function copy(text: string) {
+        clip.text = text;
+        clip.select-all();
+        clip.copy();
+        clip.text = "";
+    }
+    clip := TextInput { visible: false; width: 0px; height: 0px; }
+    callback aff-toggle(int);
+    callback aff-all();
+    callback aff-apply();
+    in property <[Cpu]> cpus;
+    // the question before something that cannot be undone
+    in property <string> ask-title;
+    in property <string> ask-text;
+    in property <string> ask-yes;
+    // Enter agrees; off for a question that opened by itself
+    in property <bool> ask-enter;
+    callback ask-confirmed();
+    // 0 nothing open, 1 a menu, 2 affinity dialog, 3 properties, 4 a question
+    in-out property <int> overlay: 0;
+    callback tab-clicked(int);
+    callback tile-click(int);
+    callback search-edited(string);
+    in property <bool> has-gpu;
+    in property <[Mini]> minis;
+    in property <[Volume]> parts;
+    in property <[Seg]> segs;
+    in property <int> mini-cols: 1;
+    in property <[string]> intervals;
+    in property <[string]> windows;
+    in property <int> interval: 1;
+    in property <int> window-choice: 0;
+    in property <bool> paused;
+    callback interval-clicked(int);
+    callback window-clicked(int);
+    callback pause-clicked();
+    property <string> query;
+
+    // Performance
+    in property <[Tile]> tiles;
+    in property <[Stat]> stats;
+    in property <string> p-title;
+    in property <string> p-model;
+    in property <string> p-big;
+    in property <string> p-big2;
+    in property <string> p-top;
+    in property <string> p-area;
+    in property <string> p-line1;
+    in property <string> p-line2;
+    in property <string> p-left;
+    in property <string> p-right;
+    in property <string> p-legend1;
+    in property <string> p-legend2;
+
+    // Details columns: name, pid, status, user, threads, cpu, memory, disk, priority, GPU, video memory;
+    // the command line takes the rest. The two GPU columns are gone on a machine without a card.
+    property <[length]> w: [200px, dcols[1] ? 65px : 0px, dcols[2] ? 100px : 0px, dcols[3] ? 112px : 0px, dcols[4] ? 70px : 0px, dcols[5] ? 65px : 0px, dcols[6] ? 90px : 0px, dcols[7] ? 90px : 0px, dcols[8] ? 115px : 0px, has-gpu && dcols[9] ? 65px : 0px, has-gpu && dcols[10] ? 105px : 0px];
+    // Processes columns: pid, cpu, memory, disk, GPU, video memory; name takes the rest
+    property <[length]> pw: [pcols[0] ? 70px : 0px, pcols[1] ? 80px : 0px, pcols[2] ? 110px : 0px, pcols[3] ? 120px : 0px, has-gpu && pcols[4] ? 70px : 0px, has-gpu && pcols[5] ? 110px : 0px];
+
+    forward-focus: keys;
+    keys := FocusScope {
+        x: 0px; y: 0px; width: root.width; height: root.height;
+        key-pressed(e) => {
+            if root.overlay != 0 {
+                if e.text == Key.Escape { root.overlay = 0; }
+                if root.overlay == 4 && root.ask-enter && e.text == Key.Return { root.ask-confirmed(); }
+                return accept;
+            }
+            if root.tab == 1 { return reject; }
+            if search.typing { return reject; }
+            if e.modifiers.control {
+                // the letters of the Russian layout sit on the same keys
+                if e.text == "c" || e.text == "с" { root.copy-command(); return accept; }
+                if root.tab != 3 && (e.text == "f" || e.text == "а") { search.enter(); return accept; }
+                return reject;
+            }
+            if e.modifiers.alt || e.modifiers.meta { return reject; }
+            if root.tab == 3 {
+                if e.text == Key.LeftArrow { Page.time-step(e.modifiers.shift ? -10 : -1); return accept; }
+                if e.text == Key.RightArrow { Page.time-step(e.modifiers.shift ? 10 : 1); return accept; }
+                if e.text == Key.Home { Page.time-go(0); return accept; }
+                if e.text == Key.End { Page.time-go(1); return accept; }
+                if e.text == Key.Escape { Page.time-now(); return accept; }
+                if e.text == " " { if Page.can-freeze { Page.freeze(!Page.frozen); } return accept; }
+                if e.text == Key.PageUp || e.text == Key.PageDown || root.printable(e.text) { return reject; }
+            }
+            if e.text == Key.Delete { if root.can-end { root.end-task(e.modifiers.shift); } return accept; }
+            if e.text == Key.UpArrow { root.move(-1); return accept; }
+            if e.text == Key.DownArrow { root.move(1); return accept; }
+            if e.text == Key.PageUp { root.move(-15); return accept; }
+            if e.text == Key.PageDown { root.move(15); return accept; }
+            if e.text == Key.Home { root.move(-100000); return accept; }
+            if e.text == Key.End { root.move(100000); return accept; }
+            if e.text == Key.LeftArrow { root.fold(-1); return accept; }
+            if e.text == Key.RightArrow { root.fold(1); return accept; }
+            if e.text == Key.Return { root.open-props(); return accept; }
+            if e.text == Key.Escape { search.clear(); return accept; }
+            if e.text == Key.Menu { root.key-menu(); return accept; }
+            if root.printable(e.text) { search.type(e.text); return accept; }
+            reject
+        }
+    VerticalLayout {
+        x: 0px; y: 0px; width: root.width; height: root.height;
+        Rectangle {
+            height: 48px; background: Pal.sheet;
+            Rectangle { y: parent.height - Pal.border; height: Pal.border; background: Pal.line; }
+            HorizontalLayout {
+                padding-left: 12px; padding-right: 12px; padding-top: 10px; padding-bottom: 10px; spacing: 6px;
+                alignment: start;
+                Tab { text: Tr.tab-now; on: root.tab == 3; width: 110px; clicked => { root.tab-clicked(3); keys.focus(); } }
+                Tab { text: Tr.tab-processes; on: root.tab == 0; width: 130px; clicked => { root.tab-clicked(0); } }
+                Tab { text: Tr.tab-performance; on: root.tab == 1; width: 190px; clicked => { root.tab-clicked(1); } }
+                Tab { text: Tr.tab-details; on: root.tab == 2; width: 140px; clicked => { root.tab-clicked(2); } }
+            }
+            search := Search {
+                visible: root.tab != 1 && root.tab != 3;
+                x: parent.width - self.width - 12px; y: 10px; width: min(240px, parent.width - 624px);     // the tabs take 600 px
+                placeholder: Tr.search;
+                edited(q) => { root.query = q; root.search-edited(q); }
+                move(d) => { root.move(d); }
+                accept-row() => { root.open-props(); }
+                leave() => { keys.focus(); }
+            }
+        }
+
+        // ---------------------------------------------------------------- Now
+        if root.tab == 3: NowPage {
+            vertical-stretch: 1;
+            msg: root.msg;
+            grab => { keys.focus(); }
+            menu(i, x, y) => { root.proc-menu(i, x, y); }
+            end => { root.end-task(false); }
+        }
+
+        // ---------------------------------------------------------------- Processes
+        if root.tab == 0: VerticalLayout {
+            vertical-stretch: 1;
+            Rectangle {
+                height: 32px; background: Pal.sheet;
+                Rectangle { y: parent.height - Pal.border; height: Pal.border; background: Pal.line; }
+                HorizontalLayout {
+                    padding-right: 14px;
+                    Head { text: Tr.c-name; horizontal-stretch: 1; sorted: root.psort-col == 0 ? (root.psort-desc ? 2 : 1) : 0; clicked => { root.psort(0); } menu(x, y) => { root.columns-menu(x, y); } }
+                    if root.pcols[0]: Head { width: pw[0]; right: true; text: Tr.c-pid; sorted: root.psort-col == 1 ? (root.psort-desc ? 2 : 1) : 0; clicked => { root.psort(1); } menu(x, y) => { root.columns-menu(x, y); } }
+                    if root.pcols[1]: Head { width: pw[1]; right: true; text: Tr.c-cpu; sorted: root.psort-col == 2 ? (root.psort-desc ? 2 : 1) : 0; clicked => { root.psort(2); } menu(x, y) => { root.columns-menu(x, y); } }
+                    if root.pcols[2]: Head { width: pw[2]; right: true; text: Tr.c-mem; sorted: root.psort-col == 3 ? (root.psort-desc ? 2 : 1) : 0; clicked => { root.psort(3); } menu(x, y) => { root.columns-menu(x, y); } }
+                    if root.has-gpu && root.pcols[4]: Head { width: pw[4]; right: true; text: "GPU"; sorted: root.psort-col == 5 ? (root.psort-desc ? 2 : 1) : 0; clicked => { root.psort(5); } menu(x, y) => { root.columns-menu(x, y); } }
+                    if root.has-gpu && root.pcols[5]: Head { width: pw[5]; right: true; text: Tr.c-vram; sorted: root.psort-col == 6 ? (root.psort-desc ? 2 : 1) : 0; clicked => { root.psort(6); } menu(x, y) => { root.columns-menu(x, y); } }
+                    if root.pcols[3]: Head { width: pw[3]; right: true; text: Tr.c-disk; sorted: root.psort-col == 4 ? (root.psort-desc ? 2 : 1) : 0; clicked => { root.psort(4); } menu(x, y) => { root.columns-menu(x, y); } }
+                }
+            }
+            ListView {
+                vertical-stretch: 1;
+                property <int> seq: root.reveal-seq;
+                changed seq => {
+                    if (root.reveal-y < -self.content-y) {
+                        self.content-y = -root.reveal-y;
+                    } else if (root.reveal-y + root.reveal-h > -self.content-y + self.visible-height) {
+                        self.content-y = self.visible-height - root.reveal-y - root.reveal-h;
+                    }
+                }
+                for r[i] in root.prows: Rectangle {
+                    height: r.kind == 0 ? 34px : 28px;
+                    background: r.sel ? Pal.raised : (r.kind != 0 && prow-ta.has-hover) ? Pal.raised : transparent;
+                    if r.kind == 0: Text {
+                        x: 12px; y: 8px; text: r.name.to-uppercase(); color: Pal.dim;
+                        font-family: Pal.mono; font-size: Size.label; letter-spacing: 1.2px; vertical-alignment: center;
+                    }
+                    if r.kind == 0: Rectangle { y: parent.height - Pal.border; height: Pal.border; background: Pal.line; }
+                    if r.kind != 0: Rectangle {
+                        x: parent.width - 14px - pw[1] - pw[2] - pw[3] - pw[4] - pw[5]; width: pw[1];
+                        background: Pal.ink-bright.with-alpha(!r.sel ? r.heat * 0.28 : 0);
+                    }
+                    if r.sel: Rectangle { x: 0; y: 0; width: parent.width; height: parent.height; border-width: 2px; border-color: Pal.ink-bright; }
+                    prow-ta := TouchArea {
+                        enabled: r.kind != 0;
+                        clicked => { keys.focus(); root.proc-click(i); }
+                        pointer-event(e) => {
+                            if e.button == PointerEventButton.right && e.kind == PointerEventKind.down {
+                                keys.focus();
+                                root.proc-menu(i, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
+                            }
+                        }
+                    }
+                    if r.kind != 0: HorizontalLayout {
+                        padding-right: 14px;
+                        Rectangle {
+                            horizontal-stretch: 1;
+                            Text {
+                                x: (r.kind == 2 ? 34px : 8px) + 18px + 24px; width: parent.width - self.x - 8px; height: parent.height;
+                                text: r.name; overflow: elide; vertical-alignment: center;
+                                font-size: Size.body; color: Pal.ink-bright;
+                            }
+                            if r.has-icon: Image {
+                                x: (r.kind == 2 ? 34px : 8px) + 18px; y: (parent.height - self.height) / 2;
+                                width: 18px; height: 18px; source: r.icon; image-fit: contain;
+                            }
+                            if !r.has-icon: Rectangle {
+                                x: (r.kind == 2 ? 34px : 8px) + 18px + 3px; y: (parent.height - self.height) / 2;
+                                width: 12px; height: 12px; border-width: 1px; border-color: Pal.line;
+                            }
+                            if r.expandable: Text {
+                                x: r.kind == 2 ? 34px : 8px; width: 18px; height: parent.height;
+                                text: r.expanded ? "▾" : "▸"; color: Pal.dim;
+                                font-size: Size.note; horizontal-alignment: center; vertical-alignment: center;
+                            }
+                            if r.expandable: TouchArea {
+                                x: 0px; width: (r.kind == 2 ? 34px : 8px) + 26px;
+                                clicked => { root.proc-toggle(i); }
+                            }
+                        }
+                        if root.pcols[0]: Cell { width: pw[0]; num: true; text: r.pid; color: Pal.dim; }
+                        if root.pcols[1]: Cell { width: pw[1]; num: true; text: r.cpu; color: Pal.ink; }
+                        if root.pcols[2]: Cell { width: pw[2]; num: true; text: r.mem; color: Pal.ink; }
+                        if root.has-gpu && root.pcols[4]: Cell { width: pw[4]; num: true; text: r.gpu; color: Pal.ink; }
+                        if root.has-gpu && root.pcols[5]: Cell { width: pw[5]; num: true; text: r.vram; color: Pal.ink; }
+                        if root.pcols[3]: Cell { width: pw[3]; num: true; text: r.disk; color: Pal.ink; }
+                    }
+                }
+            }
+            Rectangle {
+                height: 44px; background: Pal.sheet;
+                Rectangle { y: 0px; height: Pal.border; background: Pal.line; }
+                HorizontalLayout {
+                    padding-left: 12px; padding-right: 12px; padding-top: 8px; padding-bottom: 8px; spacing: 8px;
+                    Text {
+                        horizontal-stretch: 1; vertical-alignment: center; overflow: elide;
+                        text: root.msg != "" ? root.msg : root.can-end ? root.picked : Tr.nothing;
+                        color: root.msg != "" ? Pal.red-bright : Pal.dim; font-family: Pal.mono; font-size: Size.label;
+                    }
+                    Btn { text: Tr.force; width: 200px; enabled: root.can-end; danger: true; clicked => { root.end-task(true); } }
+                    Btn { text: Tr.end-task; width: 130px; enabled: root.can-end; primary: true; clicked => { root.end-task(false); } }
+                }
+            }
+        }
+
+        // ---------------------------------------------------------------- Performance
+        if root.tab == 1: HorizontalLayout {
+            vertical-stretch: 1;
+            Rectangle {
+                width: 230px; background: Pal.sheet;
+                Rectangle { x: parent.width - Pal.border; width: Pal.border; background: Pal.line; }
+                // how often the numbers are read and how far back the graphs go
+                controls := Rectangle {
+                    x: 0px; y: parent.height - self.height; width: parent.width - Pal.border; height: 76px;
+                    Rectangle { y: 0px; height: Pal.border; width: parent.width; background: Pal.line; }
+                    HorizontalLayout {
+                        x: 8px; y: 8px; width: parent.width - 16px; height: 28px; spacing: 4px;
+                        for label[i] in root.intervals: Tab { text: label; on: root.interval == i; clicked => { root.interval-clicked(i); } }
+                    }
+                    HorizontalLayout {
+                        x: 8px; y: 40px; width: parent.width - 16px; height: 28px; spacing: 4px;
+                        for label[i] in root.windows: Tab { text: label; on: root.window-choice == i; clicked => { root.window-clicked(i); } }
+                        Tab { text: root.paused ? Tr.resume : Tr.pause; on: root.paused; min-width: 92px; clicked => { root.pause-clicked(); } }
+                    }
+                }
+                Flickable {
+                    x: 0px; y: 0px; width: parent.width; height: parent.height - controls.height;
+                    interactive: false; mouse-drag-pan-enabled: false;
+                    content-height: root.tiles.length * 58px;
+                    for t[i] in root.tiles: Rectangle {
+                        y: i * 58px; width: parent.width; height: 58px;
+                        background: t.sel ? Pal.accent : tile-ta.has-hover ? Pal.raised : transparent;
+                        Rectangle { y: parent.height - Pal.border; height: Pal.border; width: parent.width - Pal.border; background: Pal.line; }
+                        Text { x: 12px; y: 9px; text: t.title; font-size: Size.body; color: t.sel ? Pal.paper : Pal.ink-bright; }
+                        Text { x: 12px; y: 32px; width: parent.width - 24px; overflow: elide; text: t.sub; font-family: Pal.mono; font-size: Size.label; color: t.sel ? Pal.paper : Pal.dim; }
+                        Path { x: parent.width - 86px; y: 6px; width: 72px; height: 22px; viewbox-width: 100; viewbox-height: 30; commands: t.spark2; stroke: t.sel ? Pal.paper.with-alpha(0.5) : Pal.dim; stroke-width: 1px; }
+                        Path { x: parent.width - 86px; y: 6px; width: 72px; height: 22px; viewbox-width: 100; viewbox-height: 30; commands: t.spark; stroke: t.sel ? Pal.paper : Pal.ink-bright; stroke-width: 1.2px; }
+                        tile-ta := TouchArea { clicked => { root.tile-click(i); } }
+                    }
+                }
+            }
+            // a small window cannot hold everything: the page then scrolls instead of pushing the status bar out
+            page := Flickable {
+                horizontal-stretch: 1;
+                interactive: false; mouse-drag-pan-enabled: false;
+                content-height: max(self.height, col.min-height);
+            col := VerticalLayout {
+                x: 0px; y: 0px; width: page.width; height: page.content-height; padding: 20px; spacing: 12px;
+                HorizontalLayout {
+                    height: 36px;
+                    Text { text: root.p-title; font-size: Size.title; color: Pal.ink-bright; vertical-alignment: center; }
+                    Text { horizontal-stretch: 1; text: root.p-model; color: Pal.dim; font-family: Pal.mono; font-size: Size.label; horizontal-alignment: right; vertical-alignment: center; overflow: elide; }
+                }
+                Graph {
+                    vertical-stretch: 1; min-height: 100px;
+                    area: root.p-area; line1: root.p-line1; line2: root.p-line2;
+                    top: root.p-top; left-note: root.p-left; right-note: root.p-right;
+                }
+                HorizontalLayout {
+                    height: 56px; spacing: 24px; alignment: start;
+                    VerticalLayout {
+                        Text { text: root.p-big; font-size: Size.hero; font-family: Pal.mono; color: Pal.ink-bright; }
+                        Text { text: root.p-legend1; font-size: Size.label; font-family: Pal.mono; color: Pal.dim; }
+                    }
+                    if root.p-legend2 != "": VerticalLayout {
+                        Text { text: root.p-big2; font-size: Size.hero; font-family: Pal.mono; color: Pal.dim; }
+                        Text { text: root.p-legend2; font-size: Size.label; font-family: Pal.mono; color: Pal.dim; }
+                    }
+                }
+                // placed by hand: rows that come and go inside the layout made the window shrink to its minimum
+                Rectangle {
+                    property <int> rows: ceil(root.minis.length / root.mini-cols);
+                    // single processors are many, so their graphs are lower
+                    property <length> cell: root.mini-cols > 2 ? 44px : 92px;
+                    property <length> gap: root.mini-cols > 2 ? 6px : 12px;
+                    height: rows > 0 ? rows * (cell + gap) - gap : 0px;
+                    for m[i] in root.minis: Graph {
+                        x: mod(i, root.mini-cols) * (parent.width + parent.gap) / root.mini-cols;
+                        y: floor(i / root.mini-cols) * (parent.cell + parent.gap);
+                        width: (parent.width + parent.gap) / root.mini-cols - parent.gap; height: parent.cell;
+                        area: m.area; line1: m.line; top: m.title + (root.mini-cols > 2 ? " " : "  ") + m.value;
+                    }
+                }
+                // the memory as one bar: what is in use, what holds files and can be given up, what is empty
+                Rectangle {
+                    height: root.segs.length > 0 ? 40px : 0px;
+                    for g[i] in root.segs: Rectangle {
+                        x: parent.width * g.start; y: 0px; width: parent.width * g.frac; height: 14px;
+                        background: i == 0 ? Pal.ink-bright : i == 1 ? Pal.dim.with-alpha(0.55) : Pal.line;
+                    }
+                    for g[i] in root.segs: Rectangle {
+                        x: i * parent.width / 3; y: 22px; width: parent.width / 3; height: 16px;
+                        Rectangle { x: 0px; y: 4px; width: 8px; height: 8px; background: i == 0 ? Pal.ink-bright : i == 1 ? Pal.dim.with-alpha(0.55) : Pal.line; }
+                        Text { x: 14px; y: 1px; width: parent.width - 14px; horizontal-alignment: left; text: g.name + "  " + g.value; font-size: Size.label; font-family: Pal.mono; color: Pal.dim; overflow: elide; }
+                    }
+                }
+                Rectangle {
+                    property <int> cols: self.width > 640px ? 4 : 3;
+                    height: ceil(root.stats.length / cols) * 44px;
+                    for s[i] in root.stats: Rectangle {
+                        x: mod(i, parent.cols) * (parent.width / parent.cols); y: floor(i / parent.cols) * 44px;
+                        width: parent.width / parent.cols; height: 44px;
+                        Text { x: 0px; y: 2px; width: parent.width - 12px; horizontal-alignment: left; text: s.label; font-size: Size.label; font-family: Pal.mono; color: Pal.faint; }
+                        Text { x: 0px; y: 18px; width: parent.width - 12px; horizontal-alignment: left; overflow: elide; text: s.value; font-size: Size.body; font-family: Pal.mono; color: Pal.ink-bright; }
+                    }
+                }
+                Flickable {
+                    interactive: false; mouse-drag-pan-enabled: false;
+                    height: min(root.parts.length, 4) * 32px;
+                    content-height: root.parts.length * 32px;
+                    for v[i] in root.parts: Rectangle {
+                        y: i * 32px; width: parent.width; height: 32px;
+                        Rectangle { height: 1px; y: 0px; width: parent.width; background: Pal.line.with-alpha(0.55); }
+                        Text { x: 0px; y: 8px; width: 110px; text: v.name; font-family: Pal.mono; font-size: Size.label; color: Pal.ink-bright; overflow: elide; }
+                        Text { x: 118px; y: 8px; width: parent.width - 118px - 300px; text: v.info; font-family: Pal.mono; font-size: Size.label; color: Pal.dim; overflow: elide; }
+                        if v.frac >= 0: Rectangle {
+                            x: parent.width - 290px; y: 13px; width: 100px; height: 6px; background: Pal.line;
+                            Rectangle { x: 0px; width: parent.width * clamp(v.frac, 0.0, 1.0); height: parent.height; background: v.frac > 0.9 ? Pal.red : Pal.ink-bright; }
+                        }
+                        Text { x: parent.width - 180px; y: 8px; width: 180px; text: v.room; horizontal-alignment: right; font-family: Pal.mono; font-size: Size.label; color: Pal.ink-bright; }
+                    }
+                }
+            }
+            }
+        }
+
+        // ---------------------------------------------------------------- Details
+        if root.tab == 2: VerticalLayout {
+            vertical-stretch: 1;
+            Rectangle {
+                height: 32px; background: Pal.sheet;
+                Rectangle { y: parent.height - Pal.border; height: Pal.border; background: Pal.line; }
+                HorizontalLayout {
+                    Head { width: w[0]; text: Tr.c-name; sorted: root.sort-col == 0 ? (root.sort-desc ? 2 : 1) : 0; clicked => { root.sort(0); } menu(x, y) => { root.columns-menu(x, y); } }
+                    if root.dcols[1]: Head { width: w[1]; right: true; text: Tr.c-pid; sorted: root.sort-col == 1 ? (root.sort-desc ? 2 : 1) : 0; clicked => { root.sort(1); } menu(x, y) => { root.columns-menu(x, y); } }
+                    if root.dcols[2]: Head { width: w[2]; text: Tr.c-state; sorted: root.sort-col == 2 ? (root.sort-desc ? 2 : 1) : 0; clicked => { root.sort(2); } menu(x, y) => { root.columns-menu(x, y); } }
+                    if root.dcols[3]: Head { width: w[3]; text: Tr.c-user; sorted: root.sort-col == 3 ? (root.sort-desc ? 2 : 1) : 0; clicked => { root.sort(3); } menu(x, y) => { root.columns-menu(x, y); } }
+                    if root.dcols[4]: Head { width: w[4]; right: true; text: Tr.c-threads; sorted: root.sort-col == 4 ? (root.sort-desc ? 2 : 1) : 0; clicked => { root.sort(4); } menu(x, y) => { root.columns-menu(x, y); } }
+                    if root.dcols[5]: Head { width: w[5]; right: true; text: Tr.c-cpu; sorted: root.sort-col == 5 ? (root.sort-desc ? 2 : 1) : 0; clicked => { root.sort(5); } menu(x, y) => { root.columns-menu(x, y); } }
+                    if root.dcols[6]: Head { width: w[6]; right: true; text: Tr.c-mem; sorted: root.sort-col == 6 ? (root.sort-desc ? 2 : 1) : 0; clicked => { root.sort(6); } menu(x, y) => { root.columns-menu(x, y); } }
+                    if root.has-gpu && root.dcols[9]: Head { width: w[9]; right: true; text: "GPU"; sorted: root.sort-col == 10 ? (root.sort-desc ? 2 : 1) : 0; clicked => { root.sort(10); } menu(x, y) => { root.columns-menu(x, y); } }
+                    if root.has-gpu && root.dcols[10]: Head { width: w[10]; right: true; text: Tr.c-vram; sorted: root.sort-col == 11 ? (root.sort-desc ? 2 : 1) : 0; clicked => { root.sort(11); } menu(x, y) => { root.columns-menu(x, y); } }
+                    if root.dcols[7]: Head { width: w[7]; right: true; text: Tr.c-disk; sorted: root.sort-col == 7 ? (root.sort-desc ? 2 : 1) : 0; clicked => { root.sort(7); } menu(x, y) => { root.columns-menu(x, y); } }
+                    if root.dcols[8]: Head { width: w[8]; text: Tr.c-prio; sorted: root.sort-col == 9 ? (root.sort-desc ? 2 : 1) : 0; clicked => { root.sort(9); } menu(x, y) => { root.columns-menu(x, y); } }
+                    if root.dcols[11]: Head { text: Tr.c-cmd; horizontal-stretch: 1; sorted: root.sort-col == 8 ? (root.sort-desc ? 2 : 1) : 0; clicked => { root.sort(8); } menu(x, y) => { root.columns-menu(x, y); } }
+                    if !root.dcols[11]: Rectangle { horizontal-stretch: 1; }
+                }
+            }
+            ListView {
+                vertical-stretch: 1;
+                property <int> seq: root.reveal-seq;
+                changed seq => {
+                    if (root.reveal-y < -self.content-y) {
+                        self.content-y = -root.reveal-y;
+                    } else if (root.reveal-y + root.reveal-h > -self.content-y + self.visible-height) {
+                        self.content-y = self.visible-height - root.reveal-y - root.reveal-h;
+                    }
+                }
+                for r[i] in root.rows: Rectangle {
+                    height: 28px;
+                    background: r.sel ? Pal.raised : row-ta.has-hover ? Pal.raised : transparent;
+                    Rectangle { x: w[0] + w[1] + w[2] + w[3] + w[4]; width: w[5]; background: Pal.ink-bright.with-alpha(!r.sel ? r.heat * 0.28 : 0); }
+                    if r.sel: Rectangle { x: 0; y: 0; width: parent.width; height: parent.height; border-width: 2px; border-color: Pal.ink-bright; }
+                    row-ta := TouchArea {
+                        clicked => { keys.focus(); root.detail-click(i); }
+                        pointer-event(e) => {
+                            if e.button == PointerEventButton.right && e.kind == PointerEventKind.down {
+                                keys.focus();
+                                root.detail-menu(i, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
+                            }
+                        }
+                    }
+                    HorizontalLayout {
+                        Rectangle {
+                            width: w[0];
+                            if !r.has-icon: Rectangle { x: 11px; y: (parent.height - self.height) / 2; width: 12px; height: 12px; border-width: 1px; border-color: Pal.line; }
+                            if r.has-icon: Image { x: 8px; y: (parent.height - self.height) / 2; width: 18px; height: 18px; source: r.icon; image-fit: contain; }
+                            Cell { x: 34px; width: parent.width - 34px; text: r.name; color: Pal.ink-bright; }
+                        }
+                        if root.dcols[1]: Cell { width: w[1]; num: true; text: r.pid; color: Pal.dim; }
+                        if root.dcols[2]: Cell { width: w[2]; text: "  " + r.state; color: Pal.dim; }
+                        if root.dcols[3]: Cell { width: w[3]; text: "  " + r.user; color: Pal.dim; }
+                        if root.dcols[4]: Cell { width: w[4]; num: true; text: r.threads; color: Pal.dim; }
+                        if root.dcols[5]: Cell { width: w[5]; num: true; text: r.cpu; color: Pal.ink; }
+                        if root.dcols[6]: Cell { width: w[6]; num: true; text: r.mem; color: Pal.ink; }
+                        if root.has-gpu && root.dcols[9]: Cell { width: w[9]; num: true; text: r.gpu; color: Pal.ink; }
+                        if root.has-gpu && root.dcols[10]: Cell { width: w[10]; num: true; text: r.vram; color: Pal.ink; }
+                        if root.dcols[7]: Cell { width: w[7]; num: true; text: r.disk; color: Pal.ink; }
+                        if root.dcols[8]: Cell { width: w[8]; text: "  " + r.prio; color: Pal.dim; }
+                        if root.dcols[11]: Cell { text: "   " + r.cmd; horizontal-stretch: 1; color: Pal.faint; }
+                        if !root.dcols[11]: Rectangle { horizontal-stretch: 1; }
+                    }
+                }
+            }
+            Rectangle {
+                height: 44px; background: Pal.sheet;
+                Rectangle { y: 0px; height: Pal.border; background: Pal.line; }
+                HorizontalLayout {
+                    padding-left: 12px; padding-right: 12px; padding-top: 8px; padding-bottom: 8px; spacing: 8px;
+                    Text {
+                        horizontal-stretch: 1; vertical-alignment: center; overflow: elide;
+                        text: root.msg != "" ? root.msg : root.can-end ? root.picked : Tr.nothing;
+                        color: root.msg != "" ? Pal.red-bright : Pal.dim; font-family: Pal.mono; font-size: Size.label;
+                    }
+                    prio-btn := Btn { text: Tr.btn-priority; width: 120px; enabled: root.can-end; clicked => { root.priority-menu(prio-btn.absolute-position.x, prio-btn.absolute-position.y - 150px); } }
+                    Btn { text: Tr.btn-affinity; width: 110px; enabled: root.can-end; clicked => { root.open-affinity(); } }
+                    Btn { text: Tr.btn-tree; width: 130px; enabled: root.can-end; danger: true; clicked => { root.end-tree(); } }
+                    Btn { text: Tr.force; width: 200px; enabled: root.can-end; danger: true; clicked => { root.end-task(true); } }
+                    Btn { text: Tr.end-task; width: 130px; enabled: root.can-end; primary: true; clicked => { root.end-task(false); } }
+                }
+            }
+        }
+
+        Rectangle {
+            height: 28px; background: Pal.sheet;
+            Rectangle { y: 0px; height: Pal.border; background: Pal.line; }
+            Text { x: 12px; text: Tr.status; color: Pal.dim; font-family: Pal.mono; font-size: Size.label; vertical-alignment: center; }
+        }
+    }
+
+    }
+
+    // ------------------------------------------------------------------ overlays
+    if root.overlay != 0: TouchArea {
+        clicked => { root.overlay = 0; }
+        // the dialogs darken the page behind them; a menu does not
+        if root.overlay != 1: Rectangle { background: Pal.shade; }
+    }
+    if root.overlay == 1: Menu {
+        items: root.menu-items;
+        height: root.menu-height * 1px;
+        x: max(0px, min(root.menu-x, root.width - self.width - 4px));
+        y: max(0px, min(root.menu-y, root.height - self.height - 4px));
+        picked(a) => { root.menu-action(a); }
+    }
+    if root.overlay == 3: Properties {
+        width: min(root.width - 60px, 660px); height: min(root.height - 60px, 640px);
+        x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2;
+        title: root.picked; props: root.props; files: root.files; files-title: root.files-title;
+        close() => { root.overlay = 0; }
+    }
+    if root.overlay == 4: Ask {
+        width: min(root.width - 60px, 460px);
+        x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2;
+        title: root.ask-title; text: root.ask-text; yes: root.ask-yes; no: Tr.cancel;
+        confirmed => { root.ask-confirmed(); }
+        dismissed => { root.overlay = 0; }
+    }
+    if root.overlay == 2: Rectangle {
+        width: 340px; height: min(root.height - 80px, 60px + ceil(root.cpus.length / 2) * 32px + 56px);
+        x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2;
+        background: Pal.sheet; border-width: Pal.border; border-color: Pal.line;
+        TouchArea { }
+        Text { x: 16px; y: 14px; text: Tr.btn-affinity + " — " + root.picked; width: parent.width - 32px; overflow: elide; color: Pal.ink-bright; font-family: Pal.mono; font-size: Size.note; }
+        Flickable {
+            x: 8px; y: 44px; width: parent.width - 16px; height: parent.height - 44px - 52px;
+            content-height: ceil(root.cpus.length / 2) * 32px;
+            for c[i] in root.cpus: Rectangle {
+                x: mod(i, 2) * (parent.width / 2); y: floor(i / 2) * 32px;
+                width: parent.width / 2; height: 32px;
+                background: cta.has-hover ? Pal.raised : transparent;
+                Rectangle { x: 8px; y: 9px; width: 14px; height: 14px; border-width: 1px; border-color: Pal.dim; background: c.on ? Pal.accent : transparent; }
+                Text { x: 32px; text: c.label; vertical-alignment: center; color: Pal.ink-bright; font-family: Pal.mono; font-size: Size.label; }
+                cta := TouchArea { clicked => { root.aff-toggle(i); } }
+            }
+        }
+        HorizontalLayout {
+            y: parent.height - 44px; height: 36px; x: 16px; width: parent.width - 32px; spacing: 8px; alignment: end;
+            Btn { text: Tr.aff-all; width: 80px; clicked => { root.aff-all(); } }
+            Btn { text: Tr.aff-apply; width: 110px; primary: true; clicked => { root.aff-apply(); root.overlay = 0; } }
+        }
+    }
+}

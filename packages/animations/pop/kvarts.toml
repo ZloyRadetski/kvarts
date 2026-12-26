@@ -1,0 +1,8 @@
+id = "pop"
+version = "1.0.0"
+api = 1
+slot = "animation"
+name = "Pop"
+description = "Pops up from small; best with a Back curve."
+author = "Kvarts"
+order = 50

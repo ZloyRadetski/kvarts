@@ -1,0 +1,6 @@
+[[field]]
+key = "color"
+kind = "color"
+title = "Colour"
+sources = ["theme", "wallpaper", "own"]
+default = "theme:ink-bright"

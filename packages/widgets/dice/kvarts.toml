@@ -1,0 +1,8 @@
+id = "dice"
+version = "1.0.0"
+api = 1
+slot = "widget"
+name = "Dice"
+description = "Throw dice or a coin."
+author = "Kvarts"
+order = 130

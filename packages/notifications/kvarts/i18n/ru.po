@@ -1,0 +1,125 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml
+msgid "Urgent"
+msgstr "Срочное"
+
+#: Main.qml
+msgid "Show less"
+msgstr "Свернуть"
+
+#: Main.qml
+msgid "Show all"
+msgstr "Показать всё"
+
+#: Main.qml
+msgid "Fold"
+msgstr "Свернуть"
+
+#: Main.qml
+msgid "%1 more"
+msgstr "Ещё %1"
+
+#: Main.qml
+msgid "Close"
+msgstr "Закрыть"
+
+#: kvarts.toml
+msgid "Cards with the app icon and action buttons, in a corner of your choice."
+msgstr "Карточки со значком приложения и кнопками действий, в выбранном углу."
+
+#: kvarts.toml
+msgid "Kvarts cards"
+msgstr "Карточки Kvarts"
+
+#: settings.toml
+msgid "Top left"
+msgstr "Сверху слева"
+
+#: settings.toml
+msgid "Top right"
+msgstr "Сверху справа"
+
+#: settings.toml
+msgid "Bottom left"
+msgstr "Снизу слева"
+
+#: settings.toml
+msgid "Bottom right"
+msgstr "Снизу справа"
+
+#: settings.toml
+msgid "Position"
+msgstr "Положение"
+
+#: settings.toml
+msgid "Width"
+msgstr "Ширина"
+
+#: settings.toml
+msgid "A screenshot, a frame of a recording or a photo is shown large; otherwise as a small one beside the text."
+msgstr "Скриншот, кадр записи или фото показывается крупно, иначе маленькой картинкой рядом с текстом."
+
+#: settings.toml
+msgid "Large pictures"
+msgstr "Крупные картинки"
+
+#: settings.toml
+msgid "The newest one lies on top, a button unfolds the rest."
+msgstr "Сверху лежит самое новое, остальные разворачивает кнопка."
+
+#: settings.toml
+msgid "Pile up those of one program"
+msgstr "Складывать уведомления одной программы в стопку"
+
+#: settings.toml
+msgid "Popups"
+msgstr "Всплывающие"
+
+#: settings.toml
+msgid "Effect"
+msgstr "Эффект"
+
+#: settings.toml
+msgid "Duration"
+msgstr "Длительность"
+
+#: settings.toml
+msgid "Smooth stop"
+msgstr "Плавная остановка"
+
+#: settings.toml
+msgid "Quick, long stop"
+msgstr "Быстро, долгая остановка"
+
+#: settings.toml
+msgid "Overshoot (Back)"
+msgstr "С перелётом (Back)"
+
+#: settings.toml
+msgid "Spring"
+msgstr "Пружина"
+
+#: settings.toml
+msgid "Bounce"
+msgstr "Отскок"
+
+#: settings.toml
+msgid "Soft in and out"
+msgstr "Мягко туда и обратно"
+
+#: settings.toml
+msgid "Linear"
+msgstr "Равномерно"
+
+#: settings.toml
+msgid "Curve"
+msgstr "Кривая"
+
+#: settings.toml
+msgid "Popup animation"
+msgstr "Анимация уведомлений"

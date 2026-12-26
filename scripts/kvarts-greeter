@@ -1,0 +1,556 @@
+#!/usr/bin/python3 -I
+"""kvarts-greeter preview [--shot FILE]   the chosen login screen in a window (the password "wrong" is refused)
+kvarts-greeter export DIR             everything the login screen needs, copied to DIR
+kvarts-greeter apply                  export and put it in place for the system (asks for the password)
+kvarts-greeter enable | disable       use it at the next boot / go back to Plasma Login Manager (root)
+kvarts-greeter screens                tell the login screen how bright the monitors are now (kvarts-greeter-screens.path)
+kvarts-greeter session | ui           run by greetd
+kvarts-greeter splash-hold | splash-end   run at boot (root): the boot splash stays until the login screen is there
+"""
+import configparser, ctypes, fcntl, io, json, mmap, os, pwd, re, shutil, signal, socket, stat, struct, subprocess, sys, tempfile, threading, time
+from pathlib import Path
+
+
+SYSTEM = Path('/usr/local/share/kvarts-greeter')
+BIN = Path('/usr/local/bin/kvarts-greeter')
+GREETD = Path('/etc/greetd/config.toml')
+# The one file of the login screen that the user's session may write without the password. The picture must not change its
+# brightness when the desktop takes over, and the copy made by `apply` grows old with the first move of the slider.
+# The login screen believes only these numbers and switches, within these limits, for monitors it knows already
+SCREENS = Path('/var/lib/kvarts-greeter/screens.json')
+LIMITS = {'brightness': (0.1, 1), 'sdrBrightness': (50, 1000)}
+SWITCHES = ('highDynamicRange', 'wideColorGamut')
+CONFIG = """[terminal]
+vt = 1
+
+[default_session]
+command = "/usr/local/bin/kvarts-greeter session"
+user = "greeter"
+"""
+# The boot splash is not ended before the login screen, it is handed over: its drawing stops, the frame stays on the monitors,
+# the login screen's KWin starts with the same picture (kwin/curtain), and only then the splash quits. When anything of this
+# fails, the splash quits as it always did
+HANDOVER = Path('/run/kvarts-greeter')
+UNITS = {
+    'plymouth-quit-wait.service': '[Service]\nExecStart=\nExecStart=-/usr/local/bin/kvarts-greeter splash-hold\nTimeoutStartSec=15\n',
+    'plymouth-quit.service': '[Unit]\nAfter=plymouth-quit-wait.service\n\n'
+                             '[Service]\nExecStart=\nExecStart=-/usr/local/bin/kvarts-greeter splash-end\nTimeoutStartSec=40\n',
+}
+SHARE = Path.home() / '.local/share/kvarts'
+
+
+def snapshot():
+    s = socket.socket(socket.AF_UNIX)
+    s.connect(os.environ['XDG_RUNTIME_DIR'] + '/kvarts/config.sock')
+    return json.loads(s.makefile().readline())['values']
+
+
+def chosen(values):
+    slot = values.get('slots', {}).get('greeter', {})
+    if not slot.get('file'):
+        fail('configd knows no login screen package (run session/install.sh)')
+    return slot
+
+
+def fail(msg):
+    sys.exit(f'kvarts-greeter: {msg}')
+
+
+def host_dir():
+    here = Path(__file__).resolve().parent.parent / 'shell/greeter'
+    return next((p for p in (SHARE / 'greeter-host', here) if (p / 'shell.qml').is_file()), None) or fail('no host')
+
+
+def preview(shot):
+    env = dict(os.environ, KVARTS_GREETER_PACKAGE=chosen(snapshot())['file'], QML_IMPORT_PATH=str(SHARE / 'qml'))
+    env.pop('GREETD_SOCK', None)
+    env['QML_XHR_ALLOW_FILE_READ'] = '1'
+    if shot:
+        env['KVARTS_GREETER_SHOT'] = os.path.abspath(shot)
+    os.execvpe('quickshell', ['quickshell', '-p', str(host_dir())], env)
+
+
+def sessions():
+    out = []
+    for f in sorted(Path('/usr/share/wayland-sessions').glob('*.desktop')):
+        c = configparser.ConfigParser(interpolation=None, strict=False)
+        c.read(f)
+        e = c['Desktop Entry']
+        desktop = e.get('DesktopNames', f.stem).strip(';').replace(';', ':')
+        out.append({'name': e.get('Name', f.stem), 'command': e['Exec'],
+                    'env': ['XDG_SESSION_TYPE=wayland', f'XDG_CURRENT_DESKTOP={desktop}', f'XDG_SESSION_DESKTOP={desktop.split(":")[0]}']})
+    return sorted(out, key=lambda s: s['name'] != 'Kvarts')
+
+
+def desktop_pictures(values, out):
+    """the wallpaper of every monitor ("" = the others): the login screen ends on it, the desktop starts with it"""
+    chosen_by = {'': values.get('wallpaper', {}).get('path')}
+    for name, screen in (values.get('screens') or {}).items():
+        own = (screen.get('values') or {}).get('wallpaper', {}).get('path')
+        if own:
+            chosen_by[name] = own
+    pictures = {}
+    for i, (name, path) in enumerate(chosen_by.items()):
+        picture = Path(str(path or '').strip().removeprefix('file://'))
+        if picture.is_file():
+            shutil.copyfile(picture, out / f'desktop-{i}{picture.suffix}')
+            pictures[name] = str(SYSTEM / f'desktop-{i}{picture.suffix}')
+    return pictures
+
+
+def users(defs='/etc/login.defs', everyone=None, me=None):
+    """who the login screen offers: ordinary accounts that can log in; the one who applies comes first"""
+    limits = {'UID_MIN': 1000, 'UID_MAX': 60000}
+    try:
+        for line in Path(defs).read_text().splitlines():
+            word = line.split()
+            if len(word) > 1 and word[0] in limits and word[1].isdigit():
+                limits[word[0]] = int(word[1])
+    except OSError:
+        pass
+    me = me or pwd.getpwuid(os.getuid()).pw_name
+    names = sorted({u.pw_name for u in (pwd.getpwall() if everyone is None else everyone)
+                    if limits['UID_MIN'] <= u.pw_uid <= limits['UID_MAX'] and Path(u.pw_shell or '/bin/sh').name not in ('nologin', 'false')}
+                   - {me})
+    return [me, *names]   # `me` too when the list does not show them (a network or systemd-homed account)
+
+
+# the desktop's key for the next layout is KWin's global shortcut, which the login screen's KWin does without
+# (--no-global-shortcuts): the same keys are told to its keyboard layout instead
+SWITCH_KEYS = {'alt+shift': 'grp:alt_shift_toggle', 'ctrl+shift': 'grp:ctrl_shift_toggle', 'ctrl+alt': 'grp:ctrl_alt_toggle',
+               'meta+space': 'grp:win_space_toggle', 'alt+space': 'grp:alt_space_toggle', 'ctrl+space': 'grp:ctrl_space_toggle'}
+
+
+def keyboard_settings(kxkbrc, shortcuts):
+    """kxkbrc for the login screen's KWin: the user's layout-switching keys as an XKB option"""
+    c = configparser.ConfigParser(interpolation=None, strict=False, delimiters=('=',))
+    c.optionxform = str
+    try:
+        c.read_string(shortcuts)
+        keys = c['KDE Keyboard Layout Switcher']['Switch to Next Keyboard Layout']
+    except (configparser.Error, KeyError):
+        return kxkbrc
+    # "active,default,label"; several active keys stand apart by a tab, written as \t
+    active = re.split(r'(?<!\\),', keys)[0]
+    option = next((o for k in active.split('\\t') if (o := SWITCH_KEYS.get(k.strip().lower()))), None)
+    if not option:
+        return kxkbrc
+    c = configparser.ConfigParser(interpolation=None, strict=False, delimiters=('=',))
+    c.optionxform = str
+    try:
+        c.read_string(kxkbrc)
+    except configparser.Error:
+        return kxkbrc
+    if not c.has_section('Layout'):
+        return kxkbrc
+    options = [o for o in c['Layout'].get('Options', '').split(',') if o]
+    if any(o.startswith('grp:') for o in options):
+        return kxkbrc
+    c['Layout']['Options'] = ','.join([*options, option])
+    c['Layout']['ResetOldOptions'] = 'true'
+    out = io.StringIO()
+    c.write(out, space_around_delimiters=False)
+    return out.getvalue()
+
+
+def public_values(values):
+    """what the screen draws with, and nothing else: other settings hold proxy and Wi-Fi passwords"""
+    out = {k: values[k] for k in ('theme', 'greeter') if k in values}
+    for group, keys in (('anim', ('enabled', 'scale', 'startup')), ('text', ('scale',))):
+        own = {k: values[group][k] for k in keys if k in values.get(group, {})}
+        if own:
+            out[group] = own
+    return out
+
+
+def leave_ms(values):
+    """the login screen opens into the desktop like the lock screen does: the same settings, 0 = no animation"""
+    anim = values.get('anim', {})
+    if not anim.get('enabled', True) or not anim.get('kwin_unlock', True):
+        return 0
+    return max(0, min(2000, round(float(anim.get('unlock_ms') or 560) * float(anim.get('scale') or 1))))
+
+
+def export(out):
+    values = snapshot()
+    slot = chosen(values)
+    out.mkdir(parents=True, exist_ok=True)
+    package = Path(slot['file'].removeprefix('file://')).parent
+    shutil.copytree(package, out / 'package', dirs_exist_ok=True)
+    shutil.copytree(SHARE / 'builtin/greeter/kvarts', out / 'builtin', dirs_exist_ok=True)
+    shutil.copytree(host_dir(), out / 'host', dirs_exist_ok=True)
+    shutil.copytree(SHARE / 'qml', out / 'qml', dirs_exist_ok=True)
+    public = public_values(values)
+    for own in public.get('greeter', {}).values():
+        pic_raw = str(own.get('picture') or '').removeprefix('file://')
+        picture = Path(pic_raw)
+        if pic_raw and picture.is_file():
+            shutil.copyfile(picture, out / ('picture' + picture.suffix))
+            own['picture'] = str(SYSTEM / ('picture' + picture.suffix))
+    (out / 'config.json').write_text(json.dumps(public))
+    translations = Path(os.environ['XDG_RUNTIME_DIR']) / 'kvarts/i18n.json'
+    if translations.is_file():
+        shutil.copyfile(translations, out / 'i18n.json')
+    (out / 'greeter.json').write_text(json.dumps({'users': users(), 'sessions': sessions(),
+                                                  'desktop': desktop_pictures(values, out),
+                                                  'leave_ms': leave_ms(values)}))
+    # keyboard layouts, mouse/touchpad settings and monitor arrangement, for the login screen's own KWin
+    (out / 'config').mkdir(exist_ok=True)
+    for name in ('kxkbrc', 'kcminputrc', 'kwinoutputconfig.json'):
+        if (Path.home() / '.config' / name).is_file():
+            shutil.copyfile(Path.home() / '.config' / name, out / 'config' / name)
+    kxkbrc, shortcuts = out / 'config/kxkbrc', Path.home() / '.config/kglobalshortcutsrc'
+    if kxkbrc.is_file() and shortcuts.is_file():
+        kxkbrc.write_text(keyboard_settings(kxkbrc.read_text(), shortcuts.read_text(errors='replace')))
+    curtain = Path.home() / '.local/lib/kvarts/plugins/kwin/plugins/kvartscurtain.so'
+    if curtain.is_file():
+        (out / 'plugins/kwin/plugins').mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(curtain, out / 'plugins/kwin/plugins/kvartscurtain.so')
+    if (SHARE.parent / 'fonts/kvarts').is_dir():
+        shutil.copytree(SHARE.parent / 'fonts/kvarts', out / 'data/fonts', dirs_exist_ok=True)
+
+
+def monitors(config):
+    """the monitors of a kwinoutputconfig.json"""
+    return [o for part in config if part.get('name') == 'outputs' for o in part.get('data', [])]
+
+
+def tell_screens():
+    """the user's side: write into the file `apply` made for this user; none = the login screen is not ours"""
+    try:
+        config = json.loads((Path.home() / '.config/kwinoutputconfig.json').read_text())
+        fd = os.open(SCREENS, os.O_WRONLY | os.O_NOFOLLOW)
+    except (OSError, ValueError):
+        return
+    now = {o['uuid']: {k: o[k] for k in (*LIMITS, *SWITCHES) if k in o} for o in monitors(config) if o.get('uuid')}
+    with os.fdopen(fd, 'w') as f:
+        f.write(json.dumps(now))
+        f.truncate()
+
+
+def hear_screens(file):
+    """the login screen's side: the brightness the user's session had last goes into `file`, its own KWin's settings"""
+    try:
+        fd = os.open(SCREENS, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(fd, 'rb') as f:
+            if not stat.S_ISREG(os.fstat(fd).st_mode):
+                return
+            told = json.loads(f.read(8192))
+        config = json.loads(file.read_text())
+        for o in monitors(config):
+            own = told.get(o.get('uuid'), {})
+            for key, (low, high) in LIMITS.items():
+                if type(own.get(key)) in (int, float) and low <= own[key] <= high:
+                    o[key] = own[key]
+            for key in SWITCHES:
+                if type(own.get(key)) is bool:
+                    o[key] = own[key]
+        file.write_text(json.dumps(config))
+    except (OSError, ValueError, AttributeError, TypeError, RecursionError):
+        pass   # the copy made by `apply` stays
+
+
+def hold_picture(keep):
+    """keep the last frame on the monitors until the user's KWin draws: when the last program lets go of the graphics card,
+    the kernel puts its empty text console on the screen. A child that only keeps the card open, for a few seconds: it
+    draws nothing, reads nothing and gives up the right to control the screen at once. `keep`: the host's output, left open
+    so that the host does not die of a closed pipe before its KWin does"""
+    ready, tell = os.pipe()
+    if os.fork():
+        os.close(tell)
+        os.read(ready, 1)  # the card is open (or the child is gone): only now may the login screen end
+        os.close(ready)
+        return
+    try:
+        os.setsid()
+        null = os.open(os.devnull, os.O_RDWR)
+        for fd in (0, 1, 2):
+            os.dup2(null, fd)
+        for fd in range(3, 256):
+            if fd not in (tell, keep):
+                try:
+                    os.close(fd)
+                except OSError:
+                    pass
+        os.chdir('/')
+        for sig in (signal.SIGHUP, signal.SIGTERM):
+            signal.signal(sig, signal.SIG_IGN)
+        for card in Path('/dev/dri').glob('card*'):
+            try:
+                fcntl.ioctl(os.open(card, os.O_RDWR | os.O_CLOEXEC), 0x641f)  # DRM_IOCTL_DROP_MASTER
+            except OSError:
+                pass  # no access, or it never had that right: both are fine
+        os.close(tell)
+        time.sleep(8)
+    finally:
+        os._exit(0)
+
+
+def tell_splash(word):
+    try:
+        (HANDOVER / 'greeter' / word).touch()
+    except OSError:
+        pass   # no splash to hand over from
+
+
+def plymouth(*args):
+    try:
+        return subprocess.run(['plymouth', *args], timeout=5, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
+def splash_hold():
+    """before greetd: the splash stops drawing and lets go of the graphics card, its last frame stays"""
+    if not plymouth('--ping'):
+        return
+    shutil.rmtree(HANDOVER, ignore_errors=True)
+    (HANDOVER / 'frame').mkdir(parents=True, mode=0o755)
+    (HANDOVER / 'greeter').mkdir(mode=0o755)
+    try:
+        shutil.chown(HANDOVER / 'greeter', 'greeter')
+    except LookupError:
+        pass
+    if not plymouth('deactivate'):
+        plymouth('quit')
+
+
+def splash_end():
+    """next to greetd: give the login screen the splash's last frame, wait until it is shown, then end the splash"""
+    if not plymouth('--ping'):
+        return
+    try:
+        for card in Path('/dev/dri').glob('card*'):
+            save_frames(card, HANDOVER / 'frame')
+    except (OSError, ValueError, struct.error) as e:
+        print(f'kvarts-greeter: no picture of the splash: {e}', file=sys.stderr)
+    until = time.monotonic() + 20
+    while time.monotonic() < until and not (HANDOVER / 'greeter/text').exists():
+        if subprocess.run(['systemctl', '-q', 'is-failed', 'greetd.service']).returncode == 0:
+            break
+        if (HANDOVER / 'greeter/ready').exists():
+            plymouth('quit', '--retain-splash')
+            return
+        time.sleep(0.1)
+    plymouth('quit')    # no login screen: the text console must be visible again
+
+
+def save_frames(card, out):
+    """what every monitor of this card shows now, as <monitor>.bmp"""
+    def ask(number, layout, *values):
+        data = bytearray(struct.pack(layout, *values))
+        fcntl.ioctl(fd, 3 << 30 | len(data) << 16 | 0x64 << 8 | number, data)
+        return struct.unpack(layout, data)
+
+    fd = os.open(card, os.O_RDWR | os.O_CLOEXEC)
+    try:
+        try:
+            fcntl.ioctl(fd, 0x641f)  # DRM_IOCTL_DROP_MASTER: the login screen's KWin must get it
+        except OSError:
+            pass
+        for place in Path('/sys/class/drm').glob(f'{card.name}-*'):
+            if (place / 'status').read_text().strip() != 'connected':
+                continue
+            connector = int((place / 'connector_id').read_text())
+            # GETCONNECTOR, asking for no lists (one mode, so that the kernel does not probe the monitor again)
+            mode = ctypes.create_string_buffer(68)
+            encoder = ask(0xa7, '=4Q12I', 0, ctypes.addressof(mode), 0, 0, 1, 0, 0, 0, connector, 0, 0, 0, 0, 0, 0, 0)[7]
+            if not encoder:
+                continue
+            crtc = ask(0xa6, '=5I', encoder, 0, 0, 0, 0)[2]
+            if not crtc:
+                continue
+            got = ask(0xa1, '=Q7I68s', 0, 0, crtc, 0, 0, 0, 0, 0, bytes(68))
+            fb, x, y, valid = got[3], got[4], got[5], got[7]
+            width, height = struct.unpack_from('=H', got[8], 4)[0], struct.unpack_from('=H', got[8], 14)[0]
+            if not fb or not valid:
+                continue
+            _, fb_w, fb_h, pitch, bpp, _, handle = ask(0xad, '=7I', fb, 0, 0, 0, 0, 0, 0)
+            if bpp != 32 or not handle or x + width > fb_w or y + height > fb_h:
+                continue
+            offset = ask(0xb3, '=2IQ', handle, 0, 0)[2]
+            with mmap.mmap(fd, pitch * fb_h, mmap.MAP_SHARED, mmap.PROT_READ, offset=offset) as screen:
+                rows = b''.join(screen[(y + r) * pitch + x * 4:(y + r) * pitch + (x + width) * 4] for r in range(height))
+            head = struct.pack('<2sIIIIiiHHIIiiII', b'BM', 54 + len(rows), 0, 54, 40, width, -height, 1, 32, 0, len(rows), 0, 0, 0, 0)
+            part = out / (place.name + '.part')
+            part.write_bytes(head + rows)
+            part.rename(out / (place.name.removeprefix(card.name + '-') + '.bmp'))
+    finally:
+        os.close(fd)
+
+
+def handover(on):
+    """the units of the boot splash wait for the login screen, or do what they always did"""
+    for unit, text in UNITS.items():
+        file = Path('/etc/systemd/system') / (unit + '.d') / 'kvarts-greeter.conf'
+        if on:
+            file.parent.mkdir(exist_ok=True)
+            file.write_text(text)
+        else:
+            file.unlink(missing_ok=True)
+    subprocess.run(['systemctl', 'daemon-reload'], check=True)
+
+
+def ui():
+    """inside the login screen's KWin: run the host, give up if it shows nothing in time"""
+    home = Path(os.environ['HOME'])
+    host = subprocess.Popen(['quickshell', '-p', os.environ['KVARTS_GREETER_DIR'] + '/host'],
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    watchdog = threading.Timer(20, host.kill)
+    watchdog.start()
+    for line in host.stdout:
+        print(line, end='', flush=True)
+        if 'kvarts-greeter: ready' in line:
+            watchdog.cancel()
+            tell_splash('ready')
+        if 'kvarts-greeter: launching' in line:
+            (home / 'launching').touch()
+            hold_picture(host.stdout.fileno())
+        if 'kvarts-greeter: launched' in line:
+            # KWin ends with this process, and the host with KWin: its window is still there in the last frame
+            sys.stdout.flush()
+            os._exit(0)
+    host.wait()
+    watchdog.cancel()
+
+
+def session():
+    """greetd's greeter: the chosen package, then the built-in one, then a text login"""
+    root = Path(os.environ.get('KVARTS_GREETER_DIR', SYSTEM))
+    for package in ('package', 'builtin'):
+        try:
+            # the host may still be writing its cache while this is removed: no reason to show the login screen again
+            with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+                home = Path(tmp)
+                if (root / 'config').is_dir():
+                    shutil.copytree(root / 'config', home / '.config')
+                    hear_screens(home / '.config/kwinoutputconfig.json')
+                env = dict(os.environ, HOME=tmp, XDG_CONFIG_HOME=f'{tmp}/.config', XDG_CACHE_HOME=f'{tmp}/.cache',
+                           XDG_DATA_HOME=str(root / 'data'), XDG_SESSION_TYPE='wayland', XDG_CURRENT_DESKTOP='Kvarts',
+                           KVARTS_GREETER_DIR=str(root), KVARTS_GREETER_DATA=str(root / 'greeter.json'),
+                           KVARTS_GREETER_PACKAGE=f'file://{root}/{package}/Main.qml', KVARTS_RUNTIME_DIR=str(root),
+                           KVARTS_CONFIG_FILE=str(root / 'config.json'), QML_IMPORT_PATH=str(root / 'qml'),
+                           QML_XHR_ALLOW_FILE_READ='1')   # the Caps Lock light
+                if (root / 'plugins').is_dir():
+                    env['QT_PLUGIN_PATH'] = str(root / 'plugins')
+                # only once: after a logout there is no splash to go on from
+                if (HANDOVER / 'frame').is_dir() and not (HANDOVER / 'greeter/ready').exists():
+                    env['KVARTS_CURTAIN_DIR'] = str(HANDOVER / 'frame')
+                extra_kwin = os.environ.get('KVARTS_KWIN_ARGS', '').split()
+                kwin = ['dbus-run-session', 'kwin_wayland', '--drm', '--no-lockscreen', '--no-global-shortcuts', '--locale1',
+                        *extra_kwin,
+                        f'--exit-with-session={os.path.realpath(__file__)} ui']
+                subprocess.run(kwin, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                if (home / 'launching').exists():
+                    return
+        except OSError as e:
+            print(f'kvarts-greeter: {e}', file=sys.stderr)
+    tell_splash('text')
+    fallback = os.environ.get('KVARTS_GREETER_FALLBACK', 'agreety --cmd /usr/local/bin/kvarts-session').split()
+    os.execvp(fallback[0], fallback)
+
+
+def root_install(source):
+    # run as root on a folder the user can write to: open it without following a link, never follow one inside it,
+    # and build the copy next to the target (root only) so that the live files are replaced in one rename
+    try:
+        fd = os.open(source, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    except OSError as e:
+        fail(f'cannot read the export: {e}')
+    stage = SYSTEM.with_name(SYSTEM.name + '.new')
+    old = SYSTEM.with_name(SYSTEM.name + '.old')
+    try:
+        shutil.rmtree(stage, ignore_errors=True)
+        shutil.copytree(f'/proc/self/fd/{fd}', stage, symlinks=True)
+    finally:
+        os.close(fd)
+    if any(p.is_symlink() for p in stage.rglob('*')):
+        shutil.rmtree(stage, ignore_errors=True)
+        fail('the export holds a link')
+    if not (stage / 'host/shell.qml').is_file():
+        shutil.rmtree(stage, ignore_errors=True)
+        fail('nothing to install')
+    for p in [stage, *stage.rglob('*')]:
+        p.chmod(0o755 if p.is_dir() else 0o644)
+    shutil.rmtree(old, ignore_errors=True)
+    if SYSTEM.exists():
+        SYSTEM.rename(old)
+    stage.rename(SYSTEM)
+    shutil.rmtree(old, ignore_errors=True)
+    shutil.copyfile(os.path.realpath(__file__), BIN)
+    BIN.chmod(0o755)
+    if subprocess.run(['systemctl', '-q', 'is-enabled', 'greetd.service']).returncode == 0:
+        handover(True)
+    # an empty file that belongs to the user who applied; the folder is root's, so it cannot become a link
+    user = int(os.environ.get('PKEXEC_UID') or os.environ.get('SUDO_UID') or 0)
+    SCREENS.parent.mkdir(mode=0o755, exist_ok=True)
+    fd = os.open(SCREENS, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o644)
+    os.fchown(fd, user, -1)
+    os.fchmod(fd, 0o644)
+    os.close(fd)
+
+
+def unit_exists(unit: str) -> bool:
+    r = subprocess.run(['systemctl', 'list-unit-files', unit], capture_output=True, text=True)
+    return r.returncode == 0 and unit in r.stdout
+
+
+def enable():
+    if not shutil.which('greetd') or not shutil.which('agreety'):
+        fail('greetd is not installed (pacman -S greetd)')
+    if not BIN.is_file() or not (SYSTEM / 'host/shell.qml').is_file():
+        fail('run "kvarts-greeter apply" first')
+    backup = GREETD.with_name('config.toml.before-kvarts')
+    if GREETD.is_file() and not backup.exists():
+        shutil.copyfile(GREETD, backup)
+    GREETD.parent.mkdir(exist_ok=True)
+    GREETD.write_text(CONFIG)
+    # only the next boot changes: the running login manager, and with it this session, is left alone
+    if unit_exists('plasmalogin.service'):
+        subprocess.run(['systemctl', 'disable', 'plasmalogin.service'], check=True)
+    subprocess.run(['systemctl', 'enable', 'greetd.service'], check=True)
+    handover(True)
+
+
+def disable():
+    handover(False)
+    subprocess.run(['systemctl', 'disable', 'greetd.service'], check=True)
+    if unit_exists('plasmalogin.service'):
+        subprocess.run(['systemctl', 'enable', 'plasmalogin.service'], check=True)
+
+
+def main():
+    args = sys.argv[1:]
+    root = os.geteuid() == 0
+    if args == ['preview']:
+        preview(None)
+    elif args[:2] == ['preview', '--shot'] and len(args) == 3:
+        preview(args[2])
+    elif args[:1] == ['export'] and len(args) == 2:
+        export(Path(args[1]).resolve())
+    elif args == ['apply']:
+        with tempfile.TemporaryDirectory() as tmp:
+            export(Path(tmp))
+            subprocess.run(['pkexec', sys.executable, '-I', os.path.realpath(__file__), '--install', tmp], check=True)
+        tell_screens()
+    elif args[:1] == ['--install'] and len(args) == 2 and root:
+        root_install(args[1])
+    elif args == ['splash-hold'] and root:
+        splash_hold()
+    elif args == ['splash-end'] and root:
+        splash_end()
+    elif args == ['enable'] and root:
+        enable()
+    elif args == ['disable'] and root:
+        disable()
+    elif args == ['screens']:
+        tell_screens()
+    elif args == ['session']:
+        session()
+    elif args == ['ui']:
+        ui()
+    else:
+        fail(__doc__.strip())
+
+
+main()

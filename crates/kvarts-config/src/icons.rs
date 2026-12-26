@@ -1,0 +1,618 @@
+//! Shared icon-theme lookup and `.desktop` entry matching for Kvarts (`kvarts-wmd`, `kvarts-ctl icon`).
+//!
+//! Order of icon lookup: current icon theme (and everything it inherits) -> `hicolor` -> Flatpak exports ->
+//! user/system `pixmaps` -> `-symbolic` fallback only when no full-colour icon exists.
+//! Matching is exact-first, then case-insensitive so mixed-case IDs (e.g. `org.prismlauncher.PrismLauncher`)
+//! resolve even when normalized to lowercase.
+use std::{
+    collections::{BTreeSet, HashMap},
+    path::{Path, PathBuf},
+    time::UNIX_EPOCH,
+};
+
+pub const EXT: [&str; 3] = ["svg", "png", "xpm"];
+
+const STRIP_SUFFIXES: [&str; 9] = [
+    ".desktop",
+    "-app",
+    "-bin",
+    "-desktop",
+    "-wayland",
+    "-electron",
+    "-x86_64",
+    "-gtk",
+    "-qt",
+];
+
+fn home() -> PathBuf {
+    std::env::var_os("HOME").map(PathBuf::from).unwrap_or_default()
+}
+
+/// Where icon themes live, most specific first.
+pub fn base_dirs() -> Vec<PathBuf> {
+    let data_home = std::env::var_os("XDG_DATA_HOME").map(PathBuf::from).unwrap_or_else(|| home().join(".local/share"));
+    let data_dirs = std::env::var("XDG_DATA_DIRS").unwrap_or_else(|_| "/usr/local/share:/usr/share".into());
+    let mut v = vec![data_home.join("icons"), home().join(".icons")];
+    for d in data_dirs.split(':').filter(|d| !d.is_empty()) {
+        push_unique_dir(&mut v, Path::new(d).join("icons"));
+    }
+    push_unique_dir(&mut v, home().join(".local/share/flatpak/exports/share/icons"));
+    push_unique_dir(&mut v, PathBuf::from("/var/lib/flatpak/exports/share/icons"));
+    v
+}
+
+/// Pixmap directories, searched *after* icon themes so themes always win over legacy pixmaps.
+pub fn pixmap_dirs() -> Vec<PathBuf> {
+    let data_home = std::env::var_os("XDG_DATA_HOME").map(PathBuf::from).unwrap_or_else(|| home().join(".local/share"));
+    let mut v = vec![data_home.join("pixmaps")];
+    push_unique_dir(&mut v, PathBuf::from("/usr/local/share/pixmaps"));
+    push_unique_dir(&mut v, PathBuf::from("/usr/share/pixmaps"));
+    v
+}
+
+/// Application `.desktop` directories, most specific first.
+pub fn desktop_dirs() -> Vec<PathBuf> {
+    let data_home = std::env::var_os("XDG_DATA_HOME").map(PathBuf::from).unwrap_or_else(|| home().join(".local/share"));
+    let data_dirs = std::env::var("XDG_DATA_DIRS").unwrap_or_else(|_| "/usr/local/share:/usr/share".into());
+    let mut v = vec![data_home.join("applications")];
+    for d in data_dirs.split(':').filter(|d| !d.is_empty()) {
+        push_unique_dir(&mut v, Path::new(d).join("applications"));
+    }
+    push_unique_dir(&mut v, home().join(".local/share/flatpak/exports/share/applications"));
+    push_unique_dir(&mut v, PathBuf::from("/var/lib/flatpak/exports/share/applications"));
+    v
+}
+
+fn push_unique_dir(list: &mut Vec<PathBuf>, p: PathBuf) {
+    if !list.iter().any(|x| x == &p) {
+        list.push(p);
+    }
+}
+
+pub fn ini(path: &Path, section: &str, key: &str) -> Option<String> {
+    let text = std::fs::read_to_string(path).ok()?;
+    let mut inside = false;
+    for l in text.lines().map(str::trim) {
+        if l.starts_with('[') {
+            inside = l == format!("[{section}]");
+        } else if inside
+            && let Some((k, v)) = l.split_once('=')
+            && k.trim() == key
+            && !v.trim().is_empty()
+        {
+            return Some(v.trim().to_string());
+        }
+    }
+    None
+}
+
+/// The icon theme in use (from qt6ct or kdeglobals), followed by its `Inherits` chain, ending in `hicolor`.
+pub fn theme_chain() -> Vec<String> {
+    let cfg = std::env::var_os("XDG_CONFIG_HOME").map(PathBuf::from).unwrap_or_else(|| home().join(".config"));
+    let first = ini(&cfg.join("qt6ct/qt6ct.conf"), "Appearance", "icon_theme")
+        .or_else(|| ini(&cfg.join("kdeglobals"), "Icons", "Theme"));
+    let dirs = base_dirs();
+    let mut chain: Vec<String> = vec![];
+    let mut todo: Vec<String> = first.into_iter().collect();
+    while !todo.is_empty() {
+        let t = todo.remove(0);
+        if chain.contains(&t) {
+            continue;
+        }
+        let inherits = dirs.iter().find_map(|d| ini(&d.join(&t).join("index.theme"), "Icon Theme", "Inherits"));
+        chain.push(t);
+        todo.extend(
+            inherits
+                .iter()
+                .flat_map(|s| s.split(','))
+                .map(|s| s.trim().to_string())
+                .filter(|s| !s.is_empty()),
+        );
+    }
+    if !chain.iter().any(|t| t == "hicolor") {
+        chain.push("hicolor".into());
+    }
+    chain
+}
+
+/// The size a theme subdirectory represents: `"scalable"` (best), `"48x48"`/`"48"` -> 48; `"symbolic"`/`"stock"` -> None.
+pub fn weight(dir: &str) -> Option<u32> {
+    if dir == "scalable" {
+        return Some(100_000);
+    }
+    let n: String = dir.chars().take_while(char::is_ascii_digit).collect();
+    n.parse().ok()
+}
+
+/// Resolve an icon name (or absolute path) against `chain`, `dirs`, and `pixmaps`.
+/// Exact case matches first; falls back to case-insensitive match within each theme, then pixmaps, then symbolic.
+pub fn find_in(name: &str, chain: &[String], dirs: &[PathBuf], pixmaps: &[PathBuf]) -> Option<PathBuf> {
+    if name.is_empty() || name.contains("..") {
+        return None;
+    }
+    if name.starts_with('/') {
+        return Path::new(name).is_file().then(|| PathBuf::from(name));
+    }
+    let bare = EXT.iter().find_map(|e| name.strip_suffix(&format!(".{e}"))).unwrap_or(name);
+    let mut symbolic_fallback: Option<PathBuf> = None;
+
+    for theme in chain {
+        let mut best: Option<(u32, PathBuf)> = None;
+        let mut best_ci: Option<(u32, PathBuf)> = None;
+        for base in dirs {
+            let root = base.join(theme);
+            let Ok(rd) = std::fs::read_dir(&root) else { continue };
+            for sub in rd.flatten() {
+                let sname = sub.file_name().to_string_lossy().into_owned();
+                let Ok(inner) = std::fs::read_dir(sub.path()) else { continue };
+                for ctx in inner.flatten() {
+                    let cname = ctx.file_name().to_string_lossy().into_owned();
+                    let ctx_path = ctx.path();
+                    if let Some(w) = weight(&sname).or_else(|| weight(&cname)) {
+                        // Fast exact stat
+                        let mut hit = false;
+                        for e in EXT {
+                            let f = ctx_path.join(format!("{bare}.{e}"));
+                            if f.is_file() {
+                                hit = true;
+                                if best.as_ref().is_none_or(|(bw, _)| w > *bw) {
+                                    best = Some((w, f));
+                                }
+                                break;
+                            }
+                        }
+                        // Case-insensitive fallback if we haven't found an exact hit of higher/equal weight
+                        if !hit && best.as_ref().is_none_or(|(bw, _)| w > *bw) && best_ci.as_ref().is_none_or(|(bw, _)| w > *bw) {
+                            if let Some(f) = find_ci_in_dir(&ctx_path, bare) {
+                                best_ci = Some((w, f));
+                            }
+                        }
+                    } else if symbolic_fallback.is_none() && (sname == "symbolic" || cname == "symbolic") {
+                        for sym in [format!("{bare}-symbolic.svg"), format!("{bare}.svg")] {
+                            let f = ctx_path.join(&sym);
+                            if f.is_file() {
+                                symbolic_fallback = Some(f);
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if let Some((_, f)) = best.or(best_ci) {
+            return Some(f);
+        }
+    }
+
+    for dir in pixmaps {
+        for e in EXT {
+            let f = dir.join(format!("{bare}.{e}"));
+            if f.is_file() {
+                return Some(f);
+            }
+        }
+        if let Some(f) = find_ci_in_dir(dir, bare) {
+            return Some(f);
+        }
+    }
+
+    symbolic_fallback
+}
+
+fn find_ci_in_dir(dir: &Path, bare: &str) -> Option<PathBuf> {
+    let rd = std::fs::read_dir(dir).ok()?;
+    let mut best: Option<(usize, PathBuf)> = None;
+    for entry in rd.flatten() {
+        let fname = entry.file_name();
+        let Some(s) = fname.to_str() else { continue };
+        let Some((stem, ext)) = s.rsplit_once('.') else { continue };
+        let Some(ext_rank) = EXT.iter().position(|&e| e.eq_ignore_ascii_case(ext)) else { continue };
+        if stem.eq_ignore_ascii_case(bare) {
+            let p = entry.path();
+            if p.is_file() && best.as_ref().is_none_or(|(r, _)| ext_rank < *r) {
+                best = Some((ext_rank, p));
+            }
+        }
+    }
+    best.map(|(_, p)| p)
+}
+
+/// Resolve an icon name using the active theme chain and standard directories.
+pub fn find(name: &str) -> Option<PathBuf> {
+    find_in(name, &theme_chain(), &base_dirs(), &pixmap_dirs())
+}
+
+/// Every full-colour icon name available in `chain`, `dirs`, and `pixmaps` (for the icon picker).
+pub fn list_in(chain: &[String], dirs: &[PathBuf], pixmaps: &[PathBuf]) -> BTreeSet<String> {
+    let mut names = BTreeSet::new();
+    let mut add = |dir: &Path| {
+        for f in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+            let p = f.path();
+            if p.extension().and_then(|e| e.to_str()).is_some_and(|e| EXT.contains(&e))
+                && let Some(n) = p.file_stem().and_then(|n| n.to_str()).filter(|n| !n.ends_with("-symbolic") && !n.contains(".."))
+            {
+                names.insert(n.to_string());
+            }
+        }
+    };
+    for theme in chain {
+        for base in dirs {
+            for sub in std::fs::read_dir(base.join(theme)).into_iter().flatten().flatten() {
+                let sname = sub.file_name().to_string_lossy().into_owned();
+                for ctx in std::fs::read_dir(sub.path()).into_iter().flatten().flatten() {
+                    if weight(&sname).or_else(|| weight(&ctx.file_name().to_string_lossy())).is_some() {
+                        add(&ctx.path());
+                    }
+                }
+            }
+        }
+    }
+    for p in pixmaps {
+        add(p);
+    }
+    names
+}
+
+pub fn list() -> BTreeSet<String> {
+    list_in(&theme_chain(), &base_dirs(), &pixmap_dirs())
+}
+
+// ---- .desktop entry index and window-to-icon resolver ----------------------------------------
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DesktopInfo {
+    pub id: String,
+    pub icon: String,
+    pub no_display: bool,
+}
+
+#[derive(Debug, Default, Clone)]
+pub struct DesktopIndex {
+    by_id: HashMap<String, DesktopInfo>,
+    by_wm_class: HashMap<String, DesktopInfo>,
+    by_exec: HashMap<String, DesktopInfo>,
+    by_name: HashMap<String, DesktopInfo>,
+}
+
+impl DesktopIndex {
+    pub fn load() -> Self {
+        Self::load_from(&desktop_dirs())
+    }
+
+    pub fn load_from(dirs: &[PathBuf]) -> Self {
+        let mut idx = DesktopIndex::default();
+        for dir in dirs {
+            let Ok(rd) = std::fs::read_dir(dir) else { continue };
+            for entry in rd.flatten() {
+                let path = entry.path();
+                if path.extension().and_then(|e| e.to_str()) != Some("desktop") {
+                    continue;
+                }
+                let Some(id) = path.file_stem().and_then(|s| s.to_str()).map(str::to_string) else { continue };
+                let Ok(text) = std::fs::read_to_string(&path) else { continue };
+                let Some(parsed) = parse_desktop(&text) else { continue };
+                if parsed.icon.is_empty() {
+                    continue;
+                }
+                let info = DesktopInfo { id: id.clone(), icon: parsed.icon, no_display: parsed.no_display };
+                insert_prefer_visible(&mut idx.by_id, id.to_ascii_lowercase(), info.clone());
+                if !parsed.wm_class.is_empty() {
+                    insert_prefer_visible(&mut idx.by_wm_class, parsed.wm_class.to_ascii_lowercase(), info.clone());
+                }
+                if !parsed.exec_bin.is_empty() {
+                    insert_prefer_visible(&mut idx.by_exec, parsed.exec_bin.to_ascii_lowercase(), info.clone());
+                    for c in normalized_variants(&parsed.exec_bin) {
+                        insert_prefer_visible(&mut idx.by_exec, c.to_ascii_lowercase(), info.clone());
+                    }
+                }
+                if !parsed.name.is_empty() {
+                    insert_prefer_visible(&mut idx.by_name, parsed.name.to_ascii_lowercase(), info);
+                }
+            }
+        }
+        idx
+    }
+
+    /// Look up a desktop entry by any identifier (`app`, `wm_class`, `wm_name`, or exe basename).
+    pub fn lookup(&self, raw: &str) -> Option<&DesktopInfo> {
+        for cand in normalized_variants(raw) {
+            let k = cand.to_ascii_lowercase();
+            if let Some(d) = self.by_id.get(&k).or_else(|| self.by_wm_class.get(&k)).or_else(|| self.by_exec.get(&k)).or_else(|| self.by_name.get(&k)) {
+                return Some(d);
+            }
+        }
+        None
+    }
+}
+
+fn insert_prefer_visible(map: &mut HashMap<String, DesktopInfo>, key: String, info: DesktopInfo) {
+    match map.get(&key) {
+        None => {
+            map.insert(key, info);
+        }
+        Some(existing) if existing.no_display && !info.no_display => {
+            map.insert(key, info);
+        }
+        _ => {}
+    }
+}
+
+struct ParsedDesktop {
+    icon: String,
+    wm_class: String,
+    name: String,
+    exec_bin: String,
+    no_display: bool,
+}
+
+fn parse_desktop(text: &str) -> Option<ParsedDesktop> {
+    let mut in_main = false;
+    let mut icon = String::new();
+    let mut wm_class = String::new();
+    let mut name = String::new();
+    let mut exec_bin = String::new();
+    let mut no_display = false;
+    let mut hidden = false;
+
+    for raw in text.lines() {
+        let l = raw.trim();
+        if l.is_empty() || l.starts_with('#') {
+            continue;
+        }
+        if l.starts_with('[') {
+            in_main = l == "[Desktop Entry]";
+            continue;
+        }
+        if !in_main {
+            continue;
+        }
+        let Some((k, v)) = l.split_once('=') else { continue };
+        let (k, v) = (k.trim(), v.trim());
+        match k {
+            "Icon" => icon = v.to_string(),
+            "StartupWMClass" => wm_class = v.to_string(),
+            "Name" => name = v.to_string(),
+            "Exec" => exec_bin = extract_exec_bin(v),
+            "NoDisplay" => no_display = v.eq_ignore_ascii_case("true"),
+            "Hidden" => hidden = v.eq_ignore_ascii_case("true"),
+            _ => {}
+        }
+    }
+    if hidden {
+        return None;
+    }
+    Some(ParsedDesktop { icon, wm_class, name, exec_bin, no_display })
+}
+
+/// Extract the executable basename from a `.desktop` `Exec=` line, skipping `env` and `KEY=VAL` prefixes.
+fn extract_exec_bin(exec: &str) -> String {
+    let mut tokens = Vec::new();
+    let mut cur = String::new();
+    let mut quote: Option<char> = None;
+    for ch in exec.chars() {
+        match quote {
+            Some(q) if ch == q => quote = None,
+            Some(_) => cur.push(ch),
+            None if ch == '"' || ch == '\'' => quote = Some(ch),
+            None if ch.is_whitespace() => {
+                if !cur.is_empty() {
+                    tokens.push(std::mem::take(&mut cur));
+                }
+            }
+            None => cur.push(ch),
+        }
+    }
+    if !cur.is_empty() {
+        tokens.push(cur);
+    }
+
+    for tok in tokens {
+        if tok == "env" || tok == "/usr/bin/env" {
+            continue;
+        }
+        if tok.contains('=') && !tok.starts_with('/') {
+            continue;
+        }
+        let base = Path::new(&tok).file_name().and_then(|n| n.to_str()).unwrap_or(&tok);
+        let stripped = base
+            .strip_suffix(".AppImage")
+            .or_else(|| base.strip_suffix(".appimage"))
+            .unwrap_or(base);
+        return stripped.to_string();
+    }
+    String::new()
+}
+
+/// Produce ordered lookup variants: original (sans `.desktop`), suffix-stripped (e.g. `antigravity-app` -> `antigravity`),
+/// and reverse-DNS tail (`org.kde.spectacle` -> `spectacle`).
+pub fn normalized_variants(raw: &str) -> Vec<String> {
+    let s = raw.trim().strip_suffix(".desktop").unwrap_or(raw.trim());
+    if s.is_empty() {
+        return vec![];
+    }
+    let mut out = Vec::new();
+    let mut push = |v: &str| {
+        let v = v.trim();
+        if !v.is_empty() && !out.iter().any(|x: &String| x == v) {
+            out.push(v.to_string());
+        }
+    };
+    push(s);
+
+    // Strip common packaging/runtime suffixes (case-insensitive)
+    let lower = s.to_ascii_lowercase();
+    for suf in STRIP_SUFFIXES {
+        if lower.ends_with(suf) && s.len() > suf.len() {
+            push(&s[..s.len() - suf.len()]);
+        }
+    }
+
+    // Reverse-DNS tail (e.g. org.kde.spectacle -> spectacle, org.prismlauncher.PrismLauncher -> PrismLauncher)
+    if let Some((_, tail)) = s.rsplit_once('.') {
+        push(tail);
+        let tlow = tail.to_ascii_lowercase();
+        for suf in STRIP_SUFFIXES {
+            if tlow.ends_with(suf) && tail.len() > suf.len() {
+                push(&tail[..tail.len() - suf.len()]);
+            }
+        }
+    }
+    out
+}
+
+/// Resolve a window's icon path using all available hints (`app`, `wm_class`, `wm_name`, and optional `exe_path`).
+pub fn resolve_window_icon(
+    desktops: &DesktopIndex,
+    chain: &[String],
+    icon_dirs: &[PathBuf],
+    pixmaps: &[PathBuf],
+    hints: &[&str],
+    exe_path: Option<&Path>,
+) -> Option<PathBuf> {
+    // 1. Match a .desktop entry from window identifiers
+    for &h in hints {
+        if let Some(d) = desktops.lookup(h)
+            && let Some(p) = find_in(&d.icon, chain, icon_dirs, pixmaps)
+        {
+            return Some(p);
+        }
+    }
+
+    // 2. Match a .desktop entry from /proc/<pid>/exe basename or /opt/<Dir>/...
+    let mut exe_hints: Vec<String> = Vec::new();
+    if let Some(exe) = exe_path {
+        if let Some(name) = exe.file_name().and_then(|n| n.to_str()) {
+            exe_hints.push(name.to_string());
+        }
+        if let Some(parent) = exe.parent()
+            && let Some(dir_name) = parent.file_name().and_then(|n| n.to_str())
+            && !matches!(dir_name, "bin" | "sbin" | "lib" | "lib64" | "libexec" | "usr" | "local")
+        {
+            exe_hints.push(dir_name.to_string());
+        }
+        for h in &exe_hints {
+            if let Some(d) = desktops.lookup(h)
+                && let Some(p) = find_in(&d.icon, chain, icon_dirs, pixmaps)
+            {
+                return Some(p);
+            }
+        }
+    }
+
+    // 3. Direct icon-theme lookup on normalized window & exe hints
+    for &h in hints {
+        for cand in normalized_variants(h) {
+            if let Some(p) = find_in(&cand, chain, icon_dirs, pixmaps) {
+                return Some(p);
+            }
+        }
+    }
+    for h in &exe_hints {
+        for cand in normalized_variants(h) {
+            if let Some(p) = find_in(&cand, chain, icon_dirs, pixmaps) {
+                return Some(p);
+            }
+        }
+    }
+    None
+}
+
+/// Fast mtime fingerprint of the application directories + icon theme config, to invalidate in-memory caches.
+pub fn cache_stamp() -> String {
+    let mut parts = Vec::new();
+    parts.push(theme_chain().join(","));
+    for d in desktop_dirs() {
+        if let Ok(m) = std::fs::metadata(&d).and_then(|m| m.modified())
+            && let Ok(t) = m.duration_since(UNIX_EPOCH)
+        {
+            parts.push(format!("{}:{}", d.display(), t.as_secs()));
+        }
+    }
+    parts.join("|")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    struct Tmp(PathBuf);
+    impl Tmp {
+        fn new(tag: &str) -> Tmp {
+            let d = std::env::temp_dir().join(format!("kvarts-icons-{tag}-{}", std::process::id()));
+            let _ = std::fs::remove_dir_all(&d);
+            std::fs::create_dir_all(&d).unwrap();
+            Tmp(d)
+        }
+        fn file(&self, rel: &str, data: &str) -> PathBuf {
+            let p = self.0.join(rel);
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            std::fs::write(&p, data).unwrap();
+            p
+        }
+    }
+    impl Drop for Tmp {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    #[test]
+    fn case_insensitive_lookup_finds_mixed_case_icon() {
+        let t = Tmp::new("ci");
+        let svg = t.file("icons/th/128x128/apps/org.prismlauncher.PrismLauncher.svg", "");
+        let dirs = vec![t.0.join("icons")];
+        assert_eq!(find_in("org.prismlauncher.prismlauncher", &["th".into()], &dirs, &[]), Some(svg));
+    }
+
+    #[test]
+    fn theme_beats_pixmaps_and_symbolic_is_last_resort() {
+        let t = Tmp::new("prio");
+        let themed = t.file("icons/th/48x48/apps/spotify-launcher.svg", "");
+        let _pix = t.file("pixmaps/spotify-launcher.png", "");
+        let sym = t.file("icons/th/symbolic/apps/only-sym-symbolic.svg", "");
+        assert_eq!(find_in("spotify-launcher", &["th".into()], &[t.0.join("icons")], &[t.0.join("pixmaps")]), Some(themed));
+        assert_eq!(find_in("only-sym", &["th".into()], &[t.0.join("icons")], &[t.0.join("pixmaps")]), Some(sym));
+    }
+
+    #[test]
+    fn resolves_antigravity_app_via_suffix_and_exe_matching() {
+        let t = Tmp::new("antigrav");
+        t.file(
+            "apps/antigravity.desktop",
+            "[Desktop Entry]\nName=Antigravity\nExec=/usr/bin/antigravity %U\nIcon=antigravity\nStartupWMClass=Antigravity\n",
+        );
+        let svg = t.file("icons/th/128x128/apps/antigravity.svg", "");
+        let idx = DesktopIndex::load_from(&[t.0.join("apps")]);
+        let found = resolve_window_icon(
+            &idx,
+            &["th".into()],
+            &[t.0.join("icons")],
+            &[],
+            &["antigravity-app"],
+            Some(Path::new("/opt/Antigravity/antigravity-app")),
+        );
+        assert_eq!(found, Some(svg));
+    }
+
+    #[test]
+    fn resolves_exec_with_env_prefix_and_reverse_dns() {
+        let t = Tmp::new("exec");
+        t.file(
+            "apps/com.ayugram.desktop.desktop",
+            "[Desktop Entry]\nName=AyuGram\nExec=env DESKTOPINTEGRATION=1 AyuGram -- %U\nIcon=com.ayugram.desktop\nStartupWMClass=AyuGram\n",
+        );
+        let png = t.file("icons/hicolor/512x512/apps/com.ayugram.desktop.png", "");
+        let idx = DesktopIndex::load_from(&[t.0.join("apps")]);
+        assert_eq!(
+            resolve_window_icon(&idx, &["hicolor".into()], &[t.0.join("icons")], &[], &["ayugram"], None),
+            Some(png)
+        );
+    }
+
+    #[test]
+    fn normalized_variants_strip_suffixes_and_reverse_dns() {
+        assert_eq!(normalized_variants("antigravity-app"), vec!["antigravity-app", "antigravity"]);
+        assert_eq!(normalized_variants("org.kde.spectacle"), vec!["org.kde.spectacle", "spectacle"]);
+        assert_eq!(normalized_variants("epicgameslauncher-x86_64"), vec!["epicgameslauncher-x86_64", "epicgameslauncher"]);
+    }
+}

@@ -1,0 +1,17 @@
+[[field]]
+key = "picture"
+kind = "text"
+browse = "image"
+title = "Picture"
+
+[[field]]
+key = "fit"
+kind = "choice"
+title = "Size"
+default = "fill"
+choices = [{ value = "fill", label = "Fill" }, { value = "fit", label = "Whole picture" }]
+
+[[field]]
+key = "rotate"
+kind = "action"
+title = "Turn"

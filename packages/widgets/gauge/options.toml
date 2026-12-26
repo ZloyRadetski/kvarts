@@ -1,0 +1,20 @@
+[[field]]
+key = "what"
+kind = "choice"
+title = "What to show"
+default = "cpu"
+choices = [
+  { value = "cpu", label = "Processor" },
+  { value = "memory", label = "Memory" },
+  { value = "disk", label = "Disk" },
+  { value = "temperature", label = "Heat" },
+]
+
+[[field]]
+key = "limit"
+kind = "slider"
+title = "Red from"
+default = 90
+min = 50
+max = 100
+step = 5

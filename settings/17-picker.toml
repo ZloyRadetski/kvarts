@@ -1,0 +1,121 @@
+# The colour picker: the one window Settings and the desktop widgets open
+# The colour picker: on the Files & pickers page
+extends = "file-picker"
+
+[[section]]
+id = "picker-look"
+column = 2
+title = "Colour picker"
+
+  [[section.field]]
+  key = "slot.color-picker"
+  kind = "packages"
+  source = "color-pickers"
+  default = "kvarts"
+  title = "Colour picker package"
+  desc = "A QML package in ~/.local/share/kvarts/color-pickers."
+
+[[section]]
+id = "picker-window"
+column = 0
+title = "Colour picker window"
+
+  [[section.field]]
+  key = "picker.size"
+  kind = "choice"
+  default = "medium"
+  title = "Picker size"
+  choices = [
+    { value = "small", label = "Small" },
+    { value = "medium", label = "Medium" },
+    { value = "large", label = "Large" },
+  ]
+
+  [[section.field]]
+  key = "picker.eyedropper"
+  kind = "toggle"
+  default = true
+  title = "Eyedropper button"
+  desc = "Takes a colour from anywhere on the screen."
+
+[[section]]
+id = "picker-notation"
+column = 0
+title = "Notations"
+
+  [[section.field]]
+  key = "picker.format"
+  kind = "choice"
+  default = "hex"
+  title = "Default notation"
+  choices = [
+    { value = "hex", label = "HEX" },
+    { value = "rgb", label = "RGB" },
+    { value = "hsl", label = "HSL" },
+    { value = "hsv", label = "HSV" },
+    { value = "oklch", label = "OKLCH" },
+  ]
+
+  [[section.field]]
+  key = "picker.show_hex"
+  kind = "toggle"
+  default = true
+  title = "Show HEX"
+
+  [[section.field]]
+  key = "picker.show_rgb"
+  kind = "toggle"
+  default = true
+  title = "Show RGB"
+
+  [[section.field]]
+  key = "picker.show_hsl"
+  kind = "toggle"
+  default = true
+  title = "Show HSL"
+
+  [[section.field]]
+  key = "picker.show_hsv"
+  kind = "toggle"
+  default = true
+  title = "Show HSV"
+
+  [[section.field]]
+  key = "picker.show_oklch"
+  kind = "toggle"
+  default = true
+  title = "Show OKLCH"
+
+[[section]]
+id = "picker-swatches"
+column = 1
+title = "Ready colours"
+
+  [[section.field]]
+  key = "picker.theme_colors"
+  kind = "toggle"
+  default = true
+  title = "Theme colours"
+
+  [[section.field]]
+  key = "picker.palette"
+  kind = "text"
+  default = ""
+  title = "Your own palette"
+  desc = "Colours as #rrggbb, separated by spaces or commas."
+
+  [[section.field]]
+  key = "picker.recent"
+  kind = "toggle"
+  default = true
+  title = "Recent colours"
+
+  [[section.field]]
+  key = "picker.recent_count"
+  kind = "slider"
+  default = 10
+  min = 4
+  max = 24
+  step = 1
+  title = "How many to keep"
+  when = { key = "picker.recent", is = true }

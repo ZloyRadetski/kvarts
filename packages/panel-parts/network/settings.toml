@@ -1,0 +1,47 @@
+# Options of the network applet. They appear on the Taskbar page while "network" is in the layout.
+extends = "dock"
+
+[[section]]
+id = "network"
+column = 1
+collapsed = true
+title = "Network applet"
+
+  [[section.field]]
+  key = "panel-parts.network.width"
+  kind = "slider"
+  default = 420
+  min = 380
+  max = 620
+  step = 10
+  unit = "px"
+  title = "Menu width"
+
+  [[section.field]]
+  key = "panel-parts.network.middle"
+  kind = "choice"
+  default = "settings"
+  title = "Middle click"
+  choices = [
+    { value = "settings", label = "Open Wi-Fi settings" },
+    { value = "wifi", label = "Switch Wi-Fi" },
+    { value = "none", label = "Nothing" },
+  ]
+
+  [[section.field]]
+  key = "panel-parts.network.speeds"
+  kind = "toggle"
+  default = true
+  title = "Menu: download and upload speed"
+
+  [[section.field]]
+  key = "panel-parts.network.airplane"
+  kind = "toggle"
+  default = true
+  title = "Menu: airplane mode"
+
+  [[section.field]]
+  key = "panel-parts.network.hotspot"
+  kind = "toggle"
+  default = true
+  title = "Menu: hotspot button"

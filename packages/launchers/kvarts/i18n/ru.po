@@ -1,0 +1,365 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml
+msgid "Shutdown timer"
+msgstr "Таймер выключения"
+
+#: Main.qml
+msgid "Fortnite"
+msgstr "Fortnite"
+
+#: Main.qml
+msgid "Shut down at {time}"
+msgstr "Выключить в {time}"
+
+#: Main.qml
+msgid "Your time: 45, 1:30, 2h 10m or at 23:00"
+msgstr "Своё время: 45, 1:30, 2ч 10м или в 23:00"
+
+#: Main.qml
+msgid "Cancel the timer"
+msgstr "Отменить таймер"
+
+#: Main.qml
+msgid "{m} min"
+msgstr "{m} мин"
+
+#: Main.qml
+msgid "{h} h"
+msgstr "{h} ч"
+
+#: Main.qml
+msgid "{h} h {m} min"
+msgstr "{h} ч {m} мин"
+
+#: Main.qml
+msgid "Good morning"
+msgstr "Доброе утро"
+
+#: Main.qml
+msgid "Good afternoon"
+msgstr "Добрый день"
+
+#: Main.qml
+msgid "Good evening"
+msgstr "Добрый вечер"
+
+#: Main.qml
+msgid "Good night"
+msgstr "Доброй ночи"
+
+#: Main.qml
+msgid "Next picture"
+msgstr "Следующая картинка"
+
+#: Main.qml
+msgid "Type a time"
+msgstr "Введите время"
+
+#: Main.qml
+msgid "Power"
+msgstr "Питание"
+
+#: Main.qml
+msgid "Type to search"
+msgstr "Начните вводить"
+
+#: Main.qml
+msgid "← BACK"
+msgstr "← НАЗАД"
+
+#: Main.qml
+msgid "↑↓←→ choose · Enter open · Tab filter · Esc back"
+msgstr "↑↓←→ — выбрать · Enter — открыть · Tab — фильтр · Esc — назад"
+
+#: Main.qml
+msgid "↑↓←→ choose · Enter confirm · Esc back"
+msgstr "↑↓←→ — выбрать · Enter — подтвердить · Esc — назад"
+
+#: Main.qml
+msgid "COPY"
+msgstr "КОПИРОВАТЬ"
+
+#: Main.qml
+msgid "LAUNCH"
+msgstr "ЗАПУСТИТЬ"
+
+#: Main.qml
+msgid "OPEN"
+msgstr "ОТКРЫТЬ"
+
+#: Main.qml
+msgid "CTRL+P UNPIN"
+msgstr "CTRL+P ОТКРЕПИТЬ"
+
+#: Main.qml
+msgid "CTRL+P PIN"
+msgstr "CTRL+P ЗАКРЕПИТЬ"
+
+#: Main.qml
+msgid "Nothing found"
+msgstr "Ничего не найдено"
+
+#: Main.qml
+msgid "The search service is not running"
+msgstr "Служба поиска не запущена"
+
+#: Main.qml
+msgid "Show everything"
+msgstr "Показать всё"
+
+#: Main.qml
+msgid "The computer reboots into the Easy Anti-Cheat mode at once. Unsaved work is lost."
+msgstr "Компьютер сразу перезагрузится в режим EAC. Несохранённое будет потеряно."
+
+#: Main.qml
+msgid "Reboot into Fortnite"
+msgstr "Перезагрузить в Fortnite"
+
+#: Main.qml
+msgid "Cancel"
+msgstr "Отмена"
+
+#: Main.qml
+msgid "PINNED"
+msgstr "ЗАКРЕПЛЕНО"
+
+#: Main.qml
+msgid "PIN"
+msgstr "ЗАКРЕПИТЬ"
+
+#: Main.qml
+msgctxt "search filter"
+msgid "ALL"
+msgstr "ВСЁ"
+
+#: Main.qml
+msgctxt "search filter"
+msgid "APPS"
+msgstr "ПРОГРАММЫ"
+
+#: Main.qml
+msgctxt "search filter"
+msgid "IMAGES"
+msgstr "ИЗОБРАЖЕНИЯ"
+
+#: Main.qml
+msgctxt "search filter"
+msgid "FILES"
+msgstr "ФАЙЛЫ"
+
+#: Main.qml
+msgctxt "search filter"
+msgid "RECENT"
+msgstr "НЕДАВНИЕ"
+
+#: Main.qml
+msgctxt "session menu"
+msgid "Sleep"
+msgstr "Сон"
+
+#: Main.qml
+msgctxt "session menu"
+msgid "Restart"
+msgstr "Перезагрузка"
+
+#: Main.qml
+msgctxt "session menu"
+msgid "Shut down"
+msgstr "Выключение"
+
+#: Main.qml
+msgctxt "search kind"
+msgid "APP"
+msgstr "ПРОГРАММА"
+
+#: Main.qml
+msgctxt "search kind"
+msgid "IMAGE"
+msgstr "ИЗОБРАЖЕНИЕ"
+
+#: Main.qml
+msgctxt "search kind"
+msgid "FILE"
+msgstr "ФАЙЛ"
+
+#: Main.qml
+msgctxt "search kind"
+msgid "SETTING"
+msgstr "НАСТРОЙКА"
+
+#: Main.qml
+msgctxt "search kind"
+msgid "ACTION"
+msgstr "ДЕЙСТВИЕ"
+
+#: Main.qml
+msgctxt "session menu"
+msgid "Log out"
+msgstr "Выход"
+
+#: kvarts.toml
+msgid "Search box with results and power buttons over a dimmed desktop."
+msgstr "Поиск с результатами и кнопками питания поверх затемнённого стола."
+
+#: kvarts.toml
+msgid "Kvarts launcher"
+msgstr "Лаунчер Kvarts"
+
+#: settings.toml
+msgid "Width"
+msgstr "Ширина"
+
+#: settings.toml
+msgid "Results under the best one"
+msgstr "Результатов под лучшим"
+
+#: settings.toml
+msgid "Dimming"
+msgstr "Затемнение"
+
+#: settings.toml
+msgid "Window"
+msgstr "Окно"
+
+#: settings.toml
+msgid "One picture"
+msgstr "Одна картинка"
+
+#: settings.toml
+msgid "Changes every few hours"
+msgstr "Меняется раз в несколько часов"
+
+#: settings.toml
+msgid "By time of day"
+msgstr "По расписанию (время суток)"
+
+#: settings.toml
+msgid "No picture"
+msgstr "Без картинки"
+
+#: settings.toml
+msgid "Which picture"
+msgstr "Какая картинка"
+
+#: settings.toml
+msgid "For “One picture”, and for a part of the day with no picture of its own."
+msgstr "Для режима «Одна картинка» и для части суток без своей картинки."
+
+#: settings.toml
+msgid "Picture"
+msgstr "Картинка"
+
+#: settings.toml
+msgid "Change every"
+msgstr "Менять каждые"
+
+#: settings.toml
+msgid "Empty: the pictures that come with Kvarts."
+msgstr "Пусто: картинки из комплекта Kvarts."
+
+#: settings.toml
+msgid "Folder of pictures"
+msgstr "Папка с картинками"
+
+#: settings.toml
+msgid "Morning starts at (hour)"
+msgstr "Утро начинается в (час)"
+
+#: settings.toml
+msgid "Morning picture"
+msgstr "Картинка утра"
+
+#: settings.toml
+msgid "Morning"
+msgstr "Утро"
+
+#: settings.toml
+msgid "Day starts at (hour)"
+msgstr "День начинается в (час)"
+
+#: settings.toml
+msgid "Day picture"
+msgstr "Картинка дня"
+
+#: settings.toml
+msgid "Day"
+msgstr "День"
+
+#: settings.toml
+msgid "Evening starts at (hour)"
+msgstr "Вечер начинается в (час)"
+
+#: settings.toml
+msgid "Evening picture"
+msgstr "Картинка вечера"
+
+#: settings.toml
+msgid "Evening"
+msgstr "Вечер"
+
+#: settings.toml
+msgid "Night starts at (hour)"
+msgstr "Ночь начинается в (час)"
+
+#: settings.toml
+msgid "Night picture"
+msgstr "Картинка ночи"
+
+#: settings.toml
+msgid "Night"
+msgstr "Ночь"
+
+#: settings.toml
+msgid "Effect"
+msgstr "Эффект"
+
+#: settings.toml
+msgid "Duration"
+msgstr "Длительность"
+
+#: settings.toml
+msgid "Smooth stop"
+msgstr "Плавная остановка"
+
+#: settings.toml
+msgid "Quick, long stop"
+msgstr "Быстро, долгая остановка"
+
+#: settings.toml
+msgid "Overshoot (Back)"
+msgstr "С перелётом (Back)"
+
+#: settings.toml
+msgid "Spring"
+msgstr "Пружина"
+
+#: settings.toml
+msgid "Bounce"
+msgstr "Отскок"
+
+#: settings.toml
+msgid "Soft in and out"
+msgstr "Мягко туда и обратно"
+
+#: settings.toml
+msgid "Linear"
+msgstr "Равномерно"
+
+#: settings.toml
+msgid "Curve"
+msgstr "Кривая"
+
+#: settings.toml
+msgid "Opening animation"
+msgstr "Анимация открытия"
+
+#~ msgid "Dim the screen behind the launcher"
+#~ msgstr "Затемнять экран за лаунчером"
+
+#~ msgid "Apps, files, 2+2, 10 usd to eur"
+#~ msgstr "Программы, файлы, 2+2, 10 гривен в рубли"

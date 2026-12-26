@@ -1,0 +1,8 @@
+id = "dial"
+version = "1.0.0"
+api = 1
+slot = "widget"
+name = "Dial"
+description = "A watch face: ticks, hands and the date."
+author = "Kvarts"
+order = 11

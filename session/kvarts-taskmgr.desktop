@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Kvarts Task Manager
+Name[ru]=Диспетчер задач Kvarts
+Comment=Processes and system load
+Comment[ru]=Процессы и нагрузка на систему
+Exec=kvarts-taskmgr
+Icon=kvarts-taskmgr
+Categories=System;Monitor;
+Keywords=task manager;processes;monitor;диспетчер;задач;процессы;

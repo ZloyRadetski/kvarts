@@ -1,0 +1,8 @@
+id = "habits"
+version = "1.0.0"
+api = 1
+slot = "widget"
+name = "Habits"
+description = "The last days of each habit and how long it has held."
+author = "Kvarts"
+order = 72

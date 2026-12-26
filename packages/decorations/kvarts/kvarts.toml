@@ -1,0 +1,20 @@
+id = "kvarts"
+version = "1.0.0"
+api = 1
+slot = "decoration"
+name = "Kvarts"
+description = "Flat frame in the theme colours, square buttons."
+author = "Kvarts"
+order = 10
+
+# how the generated KWin decoration is laid out; Frame.qml and Button.qml decide how it looks
+[frame]
+layout = "menu||minimize,maximize,close"   # LEFT|CENTRE|RIGHT: close minimize maximize pin above below shade help menu appmenu spacer
+title_h = 32
+border = 1
+radius = -1          # -1: the global theme's rounding
+btn_size = 24
+btn_gap = 4
+align = "left"       # title text: left | center | right
+show_title = true
+icons = "always"     # symbols on buttons: always | hover | never

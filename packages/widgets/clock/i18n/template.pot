@@ -1,0 +1,27 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: kvarts.toml
+msgid "A large clock for the desktop."
+msgstr ""
+
+#: kvarts.toml
+msgid "Clock"
+msgstr ""
+
+#: options.toml
+msgid "Colour"
+msgstr ""
+
+#: options.toml
+msgid "Font"
+msgstr ""
+
+#: options.toml
+msgid "Show seconds"
+msgstr ""
+
+#: options.toml
+msgid "Other time zones"
+msgstr ""

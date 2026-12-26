@@ -1,0 +1,503 @@
+# Settings of the Kvarts taskbar. Shown on the Taskbar page while the Kvarts panel is the chosen one
+# (Panel package above). Its keys are its own: panels.kvarts.*
+extends = "dock"
+
+[[section]]
+id = "place"
+scope = "monitor"
+column = 0
+title = "Position"
+
+  [[section.field]]
+  key = "panels.kvarts.position"
+  kind = "choice"
+  default = "bottom"
+  title = "Screen edge"
+  choices = [
+    { value = "bottom", label = "Bottom" },
+    { value = "top", label = "Top" },
+    { value = "left", label = { text = "Left", context = "screen edge" } },
+    { value = "right", label = "Right" },
+  ]
+
+  [[section.field]]
+  key = "panels.kvarts.mode"
+  kind = "choice"
+  default = "dynamic"
+  title = "Bar type"
+  desc = "Dynamic: a centred island that stretches edge to edge while a window touches it. Island: always a centred island. Full: edge to edge, floating. Attached: edge to edge, flush and square."
+  choices = [
+    { value = "dynamic", label = "Dynamic" },
+    { value = "island", label = "Island" },
+    { value = "full", label = "Full width" },
+    { value = "attached", label = "Attached" },
+  ]
+
+  [[section.field]]
+  key = "panels.kvarts.fill_mode"
+  when = { key = "panels.kvarts.mode", is = "dynamic" }
+  kind = "choice"
+  default = "lower"
+  title = "When a window touches the bar"
+  desc = "Dynamic bar only. Lower: the bar drops onto the screen edge keeping its height and hands the gap to the windows (like Plasma). Fill: the bar keeps its place and its background fills the gap."
+  choices = [
+    { value = "lower", label = "Lower to the edge" },
+    { value = "stay", label = "Fill, icons stay" },
+    { value = "center", label = "Fill, icons centred" },
+    { value = "off", label = "Nothing" },
+  ]
+
+  [[section.field]]
+  key = "panels.kvarts.expand_content"
+  when = { key = "panels.kvarts.mode", is = "dynamic" }
+  kind = "choice"
+  default = "center"
+  title = "Parts when the bar stretches"
+  choices = [
+    { value = "center", label = "Stay centred" },
+    { value = "spread", label = "Spread to the edges" },
+  ]
+
+  [[section.field]]
+  key = "panels.kvarts.autohide"
+  kind = "choice"
+  default = "off"
+  title = "Auto-hide"
+  desc = "Slides off the screen edge; touch the edge to bring it back. When hidden, windows may use the whole screen."
+  choices = [
+    { value = "off", label = "Off" },
+    { value = "windows", label = "When a window overlaps" },
+    { value = "always", label = "Always" },
+  ]
+
+  [[section.field]]
+  key = "panels.kvarts.attached_corners"
+  when = { key = "panels.kvarts.mode", is = ["dynamic", "attached"] }
+  kind = "choice"
+  default = "inner"
+  title = "Corners when flush with the edge"
+  desc = "A stretched or attached bar: round the corners facing the screen, all of them, or none."
+  choices = [
+    { value = "inner", label = "Inner corners" },
+    { value = "all", label = "All corners" },
+    { value = "none", label = { text = "None", context = "corners" } },
+  ]
+
+  [[section.field]]
+  key = "panels.kvarts.alignment"
+  when = { key = "panels.kvarts.mode", is = ["dynamic", "island"] }
+  kind = "choice"
+  default = "center"
+  title = "Alignment"
+  desc = "Where an island sits along the edge."
+  choices = [
+    { value = "start", label = "Start" },
+    { value = "center", label = "Center" },
+    { value = "end", label = "End" },
+  ]
+
+  [[section.field]]
+  key = "panels.kvarts.margin"
+  kind = "slider"
+  default = 22
+  min = 0
+  max = 40
+  step = 1
+  unit = "px"
+  title = "Side margin"
+
+  [[section.field]]
+  key = "panels.kvarts.edge_gap"
+  when = { key = "panels.kvarts.mode", is = ["dynamic", "island", "full"] }
+  kind = "slider"
+  default = 8
+  min = 0
+  max = 40
+  step = 1
+  unit = "px"
+  title = "Distance from the edge"
+
+[[section]]
+id = "look"
+scope = "monitor"
+column = 1
+title = "Look"
+
+  [[section.field]]
+  key = "panels.kvarts.thickness"
+  kind = "slider"
+  default = 48
+  min = 32
+  max = 80
+  step = 2
+  unit = "px"
+  title = "Thickness"
+
+  [[section.field]]
+  key = "panels.kvarts.icon_size"
+  kind = "slider"
+  default = 28
+  min = 16
+  max = 48
+  step = 2
+  unit = "px"
+  title = "Icon size"
+
+  [[section.field]]
+  key = "panels.kvarts.opacity"
+  kind = "slider"
+  default = 1
+  min = 0.2
+  max = 1
+  step = 0.05
+  title = "Background opacity"
+
+  [[section.field]]
+  key = "panels.kvarts.radius"
+  kind = "slider"
+  default = -1
+  min = -1
+  max = 24
+  step = 1
+  unit = "px"
+  title = "Rounding"
+  desc = "−1 follows the theme's rounding (Themes → Shape)."
+
+[[section]]
+id = "tasks"
+scope = "monitor"
+column = 0
+title = "Tasks"
+
+  [[section.field]]
+  key = "panels.kvarts.menu_kill"
+  kind = "toggle"
+  default = true
+  title = "“Force quit” in the icon menu"
+  desc = "Right-click an icon: adds a button that stops a program that no longer answers. It asks first. Pin / unpin is done in that menu or by dropping a .desktop file on the bar."
+
+  [[section.field]]
+  key = "panels.kvarts.icon_gap"
+  kind = "slider"
+  default = 0
+  min = 0
+  max = 32
+  step = 1
+  unit = "px"
+  title = "Space between icons"
+  desc = "Added to the width of every icon's cell."
+
+  [[section.field]]
+  key = "panels.kvarts.magnify"
+  kind = "slider"
+  default = 0.18
+  min = 0
+  max = 0.5
+  step = 0.02
+  title = "Icon magnification"
+
+  [[section.field]]
+  key = "panels.kvarts.separators"
+  kind = "toggle"
+  default = true
+  title = "Lines between tasks"
+
+  [[section.field]]
+  key = "panels.kvarts.animations"
+  kind = "toggle"
+  default = true
+  title = "Animations"
+  desc = "Press squeeze, hop on open/restore, dip on minimise, auto-hide slide, stretch."
+
+  [[section.field]]
+  key = "panels.kvarts.divider_inset"
+  kind = "slider"
+  default = 0
+  min = 0
+  max = 20
+  step = 1
+  unit = "px"
+  title = "Divider inset"
+  desc = "0 = dividers span the whole bar height. Dividers between parts and tasks share this height."
+
+  [[section.field]]
+  key = "panels.kvarts.indicator"
+  kind = "choice"
+  default = "dots"
+  title = "Window marker"
+  choices = [
+    { value = "dots", label = "Dots (one per window)" },
+    { value = "line", label = "Line" },
+    { value = "none", label = "None" },
+  ]
+
+  [[section.field]]
+  key = "panels.kvarts.stack_icons"
+  kind = "toggle"
+  default = true
+  title = "Stack icons of several windows"
+  desc = "When an app has more than one window, copies of its icon peek out behind it, like in Windows."
+
+  [[section.field]]
+  key = "panels.kvarts.show_numbers"
+  kind = "toggle"
+  default = true
+  title = "Show numbers (Meta+N)"
+
+  [[section.field]]
+  key = "panels.kvarts.show_titles"
+  kind = "toggle"
+  default = false
+  title = "Show window titles"
+  desc = "Horizontal bars only."
+
+  [[section.field]]
+  key = "panels.kvarts.title_width"
+  when = { key = "panels.kvarts.show_titles", is = true }
+  kind = "slider"
+  default = 140
+  min = 60
+  max = 320
+  step = 10
+  unit = "px"
+  title = "Title width"
+
+[[section]]
+id = "tips"
+scope = "monitor"
+column = 1
+title = "Hints and previews"
+
+  [[section.field]]
+  key = "panels.kvarts.tooltips"
+  kind = "toggle"
+  default = true
+  title = "Hints over icons"
+  desc = "Hover an icon: the app's name and what it does."
+
+  [[section.field]]
+  key = "panels.kvarts.previews"
+  kind = "toggle"
+  default = true
+  title = "Window previews"
+  desc = "A running app shows its windows instead: click one to switch to it, or close it."
+
+  [[section.field]]
+  key = "panels.kvarts.tooltip_delay"
+  kind = "slider"
+  default = 450
+  min = 0
+  max = 1500
+  step = 50
+  unit = "ms"
+  title = "Delay before a hint"
+
+  [[section.field]]
+  key = "panels.kvarts.drag_raise"
+  kind = "toggle"
+  default = true
+  title = "Open by dragging onto an icon"
+  desc = "Hold a file, a picture or text over an icon and the app comes forward, so you can drop it there."
+
+  [[section.field]]
+  key = "panels.kvarts.drag_delay"
+  when = { key = "panels.kvarts.drag_raise", is = true }
+  kind = "slider"
+  default = 500
+  min = 100
+  max = 1500
+  step = 50
+  unit = "ms"
+  title = "How long to hold"
+
+  [[section.field]]
+  key = "panels.kvarts.preview_width"
+  when = { key = "panels.kvarts.previews", is = true }
+  kind = "slider"
+  default = 200
+  min = 140
+  max = 320
+  step = 10
+  unit = "px"
+  title = "Preview width"
+
+[[section]]
+id = "menuicon"
+scope = "monitor"
+column = 0
+title = "Start button"
+
+  [[section.field]]
+  key = "panels.kvarts.menu_icon"
+  kind = "text"
+  browse = "image"
+  default = "kvarts"
+  title = "Icon"
+  desc = "kvarts = the Kvarts logo, letter = a plain K, or any icon-theme name / path to an SVG or PNG."
+
+  [[section.field]]
+  key = "panels.kvarts.menu_icon_size"
+  kind = "slider"
+  default = 22
+  min = 14
+  max = 40
+  step = 1
+  unit = "px"
+  title = "Icon size"
+
+  [[section.field]]
+  key = "panels.kvarts.menu_icon_tint"
+  kind = "toggle"
+  default = false
+  title = "Tint custom icons with the theme"
+  desc = "The Kvarts logo is always tinted."
+
+[[section]]
+id = "parts"
+scope = "monitor"
+column = 1
+title = "Parts & order"
+
+  [[section.field]]
+  key = "panels.kvarts.layout"
+  kind = "parts"
+  choices = [
+    { value = "menu", label = "App menu" },
+    { value = "tasks", label = "Window list" },
+    { value = "status", label = "Status" },
+    { value = "layout", label = "Keyboard layout" },
+    { value = "clock", label = "Clock" },
+    { value = "|", label = "Divider" },
+    { value = "spacer", label = "Spacer" },
+  ]
+  default = "menu,|,tasks,spacer,player,|,privacy,tray,proxy,layout,volume,network,bluetooth,brightness,notifications,status,|,clock,|,power"
+  title = { text = "Layout", context = "dock parts" }
+  desc = "What stands on the panel and in what order. A spacer pushes the rest to the far edge."
+
+  [[section.field]]
+  key = "panels.kvarts.clock_date"
+  kind = "toggle"
+  default = true
+  title = "Date under the clock"
+
+  [[section.field]]
+  key = "panels.kvarts.date_format"
+  when = { key = "panels.kvarts.clock_date", is = true }
+  kind = "text"
+  default = "dd.MM.yyyy"
+  title = "Date format"
+  desc = "Qt format: dd.MM.yyyy, ddd d MMM …"
+
+[[section]]
+id = "menu"
+column = 0
+collapsed = true
+title = "Menu animation"
+
+  [[section.field]]
+  key = "anim.menu"
+  kind = "choice"
+  source = "animations"
+  default = "grow"
+  title = "Effect"
+
+  [[section.field]]
+  key = "anim.menu_ms"
+  kind = "slider"
+  default = 140
+  min = 0
+  max = 800
+  step = 10
+  unit = "ms"
+  title = "Duration"
+
+  [[section.field]]
+  key = "anim.menu_curve"
+  kind = "choice"
+  default = "OutCubic"
+  title = "Curve"
+  choices = [
+    { value = "OutCubic", label = "Smooth stop" },
+    { value = "OutQuint", label = "Quick, long stop" },
+    { value = "OutBack", label = "Overshoot (Back)" },
+    { value = "OutElastic", label = "Spring" },
+    { value = "OutBounce", label = "Bounce" },
+    { value = "InOutSine", label = "Soft in and out" },
+    { value = "Linear", label = "Linear" },
+  ]
+
+[[section]]
+id = "popup"
+column = 0
+collapsed = true
+title = "Applet menu animation"
+
+  [[section.field]]
+  key = "anim.popup"
+  kind = "choice"
+  source = "animations"
+  default = "grow"
+  title = "Effect"
+
+  [[section.field]]
+  key = "anim.popup_ms"
+  kind = "slider"
+  default = 160
+  min = 0
+  max = 800
+  step = 10
+  unit = "ms"
+  title = "Duration"
+
+  [[section.field]]
+  key = "anim.popup_curve"
+  kind = "choice"
+  default = "OutCubic"
+  title = "Curve"
+  choices = [
+    { value = "OutCubic", label = "Smooth stop" },
+    { value = "OutQuint", label = "Quick, long stop" },
+    { value = "OutBack", label = "Overshoot (Back)" },
+    { value = "OutElastic", label = "Spring" },
+    { value = "OutBounce", label = "Bounce" },
+    { value = "InOutSine", label = "Soft in and out" },
+    { value = "Linear", label = "Linear" },
+  ]
+
+[[section]]
+id = "tooltip"
+column = 1
+collapsed = true
+title = "Hint animation"
+
+  [[section.field]]
+  key = "anim.tooltip"
+  kind = "choice"
+  source = "animations"
+  default = "grow"
+  title = "Effect"
+
+  [[section.field]]
+  key = "anim.tooltip_ms"
+  kind = "slider"
+  default = 150
+  min = 0
+  max = 800
+  step = 10
+  unit = "ms"
+  title = "Duration"
+
+  [[section.field]]
+  key = "anim.tooltip_curve"
+  kind = "choice"
+  default = "OutCubic"
+  title = "Curve"
+  choices = [
+    { value = "OutCubic", label = "Smooth stop" },
+    { value = "OutQuint", label = "Quick, long stop" },
+    { value = "OutBack", label = "Overshoot (Back)" },
+    { value = "OutElastic", label = "Spring" },
+    { value = "OutBounce", label = "Bounce" },
+    { value = "InOutSine", label = "Soft in and out" },
+    { value = "Linear", label = "Linear" },
+  ]

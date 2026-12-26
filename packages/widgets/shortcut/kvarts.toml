@@ -1,0 +1,8 @@
+id = "shortcut"
+version = "1.0.0"
+api = 1
+slot = "widget"
+name = "Shortcut"
+description = "An application one click away."
+author = "Kvarts"
+order = 120

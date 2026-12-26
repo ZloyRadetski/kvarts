@@ -1,0 +1,9 @@
+id = "kvarts"
+version = "1.0.0"
+api = 1
+slot = "shortcuts"
+name = "Kvarts shortcut sheet"
+description = "Every shortcut that works right now on one sheet, with search by action or by key."
+author = "Kvarts"
+order = 10
+permissions = ["shortcuts.read"]

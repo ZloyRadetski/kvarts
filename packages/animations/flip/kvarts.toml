@@ -1,0 +1,8 @@
+id = "flip"
+version = "1.0.0"
+api = 1
+slot = "animation"
+name = "Flip"
+description = "Flips in like a card."
+author = "Kvarts"
+order = 70

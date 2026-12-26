@@ -1,0 +1,65 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml
+msgid "Proxy script"
+msgstr "Скрипт прокси"
+
+#: Main.qml
+msgid "Proxy on"
+msgstr "Прокси включён"
+
+#: Main.qml
+msgid "Proxy off"
+msgstr "Прокси выключен"
+
+#: Main.qml
+msgid "Proxy not set up"
+msgstr "Прокси не настроен"
+
+#: Main.qml
+msgid "Last check: works"
+msgstr "Последняя проверка: работает"
+
+#: Main.qml
+msgid "Last check failed"
+msgstr "Последняя проверка не удалась"
+
+#: Main.qml
+msgid "Turn the proxy off"
+msgstr "Выключить прокси"
+
+#: Main.qml
+msgid "Turn the proxy on"
+msgstr "Включить прокси"
+
+#: Main.qml
+msgid "Check now"
+msgstr "Проверить сейчас"
+
+#: Main.qml
+msgid "Proxy settings…"
+msgstr "Настройки прокси…"
+
+#: kvarts.toml
+msgid "Shows whether the system proxy is on. Click to switch it on or off; the hint shows the server and the last check. Set the proxy up in Settings → Proxy."
+msgstr "Показывает, включён ли системный прокси. Щелчок включает и выключает его; подсказка показывает сервер и последнюю проверку. Настройте прокси в Настройки → Прокси."
+
+#: kvarts.toml
+msgid "Proxy"
+msgstr "Прокси"
+
+#: settings.toml
+msgid "Off hides the part until a server or a script is entered in Settings → Proxy."
+msgstr "Если выключено, значок скрыт, пока в Настройки → Прокси не введён сервер или скрипт."
+
+#: settings.toml
+msgid "Show when no proxy is set up"
+msgstr "Показывать, пока прокси не настроен"
+
+#: settings.toml
+msgid "Proxy part"
+msgstr "Часть «Прокси»"

@@ -1,0 +1,20 @@
+[Unit]
+Description=Kvarts: the desktop is on the screen, start the rest
+PartOf=graphical-session.target
+# After the session target, or systemd would order the target after this service (it does so for all its Wants) and
+# everything that waits for graphical-session.target, such as the portals, would wait for the delays below
+After=kvarts-session.target kvarts-shelld.service kvarts-wayland-ready.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+TimeoutStartSec=60
+# "-": whatever goes wrong here, the rest of the session still starts
+ExecStart=-%h/.local/bin/kvarts-ctl wait-desktop
+# the wallpaper, widgets and panel come in undisturbed
+ExecStartPost=-/usr/bin/sleep 0.3
+ExecStartPost=-/usr/bin/systemctl --user start --no-block kvarts-late.target
+# before the autostart programs: their windows go back to their places too. It opens nothing itself until they are up
+ExecStartPost=-/usr/bin/systemctl --user start --no-block kvarts-reopen.service
+ExecStartPost=-/usr/bin/sleep 0.7
+ExecStartPost=-/usr/bin/systemctl --user start --no-block kvarts-autostart.target

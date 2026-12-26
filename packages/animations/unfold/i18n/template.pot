@@ -1,0 +1,11 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: kvarts.toml
+msgid "Smooth modern unfold from the click corner with a subtle glide."
+msgstr ""
+
+#: kvarts.toml
+msgid "Unfold"
+msgstr ""

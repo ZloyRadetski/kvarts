@@ -1,0 +1,15 @@
+# Options of the "proxy" panel part. They appear on the Taskbar page while "proxy" is in the layout.
+# Keys start with panel-parts.proxy.
+extends = "dock"
+
+[[section]]
+id = "proxy"
+column = 1
+title = "Proxy part"
+
+  [[section.field]]
+  key = "panel-parts.proxy.always"
+  kind = "toggle"
+  default = true
+  title = "Show when no proxy is set up"
+  desc = "Off hides the part until a server or a script is entered in Settings → Proxy."

@@ -1,0 +1,77 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml
+msgid "Undo"
+msgstr "Отменить"
+
+#: Main.qml
+msgid "Skipped"
+msgstr "Пропущено"
+
+#: Main.qml
+msgid "Focus reset"
+msgstr "Отсчёт сброшен"
+
+#: Main.qml
+msgid "Back to work"
+msgstr "Пора за работу"
+
+#: Main.qml
+msgid "Time for a break"
+msgstr "Время перерыва"
+
+#: Main.qml
+msgid "Round {n} of {all}"
+msgstr "Круг {n} из {all}"
+
+#: Main.qml options.toml
+msgid "Long break"
+msgstr "Длинный перерыв"
+
+#: Main.qml options.toml
+msgid "Break"
+msgstr "Перерыв"
+
+#: Main.qml kvarts.toml
+msgid "Focus"
+msgstr "Фокус"
+
+#: Main.qml
+msgid "{n} today"
+msgstr "сегодня {n}"
+
+#: Main.qml
+msgid "Pause"
+msgstr "Пауза"
+
+#: Main.qml
+msgid "Start"
+msgstr "Начать"
+
+#: Main.qml
+msgid "Skip"
+msgstr "Пропустить"
+
+#: Main.qml
+msgid "Reset"
+msgstr "Сбросить"
+
+#: kvarts.toml
+msgid "Work in rounds with breaks between them."
+msgstr "Работа кругами с перерывами между ними."
+
+#: options.toml
+msgid "Work"
+msgstr "Работа"
+
+#: options.toml
+msgid "Rounds"
+msgstr "Кругов"
+
+#: options.toml
+msgid "Go on by itself"
+msgstr "Продолжать без нажатия"

@@ -1,0 +1,39 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml
+msgid "Undo"
+msgstr ""
+
+#: Main.qml
+msgid "To do"
+msgstr ""
+
+#: Main.qml
+msgid "Clear done"
+msgstr ""
+
+#: Main.qml
+msgid "Done tasks cleared"
+msgstr ""
+
+#: Main.qml
+msgid "Remove the task"
+msgstr ""
+
+#: Main.qml
+msgid "Task removed"
+msgstr ""
+
+#: Main.qml
+msgid "New task…"
+msgstr ""
+
+#: kvarts.toml
+msgid "Things to do, ticked off one by one."
+msgstr ""
+
+#: kvarts.toml
+msgid "To-do list"
+msgstr ""

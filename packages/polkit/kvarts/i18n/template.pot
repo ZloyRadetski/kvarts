@@ -1,0 +1,123 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml
+msgid "Password"
+msgstr ""
+
+#: Main.qml
+msgid "Password required"
+msgstr ""
+
+#: Main.qml
+msgid "It is not known which program is asking."
+msgstr ""
+
+#: Main.qml
+msgid "{program} is asking."
+msgstr ""
+
+#: Main.qml
+msgid "A program that is not installed system-wide is asking: {path}"
+msgstr ""
+
+#: Main.qml
+msgid "User: {name}"
+msgstr ""
+
+#: Main.qml
+msgid "User: {name} (click to change)"
+msgstr ""
+
+#: Main.qml
+msgid "Checking…"
+msgstr ""
+
+#: Main.qml
+msgid "Caps Lock is on."
+msgstr ""
+
+#: Main.qml
+msgid "That did not work, try again"
+msgstr ""
+
+#: Main.qml
+msgid "Action: {id}"
+msgstr ""
+
+#: Main.qml
+msgid "Program: {path}"
+msgstr ""
+
+#: Main.qml
+msgid "Details"
+msgstr ""
+
+#: Main.qml
+msgid "Cancel"
+msgstr ""
+
+#: Main.qml
+msgid "Allow"
+msgstr ""
+
+#: kvarts.toml
+msgid "A card over the dimmed screen."
+msgstr ""
+
+#: kvarts.toml
+msgid "Kvarts password window"
+msgstr ""
+
+#: settings.toml
+msgid "Dimming"
+msgstr ""
+
+#: settings.toml
+msgid "Appearance"
+msgstr ""
+
+#: settings.toml
+msgid "Effect"
+msgstr ""
+
+#: settings.toml
+msgid "Duration"
+msgstr ""
+
+#: settings.toml
+msgid "Smooth stop"
+msgstr ""
+
+#: settings.toml
+msgid "Quick, long stop"
+msgstr ""
+
+#: settings.toml
+msgid "Overshoot (Back)"
+msgstr ""
+
+#: settings.toml
+msgid "Spring"
+msgstr ""
+
+#: settings.toml
+msgid "Bounce"
+msgstr ""
+
+#: settings.toml
+msgid "Soft in and out"
+msgstr ""
+
+#: settings.toml
+msgid "Linear"
+msgstr ""
+
+#: settings.toml
+msgid "Curve"
+msgstr ""
+
+#: settings.toml
+msgid "Animation"
+msgstr ""

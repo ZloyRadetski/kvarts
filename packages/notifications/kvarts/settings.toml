@@ -1,0 +1,80 @@
+# Settings of the Kvarts cards. Shown on the Notifications page while this is the chosen package.
+extends = "notifications"
+
+[[section]]
+id = "popups"
+title = "Popups"
+
+  [[section.field]]
+  key = "notifications.kvarts.position"
+  kind = "choice"
+  default = "top-right"
+  title = "Position"
+  choices = [
+    { value = "top-left", label = "Top left" },
+    { value = "top-right", label = "Top right" },
+    { value = "bottom-left", label = "Bottom left" },
+    { value = "bottom-right", label = "Bottom right" },
+  ]
+
+  [[section.field]]
+  key = "notifications.kvarts.width"
+  kind = "slider"
+  default = 360
+  min = 280
+  max = 560
+  step = 10
+  unit = "px"
+  title = "Width"
+
+  [[section.field]]
+  key = "notifications.kvarts.pictures"
+  kind = "toggle"
+  default = true
+  title = "Large pictures"
+  desc = "A screenshot, a frame of a recording or a photo is shown large; otherwise as a small one beside the text."
+
+  [[section.field]]
+  key = "notifications.kvarts.pile"
+  kind = "toggle"
+  default = true
+  title = "Pile up those of one program"
+  desc = "The newest one lies on top, a button unfolds the rest."
+
+[[section]]
+id = "notify"
+column = 0
+collapsed = true
+title = "Popup animation"
+
+  [[section.field]]
+  key = "anim.notify"
+  kind = "choice"
+  source = "animations"
+  default = "slide"
+  title = "Effect"
+
+  [[section.field]]
+  key = "anim.notify_ms"
+  kind = "slider"
+  default = 220
+  min = 0
+  max = 800
+  step = 10
+  unit = "ms"
+  title = "Duration"
+
+  [[section.field]]
+  key = "anim.notify_curve"
+  kind = "choice"
+  default = "OutCubic"
+  title = "Curve"
+  choices = [
+    { value = "OutCubic", label = "Smooth stop" },
+    { value = "OutQuint", label = "Quick, long stop" },
+    { value = "OutBack", label = "Overshoot (Back)" },
+    { value = "OutElastic", label = "Spring" },
+    { value = "OutBounce", label = "Bounce" },
+    { value = "InOutSine", label = "Soft in and out" },
+    { value = "Linear", label = "Linear" },
+  ]

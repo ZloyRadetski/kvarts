@@ -1,0 +1,211 @@
+# Settings of the Kvarts launcher. Shown on the App Launcher page while this is the chosen package.
+extends = "launcher"
+
+[[section]]
+id = "window"
+column = 0
+title = "Window"
+
+  [[section.field]]
+  key = "launchers.kvarts.width"
+  kind = "slider"
+  default = 860
+  min = 640
+  max = 1100
+  step = 20
+  unit = "px"
+  title = "Width"
+
+  [[section.field]]
+  key = "launchers.kvarts.max_results"
+  kind = "number"
+  default = 8
+  min = 4
+  max = 10
+  step = 2
+  title = "Results under the best one"
+
+  [[section.field]]
+  key = "launchers.kvarts.dim"
+  kind = "slider"
+  default = 55
+  min = 0
+  max = 90
+  step = 5
+  unit = "%"
+  title = "Dimming"
+
+[[section]]
+id = "picture"
+column = 1
+title = "Picture"
+
+  [[section.field]]
+  key = "launchers.kvarts.picture_mode"
+  kind = "choice"
+  default = "fixed"
+  title = "Which picture"
+  choices = [
+    { value = "fixed", label = "One picture" },
+    { value = "cycle", label = "Changes every few hours" },
+    { value = "schedule", label = "By time of day" },
+    { value = "none", label = "No picture" },
+  ]
+
+  [[section.field]]
+  key = "launchers.kvarts.picture"
+  when = { key = "launchers.kvarts.picture_mode", is = ["fixed", "schedule"] }
+  kind = "packages"
+  source = "wallpapers"
+  default = ""
+  title = "Picture"
+  desc = "For “One picture”, and for a part of the day with no picture of its own."
+
+  [[section.field]]
+  key = "launchers.kvarts.hours"
+  when = { key = "launchers.kvarts.picture_mode", is = "cycle" }
+  kind = "slider"
+  default = 3
+  min = 1
+  max = 24
+  step = 1
+  unit = "h"
+  title = "Change every"
+
+  [[section.field]]
+  key = "launchers.kvarts.folder"
+  when = { key = "launchers.kvarts.picture_mode", is = "cycle" }
+  kind = "text"
+  default = ""
+  title = "Folder of pictures"
+  desc = "Empty: the pictures that come with Kvarts."
+
+[[section]]
+id = "morning"
+column = 0
+collapsed = true
+when = { key = "launchers.kvarts.picture_mode", is = "schedule" }
+title = "Morning"
+
+  [[section.field]]
+  key = "launchers.kvarts.morning_from"
+  kind = "number"
+  default = 6
+  min = 0
+  max = 23
+  step = 1
+  title = "Morning starts at (hour)"
+
+  [[section.field]]
+  key = "launchers.kvarts.morning_picture"
+  kind = "packages"
+  source = "wallpapers"
+  default = ""
+  title = "Morning picture"
+
+[[section]]
+id = "day"
+column = 0
+collapsed = true
+when = { key = "launchers.kvarts.picture_mode", is = "schedule" }
+title = "Day"
+
+  [[section.field]]
+  key = "launchers.kvarts.day_from"
+  kind = "number"
+  default = 12
+  min = 0
+  max = 23
+  step = 1
+  title = "Day starts at (hour)"
+
+  [[section.field]]
+  key = "launchers.kvarts.day_picture"
+  kind = "packages"
+  source = "wallpapers"
+  default = ""
+  title = "Day picture"
+
+[[section]]
+id = "evening"
+column = 0
+collapsed = true
+when = { key = "launchers.kvarts.picture_mode", is = "schedule" }
+title = "Evening"
+
+  [[section.field]]
+  key = "launchers.kvarts.evening_from"
+  kind = "number"
+  default = 18
+  min = 0
+  max = 23
+  step = 1
+  title = "Evening starts at (hour)"
+
+  [[section.field]]
+  key = "launchers.kvarts.evening_picture"
+  kind = "packages"
+  source = "wallpapers"
+  default = ""
+  title = "Evening picture"
+
+[[section]]
+id = "night"
+column = 0
+collapsed = true
+when = { key = "launchers.kvarts.picture_mode", is = "schedule" }
+title = "Night"
+
+  [[section.field]]
+  key = "launchers.kvarts.night_from"
+  kind = "number"
+  default = 23
+  min = 0
+  max = 23
+  step = 1
+  title = "Night starts at (hour)"
+
+  [[section.field]]
+  key = "launchers.kvarts.night_picture"
+  kind = "packages"
+  source = "wallpapers"
+  default = ""
+  title = "Night picture"
+
+[[section]]
+id = "launcher"
+column = 0
+collapsed = true
+title = "Opening animation"
+
+  [[section.field]]
+  key = "anim.launcher"
+  kind = "choice"
+  source = "animations"
+  default = "rise"
+  title = "Effect"
+
+  [[section.field]]
+  key = "anim.launcher_ms"
+  kind = "slider"
+  default = 200
+  min = 0
+  max = 800
+  step = 10
+  unit = "ms"
+  title = "Duration"
+
+  [[section.field]]
+  key = "anim.launcher_curve"
+  kind = "choice"
+  default = "OutCubic"
+  title = "Curve"
+  choices = [
+    { value = "OutCubic", label = "Smooth stop" },
+    { value = "OutQuint", label = "Quick, long stop" },
+    { value = "OutBack", label = "Overshoot (Back)" },
+    { value = "OutElastic", label = "Spring" },
+    { value = "OutBounce", label = "Bounce" },
+    { value = "InOutSine", label = "Soft in and out" },
+    { value = "Linear", label = "Linear" },
+  ]

@@ -1,0 +1,8 @@
+id = "date"
+version = "1.0.0"
+api = 1
+slot = "widget"
+name = "Date"
+description = "The day of the week and the date."
+author = "Kvarts"
+order = 20

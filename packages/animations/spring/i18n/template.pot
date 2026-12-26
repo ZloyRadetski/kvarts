@@ -1,0 +1,11 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: kvarts.toml
+msgid "Crisp elastic pop from the cursor with a subtle overshoot."
+msgstr ""
+
+#: kvarts.toml
+msgid "Spring"
+msgstr ""

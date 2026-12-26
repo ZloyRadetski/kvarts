@@ -1,0 +1,9 @@
+id = "soundbar"
+version = "1.1.0"
+api = 1
+slot = "widget"
+name = "Sound"
+description = "Whatever the system plays, drawn in one of fourteen looks, in any size."
+author = "Kvarts"
+order = 95
+permissions = ["audio.listen", "windows.read"]

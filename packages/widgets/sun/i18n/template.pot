@@ -1,0 +1,51 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml kvarts.toml
+msgid "Sun"
+msgstr ""
+
+#: Main.qml
+msgid "polar night"
+msgstr ""
+
+#: Main.qml
+msgid "polar day"
+msgstr ""
+
+#: Main.qml
+msgid "{h} h {m} min"
+msgstr ""
+
+#: Main.qml
+msgid "Choose a city in the widget's settings"
+msgstr ""
+
+#: Main.qml
+msgid "Sunrise"
+msgstr ""
+
+#: Main.qml
+msgid "Noon"
+msgstr ""
+
+#: Main.qml
+msgid "Sunset"
+msgstr ""
+
+#: kvarts.toml
+msgid "Sunrise, sunset and where the sun is now."
+msgstr ""
+
+#: options.toml
+msgid "City (else that of the time zone)"
+msgstr ""
+
+#: options.toml
+msgid "Own latitude (south is below zero)"
+msgstr ""
+
+#: options.toml
+msgid "Own longitude (west is below zero)"
+msgstr ""

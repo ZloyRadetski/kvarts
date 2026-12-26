@@ -1,0 +1,498 @@
+# Global keyboard shortcuts. A `shortcut` field names a KGlobalAccel action: "kvarts/..." ones are the shell's
+# (sent to it as {"type":"shortcut","name":...}), others (kwin/...) are only changed when the user picks keys.
+# A package or a new feature adds its own with `extends = "shortcuts"`.
+[page]
+id = "shortcuts"
+group = "desktop"
+order = 40
+tag = "KEY"
+title = "Shortcuts"
+subtitle = "Press a key, a mouse button or wheel with Super or Alt, or a title bar click for an action. Keys taken from another action are removed from it."
+
+[[section]]
+id = "shell"
+title = "Shell"
+
+  [[section.field]]
+  key = "keys.launcher"
+  kind = "shortcut"
+  shortcut = "kvarts/launcher"
+  default = ["Meta+Space", "Meta", "Alt+F1"]
+  title = "Open the launcher"
+
+  [[section.field]]
+  key = "keys.panel_focus"
+  kind = "shortcut"
+  shortcut = "kvarts/panel_focus"
+  default = ["Meta+Alt+P"]
+  title = "Move the keyboard to the panel"
+
+  [[section.field]]
+  key = "keys.session_menu"
+  kind = "shortcut"
+  shortcut = "kvarts/session_menu"
+  default = ["Ctrl+Alt+Del"]
+  title = "Open the session menu"
+
+  [[section.field]]
+  key = "keys.clipboard"
+  kind = "shortcut"
+  shortcut = "kvarts/clipboard"
+  default = ["Meta+V"]
+  title = "Open the clipboard history"
+
+  [[section.field]]
+  key = "keys.looks"
+  kind = "shortcut"
+  shortcut = "kvarts/looks"
+  default = ["Meta+Ctrl+T"]
+  title = "Open the look switcher"
+
+  [[section.field]]
+  key = "keys.taskmgr"
+  kind = "shortcut"
+  shortcut = "kvarts/taskmgr"
+  default = ["Ctrl+Shift+Esc"]
+  title = "Open the task manager"
+
+  [[section.field]]
+  key = "keys.files"
+  kind = "shortcut"
+  shortcut = "kvarts/files"
+  default = ["Meta+E"]
+  title = "Open the file manager"
+
+  [[section.field]]
+  key = "keys.shelf"
+  kind = "shortcut"
+  shortcut = "kvarts/shelf"
+  default = ["Meta+Shift+D"]
+  title = "Show or hide the shelf"
+
+  [[section.field]]
+  key = "keys.shortcuts"
+  kind = "shortcut"
+  shortcut = "kvarts/shortcuts"
+  default = ["Meta+."]
+  title = "Show the keyboard shortcuts"
+
+[[section]]
+id = "capture"
+title = "Screenshots and recording"
+
+  [[section.field]]
+  key = "keys.shot_region"
+  kind = "shortcut"
+  shortcut = "kvarts/shot_region"
+  default = ["Meta+Shift+S"]
+  title = "Take a screenshot"
+
+  [[section.field]]
+  key = "keys.shot_window"
+  kind = "shortcut"
+  shortcut = "kvarts/shot_window"
+  default = []
+  title = "Capture a window"
+
+  [[section.field]]
+  key = "keys.shot_screen"
+  kind = "shortcut"
+  shortcut = "kvarts/shot_screen"
+  default = []
+  title = "Capture a screen"
+
+  [[section.field]]
+  key = "keys.record"
+  kind = "shortcut"
+  shortcut = "kvarts/record"
+  default = ["Meta+Shift+R"]
+  title = "Start or stop screen recording"
+
+  [[section.field]]
+  key = "keys.recorder"
+  kind = "shortcut"
+  shortcut = "kvarts/recorder"
+  default = ["Meta+Alt+R"]
+  title = "Open the recording overlay"
+
+  [[section.field]]
+  key = "keys.replay_save"
+  kind = "shortcut"
+  shortcut = "kvarts/replay_save"
+  default = ["Alt+F10"]
+  title = "Save the instant replay"
+
+  [[section.field]]
+  key = "keys.replay_save_short"
+  kind = "shortcut"
+  shortcut = "kvarts/replay_save_short"
+  default = []
+  title = "Save the last 15 seconds"
+
+  [[section.field]]
+  key = "keys.replay_toggle"
+  kind = "shortcut"
+  shortcut = "kvarts/replay_toggle"
+  default = ["Alt+Shift+F10"]
+  title = "Turn instant replay on or off"
+
+  [[section.field]]
+  key = "keys.record_pause"
+  kind = "shortcut"
+  shortcut = "kvarts/record_pause"
+  default = []
+  title = "Pause the recording or go on"
+
+  [[section.field]]
+  key = "keys.record_mic"
+  kind = "shortcut"
+  shortcut = "kvarts/record_mic"
+  default = []
+  title = "Record the microphone or not"
+
+[[section]]
+id = "custom"
+title = "Your commands"
+
+  [[section.field]]
+  key = "keys.custom"
+  kind = "commands"
+  title = "Run a program or command"
+  desc = "Any command a terminal would take, for example: dolphin"
+
+[[section]]
+id = "windows"
+title = "Windows"
+
+  [[section.field]]
+  key = "keys.win_move"
+  kind = "shortcut"
+  shortcut = "mouse/move"
+  default = ["Meta+LMB"]
+  title = "Drag the window"
+
+  [[section.field]]
+  key = "keys.win_resize"
+  kind = "shortcut"
+  shortcut = "mouse/resize"
+  default = ["Meta+RMB"]
+  title = "Drag the window's size"
+
+  [[section.field]]
+  key = "keys.win_hide"
+  kind = "shortcut"
+  shortcut = "kwin/Window Hide From Screen Sharing"
+  default = []
+  title = "Hide the window from screen sharing, or show it"
+
+  [[section.field]]
+  key = "keys.win_above"
+  kind = "shortcut"
+  shortcut = "kwin/Window Above Other Windows"
+  default = ["Meta+Mouse4"]
+  title = "Keep above other windows"
+
+  [[section.field]]
+  key = "keys.win_raise"
+  kind = "shortcut"
+  shortcut = "kwin/Window Raise"
+  title = "Raise the window"
+
+  [[section.field]]
+  key = "keys.win_lower"
+  kind = "shortcut"
+  shortcut = "kwin/Window Lower"
+  title = "Lower the window"
+
+  [[section.field]]
+  key = "keys.win_raise_lower"
+  kind = "shortcut"
+  shortcut = "kwin/Toggle Window Raise/Lower"
+  title = "Raise or lower the window"
+
+  [[section.field]]
+  key = "keys.win_more_opaque"
+  kind = "shortcut"
+  shortcut = "kwin/Increase Opacity"
+  title = "More opaque window"
+
+  [[section.field]]
+  key = "keys.win_less_opaque"
+  kind = "shortcut"
+  shortcut = "kwin/Decrease Opacity"
+  title = "More transparent window"
+
+  [[section.field]]
+  key = "keys.win_close"
+  kind = "shortcut"
+  shortcut = "kwin/Window Close"
+  default = ["Meta+MMB"]
+  title = "Close the window"
+
+  [[section.field]]
+  key = "keys.win_maximize"
+  kind = "shortcut"
+  shortcut = "kwin/Window Maximize"
+  default = ["Meta+WheelUp", "Meta+WheelDown"]
+  title = "Maximize the window"
+
+  [[section.field]]
+  key = "keys.win_minimize"
+  kind = "shortcut"
+  shortcut = "kwin/Window Minimize"
+  title = "Minimize the window"
+
+  [[section.field]]
+  key = "keys.win_fullscreen"
+  kind = "shortcut"
+  shortcut = "kwin/Window Fullscreen"
+  title = "Full screen"
+
+  [[section.field]]
+  key = "keys.win_window_menu"
+  kind = "shortcut"
+  shortcut = "kwin/Window Operations Menu"
+  default = ["TitleRMB"]
+  title = "Window menu"
+
+  [[section.field]]
+  key = "keys.win_switch"
+  kind = "shortcut"
+  shortcut = "kwin/Walk Through Windows"
+  title = "Switch to the next window"
+
+  [[section.field]]
+  key = "keys.win_switch_back"
+  kind = "shortcut"
+  shortcut = "kwin/Walk Through Windows (Reverse)"
+  title = "Switch to the previous window"
+
+  [[section.field]]
+  key = "keys.win_tile_left"
+  kind = "shortcut"
+  shortcut = "kwin/Window Quick Tile Left"
+  title = "Tile to the left half"
+
+  [[section.field]]
+  key = "keys.win_tile_right"
+  kind = "shortcut"
+  shortcut = "kwin/Window Quick Tile Right"
+  title = "Tile to the right half"
+
+  [[section.field]]
+  key = "keys.win_tile_top"
+  kind = "shortcut"
+  shortcut = "kwin/Window Quick Tile Top"
+  title = "Tile to the top half"
+
+  [[section.field]]
+  key = "keys.win_tile_bottom"
+  kind = "shortcut"
+  shortcut = "kwin/Window Quick Tile Bottom"
+  title = "Tile to the bottom half"
+
+  [[section.field]]
+  key = "keys.win_next_screen"
+  kind = "shortcut"
+  shortcut = "kwin/Window to Next Screen"
+  title = "Move to the next screen"
+
+  [[section.field]]
+  key = "keys.win_kill"
+  kind = "shortcut"
+  shortcut = "kwin/Kill Window"
+  title = "Force a window to close"
+
+[[section]]
+id = "desktops"
+title = "Overview and desktops"
+
+  [[section.field]]
+  key = "keys.overview"
+  kind = "shortcut"
+  shortcut = "kwin/Overview"
+  title = "Overview"
+
+  [[section.field]]
+  key = "keys.kvarts_overview"
+  kind = "shortcut"
+  shortcut = "kvarts/overview"
+  title = "Window overview (Kvarts)"
+
+  [[section.field]]
+  key = "keys.grid"
+  kind = "shortcut"
+  shortcut = "kwin/Grid View"
+  title = "All desktops as a grid"
+
+  [[section.field]]
+  key = "keys.show_desktop"
+  kind = "shortcut"
+  shortcut = "kwin/Show Desktop"
+  title = "Show the desktop"
+
+  [[section.field]]
+  key = "keys.desktop_left"
+  kind = "shortcut"
+  shortcut = "kwin/Switch One Desktop to the Left"
+  title = "Desktop to the left"
+
+  [[section.field]]
+  key = "keys.desktop_right"
+  kind = "shortcut"
+  shortcut = "kwin/Switch One Desktop to the Right"
+  title = "Desktop to the right"
+
+[[section]]
+id = "tasks"
+title = "Taskbar programs"
+
+  [[section.field]]
+  key = "keys.task1"
+  kind = "shortcut"
+  shortcut = "kvarts/task1"
+  default = ["Meta+1"]
+  title = "Program 1 of the taskbar"
+
+  [[section.field]]
+  key = "keys.task2"
+  kind = "shortcut"
+  shortcut = "kvarts/task2"
+  default = ["Meta+2"]
+  title = "Program 2 of the taskbar"
+
+  [[section.field]]
+  key = "keys.task3"
+  kind = "shortcut"
+  shortcut = "kvarts/task3"
+  default = ["Meta+3"]
+  title = "Program 3 of the taskbar"
+
+  [[section.field]]
+  key = "keys.task4"
+  kind = "shortcut"
+  shortcut = "kvarts/task4"
+  default = ["Meta+4"]
+  title = "Program 4 of the taskbar"
+
+  [[section.field]]
+  key = "keys.task5"
+  kind = "shortcut"
+  shortcut = "kvarts/task5"
+  default = ["Meta+5"]
+  title = "Program 5 of the taskbar"
+
+  [[section.field]]
+  key = "keys.task6"
+  kind = "shortcut"
+  shortcut = "kvarts/task6"
+  default = ["Meta+6"]
+  title = "Program 6 of the taskbar"
+
+  [[section.field]]
+  key = "keys.task7"
+  kind = "shortcut"
+  shortcut = "kvarts/task7"
+  default = ["Meta+7"]
+  title = "Program 7 of the taskbar"
+
+  [[section.field]]
+  key = "keys.task8"
+  kind = "shortcut"
+  shortcut = "kvarts/task8"
+  default = ["Meta+8"]
+  title = "Program 8 of the taskbar"
+
+  [[section.field]]
+  key = "keys.task9"
+  kind = "shortcut"
+  shortcut = "kvarts/task9"
+  default = ["Meta+9"]
+  title = "Program 9 of the taskbar"
+
+[[section]]
+id = "media"
+title = "Sound and media keys"
+
+  [[section.field]]
+  key = "keys.volume_up"
+  kind = "shortcut"
+  shortcut = "kvarts/volume_up"
+  default = ["Volume Up"]
+  title = "Volume up"
+
+  [[section.field]]
+  key = "keys.volume_down"
+  kind = "shortcut"
+  shortcut = "kvarts/volume_down"
+  default = ["Volume Down"]
+  title = "Volume down"
+
+  [[section.field]]
+  key = "keys.volume_mute"
+  kind = "shortcut"
+  shortcut = "kvarts/volume_mute"
+  default = ["Volume Mute"]
+  title = "Mute"
+
+  [[section.field]]
+  key = "keys.mic_mute"
+  kind = "shortcut"
+  shortcut = "kvarts/mic_mute"
+  default = ["Microphone Mute", "Meta+Shift+M"]
+  title = "Microphone on or off"
+
+  [[section.field]]
+  key = "keys.snow"
+  kind = "shortcut"
+  shortcut = "kvarts/snow"
+  default = []
+  title = "Snow on or off"
+
+  [[section.field]]
+  key = "keys.brightness_up"
+  kind = "shortcut"
+  shortcut = "kvarts/brightness_up"
+  default = ["Monitor Brightness Up"]
+  title = "Brightness up"
+
+  [[section.field]]
+  key = "keys.brightness_down"
+  kind = "shortcut"
+  shortcut = "kvarts/brightness_down"
+  default = ["Monitor Brightness Down"]
+  title = "Brightness down"
+
+  [[section.field]]
+  key = "keys.media_play"
+  kind = "shortcut"
+  shortcut = "kvarts/media_play"
+  default = ["Media Play"]
+  title = "Play or pause"
+
+  [[section.field]]
+  key = "keys.media_next"
+  kind = "shortcut"
+  shortcut = "kvarts/media_next"
+  default = ["Media Next"]
+  title = "Next track"
+
+  [[section.field]]
+  key = "keys.media_previous"
+  kind = "shortcut"
+  shortcut = "kvarts/media_previous"
+  default = ["Media Previous"]
+  title = "Previous track"
+
+[[section]]
+id = "sheet"
+column = 2
+title = "Shortcut sheet"
+
+  [[section.field]]
+  key = "slot.shortcuts"
+  kind = "packages"
+  source = "shortcuts"
+  default = "kvarts"
+  title = "Shortcut sheet package"
+  desc = "Shows every shortcut that works right now. Put your own in ~/.local/share/kvarts/shortcuts."

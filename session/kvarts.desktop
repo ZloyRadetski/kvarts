@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Kvarts
+Comment=Kvarts shell on KWin
+Exec=/usr/local/bin/kvarts-session
+DesktopNames=Kvarts

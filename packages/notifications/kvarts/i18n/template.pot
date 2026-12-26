@@ -1,0 +1,123 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml
+msgid "Urgent"
+msgstr ""
+
+#: Main.qml
+msgid "Show less"
+msgstr ""
+
+#: Main.qml
+msgid "Show all"
+msgstr ""
+
+#: Main.qml
+msgid "Fold"
+msgstr ""
+
+#: Main.qml
+msgid "%1 more"
+msgstr ""
+
+#: Main.qml
+msgid "Close"
+msgstr ""
+
+#: kvarts.toml
+msgid "Cards with the app icon and action buttons, in a corner of your choice."
+msgstr ""
+
+#: kvarts.toml
+msgid "Kvarts cards"
+msgstr ""
+
+#: settings.toml
+msgid "Top left"
+msgstr ""
+
+#: settings.toml
+msgid "Top right"
+msgstr ""
+
+#: settings.toml
+msgid "Bottom left"
+msgstr ""
+
+#: settings.toml
+msgid "Bottom right"
+msgstr ""
+
+#: settings.toml
+msgid "Position"
+msgstr ""
+
+#: settings.toml
+msgid "Width"
+msgstr ""
+
+#: settings.toml
+msgid "A screenshot, a frame of a recording or a photo is shown large; otherwise as a small one beside the text."
+msgstr ""
+
+#: settings.toml
+msgid "Large pictures"
+msgstr ""
+
+#: settings.toml
+msgid "The newest one lies on top, a button unfolds the rest."
+msgstr ""
+
+#: settings.toml
+msgid "Pile up those of one program"
+msgstr ""
+
+#: settings.toml
+msgid "Popups"
+msgstr ""
+
+#: settings.toml
+msgid "Effect"
+msgstr ""
+
+#: settings.toml
+msgid "Duration"
+msgstr ""
+
+#: settings.toml
+msgid "Smooth stop"
+msgstr ""
+
+#: settings.toml
+msgid "Quick, long stop"
+msgstr ""
+
+#: settings.toml
+msgid "Overshoot (Back)"
+msgstr ""
+
+#: settings.toml
+msgid "Spring"
+msgstr ""
+
+#: settings.toml
+msgid "Bounce"
+msgstr ""
+
+#: settings.toml
+msgid "Soft in and out"
+msgstr ""
+
+#: settings.toml
+msgid "Linear"
+msgstr ""
+
+#: settings.toml
+msgid "Curve"
+msgstr ""
+
+#: settings.toml
+msgid "Popup animation"
+msgstr ""

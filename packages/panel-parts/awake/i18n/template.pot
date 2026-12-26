@@ -1,0 +1,39 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml
+msgid "The screen stays on"
+msgstr ""
+
+#: Main.qml
+msgid "The computer stays awake"
+msgstr ""
+
+#: Main.qml kvarts.toml
+msgid "Keep awake"
+msgstr ""
+
+#: Main.qml
+msgid "Click to allow sleep again"
+msgstr ""
+
+#: Main.qml
+msgid "Keep the screen on"
+msgstr ""
+
+#: Main.qml
+msgid "Only keep from sleeping"
+msgstr ""
+
+#: Main.qml
+msgid "Allow sleep"
+msgstr ""
+
+#: Main.qml
+msgid "Power settings…"
+msgstr ""
+
+#: kvarts.toml
+msgid "Keeps the computer from turning the screen off and sleeping. Click to switch; right click to hold back only sleep. The screen may still lock."
+msgstr ""

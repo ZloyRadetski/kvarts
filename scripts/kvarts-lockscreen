@@ -1,0 +1,12 @@
+#!/bin/sh
+# kvarts-lockscreen preview — open the Kvarts lock screen in kscreenlocker_greet testing mode.
+set -eu
+case "${1:-preview}" in
+  preview)
+    exec env QML_XHR_ALLOW_FILE_READ=1 PLASMA_DEFAULT_SHELL=org.kvarts.lockscreen /usr/lib/kscreenlocker_greet --testing --shell org.kvarts.lockscreen
+    ;;
+  *)
+    echo "Usage: kvarts-lockscreen preview" >&2
+    exit 2
+    ;;
+esac

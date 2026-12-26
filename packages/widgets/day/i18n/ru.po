@@ -1,0 +1,33 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml kvarts.toml
+msgid "Day"
+msgstr "День"
+
+#: Main.qml
+msgid "Working day"
+msgstr "Рабочий день"
+
+#: Main.qml
+msgid "Over"
+msgstr "Закончился"
+
+#: Main.qml
+msgid "{h} h {m} min left"
+msgstr "Осталось {h} ч {m} мин"
+
+#: kvarts.toml
+msgid "How much of the day, or of your working hours, is gone."
+msgstr "Сколько прошло от дня или от рабочих часов."
+
+#: options.toml
+msgid "From"
+msgstr "С"
+
+#: options.toml
+msgid "To"
+msgstr "До"

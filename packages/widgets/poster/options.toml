@@ -1,0 +1,19 @@
+[[field]]
+key = "color"
+kind = "color"
+title = "Colour"
+sources = ["theme", "wallpaper", "own"]
+default = "theme:ink-bright"
+
+[[field]]
+key = "font"
+kind = "font"
+title = "Font"
+sources = ["theme", "own"]
+default = "theme:ui"
+
+[[field]]
+key = "date"
+kind = "toggle"
+title = "Date"
+default = true

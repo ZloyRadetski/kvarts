@@ -1,0 +1,46 @@
+[page]
+aliases = ["proxy#mode"]
+id = "wifi"
+group = "network"
+order = 10
+tag = "NET"
+title = "Wi-Fi & network"
+subtitle = "Wireless, wired and VPN connections through NetworkManager, and the system proxy."
+
+[[section]]
+id = "radio"
+title = "Wi-Fi"
+
+  [[section.field]]
+  key = "wifi.enabled"
+  kind = "info"
+  transient = true
+  title = "Wi-Fi"
+
+  [[section.field]]
+  key = "wifi.airplane"
+  kind = "info"
+  transient = true
+  title = "Airplane mode"
+
+  [[section.field]]
+  key = "wifi.hotspot"
+  kind = "info"
+  transient = true
+  title = "Hotspot"
+
+[[section]]
+id = "networks"
+title = "Available"
+
+  [[section.field]]
+  key = "wifi.networks"
+  kind = "info"
+  transient = true
+  title = "Network"
+
+  [[section.field]]
+  key = "wifi.saved"
+  kind = "info"
+  transient = true
+  title = "Saved networks"

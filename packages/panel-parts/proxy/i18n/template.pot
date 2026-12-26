@@ -1,0 +1,63 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml
+msgid "Proxy script"
+msgstr ""
+
+#: Main.qml
+msgid "Proxy on"
+msgstr ""
+
+#: Main.qml
+msgid "Proxy off"
+msgstr ""
+
+#: Main.qml
+msgid "Proxy not set up"
+msgstr ""
+
+#: Main.qml
+msgid "Last check: works"
+msgstr ""
+
+#: Main.qml
+msgid "Last check failed"
+msgstr ""
+
+#: Main.qml
+msgid "Turn the proxy off"
+msgstr ""
+
+#: Main.qml
+msgid "Turn the proxy on"
+msgstr ""
+
+#: Main.qml
+msgid "Check now"
+msgstr ""
+
+#: Main.qml
+msgid "Proxy settings…"
+msgstr ""
+
+#: kvarts.toml
+msgid "Shows whether the system proxy is on. Click to switch it on or off; the hint shows the server and the last check. Set the proxy up in Settings → Proxy."
+msgstr ""
+
+#: kvarts.toml
+msgid "Proxy"
+msgstr ""
+
+#: settings.toml
+msgid "Off hides the part until a server or a script is entered in Settings → Proxy."
+msgstr ""
+
+#: settings.toml
+msgid "Show when no proxy is set up"
+msgstr ""
+
+#: settings.toml
+msgid "Proxy part"
+msgstr ""

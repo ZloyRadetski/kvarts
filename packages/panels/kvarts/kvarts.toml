@@ -1,0 +1,9 @@
+id = "kvarts"
+version = "1.0.0"
+api = 1
+slot = "panel"
+name = "Kvarts dock"
+description = "Floating island that stretches when a window touches it. Every detail is on this page."
+author = "Kvarts"
+order = 10
+permissions = ["windows.read", "windows.control", "privacy", "media", "audio", "power"]

@@ -1,0 +1,82 @@
+# Which application opens what: written to the user's mimeapps.list at once (`state`, see kvarts-config state.rs),
+# so every program on the computer follows it, not only Kvarts. Never part of a profile.
+[page]
+id = "defaults"
+group = "apps"
+order = 10
+tag = "APP"
+title = "Default applications"
+subtitle = "Which program opens web links, mail, folders and files of each kind."
+
+[[section]]
+id = "web"
+title = "Internet"
+
+  [[section.field]]
+  key = "defaults.browser"
+  kind = "choice"
+  state = "default:x-scheme-handler/http,x-scheme-handler/https,text/html,application/xhtml+xml"
+  title = "Web browser"
+
+  [[section.field]]
+  key = "defaults.mail"
+  kind = "choice"
+  state = "default:x-scheme-handler/mailto"
+  title = "Mail"
+
+[[section]]
+id = "system"
+title = "Files and terminal"
+
+  [[section.field]]
+  key = "defaults.files"
+  kind = "choice"
+  state = "default:inode/directory"
+  title = "File manager"
+
+  [[section.field]]
+  key = "defaults.terminal"
+  kind = "choice"
+  state = "terminal"
+  title = "Terminal"
+  desc = "Opened by “Open terminal here” and by programs that need one."
+
+[[section]]
+id = "files"
+title = "Documents and media"
+
+  [[section.field]]
+  key = "defaults.text"
+  kind = "choice"
+  state = "default:text/plain"
+  title = "Text"
+
+  [[section.field]]
+  key = "defaults.pdf"
+  kind = "choice"
+  state = "default:application/pdf"
+  title = "PDF documents"
+
+  [[section.field]]
+  key = "defaults.image"
+  kind = "choice"
+  state = "default:image/png,image/jpeg,image/webp,image/gif,image/bmp,image/tiff,image/svg+xml,image/avif"
+  title = "Pictures"
+
+  [[section.field]]
+  key = "defaults.video"
+  kind = "choice"
+  state = "default:video/mp4,video/x-matroska,video/webm,video/quicktime,video/x-msvideo,video/mpeg"
+  title = "Video"
+
+  [[section.field]]
+  key = "defaults.audio"
+  kind = "choice"
+  state = "default:audio/mpeg,audio/flac,audio/ogg,audio/x-wav,audio/mp4,audio/x-opus+ogg"
+  title = "Music"
+
+  [[section.field]]
+  key = "defaults.archive"
+  kind = "choice"
+  state = "default:application/zip,application/x-7z-compressed,application/x-tar,application/x-compressed-tar,application/vnd.rar"
+  title = "Archives"

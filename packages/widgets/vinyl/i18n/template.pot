@@ -1,0 +1,23 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml
+msgid "A click plays or pauses; the wheel changes the track"
+msgstr ""
+
+#: Main.qml
+msgid "Nothing is playing"
+msgstr ""
+
+#: kvarts.toml
+msgid "What is playing, as a record on the turntable."
+msgstr ""
+
+#: kvarts.toml
+msgid "Record"
+msgstr ""
+
+#: options.toml
+msgid "The record turns"
+msgstr ""

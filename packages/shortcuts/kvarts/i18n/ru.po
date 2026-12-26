@@ -1,0 +1,45 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml
+msgid "Keyboard shortcuts"
+msgstr "Сочетания клавиш"
+
+#: Main.qml
+msgid "Action or key"
+msgstr "Действие или клавиша"
+
+#: Main.qml
+msgid "No shortcuts are set"
+msgstr "Сочетания не заданы"
+
+#: Main.qml
+msgid "No shortcut for “{q}”"
+msgstr "Нет сочетания для «{q}»"
+
+#: Main.qml
+msgid "Esc closes the sheet"
+msgstr "Esc — закрыть"
+
+#: Main.qml
+msgid "Change shortcuts…"
+msgstr "Изменить сочетания…"
+
+#: kvarts.toml
+msgid "Every shortcut that works right now on one sheet, with search by action or by key."
+msgstr "Все сочетания, которые сейчас работают, на одном листе, с поиском по действию или клавише."
+
+#: kvarts.toml
+msgid "Kvarts shortcut sheet"
+msgstr "Лист сочетаний Kvarts"
+
+#: settings.toml
+msgid "Dimming"
+msgstr "Затемнение"
+
+#: settings.toml
+msgid "Shortcut sheet look"
+msgstr "Вид листа сочетаний"

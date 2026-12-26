@@ -1,0 +1,91 @@
+[page]
+id = "mouse"
+group = "hardware"
+order = 40
+tag = "PTR"
+title = "Mouse & touchpad"
+subtitle = "Each mouse and touchpad has its own settings."
+
+[[section]]
+id = "pointer"
+title = "Pointer"
+
+  [[section.field]]
+  key = "mouse.device"
+  kind = "choice"
+  live = "device"
+  title = "Device"
+  desc = "The settings below are this device's."
+
+  [[section.field]]
+  key = "mouse.speed"
+  kind = "slider"
+  live = "pointerAcceleration"
+  min = -1
+  max = 1
+  step = 0.1
+  default = 0
+  title = "Speed"
+  desc = "−1 slowest, +1 fastest."
+
+  [[section.field]]
+  key = "mouse.accel_profile"
+  kind = "choice"
+  live = "accelProfile"
+  default = "adaptive"
+  title = "Acceleration"
+  desc = "Flat: the pointer moves the same distance however fast the mouse does. Adaptive: fast moves go further."
+  choices = [
+    { value = "flat", label = "Flat" },
+    { value = "adaptive", label = "Adaptive" },
+  ]
+
+  [[section.field]]
+  key = "mouse.left_handed"
+  kind = "toggle"
+  live = "leftHanded"
+  default = false
+  title = "Left-handed"
+  desc = "Swap the left and right buttons."
+
+  [[section.field]]
+  key = "mouse.middle_emulation"
+  kind = "toggle"
+  live = "middleEmulation"
+  default = false
+  title = "Middle click with two buttons"
+  desc = "Pressing the left and right buttons together is a middle click."
+
+[[section]]
+id = "scroll"
+title = "Scrolling"
+
+  [[section.field]]
+  key = "mouse.scroll_speed"
+  kind = "slider"
+  live = "scrollFactor"
+  min = 0.25
+  max = 4
+  step = 0.25
+  default = 1
+  unit = "×"
+  title = "Scroll speed"
+
+  [[section.field]]
+  key = "mouse.natural_scroll"
+  kind = "toggle"
+  live = "naturalScroll"
+  default = false
+  title = "Natural scrolling"
+  desc = "Content follows the fingers."
+
+[[section]]
+id = "touchpad"
+title = "Touchpad"
+
+  [[section.field]]
+  key = "mouse.tap_to_click"
+  kind = "toggle"
+  live = "tapToClick"
+  default = true
+  title = "Tap to click"

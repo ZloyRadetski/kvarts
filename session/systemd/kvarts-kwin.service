@@ -1,0 +1,25 @@
+[Unit]
+Description=Kvarts compositor (KWin)
+PartOf=graphical-session.target
+
+[Service]
+Environment=QT_QPA_PLATFORMTHEME=
+# Kvarts' window-frame plugin (kwin/frame, built by session/install.sh)
+Environment=QT_PLUGIN_PATH=%h/.local/lib/kvarts/plugins
+# Kvarts' pure-QtQuick lockscreen host for kscreenlocker_greet (no plasma-workspace needed, leaves Plasma untouched)
+Environment=PLASMA_DEFAULT_SHELL=org.kvarts.lockscreen
+Environment=QML_XHR_ALLOW_FILE_READ=1
+# KWin turns every animated effect (open/close, minimise, desktop switch, popups) off by itself on
+# software rendering (llvmpipe: VMs, some laptops on fallback). Whether to animate is the user's
+# choice in Settings → Animations, so the effects always load.
+Environment=KWIN_EFFECTS_FORCE_ANIMATIONS=1
+# the KWin plugins and the Qt platform theme (it uses private Qt API) are rebuilt here
+# after an update; "-": the session starts without them too.
+# The build of kwin/mouse turns KWin's own modifier + button bindings off; they return for other sessions when this one ends.
+# All at once: each only compares its stamp, but one after another they hold the first picture back.
+ExecStartPre=-/bin/sh -c '%h/.local/share/kvarts/kwin-mouse/build.sh %h/.local/lib/kvarts/plugins boot & %h/.local/share/kvarts/kwin-corners/build.sh %h/.local/lib/kvarts/plugins & %h/.local/share/kvarts/kwin-veil/build.sh %h/.local/lib/kvarts/plugins & %h/.local/share/kvarts/kwin-curtain/build.sh %h/.local/lib/kvarts/plugins & %h/.local/share/kvarts/kwin-password/build.sh %h/.local/lib/kvarts/plugins & %h/.local/share/kvarts/kwin-shake/build.sh %h/.local/lib/kvarts/plugins & %h/.local/share/kvarts/kwin-motion/build.sh %h/.local/lib/kvarts/plugins & %h/.local/share/kvarts/kwin-snow/build.sh %h/.local/lib/kvarts/plugins & %h/.local/share/kvarts/kwin-frame/build.sh %h/.local/lib/kvarts/plugins & %h/.local/share/kvarts/qt-platformtheme/build.sh %h/.local/lib/kvarts/plugins & wait'
+ExecStopPost=-/usr/bin/kwriteconfig6 --file kwinrc --group MouseBindings --key CommandAll2 --delete
+ExecStopPost=-/usr/bin/kwriteconfig6 --file kwinrc --group MouseBindings --key CommandAll1 --delete
+ExecStopPost=-/usr/bin/kwriteconfig6 --file kwinrc --group MouseBindings --key CommandAll3 --delete
+ExecStart=/usr/bin/kwin_wayland_wrapper --drm --xwayland
+Slice=session.slice

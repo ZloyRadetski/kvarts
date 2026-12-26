@@ -1,0 +1,81 @@
+[page]
+id = "about"
+group = "system"
+order = 90
+tag = "SYS"
+title = "About system"
+subtitle = "What this computer and its software are."
+
+[[section]]
+id = "software"
+title = "Software"
+
+  [[section.field]]
+  key = "about.os"
+  kind = "info"
+  transient = true
+  title = "Operating system"
+
+  [[section.field]]
+  key = "about.kvarts"
+  kind = "info"
+  transient = true
+  title = "Kvarts version"
+
+  [[section.field]]
+  key = "about.kwin"
+  kind = "info"
+  transient = true
+  title = "KWin version"
+
+  [[section.field]]
+  key = "about.kernel"
+  kind = "info"
+  transient = true
+  title = "Linux kernel"
+
+[[section]]
+id = "hardware"
+title = "Computer"
+
+  [[section.field]]
+  key = "about.host"
+  kind = "info"
+  transient = true
+  title = "Computer name"
+
+  [[section.field]]
+  key = "about.model"
+  kind = "info"
+  transient = true
+  title = "Model"
+
+  [[section.field]]
+  key = "about.cpu"
+  kind = "info"
+  transient = true
+  title = "Processor"
+
+  [[section.field]]
+  key = "about.gpu"
+  kind = "info"
+  transient = true
+  title = "Graphics"
+
+  [[section.field]]
+  key = "about.memory"
+  kind = "info"
+  transient = true
+  title = "Memory"
+
+  [[section.field]]
+  key = "about.disk"
+  kind = "info"
+  transient = true
+  title = "System disk"
+
+  [[section.field]]
+  key = "about.uptime"
+  kind = "info"
+  transient = true
+  title = "Up for"

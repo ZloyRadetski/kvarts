@@ -1,0 +1,27 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml
+msgid "Sport"
+msgstr ""
+
+#: Main.qml
+msgid "Reading"
+msgstr ""
+
+#: Main.qml
+msgid "Walk"
+msgstr ""
+
+#: Main.qml kvarts.toml options.toml
+msgid "Habits"
+msgstr ""
+
+#: Main.qml
+msgid "Add habits in the widget's settings"
+msgstr ""
+
+#: kvarts.toml
+msgid "The last days of each habit and how long it has held."
+msgstr ""

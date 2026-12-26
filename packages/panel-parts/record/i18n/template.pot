@@ -1,0 +1,75 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml
+msgid "Recording is paused"
+msgstr ""
+
+#: Main.qml
+msgid "Recording screen"
+msgstr ""
+
+#: Main.qml kvarts.toml
+msgid "Screen recording"
+msgstr ""
+
+#: Main.qml
+msgid "Click to stop recording"
+msgstr ""
+
+#: Main.qml
+msgid "Instant replay is running"
+msgstr ""
+
+#: Main.qml
+msgid "Click to start recording"
+msgstr ""
+
+#: Main.qml
+msgid "Go on recording"
+msgstr ""
+
+#: Main.qml
+msgid "Pause recording"
+msgstr ""
+
+#: Main.qml
+msgid "Stop recording"
+msgstr ""
+
+#: Main.qml
+msgid "Record region"
+msgstr ""
+
+#: Main.qml
+msgid "Record window"
+msgstr ""
+
+#: Main.qml
+msgid "Record screen"
+msgstr ""
+
+#: Main.qml
+msgid "Save the replay"
+msgstr ""
+
+#: Main.qml
+msgid "Turn instant replay off"
+msgstr ""
+
+#: Main.qml
+msgid "Turn instant replay on"
+msgstr ""
+
+#: Main.qml
+msgid "Recording settings…"
+msgstr ""
+
+#: Main.qml
+msgid "Screenshot region"
+msgstr ""
+
+#: kvarts.toml
+msgid "Shows when the screen is being recorded and how long; starts recordings and saves replays."
+msgstr ""

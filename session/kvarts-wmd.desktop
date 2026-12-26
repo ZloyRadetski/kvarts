@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Kvarts window service
+Exec=@BIN@/kvarts-wmd
+NoDisplay=true
+X-KDE-DBUS-Restricted-Interfaces=org.kde.KWin.ScreenShot2
+X-KDE-Wayland-Interfaces=zkde_screencast_unstable_v1,org_kde_plasma_window_management

@@ -1,0 +1,39 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml
+msgid "The picture cannot be read"
+msgstr ""
+
+#: Main.qml
+msgid "Choose a picture in the widget's settings"
+msgstr ""
+
+#: kvarts.toml
+msgid "A picture of your own on the desktop."
+msgstr ""
+
+#: kvarts.toml
+msgid "Photo"
+msgstr ""
+
+#: options.toml
+msgid "Picture"
+msgstr ""
+
+#: options.toml
+msgid "Fill"
+msgstr ""
+
+#: options.toml
+msgid "Whole picture"
+msgstr ""
+
+#: options.toml
+msgid "Size"
+msgstr ""
+
+#: options.toml
+msgid "Turn"
+msgstr ""

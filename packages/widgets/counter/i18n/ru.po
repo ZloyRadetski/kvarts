@@ -1,0 +1,49 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml
+msgid "Counter reset"
+msgstr "Счётчик сброшен"
+
+#: Main.qml
+msgid "Undo"
+msgstr "Отменить"
+
+#: Main.qml kvarts.toml
+msgid "Counter"
+msgstr "Счётчик"
+
+#: Main.qml
+msgid "Less"
+msgstr "Меньше"
+
+#: kvarts.toml
+msgid "Counts whatever you count, by a click."
+msgstr "Считает что угодно, по щелчку."
+
+#: options.toml
+msgid "What is counted"
+msgstr "Что считаем"
+
+#: options.toml
+msgid "One click adds"
+msgstr "Щелчок прибавляет"
+
+#: options.toml
+msgid "Goal (0 is none)"
+msgstr "Цель (0 — без цели)"
+
+#: options.toml
+msgid "Start from 0 every day"
+msgstr "Каждый день с нуля"
+
+#: options.toml
+msgid "Set to 0"
+msgstr "Обнулить"
+
+#: options.toml
+msgid "Start again"
+msgstr "Начать заново"

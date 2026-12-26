@@ -1,0 +1,6 @@
+{
+  "KPlugin": { "Id": "kvarts-wm", "Name": "Kvarts window bridge", "Description": "Reports windows to kvarts-wmd and executes its commands", "Version": "0.1", "License": "GPL-3.0-or-later" },
+  "X-Plasma-API": "javascript",
+  "X-Plasma-MainScript": "code/main.js",
+  "KPackageStructure": "KWin/Script"
+}

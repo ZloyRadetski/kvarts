@@ -1,0 +1,8 @@
+id = "spring"
+version = "1.0.0"
+api = 1
+slot = "animation"
+name = "Spring"
+description = "Crisp elastic pop from the cursor with a subtle overshoot."
+author = "Kvarts"
+order = 18

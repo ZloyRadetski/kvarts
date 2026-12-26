@@ -1,0 +1,23 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: kvarts.toml
+msgid "Hours, minutes and seconds as three rings of ticks."
+msgstr ""
+
+#: kvarts.toml
+msgid "Rings"
+msgstr ""
+
+#: options.toml
+msgid "Colour"
+msgstr ""
+
+#: options.toml
+msgid "Show seconds"
+msgstr ""
+
+#: options.toml
+msgid "Plate under the rings"
+msgstr ""

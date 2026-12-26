@@ -1,0 +1,7 @@
+[[field]]
+key = "zones"
+kind = "list"
+item = "zone"
+title = "Places"
+max = 6
+default = ["Europe/London", "America/New_York", "Asia/Tokyo"]

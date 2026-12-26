@@ -1,0 +1,9 @@
+id = "note"
+version = "1.0.0"
+api = 1
+slot = "panel-part"
+name = "Note"
+description = "A short text in the taskbar: a greeting, a host name, a reminder. Write it in the part's options."
+author = "Kvarts"
+icon = "document-properties"
+order = 10

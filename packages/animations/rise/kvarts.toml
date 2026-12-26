@@ -1,0 +1,8 @@
+id = "rise"
+version = "1.0.0"
+api = 1
+slot = "animation"
+name = "Rise"
+description = "Travels further and settles."
+author = "Kvarts"
+order = 40

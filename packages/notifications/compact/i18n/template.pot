@@ -1,0 +1,35 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml
+msgid "Urgent"
+msgstr ""
+
+#: Main.qml
+msgid "Show less"
+msgstr ""
+
+#: Main.qml
+msgid "Show all"
+msgstr ""
+
+#: Main.qml
+msgid "Close"
+msgstr ""
+
+#: kvarts.toml
+msgid "One-line pills at the top centre. An example package to copy."
+msgstr ""
+
+#: kvarts.toml
+msgid "Compact pills"
+msgstr ""
+
+#: settings.toml
+msgid "Duration"
+msgstr ""
+
+#: settings.toml
+msgid "Popup animation"
+msgstr ""

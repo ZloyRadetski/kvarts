@@ -1,0 +1,5 @@
+[Unit]
+Description=Kvarts: the user's autostart programs
+PartOf=graphical-session.target
+# xdg-desktop-autostart.target refuses a manual start: it has to be wanted by a unit
+Wants=xdg-desktop-autostart.target

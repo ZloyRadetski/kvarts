@@ -1,0 +1,10 @@
+id = "brightness"
+version = "1.0.0"
+api = 1
+slot = "panel-part"
+name = "Battery and brightness"
+description = "The battery or a sun on the panel. Click for the power profile, screen brightness and night light."
+author = "Kvarts"
+icon = "display-brightness"
+order = 15
+permissions = ["power"]

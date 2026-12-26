@@ -1,0 +1,11 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: kvarts.toml
+msgid "Travels further and settles."
+msgstr ""
+
+#: kvarts.toml
+msgid "Rise"
+msgstr ""

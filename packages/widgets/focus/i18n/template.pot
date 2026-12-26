@@ -1,0 +1,75 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml
+msgid "Undo"
+msgstr ""
+
+#: Main.qml
+msgid "Skipped"
+msgstr ""
+
+#: Main.qml
+msgid "Focus reset"
+msgstr ""
+
+#: Main.qml
+msgid "Back to work"
+msgstr ""
+
+#: Main.qml
+msgid "Time for a break"
+msgstr ""
+
+#: Main.qml
+msgid "Round {n} of {all}"
+msgstr ""
+
+#: Main.qml options.toml
+msgid "Long break"
+msgstr ""
+
+#: Main.qml options.toml
+msgid "Break"
+msgstr ""
+
+#: Main.qml kvarts.toml
+msgid "Focus"
+msgstr ""
+
+#: Main.qml
+msgid "{n} today"
+msgstr ""
+
+#: Main.qml
+msgid "Pause"
+msgstr ""
+
+#: Main.qml
+msgid "Start"
+msgstr ""
+
+#: Main.qml
+msgid "Skip"
+msgstr ""
+
+#: Main.qml
+msgid "Reset"
+msgstr ""
+
+#: kvarts.toml
+msgid "Work in rounds with breaks between them."
+msgstr ""
+
+#: options.toml
+msgid "Work"
+msgstr ""
+
+#: options.toml
+msgid "Rounds"
+msgstr ""
+
+#: options.toml
+msgid "Go on by itself"
+msgstr ""

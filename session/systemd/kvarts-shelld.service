@@ -1,0 +1,17 @@
+[Unit]
+Description=Kvarts shell state and slot supervisor
+PartOf=graphical-session.target
+After=kvarts-kwin.service kvarts-configd.service kvarts-wmd.service kvarts-notifyd.service
+Wants=kvarts-configd.service kvarts-wmd.service kvarts-notifyd.service
+# never given up on after a few quick crashes
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=%h/.local/bin/kvarts-shelld
+# a daemon that hangs is restarted too: it reports to systemd itself (kvarts-ipc, alive.rs)
+NotifyAccess=main
+Restart=on-failure
+RestartSec=1
+RestartSteps=5
+RestartMaxDelaySec=5
+Slice=session.slice

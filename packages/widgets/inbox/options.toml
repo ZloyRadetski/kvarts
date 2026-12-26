@@ -1,0 +1,5 @@
+[[field]]
+key = "texts"
+kind = "toggle"
+title = "Show what they say"
+default = true

@@ -1,0 +1,42 @@
+[page]
+id = "dock"
+group = "desktop"
+order = 10
+tag = "BAR"
+title = "Taskbar"
+subtitle = "Where it sits, how it looks and which parts it has — in what order."
+
+[[section]]
+id = "style"
+scope = "monitor"
+column = 2
+title = "Panel style"
+
+  [[section.field]]
+  key = "slot.panel"
+  kind = "packages"
+  source = "panels"
+  default = "kvarts"
+  title = "Panel package"
+  desc = "Panels install as packages. To change one yourself, copy an example into the folder ~/.local/share/kvarts/panels. A panel's own options appear on this page while it is chosen."
+
+[[section]]
+id = "edit"
+title = "What is on the panel"
+when = { key = "slot.panel", is = "kvarts" }
+
+  [[section.field]]
+  key = "taskbar.action.edit"
+  kind = "action"
+  apply = "kvarts-ctl popup panel_editor open"
+  button = "Edit"
+  title = "Edit on the panel itself"
+  desc = "Drag its parts to their places, add and remove them, hide programs and tray icons. Also in the panel's right-click menu."
+
+  [[section.field]]
+  key = "taskbar.hidden_apps"
+  kind = "list"
+  item = "app"
+  default = []
+  title = "Programs hidden from the taskbar"
+  desc = "Their windows stay open and are reached with Alt+Tab. One that asks for attention still shows up."

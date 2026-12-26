@@ -1,0 +1,23 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml
+msgid "Previous month"
+msgstr ""
+
+#: Main.qml
+msgid "Back to this month; the wheel turns the months"
+msgstr ""
+
+#: Main.qml
+msgid "Next month"
+msgstr ""
+
+#: kvarts.toml
+msgid "The month at a glance."
+msgstr ""
+
+#: kvarts.toml
+msgid "Calendar"
+msgstr ""

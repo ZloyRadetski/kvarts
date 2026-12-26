@@ -1,0 +1,8 @@
+id = "kvarts"
+version = "1.0.0"
+api = 1
+slot = "lockscreen"
+name = "Kvarts lock screen"
+description = "A large clock, the day as a ruler and the password line; a wave of dots answers every key. One scene with the login screen."
+author = "Kvarts"
+order = 10

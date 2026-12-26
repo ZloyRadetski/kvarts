@@ -1,0 +1,10 @@
+id = "volume"
+version = "1.0.0"
+api = 1
+slot = "panel-part"
+name = "Volume"
+description = "The speaker on the panel. Click for outputs, the microphone and the volume of each program."
+author = "Kvarts"
+icon = "audio-volume-high"
+order = 10
+permissions = ["audio"]

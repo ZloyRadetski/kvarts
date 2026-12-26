@@ -1,0 +1,37 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml kvarts.toml
+msgid "Shelf"
+msgstr "Полка"
+
+#: Main.qml
+msgid "Things: {n}"
+msgstr "Предметов: {n}"
+
+#: Main.qml
+msgid "Shake what you are dragging, or drop it here"
+msgstr "Встряхните то, что тащите, или бросьте сюда"
+
+#: Main.qml
+msgid "Take everything off"
+msgstr "Убрать всё"
+
+#: Main.qml
+msgid "Shelf settings…"
+msgstr "Настройки полки…"
+
+#: kvarts.toml
+msgid "Shows and hides the shelf; anything dropped on the icon is put there."
+msgstr "Показывает и скрывает полку; всё, что бросить на значок, ляжет на неё."
+
+#: settings.toml
+msgid "Show how many things are there"
+msgstr "Показывать, сколько там предметов"
+
+#: settings.toml
+msgid "Shelf part"
+msgstr "Элемент «Полка»"

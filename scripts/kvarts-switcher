@@ -1,0 +1,76 @@
+#!/bin/sh
+# Stages a Kvarts window-switcher package into KWin's tabbox folder and selects it.
+# Usage: kvarts-switcher [--stage] <id>      (--stage: do not select it, only renew its copy)
+# KWin keeps a QML file it has once read until it restarts, so every copy has a folder of its own, named after what is
+# in it: <id>.<sum>. A changed package is then a new switcher to KWin and works at once.
+set -eu
+stage_only=0
+if [ "${1:-}" = "--stage" ]; then
+    stage_only=1
+    shift
+fi
+id="${1:-kvarts}"
+
+find_pkg() {
+    for base in \
+        "$HOME/.local/share/kvarts/switchers" \
+        "$HOME/.local/share/kvarts/builtin/switchers" \
+        "/usr/share/kvarts/switchers"
+    do
+        if [ -f "$base/$1/Main.qml" ]; then
+            printf '%s\n' "$base/$1"
+            return 0
+        fi
+    done
+    return 1
+}
+
+src=$(find_pkg "$id" || true)
+if [ -z "$src" ] && [ "$id" != "kvarts" ]; then
+    id="kvarts"
+    src=$(find_pkg "$id" || true)
+fi
+
+[ -n "$src" ] || { echo "kvarts-switcher: no package $id" >&2; exit 1; }
+box="$HOME/.local/share/kwin/tabbox"
+tmp="$box/.new-$$"
+trap 'rm -rf "${tmp:?}"' EXIT
+mkdir -p "$tmp/contents/ui"
+cp "$src/Main.qml" "$tmp/contents/ui/main.qml"
+# Copy any sibling QML/asset files from the package (excluding kvarts.toml, translations and Main.qml)
+for f in "$src"/*; do
+    [ -e "$f" ] || continue
+    b=$(basename "$f")
+    case "$b" in kvarts.toml|Main.qml|i18n|preview.*) continue ;; esac
+    cp -a "$f" "$tmp/contents/ui/$b"
+done
+# the shell's theme, animations and controls, for `import "kit"`
+"$(dirname "$0")/kvarts-kwin-kit" "$tmp/contents/ui/kit"
+sum=$(cd "$tmp" && find . -type f | LC_ALL=C sort | xargs cat | cksum | cut -d' ' -f1)
+name="$id.$sum"
+cat > "$tmp/metadata.json" <<JSON
+{
+    "KPackageStructure": "KWin/WindowSwitcher",
+    "KPlugin": {
+        "Id": "$name",
+        "Name": "$id",
+        "Description": "Kvarts window switcher ($id)",
+        "License": "GPL-3.0-or-later"
+    }
+}
+JSON
+[ -d "$box/$name" ] || mv -T "$tmp" "$box/$name"
+
+current=$(kreadconfig6 --file kwinrc --group TabBox --key LayoutName 2>/dev/null || true)
+if [ "$stage_only" = 1 ]; then
+    # another switcher is chosen: ours waits
+    case "$current" in "$id"|"$id".[0-9]*) ;; *) exit 0 ;; esac
+fi
+if [ "$current" != "$name" ]; then
+    kwriteconfig6 --file kwinrc --group TabBox --key LayoutName "$name"
+    busctl --user call org.kde.KWin /KWin org.kde.KWin reconfigure >/dev/null 2>&1 || true
+fi
+# the older copies of this package
+for d in "$box/$id" "$box/$id".[0-9]*; do
+    [ "$d" = "$box/$name" ] || rm -rf "$d"
+done

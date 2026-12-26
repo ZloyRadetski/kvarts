@@ -1,0 +1,35 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml
+msgid "{d} d {h} h"
+msgstr ""
+
+#: Main.qml
+msgid "{h} h {m} min"
+msgstr ""
+
+#: Main.qml kvarts.toml
+msgid "System"
+msgstr ""
+
+#: Main.qml
+msgid "Processor"
+msgstr ""
+
+#: Main.qml
+msgid "Memory"
+msgstr ""
+
+#: Main.qml
+msgid "Disk"
+msgstr ""
+
+#: Main.qml
+msgid "{used} / {all} GB"
+msgstr ""
+
+#: kvarts.toml
+msgid "Load of the processor, memory and disk."
+msgstr ""

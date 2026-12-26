@@ -1,0 +1,11 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: kvarts.toml
+msgid "No title bar and no border at all. Move windows with Super + drag."
+msgstr ""
+
+#: kvarts.toml
+msgid "No frame"
+msgstr ""

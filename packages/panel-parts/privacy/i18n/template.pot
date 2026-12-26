@@ -1,0 +1,103 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml Popup.qml
+msgid "Screen"
+msgstr ""
+
+#: Main.qml Popup.qml
+msgid "Microphone"
+msgstr ""
+
+#: Main.qml Popup.qml
+msgid "Camera"
+msgstr ""
+
+#: Main.qml
+msgid "Stop: %1"
+msgstr ""
+
+#: Main.qml
+msgid "Unmute the microphone"
+msgstr ""
+
+#: Main.qml
+msgid "Mute the microphone"
+msgstr ""
+
+#: Main.qml
+msgid "Indicator settings…"
+msgstr ""
+
+#: Main.qml
+msgid "Privacy"
+msgstr ""
+
+#: Popup.qml
+msgid "Screen %1"
+msgstr ""
+
+#: Popup.qml
+msgid "Part of the screen %1"
+msgstr ""
+
+#: Popup.qml
+msgid "Window: %1"
+msgstr ""
+
+#: Popup.qml
+msgid "A window"
+msgstr ""
+
+#: Popup.qml
+msgid "Screen recording"
+msgstr ""
+
+#: Popup.qml
+msgid "Instant replay"
+msgstr ""
+
+#: Popup.qml
+msgid "Stop"
+msgstr ""
+
+#: Popup.qml
+msgid "Unmute"
+msgstr ""
+
+#: Popup.qml
+msgid "Mute"
+msgstr ""
+
+#: Popup.qml
+msgid "Kvarts recording"
+msgstr ""
+
+#: Popup.qml
+msgid "Hidden windows"
+msgstr ""
+
+#: Popup.qml
+msgid "Password manager"
+msgstr ""
+
+#: Popup.qml
+msgid "Always hidden"
+msgstr ""
+
+#: Popup.qml
+msgid "Hidden by you"
+msgstr ""
+
+#: Popup.qml
+msgid "Show"
+msgstr ""
+
+#: kvarts.toml
+msgid "Appears while a program is watching your screen, listening to the microphone or using the camera: which one and what it gets. Stops screen sharing and mutes the microphone."
+msgstr ""
+
+#: kvarts.toml
+msgid "Privacy center"
+msgstr ""

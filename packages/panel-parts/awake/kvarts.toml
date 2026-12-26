@@ -1,0 +1,10 @@
+id = "awake"
+version = "1.0.0"
+api = 1
+slot = "panel-part"
+name = "Keep awake"
+description = "Keeps the computer from turning the screen off and sleeping. Click to switch; right click to hold back only sleep. The screen may still lock."
+author = "Kvarts"
+icon = "system-suspend-inhibited"
+order = 30
+permissions = ["idle.inhibit"]

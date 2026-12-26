@@ -1,0 +1,11 @@
+[package]
+name = "kvarts-i18n"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Collects Kvarts' translatable strings into gettext catalogs (i18n/*.po) and keeps them up to date"
+
+[dependencies]
+kvarts-config = { path = "../kvarts-config" }
+toml.workspace = true
+anyhow.workspace = true

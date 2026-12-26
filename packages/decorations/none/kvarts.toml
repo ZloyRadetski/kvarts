@@ -1,0 +1,11 @@
+id = "none"
+version = "1.0.0"
+api = 1
+slot = "decoration"
+name = "No frame"
+description = "No title bar and no border at all. Move windows with Super + drag."
+author = "Kvarts"
+order = 80
+
+[frame]
+engine = "none"

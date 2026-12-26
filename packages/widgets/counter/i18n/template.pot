@@ -1,0 +1,47 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml
+msgid "Counter reset"
+msgstr ""
+
+#: Main.qml
+msgid "Undo"
+msgstr ""
+
+#: Main.qml kvarts.toml
+msgid "Counter"
+msgstr ""
+
+#: Main.qml
+msgid "Less"
+msgstr ""
+
+#: kvarts.toml
+msgid "Counts whatever you count, by a click."
+msgstr ""
+
+#: options.toml
+msgid "What is counted"
+msgstr ""
+
+#: options.toml
+msgid "One click adds"
+msgstr ""
+
+#: options.toml
+msgid "Goal (0 is none)"
+msgstr ""
+
+#: options.toml
+msgid "Start from 0 every day"
+msgstr ""
+
+#: options.toml
+msgid "Set to 0"
+msgstr ""
+
+#: options.toml
+msgid "Start again"
+msgstr ""

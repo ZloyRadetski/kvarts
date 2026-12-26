@@ -1,0 +1,17 @@
+# Settings of the Kvarts shortcut sheet. Shown on the Shortcuts page while this is the chosen package.
+extends = "shortcuts"
+
+[[section]]
+id = "sheet_look"
+column = 2
+title = "Shortcut sheet look"
+
+  [[section.field]]
+  key = "shortcuts.kvarts.dim"
+  kind = "slider"
+  default = 45
+  min = 0
+  max = 90
+  step = 5
+  unit = "%"
+  title = "Dimming"

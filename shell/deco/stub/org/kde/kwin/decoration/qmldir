@@ -1,0 +1,4 @@
+module org.kde.kwin.decoration
+# Stand-in for KWin's Aurorae module while kvarts-wmdeco renders a frame package to pictures:
+# only what Frame.qml / Button.qml use. Never on the shell's import path.
+DecorationButton 1.0 DecorationButton.qml

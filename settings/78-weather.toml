@@ -1,0 +1,246 @@
+# Snow: the KWin effect kwin/snow draws it, a package of the `weather` slot says how it looks (packages/weather/README.md).
+# No `apply`: kvarts-wmd follows these values, loads the effect while the snow is on and unloads it when it is off.
+[page]
+id = "weather"
+group = "look"
+order = 75
+tag = "SNOW"
+title = "Snow"
+subtitle = "Flakes fall over the wallpaper and pile up on windows and the taskbar."
+
+[[section]]
+id = "general"
+column = 2
+title = "Snow"
+
+  [[section.field]]
+  key = "weather.on"
+  kind = "toggle"
+  default = false
+  title = "Snow"
+  desc = "Off: nothing of it stays loaded."
+
+  [[section.field]]
+  key = "weather.falling"
+  kind = "toggle"
+  default = true
+  title = "Falling flakes"
+
+  [[section.field]]
+  key = "weather.piles"
+  kind = "toggle"
+  default = true
+  title = "Piles"
+  desc = "Snow gathers on windows and the taskbar and falls off when they move."
+
+  [[section.field]]
+  key = "weather.battery"
+  kind = "choice"
+  default = "piles"
+  choices = [
+    { value = "full", label = "Everything" },
+    { value = "piles", label = "Only the piles" },
+    { value = "off", label = "Nothing" },
+  ]
+  title = "On battery"
+  desc = "What stays while the computer is not plugged in."
+
+  [[section.field]]
+  key = "weather.fps"
+  kind = "slider"
+  default = 30
+  min = 15
+  max = 60
+  step = 5
+  unit = "fps"
+  title = "Frame rate"
+  desc = "Lower is lighter on the graphics card."
+
+[[section]]
+id = "dates"
+column = 0
+title = "By dates"
+
+  [[section.field]]
+  key = "weather.by_dates"
+  kind = "toggle"
+  default = false
+  title = "Only on some days"
+  desc = "Snow has to be on; outside these days it waits."
+
+  [[section.field]]
+  key = "weather.from_month"
+  kind = "choice"
+  default = "12"
+  choices = [
+    { value = "1", label = "January" },
+    { value = "2", label = "February" },
+    { value = "3", label = "March" },
+    { value = "4", label = "April" },
+    { value = "5", label = "May" },
+    { value = "6", label = "June" },
+    { value = "7", label = "July" },
+    { value = "8", label = "August" },
+    { value = "9", label = "September" },
+    { value = "10", label = "October" },
+    { value = "11", label = "November" },
+    { value = "12", label = "December" },
+  ]
+  title = "From: month"
+  when = { key = "weather.by_dates", is = true }
+
+  [[section.field]]
+  key = "weather.from_day"
+  kind = "number"
+  default = 1
+  min = 1
+  max = 31
+  step = 1
+  title = "From: day"
+  when = { key = "weather.by_dates", is = true }
+
+  [[section.field]]
+  key = "weather.to_month"
+  kind = "choice"
+  default = "2"
+  choices = [
+    { value = "1", label = "January" },
+    { value = "2", label = "February" },
+    { value = "3", label = "March" },
+    { value = "4", label = "April" },
+    { value = "5", label = "May" },
+    { value = "6", label = "June" },
+    { value = "7", label = "July" },
+    { value = "8", label = "August" },
+    { value = "9", label = "September" },
+    { value = "10", label = "October" },
+    { value = "11", label = "November" },
+    { value = "12", label = "December" },
+  ]
+  title = "To: month"
+  desc = "A month before the first one is in the next year."
+  when = { key = "weather.by_dates", is = true }
+
+  [[section.field]]
+  key = "weather.to_day"
+  kind = "number"
+  default = 28
+  min = 1
+  max = 31
+  step = 1
+  title = "To: day"
+  desc = "This day is included."
+  when = { key = "weather.by_dates", is = true }
+
+[[section]]
+id = "flakes"
+column = 1
+title = "Flakes"
+
+  [[section.field]]
+  key = "weather.amount"
+  kind = "slider"
+  default = 1
+  min = 0.1
+  max = 3
+  step = 0.1
+  unit = "×"
+  title = "Amount"
+  when = { key = "weather.falling", is = true }
+
+  [[section.field]]
+  key = "weather.speed"
+  kind = "slider"
+  default = 1
+  min = 0.2
+  max = 4
+  step = 0.1
+  unit = "×"
+  title = "Speed"
+  when = { key = "weather.falling", is = true }
+
+  [[section.field]]
+  key = "weather.wind"
+  kind = "slider"
+  default = 0
+  min = -1
+  max = 1
+  step = 0.1
+  title = "Wind"
+  desc = "Below 0 to the left, above 0 to the right."
+  when = { key = "weather.falling", is = true }
+
+  [[section.field]]
+  key = "weather.size"
+  kind = "slider"
+  default = 1
+  min = 0.3
+  max = 3
+  step = 0.1
+  unit = "×"
+  title = "Flake size"
+  when = { key = "weather.falling", is = true }
+
+[[section]]
+id = "piles"
+column = 1
+title = "Piles"
+when = { key = "weather.piles", is = true }
+
+  [[section.field]]
+  key = "weather.pile_height"
+  kind = "slider"
+  default = 24
+  min = 4
+  max = 60
+  step = 1
+  unit = "px"
+  title = "Greatest height"
+
+  [[section.field]]
+  key = "weather.growth"
+  kind = "slider"
+  default = 1
+  min = 0.1
+  max = 10
+  step = 0.1
+  unit = "×"
+  title = "Growth"
+
+[[section]]
+id = "balls"
+column = 0
+title = "Snowballs"
+when = { key = "weather.piles", is = true }
+
+  [[section.field]]
+  key = "weather.balls"
+  kind = "toggle"
+  default = true
+  title = "Roll snowballs and build snowmen"
+  desc = "Hold the left button and drag: snow rolls into a ball, the farther the bigger. Balls can be carried, thrown and put on top of each other. A click on snow does not reach the window behind it."
+
+  [[section.field]]
+  key = "weather.ball_size"
+  kind = "slider"
+  default = 56
+  min = 20
+  max = 100
+  step = 2
+  unit = "px"
+  title = "Greatest size"
+  desc = "A ball does not grow wider than this."
+  when = { key = "weather.balls", is = true }
+
+[[section]]
+id = "look"
+column = 2
+title = "Look"
+
+  [[section.field]]
+  key = "slot.weather"
+  kind = "packages"
+  default = "kvarts"
+  source = "weather"
+  title = "Package"
+  desc = "Shapes and colours. Put your own in ~/.local/share/kvarts/weather."

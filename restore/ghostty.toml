@@ -1,0 +1,7 @@
+# How a terminal opens a window again (kvarts-wmd, reopen.rs). Your own files go to ~/.config/kvarts/restore.
+# {dir} = the folder it was in. `run` is added when a program of [[program]] ran in it: {shell} = the user's shell,
+# {script} = the program, then that shell.
+[[terminal]]
+app = "com.mitchellh.ghostty"
+open = ["ghostty", "+new-window", "--working-directory={dir}"]
+run = ["-e", "{shell}", "-ic", "{script}"]

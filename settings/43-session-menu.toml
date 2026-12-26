@@ -1,0 +1,15 @@
+# The session menu: on the Login & lock page
+extends = "boot"
+
+[[section]]
+id = "session-style"
+column = 2
+title = "Session menu"
+
+  [[section.field]]
+  key = "slot.session-menu"
+  kind = "packages"
+  source = "session-menu"
+  default = "kvarts"
+  title = "Session menu package"
+  desc = "A QML package in ~/.local/share/kvarts/session-menu."

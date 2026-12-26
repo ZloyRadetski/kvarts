@@ -1,0 +1,183 @@
+# The system proxy: on the network page (the old id "proxy" opens it there)
+extends = "wifi"
+
+[[section]]
+id = "mode"
+column = 0
+title = { text = "Proxy", context = "section" }
+
+  [[section.field]]
+  key = "proxy.mode"
+  kind = "choice"
+  default = "off"
+  title = "Mode"
+  desc = "Off removes everything Kvarts set. A script (PAC) is used by programs that understand it; terminals only get the manual kind."
+  choices = [
+    { value = "off", label = "Off" },
+    { value = "manual", label = "Manual" },
+    { value = "pac", label = "Script (PAC)" },
+  ]
+
+  [[section.field]]
+  key = "proxy.pac_url"
+  when = { key = "proxy.mode", is = "pac" }
+  kind = "text"
+  default = ""
+  title = "PAC address"
+  desc = "http://… or file://… of the proxy script (for the Script mode)."
+
+  [[section.field]]
+  key = "proxy.check_url"
+  when = { key = "proxy.mode", is = ["manual", "pac"] }
+  kind = "text"
+  default = "https://www.gstatic.com/generate_204"
+  title = "Address for the check"
+  desc = "The Check button opens it through the proxy. If it answers with the caller's address, the address is shown."
+
+[[section]]
+id = "servers"
+when = { key = "proxy.mode", is = "manual" }
+column = 0
+title = "Servers"
+
+  [[section.field]]
+  key = "proxy.http.host"
+  kind = "text"
+  default = ""
+  title = "HTTP proxy"
+  desc = "Address and port, for example 127.0.0.1:10809. Without a port: 3128."
+
+  [[section.field]]
+  key = "proxy.https.same"
+  kind = "toggle"
+  default = true
+  title = "HTTPS goes through the same proxy"
+
+  [[section.field]]
+  key = "proxy.https.host"
+  when = { key = "proxy.https.same", is = false }
+  kind = "text"
+  default = ""
+  title = "HTTPS proxy"
+  desc = "Used when the toggle above is off. Address and port."
+
+  [[section.field]]
+  key = "proxy.socks.host"
+  kind = "text"
+  default = ""
+  title = "SOCKS5 proxy"
+  desc = "Address and port, for example 127.0.0.1:10808. Without a port: 1080."
+
+  [[section.field]]
+  key = "proxy.socks.dns"
+  kind = "toggle"
+  default = true
+  title = "Look up names through SOCKS"
+  desc = "socks5h: the proxy resolves host names, so DNS does not leak."
+
+[[section]]
+id = "login"
+when = { key = "proxy.mode", is = "manual" }
+column = 1
+title = { text = "Login", context = "section" }
+
+  [[section.field]]
+  key = "proxy.user"
+  kind = "text"
+  default = ""
+  title = "User name"
+  desc = "One login for all the proxies above. Empty = no login."
+
+  [[section.field]]
+  key = "proxy.password"
+  kind = "password"
+  default = ""
+  title = "Password"
+  desc = "Kept in your profile (mode 600), and in the session's environment while the proxy is on: any program of yours can read it."
+
+  [[section.field]]
+  key = "proxy.http.user"
+  kind = "text"
+  default = ""
+  title = "HTTP user name"
+  desc = "Replaces the common login for the HTTP and HTTPS proxy."
+
+  [[section.field]]
+  key = "proxy.http.password"
+  kind = "password"
+  default = ""
+  title = "HTTP password"
+
+  [[section.field]]
+  key = "proxy.socks.user"
+  kind = "text"
+  default = ""
+  title = "SOCKS5 user name"
+  desc = "Replaces the common login for the SOCKS5 proxy."
+
+  [[section.field]]
+  key = "proxy.socks.password"
+  kind = "password"
+  default = ""
+  title = "SOCKS5 password"
+
+[[section]]
+id = "bypass"
+when = { key = "proxy.mode", is = "manual" }
+column = 1
+title = "Exceptions"
+
+  [[section.field]]
+  key = "proxy.bypass"
+  kind = "text"
+  default = "localhost,127.0.0.0/8,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,.local"
+  title = "Without a proxy"
+  desc = "Comma separated: host names, .domain, addresses, networks (10.0.0.0/8)."
+
+[[section]]
+id = "programs"
+when = { key = "proxy.mode", is = ["manual", "pac"] }
+column = 1
+title = "Programs"
+
+  [[section.field]]
+  key = "proxy.git"
+  when = { key = "proxy.mode", is = "manual" }
+  kind = "toggle"
+  default = false
+  title = "Also configure git"
+  desc = "Sets http.proxy in ~/.gitconfig; a value you set yourself is left alone."
+
+  [[section.field]]
+  key = "proxy.npm"
+  when = { key = "proxy.mode", is = "manual" }
+  kind = "toggle"
+  default = false
+  title = "Also configure npm"
+  desc = "Sets proxy and https-proxy in ~/.npmrc. npm has no SOCKS."
+
+  [[section.field]]
+  key = "proxy.pip"
+  when = { key = "proxy.mode", is = "manual" }
+  kind = "toggle"
+  default = false
+  title = "Also configure pip"
+  desc = "Sets proxy in ~/.config/pip/pip.conf. SOCKS needs PySocks."
+
+  [[section.field]]
+  key = "proxy.action.install_shell"
+  when = { key = "proxy.mode", is = "manual" }
+  kind = "action"
+  apply = "kvarts-ctl proxy install-shell"
+  button = "INSTALL"
+  title = "Install terminal integration"
+  desc = "Terminals that are already open pick up changes at the next prompt (bash, zsh, fish)."
+
+  [[section.field]]
+  key = "proxy.action.check"
+  when = { key = "proxy.mode", is = ["manual", "pac"] }
+  kind = "action"
+  apply = "kvarts-ctl proxy check"
+  button = "CHECK"
+  title = "Check the proxy"
+  desc = "Connects through the proxy and shows the address the world sees."

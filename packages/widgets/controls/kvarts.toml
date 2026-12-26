@@ -1,0 +1,9 @@
+id = "controls"
+version = "1.0.0"
+api = 1
+slot = "widget"
+name = "Controls"
+description = "Volume, microphone, brightness and staying awake."
+author = "Kvarts"
+order = 82
+permissions = ["idle.inhibit"]

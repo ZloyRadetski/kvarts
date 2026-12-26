@@ -1,0 +1,1049 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: BatchRename.qml
+msgid "Replace text"
+msgstr "Заменить текст"
+
+#: BatchRename.qml
+msgid "New names"
+msgstr "Новые имена"
+
+#: BatchRename.qml
+msgid "Find"
+msgstr "Найти"
+
+#: BatchRename.qml
+msgid "Replace with"
+msgstr "Заменить на"
+
+#: BatchRename.qml
+msgid "Nothing: the text is taken out"
+msgstr "Пусто: текст будет убран"
+
+#: BatchRename.qml RowView.qml
+msgid "Name"
+msgstr "Имя"
+
+#: BatchRename.qml
+msgid "Count from"
+msgstr "Считать с"
+
+#: BatchRename.qml
+msgid "Add:"
+msgstr "Вставить:"
+
+#: BatchRename.qml
+msgid "Number"
+msgstr "Номер"
+
+#: BatchRename.qml
+msgid "Old name"
+msgstr "Старое имя"
+
+#: BatchRename.qml
+msgid "Date of the file"
+msgstr "Дата файла"
+
+#: BatchRename.qml
+msgid "What will come of it"
+msgstr "Что получится"
+
+#: BatchRename.qml Main.qml
+msgid "Cancel"
+msgstr "Отмена"
+
+#: BatchRename.qml KeysHelp.qml Main.qml
+msgid "Rename"
+msgstr "Переименовать"
+
+#: BatchRename.qml
+msgid "Rename {n} file"
+msgid_plural "Rename {n} files"
+msgstr[0] "Переименовать {n} файл"
+msgstr[1] "Переименовать {n} файла"
+msgstr[2] "Переименовать {n} файлов"
+
+#: Conditions.qml
+msgid "Keep this search in the side panel"
+msgstr "Сохранить поиск в боковой панели"
+
+#: Conditions.qml
+msgid "End the search"
+msgstr "Закончить поиск"
+
+#: Details.qml
+msgid "Chosen"
+msgstr "Выбрано"
+
+#: Details.qml RowView.qml
+msgid "Size"
+msgstr "Размер"
+
+#: Details.qml
+msgid "Contents"
+msgstr "Внутри"
+
+#: Details.qml
+msgid "Dimensions"
+msgstr "Разрешение"
+
+#: Details.qml
+msgid "Length"
+msgstr "Длительность"
+
+#: Details.qml
+msgid "Title"
+msgstr "Название"
+
+#: Details.qml
+msgid "Artist"
+msgstr "Исполнитель"
+
+#: Details.qml
+msgid "Album"
+msgstr "Альбом"
+
+#: Details.qml
+msgid "Codec"
+msgstr "Кодек"
+
+#: Details.qml
+msgid "Bitrate"
+msgstr "Битрейт"
+
+#: Details.qml
+msgid "%1 kbit/s"
+msgstr "%1 кбит/с"
+
+#: Details.qml RowView.qml
+msgid "Type"
+msgstr "Тип"
+
+#: Details.qml
+msgid "In this folder"
+msgstr "В этой папке"
+
+#: Details.qml
+msgid "Only folders."
+msgstr "Только папки."
+
+#: Details.qml
+msgid "It is empty."
+msgstr "Здесь пусто."
+
+#: Details.qml
+msgid "Choose a file to see what is known about it."
+msgstr "Выберите файл, чтобы увидеть сведения о нём."
+
+#: Details.qml
+msgid "KVARTS PACKAGE"
+msgstr "ПАКЕТ KVARTS"
+
+#: Details.qml
+msgid "Permissions"
+msgstr "Разрешения"
+
+#: Details.qml KeysHelp.qml Main.qml
+msgid "Open"
+msgstr "Открыть"
+
+#: Details.qml Main.qml PageHead.qml
+msgid "Restore"
+msgstr "Восстановить"
+
+#: Details.qml
+msgid "Set as wallpaper"
+msgstr "Сделать обоями"
+
+#: Details.qml Main.qml
+msgid "Open with…"
+msgstr "Открыть с помощью…"
+
+#: Details.qml Main.qml Side.qml
+msgid "Put on the shelf"
+msgstr "Положить на полку"
+
+#: Details.qml Main.qml
+msgid "Rename all…"
+msgstr "Переименовать все…"
+
+#: Details.qml
+msgid "Compress"
+msgstr "Сжать"
+
+#: Details.qml Main.qml
+msgid "Move to…"
+msgstr "Переместить в…"
+
+#: Details.qml Main.qml
+msgid "Copy to…"
+msgstr "Копировать в…"
+
+#: Details.qml KeysHelp.qml Main.qml
+msgid "Move to Trash"
+msgstr "Переместить в корзину"
+
+#: Details.qml RowView.qml
+msgctxt "file column"
+msgid "Modified"
+msgstr "Изменён"
+
+#: Details.qml
+msgctxt "file manager"
+msgid "Look"
+msgstr "Просмотр"
+
+#: FileScroll.qml
+msgctxt "place"
+msgid "Files"
+msgstr "Файлы"
+
+#: KeysHelp.qml Main.qml
+msgid "Keys"
+msgstr "Клавиши"
+
+#: KeysHelp.qml
+msgid "Go"
+msgstr "Переход"
+
+#: KeysHelp.qml
+msgid "Back and forward"
+msgstr "Назад и вперёд"
+
+#: KeysHelp.qml Strip.qml
+msgid "To the folder above"
+msgstr "На папку выше"
+
+#: KeysHelp.qml Main.qml
+msgid "Type the path"
+msgstr "Ввести путь"
+
+#: KeysHelp.qml
+msgid "To the places and the buttons"
+msgstr "К местам и кнопкам"
+
+#: KeysHelp.qml Main.qml
+msgid "New tab"
+msgstr "Новая вкладка"
+
+#: KeysHelp.qml
+msgid "Close the tab"
+msgstr "Закрыть вкладку"
+
+#: KeysHelp.qml
+msgid "Closed tab again"
+msgstr "Вернуть закрытую вкладку"
+
+#: KeysHelp.qml
+msgid "Next tab"
+msgstr "Следующая вкладка"
+
+#: KeysHelp.qml
+msgid "New window"
+msgstr "Новое окно"
+
+#: KeysHelp.qml
+msgid "See"
+msgstr "Вид"
+
+#: KeysHelp.qml Main.qml
+msgid "Quick look"
+msgstr "Быстрый просмотр"
+
+#: KeysHelp.qml
+msgid "Tiles, list, columns"
+msgstr "Плитки, список, колонки"
+
+#: KeysHelp.qml
+msgid "Bigger and smaller"
+msgstr "Крупнее и мельче"
+
+#: KeysHelp.qml Main.qml
+msgid "Show hidden files"
+msgstr "Показывать скрытые файлы"
+
+#: KeysHelp.qml Strip.qml
+msgid "Search"
+msgstr "Поиск"
+
+#: KeysHelp.qml Main.qml
+msgid "Two folders side by side"
+msgstr "Две папки рядом"
+
+#: KeysHelp.qml Main.qml
+msgid "Refresh"
+msgstr "Обновить"
+
+#: KeysHelp.qml Strip.qml
+msgid "View and other actions"
+msgstr "Вид и другие действия"
+
+#: KeysHelp.qml
+msgid "Choose"
+msgstr "Выбор"
+
+#: KeysHelp.qml TileView.qml
+msgid "Everything"
+msgstr "Всё"
+
+#: KeysHelp.qml
+msgid "The other files instead"
+msgstr "Обратить выделение"
+
+#: KeysHelp.qml
+msgid "More, one by one"
+msgstr "Добавлять по одному"
+
+#: KeysHelp.qml
+msgid "Nothing"
+msgstr "Снять выделение"
+
+#: KeysHelp.qml
+msgid "The menu of the file"
+msgstr "Меню файла"
+
+#: KeysHelp.qml
+msgid "Change"
+msgstr "Изменить"
+
+#: KeysHelp.qml
+msgid "Copy, cut, paste"
+msgstr "Копировать, вырезать, вставить"
+
+#: KeysHelp.qml Main.qml
+msgid "Duplicate"
+msgstr "Дублировать"
+
+#: KeysHelp.qml Main.qml
+msgid "Make a link"
+msgstr "Создать ссылку"
+
+#: KeysHelp.qml Main.qml
+msgid "New folder"
+msgstr "Новая папка"
+
+#: KeysHelp.qml Main.qml
+msgid "New file"
+msgstr "Новый файл"
+
+#: KeysHelp.qml Main.qml
+msgid "Delete permanently…"
+msgstr "Удалить навсегда…"
+
+#: KeysHelp.qml
+msgid "Undo and redo"
+msgstr "Отменить и вернуть"
+
+#: KeysHelp.qml Main.qml
+msgid "Copy path"
+msgstr "Копировать путь"
+
+#: KeysHelp.qml Main.qml
+msgid "Properties"
+msgstr "Свойства"
+
+#: KeysHelp.qml QuickLook.qml
+msgid "Close"
+msgstr "Закрыть"
+
+#: Main.qml Words.qml
+msgid "Trash"
+msgstr "Корзина"
+
+#: Main.qml
+msgid "Take away from here"
+msgstr "Убрать отсюда"
+
+#: Main.qml
+msgid "Open in %1"
+msgstr "Открыть в %1"
+
+#: Main.qml
+msgid "Open in editor"
+msgstr "Открыть в редакторе"
+
+#: Main.qml
+msgid "Open in new tab"
+msgstr "Открыть в новой вкладке"
+
+#: Main.qml
+msgid "Open in new window"
+msgstr "Открыть в новом окне"
+
+#: Main.qml
+msgid "Open in Terminal"
+msgstr "Открыть в терминале"
+
+#: Main.qml
+msgid "Unpin"
+msgstr "Открепить"
+
+#: Main.qml
+msgid "Empty Trash"
+msgstr "Очистить корзину"
+
+#: Main.qml
+msgid "Extract"
+msgstr "Распаковать"
+
+#: Main.qml
+msgid "Extract to folder"
+msgstr "Распаковать в папку"
+
+#: Main.qml
+msgid "Extract here"
+msgstr "Распаковать сюда"
+
+#: Main.qml
+msgid "Convert to"
+msgstr "Преобразовать в"
+
+#: Main.qml
+msgid "one file"
+msgstr "один файл"
+
+#: Main.qml
+msgid "Compress to"
+msgstr "Сжать в"
+
+#: Main.qml
+msgid "Extract next to the archive"
+msgstr "Распаковать рядом с архивом"
+
+#: Main.qml
+msgid "Copy"
+msgstr "Копировать"
+
+#: Main.qml
+msgid "Extract everything"
+msgstr "Распаковать всё"
+
+#: Main.qml
+msgid "Look inside"
+msgstr "Заглянуть внутрь"
+
+#: Main.qml
+msgid "Show in its folder"
+msgstr "Показать в папке"
+
+#: Main.qml
+msgid "Paste into folder"
+msgstr "Вставить в папку"
+
+#: Main.qml RowView.qml Side.qml
+msgid "Tags"
+msgstr "Метки"
+
+#: Main.qml
+msgid "Pin to Places"
+msgstr "Закрепить в Местах"
+
+#: Main.qml PageHead.qml
+msgid "Clear the list"
+msgstr "Очистить список"
+
+#: Main.qml
+msgid "Paste"
+msgstr "Вставить"
+
+#: Main.qml
+msgid "Undo"
+msgstr "Отменить"
+
+#: Main.qml
+msgid "Redo"
+msgstr "Повторить"
+
+#: Main.qml
+msgid "Could not create folder"
+msgstr "Не удалось создать папку"
+
+#: Main.qml
+msgid "No folders inside"
+msgstr "Внутри нет папок"
+
+#: Main.qml
+msgid "Details of the file"
+msgstr "Сведения о файле"
+
+#: Main.qml
+msgid "View"
+msgstr "Вид"
+
+#: Main.qml Strip.qml
+msgid "Tiles"
+msgstr "Плитки"
+
+#: Main.qml Strip.qml
+msgid "List"
+msgstr "Список"
+
+#: Main.qml
+msgid "Sort"
+msgstr "Порядок"
+
+#: Main.qml
+msgid "Size of the tiles"
+msgstr "Размер плиток"
+
+#: Main.qml
+msgid "Small"
+msgstr "Мелкие"
+
+#: Main.qml
+msgid "Medium"
+msgstr "Средние"
+
+#: Main.qml
+msgid "Large"
+msgstr "Крупные"
+
+#: Main.qml
+msgid "Buttons on the strip"
+msgstr "Кнопки на панели"
+
+#: Main.qml
+msgid "Choose the other files"
+msgstr "Обратить выделение"
+
+#: Main.qml
+msgid "This folder does not open"
+msgstr "Папка не открывается"
+
+#: Main.qml
+msgid "Nothing found"
+msgstr "Ничего не нашлось"
+
+#: Main.qml
+msgid "The Trash is empty"
+msgstr "Корзина пуста"
+
+#: Main.qml
+msgid "No recent files yet"
+msgstr "Недавних файлов пока нет"
+
+#: Main.qml
+msgid "Nothing has this tag"
+msgstr "С этой меткой ничего нет"
+
+#: Main.qml
+msgid "Nothing here"
+msgstr "Здесь пусто"
+
+#: Main.qml
+msgid "No name here has “%1” in it."
+msgstr "Ни в одном имени здесь нет «%1»."
+
+#: Main.qml
+msgid "Nothing here fits these conditions."
+msgstr "Под эти условия ничего не подходит."
+
+#: Main.qml
+msgid "What you delete is kept here until you empty the Trash."
+msgstr "Удалённое хранится здесь, пока вы не очистите корзину."
+
+#: Main.qml
+msgid "Files you open from here will be listed."
+msgstr "Здесь появятся файлы, которые вы откроете."
+
+#: Main.qml
+msgid "Put it on a file from its menu, under More."
+msgstr "Поставить метку можно в меню файла, в строке «Ещё»."
+
+#: Main.qml
+msgid "Drop here to copy (%1)"
+msgstr "Отпустите, чтобы скопировать (%1)"
+
+#: Main.qml
+msgid "Drop here to move (%1)"
+msgstr "Отпустите, чтобы переместить (%1)"
+
+#: Main.qml
+msgid "Keep the search"
+msgstr "Сохранить поиск"
+
+#: Main.qml
+msgid "Rename the search"
+msgstr "Переименовать поиск"
+
+#: Main.qml
+msgid "Folder name"
+msgstr "Имя папки"
+
+#: Main.qml
+msgid "File name"
+msgstr "Имя файла"
+
+#: Main.qml
+msgid "Name of the search"
+msgstr "Название поиска"
+
+#: Main.qml
+msgid "Create"
+msgstr "Создать"
+
+#: Main.qml
+msgctxt "edit"
+msgid "Cut"
+msgstr "Вырезать"
+
+#: Main.qml
+msgctxt "menu"
+msgid "More"
+msgstr "Ещё"
+
+#: Main.qml Strip.qml
+msgctxt "view"
+msgid "Columns"
+msgstr "Колонки"
+
+#: Main.qml
+msgctxt "search"
+msgid "Keep"
+msgstr "Сохранить"
+
+#: NameEdit.qml
+msgid "New name"
+msgstr "Новое имя"
+
+#: PageHead.qml
+msgid "Choose files first"
+msgstr "Сначала выберите файлы"
+
+#: PageHead.qml
+msgid "Empty Trash…"
+msgstr "Очистить корзину…"
+
+#: PageHead.qml
+msgid "%1 found"
+msgid_plural "%1 found"
+msgstr[0] "Найден %1"
+msgstr[1] "Найдено %1"
+msgstr[2] "Найдено %1"
+
+#: QuickLook.qml
+msgid "Previous file"
+msgstr "Предыдущий файл"
+
+#: QuickLook.qml
+msgid "Next file"
+msgstr "Следующий файл"
+
+#: QuickLook.qml
+msgid "Back to the files"
+msgstr "Вернуться к файлам"
+
+#: QuickLook.qml
+msgctxt "which of how many"
+msgid "%1 of %2"
+msgstr "%1 из %2"
+
+#: RowView.qml
+msgid "Where"
+msgstr "Где"
+
+#: RowView.qml
+msgid "Columns as they were"
+msgstr "Вернуть исходные колонки"
+
+#: Side.qml Words.qml
+msgid "Recents"
+msgstr "Недавние"
+
+#: Side.qml
+msgid "Pinned"
+msgstr "Закреплено"
+
+#: Side.qml
+msgid "Searches"
+msgstr "Поиски"
+
+#: Side.qml
+msgid "Folded"
+msgstr "Свёрнуто"
+
+#: Side.qml
+msgid "Unfolded"
+msgstr "Развёрнуто"
+
+#: Side.qml
+msgid "Take the disk out safely"
+msgstr "Безопасно извлечь диск"
+
+#: Side.qml
+msgid "Shelf"
+msgstr "Полка"
+
+#: Side.qml
+msgctxt "file manager"
+msgid "Places"
+msgstr "Места"
+
+#: Side.qml
+msgctxt "file manager"
+msgid "Disks"
+msgstr "Диски"
+
+#: Side.qml
+msgctxt "disk"
+msgid "%1 free"
+msgstr "свободно %1"
+
+#: Strip.qml
+msgid "Back"
+msgstr "Назад"
+
+#: Strip.qml
+msgid "Forward"
+msgstr "Вперёд"
+
+#: Strip.qml
+msgid "Folders in “%1”"
+msgstr "Папки в «%1»"
+
+#: Strip.qml
+msgid "Inside an archive: take files out to change them"
+msgstr "Это архив: чтобы изменить файлы, распакуйте их"
+
+#: Strip.qml
+msgid "You may only read this folder"
+msgstr "Эту папку можно только читать"
+
+#: Strip.qml
+msgid "Path"
+msgstr "Путь"
+
+#: TileView.qml
+msgid "Folders"
+msgstr "Папки"
+
+#: TileView.qml
+msgid "Files"
+msgstr "Файлы"
+
+#: Words.qml
+msgid "%1 B"
+msgstr "%1 Б"
+
+#: Words.qml
+msgid "%1 KB"
+msgstr "%1 КБ"
+
+#: Words.qml
+msgid "%1 MB"
+msgstr "%1 МБ"
+
+#: Words.qml
+msgid "%1 GB"
+msgstr "%1 ГБ"
+
+#: Words.qml
+msgid "%1 TB"
+msgstr "%1 ТБ"
+
+#: Words.qml
+msgid "Today %1"
+msgstr "Сегодня %1"
+
+#: Words.qml
+msgid "Yesterday %1"
+msgstr "Вчера %1"
+
+#: Words.qml
+msgid "Today"
+msgstr "Сегодня"
+
+#: Words.qml
+msgid "Yesterday"
+msgstr "Вчера"
+
+#: Words.qml
+msgid "This week"
+msgstr "На этой неделе"
+
+#: Words.qml
+msgid "This month"
+msgstr "В этом месяце"
+
+#: Words.qml
+msgid "Earlier"
+msgstr "Раньше"
+
+#: Words.qml
+msgid "Folder"
+msgstr "Папка"
+
+#: Words.qml
+msgid "Picture"
+msgstr "Картинка"
+
+#: Words.qml
+msgid "Video"
+msgstr "Видео"
+
+#: Words.qml
+msgid "Sound"
+msgstr "Звук"
+
+#: Words.qml
+msgid "Archive"
+msgstr "Архив"
+
+#: Words.qml
+msgid "Text"
+msgstr "Текст"
+
+#: Words.qml
+msgid "Document"
+msgstr "Документ"
+
+#: Words.qml
+msgid "Disk image"
+msgstr "Образ диска"
+
+#: Words.qml
+msgid "File"
+msgstr "Файл"
+
+#: Words.qml
+msgid "Pictures"
+msgstr "Картинки"
+
+#: Words.qml
+msgid "Videos"
+msgstr "Видео"
+
+#: Words.qml
+msgid "Sounds"
+msgstr "Звуки"
+
+#: Words.qml
+msgid "Archives"
+msgstr "Архивы"
+
+#: Words.qml
+msgid "Texts"
+msgstr "Тексты"
+
+#: Words.qml
+msgid "Other files"
+msgstr "Прочее"
+
+#: Words.qml
+msgid "By date"
+msgstr "По дате"
+
+#: Words.qml
+msgid "By size"
+msgstr "По размеру"
+
+#: Words.qml
+msgid "By type"
+msgstr "По типу"
+
+#: Words.qml
+msgid "By name"
+msgstr "По имени"
+
+#: Words.qml
+msgctxt "tag"
+msgid "Red"
+msgstr "Красная"
+
+#: Words.qml
+msgctxt "tag"
+msgid "Orange"
+msgstr "Оранжевая"
+
+#: Words.qml
+msgctxt "tag"
+msgid "Yellow"
+msgstr "Жёлтая"
+
+#: Words.qml
+msgctxt "tag"
+msgid "Green"
+msgstr "Зелёная"
+
+#: Words.qml
+msgctxt "tag"
+msgid "Blue"
+msgstr "Синяя"
+
+#: Words.qml
+msgctxt "tag"
+msgid "Purple"
+msgstr "Фиолетовая"
+
+#: Words.qml
+msgctxt "tag"
+msgid "Grey"
+msgstr "Серая"
+
+#: Words.qml
+msgctxt "search"
+msgid "Here"
+msgstr "Здесь"
+
+#: Words.qml
+msgctxt "search"
+msgid "In folders below"
+msgstr "Во вложенных"
+
+#: Words.qml
+msgctxt "search"
+msgid "Everywhere"
+msgstr "Везде"
+
+#: Words.qml
+msgctxt "search"
+msgid "Any date"
+msgstr "Любая дата"
+
+#: Words.qml
+msgctxt "search"
+msgid "Today"
+msgstr "Сегодня"
+
+#: Words.qml
+msgctxt "search"
+msgid "Last 7 days"
+msgstr "За 7 дней"
+
+#: Words.qml
+msgctxt "search"
+msgid "Last 30 days"
+msgstr "За 30 дней"
+
+#: Words.qml
+msgctxt "search"
+msgid "Last year"
+msgstr "За год"
+
+#: Words.qml
+msgctxt "search"
+msgid "Any size"
+msgstr "Любой размер"
+
+#: Words.qml
+msgctxt "search"
+msgid "Up to 1 MB"
+msgstr "До 1 МБ"
+
+#: Words.qml
+msgctxt "search"
+msgid "1 to 100 MB"
+msgstr "От 1 до 100 МБ"
+
+#: Words.qml
+msgctxt "search"
+msgid "100 MB to 1 GB"
+msgstr "От 100 МБ до 1 ГБ"
+
+#: Words.qml
+msgctxt "search"
+msgid "Over 1 GB"
+msgstr "Больше 1 ГБ"
+
+#: Words.qml
+msgid "%1 item"
+msgid_plural "%1 items"
+msgstr[0] "%1 объект"
+msgstr[1] "%1 объекта"
+msgstr[2] "%1 объектов"
+
+#: Words.qml
+msgid "%1 folder"
+msgid_plural "%1 folders"
+msgstr[0] "%1 папка"
+msgstr[1] "%1 папки"
+msgstr[2] "%1 папок"
+
+#: Words.qml
+msgid "%1 file"
+msgid_plural "%1 files"
+msgstr[0] "%1 файл"
+msgstr[1] "%1 файла"
+msgstr[2] "%1 файлов"
+
+#: kvarts.toml
+msgid "Places as a tree, tiles, list and columns, what a folder is made of, details of the chosen file, and a quick look on Space."
+msgstr "Места деревом, плитки, список и колонки, состав папки, сведения о выбранном файле и быстрый просмотр по пробелу."
+
+#: kvarts.toml
+msgid "Kvarts files"
+msgstr "Файлы Kvarts"
+
+#~ msgid "Free"
+#~ msgstr "Свободно"
+
+#~ msgid "Modified"
+#~ msgstr "Изменён"
+
+#~ msgid "This folder"
+#~ msgstr "Эта папка"
+
+#~ msgid "Batch rename…"
+#~ msgstr "Пакетное переименование…"
+
+#~ msgid "New"
+#~ msgstr "Создать"
+
+#~ msgid "Search in subfolders"
+#~ msgstr "Искать и во вложенных папках"
+
+#~ msgid "Batch rename (%1)"
+#~ msgstr "Пакетное переименование (%1)"
+
+#~ msgctxt "file manager"
+#~ msgid "%1 it."
+#~ msgstr "%1 об."
+
+#~ msgid "Filter…"
+#~ msgstr "Фильтр…"
+
+#~ msgid "Date"
+#~ msgstr "Дата"
+
+#~ msgid "Nothing matches your filter"
+#~ msgstr "По фильтру ничего не найдено"
+
+#~ msgid "Folder is empty"
+#~ msgstr "Папка пуста"
+
+#~ msgid "Loading…"
+#~ msgstr "Загрузка…"
+
+#~ msgid "Select a file to preview"
+#~ msgstr "Выберите файл для предпросмотра"
+
+#~ msgid "Preview"
+#~ msgstr "Предпросмотр"
+
+#~ msgid "Duration"
+#~ msgstr "Длительность"
+
+#~ msgid "Items"
+#~ msgstr "Элементы"
+
+#~ msgid "Devices"
+#~ msgstr "Диски"
+
+#~ msgid "Places sidebar, list and thumbnail grid views, preview panel with image, media, and Kvarts package details."
+#~ msgstr "Боковая панель мест, список и сетка миниатюр, предпросмотр изображений, медиа и пакетов Kvarts."
+
+#~ msgid "Places"
+#~ msgstr "Места"
+
+#~ msgid "Grid"
+#~ msgstr "Сетка"
+
+#~ msgid "Info"
+#~ msgstr "Инфо"
+
+#~ msgid "Bookmarks"
+#~ msgstr "Закладки"

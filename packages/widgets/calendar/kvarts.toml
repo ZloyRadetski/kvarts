@@ -1,0 +1,8 @@
+id = "calendar"
+version = "1.0.0"
+api = 1
+slot = "widget"
+name = "Calendar"
+description = "The month at a glance."
+author = "Kvarts"
+order = 70

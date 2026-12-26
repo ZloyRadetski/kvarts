@@ -1,0 +1,8 @@
+id = "binary"
+version = "1.0.0"
+api = 1
+slot = "widget"
+name = "Binary clock"
+description = "The time in ones and zeros, a column for each digit."
+author = "Kvarts"
+order = 14

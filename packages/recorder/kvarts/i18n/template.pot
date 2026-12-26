@@ -1,0 +1,319 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml
+msgid "{n} GB"
+msgstr ""
+
+#: Main.qml
+msgid "{n} MB"
+msgstr ""
+
+#: Main.qml
+msgid "Instant replay"
+msgstr ""
+
+#: Main.qml
+msgid "Off"
+msgstr ""
+
+#: Main.qml
+msgid "Waiting for a game"
+msgstr ""
+
+#: Main.qml
+msgid "The screen is locked"
+msgstr ""
+
+#: Main.qml
+msgid "Starting…"
+msgstr ""
+
+#: Main.qml
+msgid "Turn off"
+msgstr ""
+
+#: Main.qml
+msgid "Turn on"
+msgstr ""
+
+#: Main.qml
+msgid "Saving…"
+msgstr ""
+
+#: Main.qml
+msgid "Save"
+msgstr ""
+
+#: Main.qml
+msgid "Recording"
+msgstr ""
+
+#: Main.qml
+msgid "with the microphone"
+msgstr ""
+
+#: Main.qml
+msgid "Go on"
+msgstr ""
+
+#: Main.qml
+msgid "Pause"
+msgstr ""
+
+#: Main.qml
+msgid "Stop"
+msgstr ""
+
+#: Main.qml
+msgid "Screen"
+msgstr ""
+
+#: Main.qml
+msgid "Window"
+msgstr ""
+
+#: Main.qml
+msgid "Region"
+msgstr ""
+
+#: Main.qml
+msgid "Show the file"
+msgstr ""
+
+#: Main.qml
+msgid "The recorder does not answer"
+msgstr ""
+
+#: Main.qml
+msgid "Never"
+msgstr ""
+
+#: Main.qml
+msgid "In games"
+msgstr ""
+
+#: Main.qml
+msgid "Always"
+msgstr ""
+
+#: Main.qml
+msgid "Length"
+msgstr ""
+
+#: Main.qml
+msgid "Keep it in"
+msgstr ""
+
+#: Main.qml
+msgid "Memory"
+msgstr ""
+
+#: Main.qml
+msgid "Disk"
+msgstr ""
+
+#: Main.qml
+msgid "Memory limit"
+msgstr ""
+
+#: Main.qml
+msgid "The buffer takes up to {size}"
+msgstr ""
+
+#: Main.qml
+msgid "Files"
+msgstr ""
+
+#: Main.qml
+msgid "Folder: Videos"
+msgstr ""
+
+#: Main.qml
+msgid "Reset"
+msgstr ""
+
+#: Main.qml
+msgid "Space for replays"
+msgstr ""
+
+#: Main.qml
+msgid "No limit"
+msgstr ""
+
+#: Main.qml
+msgid "Above it the oldest replays are deleted"
+msgstr ""
+
+#: Main.qml
+msgid "Tell when a file is saved"
+msgstr ""
+
+#: Main.qml
+msgid "Picture"
+msgstr ""
+
+#: Main.qml
+msgid "Quality"
+msgstr ""
+
+#: Main.qml
+msgid "Low"
+msgstr ""
+
+#: Main.qml
+msgid "Medium"
+msgstr ""
+
+#: Main.qml
+msgid "High"
+msgstr ""
+
+#: Main.qml
+msgid "Maximum"
+msgstr ""
+
+#: Main.qml
+msgid "Bitrate limit"
+msgstr ""
+
+#: Main.qml
+msgid "{n} Mbit/s"
+msgstr ""
+
+#: Main.qml
+msgid "Automatic"
+msgstr ""
+
+#: Main.qml
+msgid "Frames per second"
+msgstr ""
+
+#: Main.qml
+msgid "Size"
+msgstr ""
+
+#: Main.qml
+msgid "Native"
+msgstr ""
+
+#: Main.qml
+msgid "Format"
+msgstr ""
+
+#: Main.qml
+msgid "Encode on"
+msgstr ""
+
+#: Main.qml
+msgid "Graphics card"
+msgstr ""
+
+#: Main.qml
+msgid "Processor"
+msgstr ""
+
+#: Main.qml
+msgid "Monitor"
+msgstr ""
+
+#: Main.qml
+msgid "Show the pointer"
+msgstr ""
+
+#: Main.qml
+msgid "Sound"
+msgstr ""
+
+#: Main.qml
+msgid "System sound"
+msgstr ""
+
+#: Main.qml
+msgid "Volume"
+msgstr ""
+
+#: Main.qml
+msgid "Take the sound of"
+msgstr ""
+
+#: Main.qml
+msgid "The default output"
+msgstr ""
+
+#: Main.qml
+msgid "Microphone"
+msgstr ""
+
+#: Main.qml
+msgid "Switching it on clears the replay"
+msgstr ""
+
+#: Main.qml
+msgid "Which microphone"
+msgstr ""
+
+#: Main.qml
+msgid "The default microphone"
+msgstr ""
+
+#: Main.qml
+msgid "Separate tracks"
+msgstr ""
+
+#: Main.qml
+msgid "For editing: players play only the first"
+msgstr ""
+
+#: Main.qml
+msgid "Keys"
+msgstr ""
+
+#: Main.qml
+msgid "Change"
+msgstr ""
+
+#: Main.qml
+msgid "Open the recording overlay"
+msgstr ""
+
+#: Main.qml
+msgid "Save the instant replay"
+msgstr ""
+
+#: Main.qml
+msgid "Save the last 15 seconds"
+msgstr ""
+
+#: Main.qml
+msgid "Turn instant replay on or off"
+msgstr ""
+
+#: Main.qml
+msgid "Start or stop screen recording"
+msgstr ""
+
+#: Main.qml
+msgid "Pause the recording or go on"
+msgstr ""
+
+#: Main.qml
+msgid "Record the microphone or not"
+msgstr ""
+
+#: kvarts.toml
+msgid "Instant replay, recording and all their settings over the game."
+msgstr ""
+
+#: kvarts.toml
+msgid "Kvarts recorder"
+msgstr ""
+
+#: settings.toml
+msgid "Dimming"
+msgstr ""
+
+#: settings.toml
+msgid "Overlay look"
+msgstr ""

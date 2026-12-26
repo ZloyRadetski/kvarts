@@ -1,0 +1,8 @@
+id = "moon"
+version = "1.0.0"
+api = 1
+slot = "widget"
+name = "Moon"
+description = "The moon as it stands tonight."
+author = "Kvarts"
+order = 25

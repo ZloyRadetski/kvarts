@@ -1,0 +1,55 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml
+msgid "Add your lines in the widget's settings"
+msgstr ""
+
+#: kvarts.toml
+msgid "Your own lines, one at a time: quotes, words to learn, reminders."
+msgstr ""
+
+#: kvarts.toml
+msgid "Lines"
+msgstr ""
+
+#: options.toml
+msgid "Lines (what follows a long dash is written small)"
+msgstr ""
+
+#: options.toml
+msgid "Every day"
+msgstr ""
+
+#: options.toml
+msgid "Every hour"
+msgstr ""
+
+#: options.toml
+msgid "A new one"
+msgstr ""
+
+#: options.toml
+msgid "Font"
+msgstr ""
+
+#: options.toml
+msgid "Colour"
+msgstr ""
+
+#: options.toml
+msgid "To the edge"
+msgstr ""
+
+#: options.toml
+msgid "Centred"
+msgstr ""
+
+#: options.toml
+msgid "Alignment"
+msgstr ""
+
+#: options.toml
+msgid "Plate under the words"
+msgstr ""

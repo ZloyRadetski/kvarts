@@ -1,0 +1,12 @@
+target/
+.claude/worktrees/
+.claude/settings.local.json
+__pycache__/
+*.log
+*.ppm
+*.qcow2
+# keys and secrets never belong here
+*.key
+*.pem
+.env
+vm/id_*

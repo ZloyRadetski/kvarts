@@ -1,0 +1,69 @@
+[theme]
+id = "kvarts"
+name = "Kvarts"
+description = "A drawing sheet: near-black, hairlines and cut corners. The Kvarts default."
+author = "Kvarts"
+variant = "dark"
+
+[colors]
+well = "#080808"
+sheet = "#0c0c0c"
+paper = "#111111"
+button = "#191919"
+raised = "#242424"
+line = "#303030"
+plate = "#3a3a3a"
+ink-bright = "#f2f2f2"
+ink = "#d8d8d8"
+dim = "#a3a3a3"
+faint = "#828282"
+accent = "#f2f2f2"
+red = "#e2342a"
+gold = "#c9a25e"
+ink-soft = "#b5afa6"
+ash = "#635e58"
+neutral = "#43403d"
+red-bright = "#f0574d"
+gold-bright = "#dbb878"
+green = "#9aa57f"
+green-bright = "#b3bd98"
+teal = "#7fa3a0"
+teal-bright = "#9bbdb9"
+blue = "#7d8fa3"
+blue-bright = "#98a9bb"
+violet = "#a5869a"
+violet-bright = "#bfa0b4"
+
+[fonts]
+ui = "Onest"
+mono = "IBM Plex Mono"
+
+[shape]
+radius = 10
+border = 1
+# 1: corners are cut, 0: rounded; the size of both is radius
+cut = 1
+# 1: short Latin words stand beside the headings
+latin = 1
+
+# a global theme: defaults for any setting (the pages override them)
+# A global theme sets any setting: window frame, icons, panel, notifications, animations…
+
+[settings.look]
+qt_style = "KvartsUI"
+icons = "breeze-dark"
+cursor = "kvarts"
+color_scheme = "kvarts"
+
+[settings.slot]
+decoration = "kvarts"
+panel = "kvarts"
+notifications = "kvarts"
+launcher = "kvarts"
+
+[settings.anim]
+menu = "cascade"
+launcher = "rise"
+notify = "slide"
+kwin_open = "scale"
+kwin_minimize = "squash"

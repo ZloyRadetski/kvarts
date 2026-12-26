@@ -1,0 +1,32 @@
+# Options of the system tray. They appear on the Taskbar page while "tray" is in the layout.
+extends = "dock"
+
+[[section]]
+id = "tray"
+column = 1
+collapsed = true
+title = "System tray"
+
+  [[section.field]]
+  key = "panel-parts.tray.max"
+  kind = "slider"
+  default = 8
+  min = 0
+  max = 20
+  step = 1
+  title = "Icons in sight"
+  desc = "The rest wait behind an arrow. 0 shows all."
+
+  [[section.field]]
+  key = "panel-parts.tray.hidden"
+  kind = "text"
+  default = ""
+  title = "Always behind the arrow"
+  desc = "Names of the programs, comma-separated, as their icon's hint says them."
+
+  [[section.field]]
+  key = "panel-parts.tray.gone"
+  kind = "text"
+  default = ""
+  title = "Never shown"
+  desc = "Names as above. Not behind the arrow either, even when the program asks for attention."

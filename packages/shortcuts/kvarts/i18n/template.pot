@@ -1,0 +1,43 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml
+msgid "Keyboard shortcuts"
+msgstr ""
+
+#: Main.qml
+msgid "Action or key"
+msgstr ""
+
+#: Main.qml
+msgid "No shortcuts are set"
+msgstr ""
+
+#: Main.qml
+msgid "No shortcut for “{q}”"
+msgstr ""
+
+#: Main.qml
+msgid "Esc closes the sheet"
+msgstr ""
+
+#: Main.qml
+msgid "Change shortcuts…"
+msgstr ""
+
+#: kvarts.toml
+msgid "Every shortcut that works right now on one sheet, with search by action or by key."
+msgstr ""
+
+#: kvarts.toml
+msgid "Kvarts shortcut sheet"
+msgstr ""
+
+#: settings.toml
+msgid "Dimming"
+msgstr ""
+
+#: settings.toml
+msgid "Shortcut sheet look"
+msgstr ""

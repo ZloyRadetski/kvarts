@@ -1,0 +1,25 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml
+msgid "Previous month"
+msgstr "Предыдущий месяц"
+
+#: Main.qml
+msgid "Back to this month; the wheel turns the months"
+msgstr "К этому месяцу; колесо листает месяцы"
+
+#: Main.qml
+msgid "Next month"
+msgstr "Следующий месяц"
+
+#: kvarts.toml
+msgid "The month at a glance."
+msgstr "Месяц перед глазами."
+
+#: kvarts.toml
+msgid "Calendar"
+msgstr "Календарь"

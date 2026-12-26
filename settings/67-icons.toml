@@ -1,0 +1,22 @@
+[page]
+aliases = ["cursors#cursor"]
+id = "icons"
+group = "look"
+order = 60
+tag = "ICO"
+title = "Icons & cursors"
+subtitle = "Icon and pointer themes for the taskbar, menus and applications. Install them from the KDE Store / GNOME Look as an archive or a folder."
+
+[[section]]
+id = "icons"
+column = 2
+title = "Icon theme"
+
+  [[section.field]]
+  key = "look.icons"
+  kind = "packages"
+  source = "icons"
+  default = "breeze-dark"
+  apply = "kvarts-look icons {value}"
+  title = "Installed themes"
+  desc = "Applications pick the change up when they restart; the taskbar at once."

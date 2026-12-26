@@ -1,0 +1,8 @@
+id = "focus"
+version = "1.0.0"
+api = 1
+slot = "widget"
+name = "Focus"
+description = "Work in rounds with breaks between them."
+author = "Kvarts"
+order = 71

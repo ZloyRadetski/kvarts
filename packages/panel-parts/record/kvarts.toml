@@ -1,0 +1,10 @@
+id = "record"
+version = "1.0.0"
+api = 1
+slot = "panel-part"
+name = "Screen recording"
+description = "Shows when the screen is being recorded and how long; starts recordings and saves replays."
+author = "Kvarts"
+icon = "media-record"
+order = 32
+permissions = ["recording"]

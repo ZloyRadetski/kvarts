@@ -1,0 +1,95 @@
+# The look switcher: chooses themes and profiles, so it lives on the Themes page
+extends = "themes"
+
+[[section]]
+id = "cards"
+column = 0
+title = "Switcher cards"
+
+  [[section.field]]
+  key = "looks.tab"
+  kind = "choice"
+  default = "desktop"
+  title = "Opens on"
+  choices = [
+    { value = "desktop", label = "Desktop" },
+    { value = "profile", label = "Profile" },
+  ]
+
+  [[section.field]]
+  key = "looks.all_monitors"
+  kind = "toggle"
+  default = false
+  title = "Presets for all monitors"
+  desc = "A desktop preset changes every monitor, not only the one the switcher is on."
+
+  [[section.field]]
+  key = "looks.card_width"
+  kind = "slider"
+  default = 640
+  min = 360
+  max = 960
+  step = 20
+  unit = "px"
+  title = "Card width"
+
+  [[section.field]]
+  key = "looks.tilt"
+  kind = "slider"
+  default = 12
+  min = 0
+  max = 24
+  step = 1
+  unit = "°"
+  title = "Slant"
+
+  [[section.field]]
+  key = "looks.visible"
+  kind = "slider"
+  default = 7
+  min = 3
+  max = 11
+  step = 2
+  title = "Cards on screen"
+
+  [[section.field]]
+  key = "looks.dim"
+  kind = "slider"
+  default = 60
+  min = 0
+  max = 90
+  step = 5
+  unit = "%"
+  title = "Dimming"
+
+  [[section.field]]
+  key = "looks.labels"
+  kind = "toggle"
+  default = true
+  title = "Names on the cards"
+
+[[section]]
+id = "card"
+column = 1
+title = "Card of this profile"
+
+  [[section.field]]
+  key = "looks.picture"
+  kind = "text"
+  browse = "image"
+  default = ""
+  title = "Picture of its card"
+  desc = "Empty: the wallpaper of the profile."
+
+[[section]]
+id = "switcher-style"
+column = 2
+title = "Switcher look"
+
+  [[section.field]]
+  key = "slot.looks"
+  kind = "packages"
+  source = "look-switchers"
+  default = "kvarts"
+  title = "Switcher package"
+  desc = "A QML package in ~/.local/share/kvarts/look-switchers."

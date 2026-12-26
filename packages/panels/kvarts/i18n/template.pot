@@ -1,0 +1,475 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml
+msgid "Apps"
+msgstr ""
+
+#: Main.qml
+msgid "No sound"
+msgstr ""
+
+#: Main.qml
+msgid "Needs attention"
+msgstr ""
+
+#: Main.qml
+msgctxt "dock parts"
+msgid "App menu"
+msgstr ""
+
+#: Main.qml
+msgctxt "dock parts"
+msgid "Window list"
+msgstr ""
+
+#: Main.qml
+msgctxt "dock parts"
+msgid "Status"
+msgstr ""
+
+#: Main.qml
+msgctxt "dock parts"
+msgid "Keyboard layout"
+msgstr ""
+
+#: Main.qml
+msgctxt "dock parts"
+msgid "Clock"
+msgstr ""
+
+#: kvarts.toml
+msgid "Floating island that stretches when a window touches it. Every detail is on this page."
+msgstr ""
+
+#: kvarts.toml
+msgid "Kvarts dock"
+msgstr ""
+
+#: settings.toml
+msgid "Bottom"
+msgstr ""
+
+#: settings.toml
+msgid "Top"
+msgstr ""
+
+#: settings.toml
+msgctxt "screen edge"
+msgid "Left"
+msgstr ""
+
+#: settings.toml
+msgid "Right"
+msgstr ""
+
+#: settings.toml
+msgid "Screen edge"
+msgstr ""
+
+#: settings.toml
+msgid "Dynamic"
+msgstr ""
+
+#: settings.toml
+msgid "Island"
+msgstr ""
+
+#: settings.toml
+msgid "Full width"
+msgstr ""
+
+#: settings.toml
+msgid "Attached"
+msgstr ""
+
+#: settings.toml
+msgid "Dynamic: a centred island that stretches edge to edge while a window touches it. Island: always a centred island. Full: edge to edge, floating. Attached: edge to edge, flush and square."
+msgstr ""
+
+#: settings.toml
+msgid "Bar type"
+msgstr ""
+
+#: settings.toml
+msgid "Lower to the edge"
+msgstr ""
+
+#: settings.toml
+msgid "Fill, icons stay"
+msgstr ""
+
+#: settings.toml
+msgid "Fill, icons centred"
+msgstr ""
+
+#: settings.toml
+msgid "Nothing"
+msgstr ""
+
+#: settings.toml
+msgid "Dynamic bar only. Lower: the bar drops onto the screen edge keeping its height and hands the gap to the windows (like Plasma). Fill: the bar keeps its place and its background fills the gap."
+msgstr ""
+
+#: settings.toml
+msgid "When a window touches the bar"
+msgstr ""
+
+#: settings.toml
+msgid "Stay centred"
+msgstr ""
+
+#: settings.toml
+msgid "Spread to the edges"
+msgstr ""
+
+#: settings.toml
+msgid "Parts when the bar stretches"
+msgstr ""
+
+#: settings.toml
+msgid "Off"
+msgstr ""
+
+#: settings.toml
+msgid "When a window overlaps"
+msgstr ""
+
+#: settings.toml
+msgid "Always"
+msgstr ""
+
+#: settings.toml
+msgid "Slides off the screen edge; touch the edge to bring it back. When hidden, windows may use the whole screen."
+msgstr ""
+
+#: settings.toml
+msgid "Auto-hide"
+msgstr ""
+
+#: settings.toml
+msgid "Inner corners"
+msgstr ""
+
+#: settings.toml
+msgid "All corners"
+msgstr ""
+
+#: settings.toml
+msgctxt "corners"
+msgid "None"
+msgstr ""
+
+#: settings.toml
+msgid "A stretched or attached bar: round the corners facing the screen, all of them, or none."
+msgstr ""
+
+#: settings.toml
+msgid "Corners when flush with the edge"
+msgstr ""
+
+#: settings.toml
+msgid "Start"
+msgstr ""
+
+#: settings.toml
+msgid "Center"
+msgstr ""
+
+#: settings.toml
+msgid "End"
+msgstr ""
+
+#: settings.toml
+msgid "Where an island sits along the edge."
+msgstr ""
+
+#: settings.toml
+msgid "Alignment"
+msgstr ""
+
+#: settings.toml
+msgid "Side margin"
+msgstr ""
+
+#: settings.toml
+msgid "Distance from the edge"
+msgstr ""
+
+#: settings.toml
+msgid "Position"
+msgstr ""
+
+#: settings.toml
+msgid "Thickness"
+msgstr ""
+
+#: settings.toml
+msgid "Icon size"
+msgstr ""
+
+#: settings.toml
+msgid "Background opacity"
+msgstr ""
+
+#: settings.toml
+msgid "−1 follows the theme's rounding (Themes → Shape)."
+msgstr ""
+
+#: settings.toml
+msgid "Rounding"
+msgstr ""
+
+#: settings.toml
+msgid "Look"
+msgstr ""
+
+#: settings.toml
+msgid "Right-click an icon: adds a button that stops a program that no longer answers. It asks first. Pin / unpin is done in that menu or by dropping a .desktop file on the bar."
+msgstr ""
+
+#: settings.toml
+msgid "“Force quit” in the icon menu"
+msgstr ""
+
+#: settings.toml
+msgid "Added to the width of every icon's cell."
+msgstr ""
+
+#: settings.toml
+msgid "Space between icons"
+msgstr ""
+
+#: settings.toml
+msgid "Icon magnification"
+msgstr ""
+
+#: settings.toml
+msgid "Lines between tasks"
+msgstr ""
+
+#: settings.toml
+msgid "Press squeeze, hop on open/restore, dip on minimise, auto-hide slide, stretch."
+msgstr ""
+
+#: settings.toml
+msgid "Animations"
+msgstr ""
+
+#: settings.toml
+msgid "0 = dividers span the whole bar height. Dividers between parts and tasks share this height."
+msgstr ""
+
+#: settings.toml
+msgid "Divider inset"
+msgstr ""
+
+#: settings.toml
+msgid "Dots (one per window)"
+msgstr ""
+
+#: settings.toml
+msgid "Line"
+msgstr ""
+
+#: settings.toml
+msgid "None"
+msgstr ""
+
+#: settings.toml
+msgid "Window marker"
+msgstr ""
+
+#: settings.toml
+msgid "When an app has more than one window, copies of its icon peek out behind it, like in Windows."
+msgstr ""
+
+#: settings.toml
+msgid "Stack icons of several windows"
+msgstr ""
+
+#: settings.toml
+msgid "Show numbers (Meta+N)"
+msgstr ""
+
+#: settings.toml
+msgid "Horizontal bars only."
+msgstr ""
+
+#: settings.toml
+msgid "Show window titles"
+msgstr ""
+
+#: settings.toml
+msgid "Title width"
+msgstr ""
+
+#: settings.toml
+msgid "Tasks"
+msgstr ""
+
+#: settings.toml
+msgid "Hover an icon: the app's name and what it does."
+msgstr ""
+
+#: settings.toml
+msgid "Hints over icons"
+msgstr ""
+
+#: settings.toml
+msgid "A running app shows its windows instead: click one to switch to it, or close it."
+msgstr ""
+
+#: settings.toml
+msgid "Window previews"
+msgstr ""
+
+#: settings.toml
+msgid "Delay before a hint"
+msgstr ""
+
+#: settings.toml
+msgid "Hold a file, a picture or text over an icon and the app comes forward, so you can drop it there."
+msgstr ""
+
+#: settings.toml
+msgid "Open by dragging onto an icon"
+msgstr ""
+
+#: settings.toml
+msgid "How long to hold"
+msgstr ""
+
+#: settings.toml
+msgid "Preview width"
+msgstr ""
+
+#: settings.toml
+msgid "Hints and previews"
+msgstr ""
+
+#: settings.toml
+msgid "kvarts = the Kvarts logo, letter = a plain K, or any icon-theme name / path to an SVG or PNG."
+msgstr ""
+
+#: settings.toml
+msgid "Icon"
+msgstr ""
+
+#: settings.toml
+msgid "The Kvarts logo is always tinted."
+msgstr ""
+
+#: settings.toml
+msgid "Tint custom icons with the theme"
+msgstr ""
+
+#: settings.toml
+msgid "Start button"
+msgstr ""
+
+#: settings.toml
+msgid "App menu"
+msgstr ""
+
+#: settings.toml
+msgid "Window list"
+msgstr ""
+
+#: settings.toml
+msgid "Status"
+msgstr ""
+
+#: settings.toml
+msgid "Keyboard layout"
+msgstr ""
+
+#: settings.toml
+msgid "Clock"
+msgstr ""
+
+#: settings.toml
+msgid "Divider"
+msgstr ""
+
+#: settings.toml
+msgid "Spacer"
+msgstr ""
+
+#: settings.toml
+msgid "What stands on the panel and in what order. A spacer pushes the rest to the far edge."
+msgstr ""
+
+#: settings.toml
+msgctxt "dock parts"
+msgid "Layout"
+msgstr ""
+
+#: settings.toml
+msgid "Date under the clock"
+msgstr ""
+
+#: settings.toml
+msgid "Qt format: dd.MM.yyyy, ddd d MMM …"
+msgstr ""
+
+#: settings.toml
+msgid "Date format"
+msgstr ""
+
+#: settings.toml
+msgid "Parts & order"
+msgstr ""
+
+#: settings.toml
+msgid "Effect"
+msgstr ""
+
+#: settings.toml
+msgid "Duration"
+msgstr ""
+
+#: settings.toml
+msgid "Smooth stop"
+msgstr ""
+
+#: settings.toml
+msgid "Quick, long stop"
+msgstr ""
+
+#: settings.toml
+msgid "Overshoot (Back)"
+msgstr ""
+
+#: settings.toml
+msgid "Spring"
+msgstr ""
+
+#: settings.toml
+msgid "Bounce"
+msgstr ""
+
+#: settings.toml
+msgid "Soft in and out"
+msgstr ""
+
+#: settings.toml
+msgid "Linear"
+msgstr ""
+
+#: settings.toml
+msgid "Curve"
+msgstr ""
+
+#: settings.toml
+msgid "Menu animation"
+msgstr ""
+
+#: settings.toml
+msgid "Applet menu animation"
+msgstr ""
+
+#: settings.toml
+msgid "Hint animation"
+msgstr ""

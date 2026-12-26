@@ -1,0 +1,10 @@
+id = "power"
+version = "1.0.0"
+api = 1
+slot = "panel-part"
+name = "Power button"
+description = "Opens the power menu (also Ctrl+Alt+Delete): lock, sleep, restart, shut down."
+author = "Kvarts"
+icon = "system-shutdown"
+order = 20
+permissions = ["session"]

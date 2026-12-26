@@ -1,0 +1,34 @@
+# Settings of the Kvarts shelf package. Shown on the Shelf page while it is the chosen package.
+extends = "shelf"
+
+[[section]]
+id = "shelf-kvarts"
+column = 0
+title = "Look"
+
+  [[section.field]]
+  key = "shelves.kvarts.width"
+  kind = "slider"
+  default = 264
+  min = 200
+  max = 480
+  step = 8
+  unit = "px"
+  title = "Width"
+
+  [[section.field]]
+  key = "shelves.kvarts.tile"
+  kind = "slider"
+  default = 76
+  min = 56
+  max = 140
+  step = 4
+  unit = "px"
+  title = "Size of the pictures"
+
+  [[section.field]]
+  key = "shelves.kvarts.unfold"
+  kind = "toggle"
+  default = false
+  title = "Always show everything"
+  desc = "Otherwise several things lie in one pile, which can be dragged as a whole and unfolds with a click."

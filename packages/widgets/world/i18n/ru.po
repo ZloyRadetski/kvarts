@@ -1,0 +1,21 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml kvarts.toml
+msgid "World time"
+msgstr "Мировое время"
+
+#: Main.qml
+msgid "Add places in the widget's settings"
+msgstr "Добавьте города в настройках виджета"
+
+#: kvarts.toml
+msgid "Other places: their time and where their working day is."
+msgstr "Другие города: их время и рабочие часы."
+
+#: options.toml
+msgid "Places"
+msgstr "Города"

@@ -1,0 +1,9 @@
+[Unit]
+Description=Kvarts session
+# Only what the first picture of the desktop needs. KWin is busy for its first second, and everything started
+# beside it makes it slower: the rest is in kvarts-late.target, then kvarts-autostart.target (kvarts-desktop-ready.service)
+Requires=kvarts-kwin.service graphical-session.target
+Wants=kvarts-wayland-ready.service graphical-session-pre.target kvarts-wmd.service kvarts-notifyd.service kvarts-sessiond.service kvarts-netd.service kvarts-configd.service kvarts-shelld.service kvarts-slot@panel.service kvarts-slot@wallpaper.service kvarts-desktop-ready.service
+After=graphical-session-pre.target kvarts-kwin.service
+BindsTo=graphical-session.target
+Before=graphical-session.target xdg-desktop-autostart.target

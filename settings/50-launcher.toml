@@ -1,0 +1,21 @@
+[page]
+id = "launcher"
+group = "desktop"
+order = 20
+tag = "RUN"
+title = "App Launcher"
+subtitle = "Meta+Space or the K button."
+
+[[section]]
+id = "style"
+column = 2
+title = "Launcher style"
+
+  [[section.field]]
+  key = "slot.launcher"
+  kind = "packages"
+  source = "launchers"
+  default = "kvarts"
+  title = "Launcher package"
+  desc = "A QML package in ~/.local/share/kvarts/launchers; it opens when UiState.launcher turns true."
+

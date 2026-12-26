@@ -1,0 +1,54 @@
+[page]
+id = "keyboard"
+group = "hardware"
+order = 30
+tag = "KEY"
+title = "Keyboard"
+subtitle = "Layouts and key repeat. Switching layouts: Alt+Shift."
+
+[[section]]
+id = "layouts"
+title = "Layouts"
+
+  [[section.field]]
+  key = "keyboard.layout1"
+  kind = "choice"
+  source = "layouts"
+  default = "us"
+  apply = "kvarts-keyboard {value} {keyboard.layout2} {keyboard.delay} {keyboard.rate}"
+  title = "Primary layout"
+
+  [[section.field]]
+  key = "keyboard.layout2"
+  kind = "choice"
+  source = "layouts"
+  default = "ru"
+  apply = "kvarts-keyboard {keyboard.layout1} {value} {keyboard.delay} {keyboard.rate}"
+  title = "Second layout"
+
+[[section]]
+id = "repeat"
+title = "Key repeat"
+
+  [[section.field]]
+  key = "keyboard.delay"
+  kind = "slider"
+  min = 150
+  max = 1000
+  step = 10
+  unit = "ms"
+  default = 600
+  apply = "kvarts-keyboard {keyboard.layout1} {keyboard.layout2} {value} {keyboard.rate}"
+  title = "Delay"
+  desc = "Time before a held key starts repeating."
+
+  [[section.field]]
+  key = "keyboard.rate"
+  kind = "slider"
+  min = 5
+  max = 80
+  step = 1
+  unit = "/s"
+  default = 25
+  apply = "kvarts-keyboard {keyboard.layout1} {keyboard.layout2} {keyboard.delay} {value}"
+  title = "Rate"

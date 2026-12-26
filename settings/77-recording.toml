@@ -1,0 +1,333 @@
+# Screen recording and instant replay (kvarts-recordd). The `recorder` overlay changes the same keys.
+[page]
+id = "recording"
+group = "personal"
+order = 40
+tag = "REC"
+title = "Recording"
+subtitle = "Instant replay keeps the last moments of a game, screen recording writes everything. Super+Alt+R opens the same settings over a game; the keys are on the Shortcuts page."
+
+[[section]]
+id = "replay"
+column = 0
+title = "Instant replay"
+
+  [[section.field]]
+  key = "record.replay_mode"
+  kind = "choice"
+  default = "games"
+  title = "Keep the last moments"
+  desc = "Nothing is recorded and no memory is used while it does not run. It stops when the screen is locked."
+  choices = [
+    { value = "off", label = "Never" },
+    { value = "games", label = "In games" },
+    { value = "always", label = "Always" },
+  ]
+
+  [[section.field]]
+  key = "record.replay_secs"
+  kind = "slider"
+  default = 60
+  min = 15
+  max = 1200
+  step = 15
+  unit = "s"
+  title = "Length"
+  desc = "How much is saved when you press the key."
+
+  [[section.field]]
+  key = "record.replay_store"
+  kind = "choice"
+  default = "ram"
+  title = "Keep it in"
+  desc = "On disk it takes almost no memory, but the drive is written to all the time: a wear on an SSD."
+  choices = [
+    { value = "ram", label = "Memory" },
+    { value = "disk", label = "Disk" },
+  ]
+
+  [[section.field]]
+  key = "record.replay_max_mb"
+  kind = "slider"
+  default = 512
+  min = 64
+  max = 8192
+  step = 64
+  unit = "MB"
+  title = "Memory limit"
+  desc = "When the length does not fit, the replay is shorter."
+  when = { key = "record.replay_store", is = "ram" }
+
+[[section]]
+id = "picture"
+column = 0
+title = "Picture"
+
+  [[section.field]]
+  key = "record.quality"
+  kind = "choice"
+  default = "high"
+  title = "Quality"
+  desc = "The higher it is, the larger the files and the replay buffer."
+  choices = [
+    { value = "low", label = "Low" },
+    { value = "medium", label = "Medium" },
+    { value = "high", label = "High" },
+    { value = "max", label = "Maximum" },
+  ]
+
+  [[section.field]]
+  key = "record.bitrate"
+  kind = "slider"
+  default = 0
+  min = 0
+  max = 150
+  step = 5
+  unit = "Mbit/s"
+  title = "Bitrate limit"
+  desc = "0: by the quality, the size and the frame rate."
+
+  [[section.field]]
+  key = "record.fps"
+  kind = "choice"
+  default = "60"
+  title = "Frames per second"
+  choices = [
+    { value = "30", label = "30" },
+    { value = "60", label = "60" },
+    { value = "120", label = "120" },
+    { value = "144", label = "144" },
+  ]
+
+  [[section.field]]
+  key = "record.height"
+  kind = "choice"
+  default = "0"
+  title = "Size"
+  desc = "A smaller picture takes less memory and disk space."
+  choices = [
+    { value = "0", label = "Native" },
+    { value = "1440", label = "1440p" },
+    { value = "1080", label = "1080p" },
+    { value = "720", label = "720p" },
+  ]
+
+  [[section.field]]
+  key = "record.codec"
+  kind = "choice"
+  default = "h264"
+  title = "Format"
+  desc = "H.264 plays everywhere. HEVC and AV1 are a third smaller, if the graphics card can write them."
+  choices = [
+    { value = "h264", label = "H.264" },
+    { value = "hevc", label = "HEVC" },
+    { value = "av1", label = "AV1" },
+  ]
+
+  [[section.field]]
+  key = "record.encoder"
+  kind = "choice"
+  default = "auto"
+  title = "Encode on"
+  desc = "The processor is much slower and takes power away from the game."
+  choices = [
+    { value = "auto", label = "Graphics card" },
+    { value = "software", label = "Processor" },
+  ]
+
+  [[section.field]]
+  key = "record.screen"
+  kind = "choice"
+  source = "outputs"
+  default = ""
+  title = "Monitor"
+  desc = "Automatic: the one with the game, else the one with the pointer."
+  choices = [
+    { value = "", label = "Automatic" },
+  ]
+
+  [[section.field]]
+  key = "record.cursor"
+  kind = "toggle"
+  default = true
+  title = "Show the pointer"
+
+[[section]]
+id = "sound"
+column = 2
+title = "Sound"
+
+  [[section.field]]
+  key = "record.audio_system"
+  kind = "toggle"
+  default = true
+  title = "System sound"
+
+  [[section.field]]
+  key = "record.system_volume"
+  kind = "slider"
+  default = 100
+  min = 0
+  max = 200
+  step = 5
+  unit = "%"
+  title = "System volume in the recording"
+  when = { key = "record.audio_system", is = true }
+
+  [[section.field]]
+  key = "record.system_device"
+  kind = "choice"
+  source = "speakers"
+  default = ""
+  title = "Take the sound of"
+  when = { key = "record.audio_system", is = true }
+  choices = [
+    { value = "", label = "The default output" },
+  ]
+
+  [[section.field]]
+  key = "record.audio_mic"
+  kind = "toggle"
+  default = false
+  title = "Microphone"
+  desc = "The microphone is not opened at all while this is off. Switching it starts the replay buffer anew."
+
+  [[section.field]]
+  key = "record.mic_volume"
+  kind = "slider"
+  default = 100
+  min = 0
+  max = 200
+  step = 5
+  unit = "%"
+  title = "Microphone volume in the recording"
+  when = { key = "record.audio_mic", is = true }
+
+  [[section.field]]
+  key = "record.mic_device"
+  kind = "choice"
+  source = "mics"
+  default = ""
+  title = "Which microphone"
+  when = { key = "record.audio_mic", is = true }
+  choices = [
+    { value = "", label = "The default microphone" },
+  ]
+
+  [[section.field]]
+  key = "record.separate"
+  kind = "toggle"
+  default = false
+  title = "Separate tracks"
+  desc = "The microphone and the system on their own tracks, for editing. Most players play only the first one."
+
+[[section]]
+id = "files"
+column = 2
+title = "Files"
+
+  [[section.field]]
+  key = "record.folder"
+  kind = "text"
+  browse = "folder"
+  default = ""
+  title = "Folder"
+  desc = "Empty: a folder for recordings in Videos."
+
+  [[section.field]]
+  key = "record.limit_gb"
+  kind = "slider"
+  default = 0
+  min = 0
+  max = 500
+  step = 5
+  unit = "GB"
+  title = "Space for replays"
+  desc = "Above it the oldest replays are deleted for good. Recordings and renamed files are never touched. 0: no limit."
+
+  [[section.field]]
+  key = "record.notify"
+  kind = "toggle"
+  default = true
+  title = "Tell when a file is saved"
+  desc = "Errors are always shown."
+
+[[section]]
+id = "style"
+column = 2
+title = "Overlay"
+
+  [[section.field]]
+  key = "slot.recorder"
+  kind = "packages"
+  source = "recorder"
+  default = "kvarts"
+  title = "Overlay package"
+  desc = "Opens over a game with Super+Alt+R. Put your own in ~/.local/share/kvarts/recorder."
+
+[[section]]
+id = "pill"
+column = 1
+title = "While recording"
+
+  [[section.field]]
+  key = "record.pill"
+  kind = "toggle"
+  default = true
+  title = "Show the time and the buttons"
+  desc = "A small plate with pause and stop. Drag it to any edge of the screen. It is never in the recording."
+
+  [[section.field]]
+  key = "record.pill_shrink"
+  kind = "toggle"
+  default = true
+  title = "Shrink it to the time"
+  desc = "Three seconds after the start, to the time, the microphone and Stop. The pointer opens it again."
+  when = { key = "record.pill", is = true }
+
+  [[section.field]]
+  key = "record.pill_fullscreen"
+  kind = "toggle"
+  default = false
+  title = "Also over full-screen windows"
+  desc = "Games and films. The shortcut and the recording overlay stop a recording either way."
+  when = { key = "record.pill", is = true }
+
+  [[section.field]]
+  key = "record.region_corners"
+  kind = "toggle"
+  default = true
+  title = "Mark the recorded region"
+  desc = "Four corners just outside it."
+
+[[section]]
+id = "screenshots"
+column = 1
+title = "Screenshots"
+
+  [[section.field]]
+  key = "capture.notify"
+  kind = "toggle"
+  default = true
+  title = "Show the shot in a notification"
+  desc = "Click it to find the file, or to draw on a shot that was only copied; drag it into another program."
+
+  # also in the right click menu of the text button in the screenshot editor
+  [[section.field]]
+  key = "capture.ocr_engine"
+  kind = "choice"
+  default = "rapidocr"
+  title = "Text recognition"
+  desc = "What reads the text of a screenshot. Both work without the internet."
+  choices = [
+    { value = "rapidocr", label = "RapidOCR (neural network)" },
+    { value = "tesseract", label = "Tesseract" },
+  ]
+
+  # also the answer to the question the screenshot editor asks the first time
+  [[section.field]]
+  key = "capture.search_ok"
+  kind = "toggle"
+  default = false
+  title = "Search by picture without asking"
+  desc = "The picture is sent to Google. Off: the screenshot editor asks once."

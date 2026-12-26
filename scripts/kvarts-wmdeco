@@ -1,0 +1,248 @@
+#!/bin/sh
+# kvarts-wmdeco style=ID [radius=N] p_paper=#.. p_well=#.. ...  — activate a window-frame package.
+#   style   a package in */kvarts/decorations (kvarts, macos, windows, retro, adwaita, minimal, breeze, none, your own)
+#           or aurorae:NAME for a KDE Store (Aurorae) theme in ~/.local/share/aurorae/themes
+#   radius  corner rounding in px; -1 = what the style says (its own, else the global theme's: p_radius)
+#   cut     1 = corners cut at 45 degrees, 0 = rounded (theme.shape.cut); radius is the size of both
+#   grab    px around a window's visible border that still resize it (default 8; needs the Kvarts KWin plugin)
+#   p_*     Kvarts theme colours the generated frame is painted with
+# The look and layout live in the package (kvarts.toml [frame] + Frame.qml + Button.qml): edit those, not Settings.
+again=""
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/kvarts-wmdeco.lock"; flock 9
+for kv in "$@"; do eval "v_${kv%%=*}=\${kv#*=}"; done
+: "${v_style:=kvarts}" "${v_radius:=-1}" "${v_p_radius:=0}" "${v_grab:=8}"
+: "${v_pin_border:=true}" "${v_pin_width:=2}" "${v_pin_color:=}"
+: "${v_p_paper:=#18181b}" "${v_p_well:=#111113}" "${v_p_ink:=#d6d6db}" "${v_p_faint:=#70707a}" "${v_p_line:=#34343a}"
+: "${v_p_accent:=#e2342a}" "${v_p_red:=#e2342a}" "${v_p_raised:=#27272b}"
+case ${v_cut:-0} in 1|1.0|true) cut=1 ;; *) cut=0 ;; esac
+# the corners effect leaves this file when it cannot cut in this KWin: then the frames are rounded as well
+rounded="${XDG_RUNTIME_DIR:-/tmp}/kvarts/corners-rounded"
+frame_cut=$cut; [ -e "$rounded" ] && frame_cut=0
+pin_w=0
+[ "$v_pin_border" = true ] && pin_w=${v_pin_width%.*}
+pin_c=${v_pin_color:-$v_p_accent}
+k() { kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key "$1" "$2"; }
+reconf() { busctl --user call org.kde.KWin /KWin org.kde.KWin reconfigure 2>/dev/null; }
+write_corners() {
+  local_dir="${XDG_DATA_HOME:-$HOME/.local/share}/kvarts"
+  mkdir -p "$local_dir" "${XDG_RUNTIME_DIR:-/tmp}/kvarts"
+  printf '{ "radius": %s, "cut": %s, "pin_width": %s, "pin_color": "%s" }\n' "${1:-0}" "$cut" "${pin_w:-0}" "$pin_c" > "$local_dir/corners.json"
+  cp -f "$local_dir/corners.json" "${XDG_RUNTIME_DIR:-/tmp}/kvarts/corners.json"
+  busctl --user call org.kde.KWin /Effects org.kde.kwin.Effects reconfigureEffect s kvartscorners 2>/dev/null || true
+  # it has just found out that it cannot: once more, with rounded frames
+  if [ "$frame_cut" = 1 ] && [ -e "$rounded" ]; then again=1; fi
+}
+
+# "No frame" is a KWin window rule (no decoration, forced) on every window, not a missing plugin.
+# KWin 6.8 keeps rules as [General] Order=id,id… and rewrites `noborder` as `decorationpolicy`.
+RULE=kvarts-noborder
+order=$(kreadconfig6 --file kwinrulesrc --group General --key Order)
+[ -z "$order" ] && order=$(kreadconfig6 --file kwinrulesrc --group General --key rules)
+rk() { kwriteconfig6 --file kwinrulesrc --group $RULE --key "$@"; }
+noborder() {
+  if [ "$1" = on ]; then
+    rk Description "Kvarts: no window frame"; rk wmclassmatch 0
+    rk decorationpolicy none; rk decorationpolicyrule 2; rk noborder true; rk noborderrule 2
+    case ",$order," in *",$RULE,"*) ;; *) order=${order:+$order,}$RULE ;; esac
+  else
+    for key in Description wmclassmatch decorationpolicy decorationpolicyrule noborder noborderrule; do rk "$key" --delete 2>/dev/null; done
+    order=$(echo ",$order," | sed "s/,$RULE,/,/; s/^,//; s/,$//")
+  fi
+  n=$(echo "$order" | tr ',' '\n' | grep -c .)
+  kwriteconfig6 --file kwinrulesrc --group General --key Order "$order"
+  kwriteconfig6 --file kwinrulesrc --group General --key rules "$order"
+  kwriteconfig6 --file kwinrulesrc --group General --key count "$n"
+}
+
+sum=$(printf '%s\n' "$@" "$frame_cut" | md5sum | cut -d' ' -f1); st="${XDG_RUNTIME_DIR:-/tmp}/kvarts-wmdeco.sum"
+
+case $v_style in
+  aurorae:*)
+    # SVG themes go to Aurorae v2: KWin paints them itself, so they never stretch while a window is resized
+    noborder off; k NoPlugin false; k library org.kde.kwin.aurorae.v2; k theme "__aurorae__svg__${v_style#aurorae:}"
+    r=${v_radius%.*}; [ "$r" -lt 0 ] 2>/dev/null && r=${v_p_radius%.*}
+    write_corners "${r:-0}"; echo "$sum" > "$st"; reconf; exit 0 ;;
+esac
+
+# A package's manifest: kvarts.toml, else the legacy meta.toml (see crates/kvarts-config/src/manifest.rs).
+manifest() { for f in kvarts.toml meta.toml; do [ -f "$1/$f" ] && { echo "$1/$f"; return 0; }; done; return 1; }
+# value of `key` in table `[sect]` of a manifest ("" = top level); strings lose their quotes, comments are dropped
+tomlget() { awk -v sect="$2" -v key="$3" '
+  BEGIN { inside = (sect == "") }
+  /^\[/ { s = $0; gsub(/[][ \t]/, "", s); inside = (s == sect); next }
+  inside { line = $0; sub(/#.*/, "", line); n = index(line, "=");
+    if (n) { k = substr(line, 1, n - 1); v = substr(line, n + 1); gsub(/[ \t"]/, "", k); gsub(/^[ \t]*"?|"?[ \t]*$/, "", v);
+      if (k == key) { print v; exit } } }' "$1"; }
+# can this Kvarts run the package? Same rule as Manifest::problem: API_MIN/API_MAX = manifest::MIN_API/API,
+# a legacy meta.toml is API 0, a kvarts.toml without `api` the current one; slot "decoration"
+API_MIN=1 API_MAX=1
+runs() {
+  m=$(manifest "$1") || return 1
+  api=$(tomlget "$m" "" api); slot=$(tomlget "$m" "" slot)
+  case $m in */meta.toml) api=${api:-0} ;; *) api=${api:-$API_MAX} ;; esac
+  [ "$api" -gt "$API_MAX" ] 2>/dev/null && { echo "kvarts-wmdeco: $1 needs a newer Kvarts (API $api)" >&2; return 1; }
+  [ "$api" -lt "$API_MIN" ] 2>/dev/null && { echo "kvarts-wmdeco: $1 was written for an old Kvarts (API $api)" >&2; return 1; }
+  [ -n "$slot" ] && [ "$slot" != decoration ] && { echo "kvarts-wmdeco: $1 is a \"$slot\" package" >&2; return 1; }
+  return 0
+}
+
+src=""
+for d in "${XDG_DATA_HOME:-$HOME/.local/share}/kvarts/decorations" "${XDG_DATA_HOME:-$HOME/.local/share}/kvarts/builtin/decorations" \
+         /usr/local/share/kvarts/decorations /usr/share/kvarts/decorations; do
+  runs "$d/$v_style" 2>/dev/null && { src=$d/$v_style; break; }
+done
+[ -z "$src" ] && for d in "${XDG_DATA_HOME:-$HOME/.local/share}/kvarts/builtin/decorations" /usr/share/kvarts/decorations; do
+  runs "$d/kvarts" && { src=$d/kvarts; break; }
+done
+[ -z "$src" ] && { echo "kvarts-wmdeco: no decoration packages found" >&2; exit 1; }
+mf=$(manifest "$src")
+# a package edited on disk must rebuild even with the same arguments
+sum=$(cat "$src"/*.qml "$mf" 2>/dev/null | md5sum | cut -d' ' -f1)$sum
+[ "$(cat "$st" 2>/dev/null)" = "$sum" ] && [ -f "${XDG_DATA_HOME:-$HOME/.local/share}/kvarts/corners.json" ] && exit 0
+
+# [frame] key = value lines of the manifest
+frame() { tomlget "$mf" frame "$1"; }
+engine=$(frame engine); layout=$(frame layout); title_h=$(frame title_h); border=$(frame border); radius=$(frame radius)
+btn_size=$(frame btn_size); btn_gap=$(frame btn_gap); align=$(frame align); show_title=$(frame show_title); icons=$(frame icons)
+: "${engine:=qml}" "${layout:=menu||minimize,maximize,close}" "${title_h:=30}" "${border:=1}" "${radius:=-1}"
+: "${btn_size:=22}" "${btn_gap:=4}" "${align:=left}" "${show_title:=true}" "${icons:=always}"
+# rounding: the user's value, else the style's, else the global theme's
+[ "${v_radius%.*}" -ge 0 ] 2>/dev/null && radius=${v_radius%.*}
+[ "${radius%.*}" -lt 0 ] 2>/dev/null && radius=${v_p_radius%.*}
+radius=${radius%.*}
+L=${layout%%|*}; rest=${layout#*|}; C=${rest%%|*}; R=${rest#*|}
+[ "$rest" = "$layout" ] && { C=""; R=""; }
+
+done_() { write_corners "${radius:-0}"; echo "$sum" > "$st"; reconf; [ -n "$again" ] && { exec 9>&-; exec "$0" "$@"; }; exit 0; }
+# Kvarts' own KWin plugin (kwin/frame): paints the rendered frame and adds the invisible resize area
+# around every window, also around windows without a frame. Without it: Aurorae (no such area).
+plugin=""
+for d in "$HOME/.local/lib/kvarts/plugins" /usr/lib/qt6/plugins /usr/local/lib/qt6/plugins; do
+  [ -f "$d/org.kde.kdecoration3/org.kvarts.decoration.so" ] && { plugin=org.kvarts.decoration; break; }
+done
+# only that plugin can cut a frame
+[ -n "$plugin" ] || frame_cut=0
+athemes=$HOME/.local/share/aurorae/themes
+case $(kreadconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme) in *kvarts-deco-a) aid=kvarts-deco-b ;; *) aid=kvarts-deco-a ;; esac
+# swap the freshly written $aid.new in (a new name each time makes KWin reload it)
+use() { rm -rf "$athemes/kvarts-deco-a" "$athemes/kvarts-deco-b" "$HOME"/.local/share/kwin/decorations/kvarts-deco-*
+  mv "$athemes/$aid.new" "$athemes/$aid"; noborder off; k NoPlugin false; }
+letters() { for b in $(echo "$1" | tr ',' ' '); do case $b in close) printf X;; minimize) printf I;; maximize) printf A;; pin) printf S;;
+  above) printf F;; below) printf B;; shade) printf L;; help) printf H;; menu) printf M;; appmenu) printf N;; spacer) printf _;; esac; done; }
+case $engine in
+  none)
+    if [ -n "$plugin" ]; then
+      # a frame of zero size: nothing drawn, the window still resizes from its edges
+      mkdir -p "$athemes/$aid.new" && printf '{ "bare": true, "grab": %s, "radius": %s, "cut": %s, "pin_width": %s, "pin_color": "%s" }\n' "${v_grab%.*}" "${radius:-0}" "$( [ "$frame_cut" = 1 ] && echo true || echo false )" "${pin_w:-0}" "$pin_c" > "$athemes/$aid.new/kvarts.json"
+      use; k library "$plugin"; k theme "$aid"; done_ "$@"
+    fi
+    noborder on; done_ "$@" ;;
+  breeze)
+    noborder off; k NoPlugin false; k library org.kde.breeze; k theme Breeze
+    k ButtonsOnLeft "$(letters "$L")"; k ButtonsOnRight "$(letters "$C,$R")"; done_ "$@" ;;
+esac
+
+# Default: render the package's QML once to pictures (kvarts-deco) that KWin paints itself: with the Kvarts
+# plugin, else as an Aurorae SVG theme (no centre button group there: centre buttons go right).
+# The QML engine (Aurorae v1) below stretches its last picture while a window is resized quickly, so it
+# is only the fallback when rendering fails.
+if [ "$engine" != qml1 ] && command -v kvarts-deco >/dev/null && kvarts-deco src="$src" out="$athemes/$aid.new" name="$aid" \
+     title_h="$title_h" border="$border" radius="$radius" cut="$frame_cut" btn_size="$btn_size" btn_gap="$btn_gap" align="$align" \
+     show_title="$show_title" icons="$icons" buttons="$L|$C|$R" grab="${v_grab%.*}" \
+     pin_width="${pin_w:-0}" pin_color="$pin_c" \
+     p_paper="$v_p_paper" p_well="$v_p_well" p_ink="$v_p_ink" p_faint="$v_p_faint" p_line="$v_p_line" \
+     p_accent="$v_p_accent" p_red="$v_p_red" p_raised="$v_p_raised" >/dev/null; then
+  use
+  [ -n "$plugin" ] && { k library "$plugin"; k theme "$aid"; done_ "$@"; }
+  k library org.kde.kwin.aurorae.v2; k theme "__aurorae__svg__$aid"; k BorderSize Normal
+  k ButtonsOnLeft "$(letters "$L")"; k ButtonsOnRight "$(letters "$C${C:+,}$R")"; done_ "$@"
+fi
+rm -rf "$athemes/$aid.new"
+echo "kvarts-wmdeco: rendering to an SVG theme failed; using the QML engine (stretches while resizing)" >&2
+
+# alternate between two ids so KWin always sees a "new" theme and reloads it
+cur=$(kreadconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme)
+case $cur in kvarts-deco-a) id=kvarts-deco-b ;; *) id=kvarts-deco-a ;; esac
+base=$HOME/.local/share/kwin/decorations; dir=$base/$id
+rm -rf "$base"/kvarts-deco-*; mkdir -p "$dir/contents/ui"
+cp "$src"/*.qml "$dir/contents/ui/"
+fallback=$(dirname "$(dirname "$src")")/builtin/decorations/kvarts
+for f in Frame.qml Button.qml; do
+  [ -f "$dir/contents/ui/$f" ] || cp "$fallback/$f" "$dir/contents/ui/" 2>/dev/null || cp "$(dirname "$src")/kvarts/$f" "$dir/contents/ui/" 2>/dev/null
+done
+cat > "$dir/metadata.json" <<J
+{ "KPackageStructure": "KWin/Decoration", "KPlugin": { "Id": "$id", "Name": "Kvarts", "Description": "Kvarts window frame ($v_style)", "License": "GPL", "Version": "1" }, "X-KWin-Config-TranslationDomain": "aurorae" }
+J
+buttons() {
+  for b in $(echo "$1" | tr ',' ' '); do
+    case $b in close) t=Close;; minimize) t=Minimize;; maximize) t=MaximizeRestore;; pin) t=OnAllDesktops;; above) t=KeepAbove;;
+      below) t=KeepBelow;; shade) t=Shade;; help) t=QuickHelp;; menu) t=Menu;; appmenu) t=ApplicationMenu;;
+      spacer) echo "                Item { width: pal.buttonSize; height: 1 }"; continue;; *) continue;; esac
+    echo "                Button { pal: pal; kind: \"$b\"; buttonType: DecorationOptions.DecorationButton$t; anchors.verticalCenter: parent.verticalCenter }"
+  done
+}
+case $align in center) al=Text.AlignHCenter ;; right) al=Text.AlignRight ;; *) al=Text.AlignLeft ;; esac
+side=$(( border > 0 ? border : 0 ))
+cat > "$dir/contents/ui/main.qml" <<Q
+// generated by kvarts-wmdeco from the "$v_style" package ($src) — edit the package, not this file
+import QtQuick
+import org.kde.kwin.decoration
+
+Decoration {
+    id: root
+    alpha: true
+    DecorationOptions { id: options; deco: decoration }
+    QtObject {
+        id: pal
+        readonly property bool act: decoration.client.active
+        readonly property bool max: decoration.client.maximized
+        readonly property color bg: act ? "$v_p_paper" : "$v_p_well"
+        readonly property color fg: act ? "$v_p_ink" : "$v_p_faint"
+        readonly property color line: "$v_p_line"
+        readonly property color accent: "$v_p_accent"
+        readonly property color red: "$v_p_red"
+        readonly property color hover: "$v_p_raised"
+        readonly property color well: "$v_p_well"
+        readonly property real radius: max ? 0 : $radius
+        readonly property int border: $side
+        readonly property int titleHeight: $title_h
+        readonly property int buttonSize: $btn_size
+        readonly property int gap: $btn_gap
+        readonly property string icons: "$icons"
+    }
+    Frame { anchors.fill: parent; pal: pal }
+    Item {
+        id: titleRow
+        anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: pal.max ? 4 : Math.max(pal.border, 6); rightMargin: anchors.leftMargin }
+        height: pal.titleHeight
+        Row { id: lg; anchors { left: parent.left; top: parent.top; bottom: parent.bottom } spacing: pal.gap
+$(buttons "$L")
+        }
+        Row { id: rg; anchors { right: parent.right; top: parent.top; bottom: parent.bottom } spacing: pal.gap
+$(buttons "$R")
+        }
+        Text {
+            visible: $show_title
+            anchors { left: lg.right; right: rg.left; leftMargin: 10; rightMargin: 10; verticalCenter: parent.verticalCenter }
+            horizontalAlignment: $al
+            color: pal.fg
+            text: decoration.client.caption
+            font: options.titleFont
+            elide: Text.ElideRight
+            textFormat: Text.PlainText
+        }
+        Row { id: cg; anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; bottom: parent.bottom } spacing: pal.gap
+$(buttons "$C")
+        }
+        Component.onCompleted: decoration.installTitleItem(titleRow)
+    }
+    Component.onCompleted: {
+        borders.setBorders($side);
+        borders.setTitle($title_h);
+        maximizedBorders.setBorders(0);
+        maximizedBorders.setTitle($title_h);
+    }
+}
+Q
+noborder off; k NoPlugin false; k library org.kde.kwin.aurorae; k theme "$id"; k BorderSize None
+done_ "$@"

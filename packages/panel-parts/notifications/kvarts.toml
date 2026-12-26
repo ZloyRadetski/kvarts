@@ -1,0 +1,10 @@
+id = "notifications"
+version = "1.0.0"
+api = 1
+slot = "panel-part"
+name = "Notification history"
+description = "The bell on the panel. Click for what you have missed; middle click: do not disturb."
+author = "Kvarts"
+icon = "notifications"
+order = 15
+permissions = ["notifications.read", "windows.read", "windows.control"]

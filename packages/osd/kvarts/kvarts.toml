@@ -1,0 +1,8 @@
+id = "kvarts"
+version = "1.0.0"
+api = 1
+slot = "osd"
+name = "Kvarts indicator"
+description = "A card with an icon and a bar near the screen edge."
+author = "Kvarts"
+order = 10

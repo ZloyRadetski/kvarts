@@ -1,0 +1,17 @@
+#!/bin/sh
+# kvarts-lockopt MINUTES [LOCK_ON_SLEEP]
+# Configures KWin's screen locker (kscreenlockerrc): idle timeout (0 = never) and lock before sleep.
+m=${1%%.*}
+case $m in ''|*[!0-9]*) exit 0;; esac
+if [ "$m" -gt 0 ]; then
+  kwriteconfig6 --file kscreenlockerrc --group Daemon --key Timeout "$m"
+  kwriteconfig6 --file kscreenlockerrc --group Daemon --key Autolock true
+else
+  kwriteconfig6 --file kscreenlockerrc --group Daemon --key Autolock false
+fi
+case "${2:-}" in
+  true|1|on)  kwriteconfig6 --file kscreenlockerrc --group Daemon --key LockOnResume true ;;
+  false|0|off) kwriteconfig6 --file kscreenlockerrc --group Daemon --key LockOnResume false ;;
+esac
+busctl --user call org.kde.screensaver /ScreenSaver org.kde.screensaver configure >/dev/null 2>&1
+exit 0

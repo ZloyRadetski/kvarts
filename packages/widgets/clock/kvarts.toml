@@ -1,0 +1,8 @@
+id = "clock"
+version = "1.0.0"
+api = 1
+slot = "widget"
+name = "Clock"
+description = "A large clock for the desktop."
+author = "Kvarts"
+order = 10

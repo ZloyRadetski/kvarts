@@ -1,0 +1,9 @@
+id = "kvarts"
+version = "1.0.0"
+api = 1
+slot = "recorder"
+name = "Kvarts recorder"
+description = "Instant replay, recording and all their settings over the game."
+author = "Kvarts"
+order = 10
+permissions = ["recording"]

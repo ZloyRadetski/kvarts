@@ -1,0 +1,33 @@
+[page]
+id = "bluetooth"
+group = "network"
+order = 20
+tag = "BT"
+title = "Bluetooth"
+subtitle = "Power, pairing and connection of devices."
+
+[[section]]
+id = "adapter"
+title = "Adapter"
+
+  [[section.field]]
+  key = "bluetooth.enabled"
+  kind = "info"
+  transient = true
+  title = "Bluetooth"
+
+  [[section.field]]
+  key = "bluetooth.discoverable"
+  kind = "info"
+  transient = true
+  title = "Visible to others"
+
+[[section]]
+id = "devices"
+title = "Devices"
+
+  [[section.field]]
+  key = "bluetooth.devices"
+  kind = "info"
+  transient = true
+  title = "Devices"

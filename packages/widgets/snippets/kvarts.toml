@@ -1,0 +1,9 @@
+id = "snippets"
+version = "1.0.0"
+api = 1
+slot = "widget"
+name = "Pinned clips"
+description = "What you pinned in the clipboard, copied again by a click."
+author = "Kvarts"
+order = 31
+permissions = ["clipboard"]

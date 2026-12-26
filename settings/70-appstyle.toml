@@ -1,0 +1,138 @@
+[page]
+id = "appstyle"
+group = "look"
+order = 50
+tag = "APP"
+title = "Application style"
+subtitle = "How Qt (KDE) and GTK applications draw their controls, their colours and fonts."
+
+[[section]]
+id = "scheme"
+column = 2
+title = "Colour scheme"
+
+  [[section.field]]
+  key = "look.color_scheme"
+  kind = "packages"
+  source = "colorschemes"
+  default = "kvarts"
+  apply = "kvarts-look colors {value} bg={palette.well} base={palette.sheet} alt={palette.paper} button={palette.button} raised={palette.raised} line={palette.line} plate={palette.plate} fg={palette.ink} bright={palette.ink-bright} dim={palette.dim} faint={palette.faint} accent={palette.accent} red={palette.red} gold={palette.gold} green={palette.green} blue={palette.blue} cut={shape.cut} radius={shape.radius}"
+  title = "Colours of KDE / Qt applications"
+  desc = "Kvarts follows the global theme. Any KDE colour scheme (.colors) can be installed."
+
+[[section]]
+id = "qt"
+column = 0
+title = "Qt / KDE applications"
+
+  [[section.field]]
+  key = "look.qt_style"
+  kind = "choice"
+  source = "qtstyles"
+  default = "Breeze"
+  apply = "kvarts-look qtstyle {value}"
+  title = "Widget style"
+  desc = "Kvantum (if installed) takes SVG themes: pick one below."
+
+  [[section.field]]
+  key = "look.kvantum"
+  when = { key = "look.qt_style", is = ["kvantum", "Kvantum", "kvantum-dark"] }
+  kind = "choice"
+  source = "kvantum"
+  default = ""
+  apply = "kvarts-look kvantum {value}"
+  title = "Kvantum theme"
+  choices = [ { value = "", label = "— not used —" } ]
+
+  [[section.field]]
+  key = "look.action.install_kvantum"
+  when = { key = "look.qt_style", is = ["kvantum", "Kvantum", "kvantum-dark"] }
+  kind = "action"
+  title = "Kvantum theme from a file"
+  button = "Install…"
+
+  [[section.field]]
+  key = "look.menu_icons"
+  kind = "toggle"
+  default = true
+  apply = "kvarts-look qtopt menu_icons {value}"
+  title = "Icons in menus"
+
+  [[section.field]]
+  key = "look.toolbar"
+  kind = "choice"
+  default = "TextBesideIcon"
+  apply = "kvarts-look qtopt toolbar {value}"
+  title = "Toolbar buttons"
+  choices = [
+    { value = "NoText", label = "Icons" },
+    { value = "TextBesideIcon", label = "Icon + text" },
+    { value = "TextUnderIcon", label = "Text under" },
+    { value = "TextOnly", label = "Text" },
+  ]
+
+  [[section.field]]
+  key = "look.single_click"
+  kind = "toggle"
+  default = false
+  apply = "kvarts-look qtopt single_click {value}"
+  title = "Open files with a single click"
+
+[[section]]
+id = "fonts"
+column = 1
+title = "Application fonts"
+
+  [[section.field]]
+  key = "look.app_font"
+  kind = "text"
+  default = ""
+  apply = "kvarts-look fonts {look.app_font} {look.app_font_size} {look.app_mono} {font.ui} {font.mono}"
+  title = "General font"
+  desc = "Empty: the global theme's interface font."
+
+  [[section.field]]
+  key = "look.app_mono"
+  kind = "text"
+  default = ""
+  apply = "kvarts-look fonts {look.app_font} {look.app_font_size} {look.app_mono} {font.ui} {font.mono}"
+  title = "Fixed-width font"
+  desc = "Empty: the global theme's mono font."
+
+  [[section.field]]
+  key = "look.app_font_size"
+  kind = "slider"
+  default = 10
+  min = 7
+  max = 16
+  step = 0.5
+  unit = "pt"
+  apply = "kvarts-look fonts {look.app_font} {look.app_font_size} {look.app_mono} {font.ui} {font.mono}"
+  title = "Font size"
+
+[[section]]
+id = "gtk"
+column = 1
+title = "GTK applications"
+
+  [[section.field]]
+  key = "look.gtk_theme"
+  kind = "choice"
+  source = "gtkthemes"
+  default = "Default"
+  apply = "kvarts-look gtk {value} {palette.well} {look.gtk_accent} {palette.accent} {shape.cut} {shape.radius}"
+  title = "GTK theme"
+
+  [[section.field]]
+  key = "look.gtk_accent"
+  kind = "toggle"
+  default = true
+  apply = "kvarts-look gtk {look.gtk_theme} {palette.well} {value} {palette.accent} {shape.cut} {shape.radius}"
+  title = "Kvarts accent colour in GTK apps"
+  desc = "libadwaita / GTK 4 apps take the theme accent."
+
+  [[section.field]]
+  key = "look.action.install_gtk"
+  kind = "action"
+  title = "GTK theme from a file"
+  button = "Install…"

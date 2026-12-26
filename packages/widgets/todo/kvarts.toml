@@ -1,0 +1,8 @@
+id = "todo"
+version = "1.0.0"
+api = 1
+slot = "widget"
+name = "To-do list"
+description = "Things to do, ticked off one by one."
+author = "Kvarts"
+order = 40

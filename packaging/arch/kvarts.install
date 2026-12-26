@@ -1,0 +1,17 @@
+post_install() {
+  fc-cache -f /usr/share/fonts/kvarts >/dev/null 2>&1 || true
+  update-desktop-database -q || true
+  echo "Kvarts installed. Log out and select 'Kvarts' in your display manager."
+  echo "Plasma sessions and configs are untouched."
+}
+
+post_upgrade() {
+  fc-cache -f /usr/share/fonts/kvarts >/dev/null 2>&1 || true
+  update-desktop-database -q || true
+}
+
+post_remove() {
+  fc-cache -f >/dev/null 2>&1 || true
+  update-desktop-database -q || true
+  echo "Kvarts removed cleanly. User settings remain in ~/.config/kvarts."
+}

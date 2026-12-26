@@ -1,0 +1,190 @@
+# Maintainer: Kvarts Authors
+pkgname=kvarts-git
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Fast, customizable, security-first Wayland desktop shell on KWin + Quickshell (no Plasma)"
+arch=('x86_64')
+url="https://github.com/ZloyRadetski/kvarts"
+license=('GPL-3.0-or-later')
+# Depends ONLY on kwin + kscreenlocker + quickshell — no plasma-workspace, no xdg-desktop-portal-kde
+depends=(
+  'kwin'
+  'kscreenlocker'
+  'quickshell'
+  'qt6-base'
+  'qt6-declarative'
+  'pipewire'
+  'xdg-desktop-portal'
+  'xdg-desktop-portal-gtk'
+  'wl-clipboard'
+  'pam'
+  'polkit'
+  'gstreamer'
+  'gst-plugins-base'
+  'gst-plugins-good'
+  'gst-plugins-ugly'
+)
+optdepends=(
+  'zbar: QR code detection in screenshotter'
+  'tesseract: offline OCR in screenshotter'
+  'tesseract-data-eng: English OCR language pack'
+  'tesseract-data-rus: Russian OCR language pack'
+  'qt6ct: Qt6 application theming in Kvarts session'
+  'greetd: Kvarts login screen (kvarts-greeter)'
+  'plymouth: Kvarts boot splash (kvarts-splash)'
+)
+makedepends=('rust' 'cargo' 'gcc' 'pkgconf' 'clang' 'wayland-protocols')
+provides=('kvarts')
+conflicts=('kvarts')
+install=kvarts.install
+source=()
+
+pkgver() {
+  cd "$startdir/../.."
+  printf "0.1.0.r%s.%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+build() {
+  cd "$startdir/../.."
+  cargo build --release --locked
+  mkdir -p "$srcdir/plugins"
+  "$startdir/../../qt/style/build.sh" "$srcdir/plugins"
+  "$startdir/../../kwin/frame/build.sh" "$srcdir/plugins"
+  "$startdir/../../kwin/mouse/build.sh" "$srcdir/plugins"
+  "$startdir/../../kwin/corners/build.sh" "$srcdir/plugins"
+  "$startdir/../../kwin/snow/build.sh" "$srcdir/plugins"
+  "$startdir/../../kwin/veil/build.sh" "$srcdir/plugins"
+  "$startdir/../../kwin/shake/build.sh" "$srcdir/plugins"
+  "$startdir/../../kwin/password/build.sh" "$srcdir/plugins"
+  "$startdir/../../kwin/curtain/build.sh" "$srcdir/plugins"
+  "$startdir/../../kwin/motion/build.sh" "$srcdir/plugins"
+}
+
+package() {
+  local root="$startdir/../.."
+  local T="${CARGO_TARGET_DIR:-$root/target}/release"
+
+  # 1. Binaries & helper scripts -> /usr/bin
+  install -dm755 "$pkgdir/usr/bin"
+  for b in wmd notifyd sessiond authd searchd netd configd shelld ctl settings taskmgr deco i18n cutout clipd filed recordd record-engine spectrum; do
+    install -m755 "$T/kvarts-$b" "$pkgdir/usr/bin/kvarts-$b"
+  done
+  install -m755 "$root"/scripts/kvarts-* "$pkgdir/usr/bin/"
+  install -m755 "$root/session/kvarts-session" "$pkgdir/usr/bin/kvarts-session"
+
+  # 2. Wayland session entry (leaves Plasma sessions untouched)
+  install -dm755 "$pkgdir/usr/share/wayland-sessions"
+  sed 's|/usr/local/bin/kvarts-session|/usr/bin/kvarts-session|' \
+    "$root/session/kvarts.desktop" > "$pkgdir/usr/share/wayland-sessions/kvarts.desktop"
+  chmod 644 "$pkgdir/usr/share/wayland-sessions/kvarts.desktop"
+
+  # 3. Shared data -> /usr/share/kvarts
+  install -dm755 "$pkgdir/usr/share/kvarts"
+  cp -a "$root/shell/qml" "$pkgdir/usr/share/kvarts/qml"
+  cp -a "$root/shell/kvarts" "$pkgdir/usr/share/kvarts/shell"
+  cp -a "$root/settings" "$pkgdir/usr/share/kvarts/settings.d"
+  cp -a "$root/themes" "$pkgdir/usr/share/kvarts/themes"
+  install -d "$pkgdir/usr/share/icons"
+  cp -a "$root/cursors/kvarts" "$pkgdir/usr/share/icons/kvarts"
+  cp -a "$root/restore" "$pkgdir/usr/share/kvarts/restore.d"
+  cp -a "$root/gtk" "$pkgdir/usr/share/kvarts/gtk"
+  cp -a "$root/i18n" "$pkgdir/usr/share/kvarts/i18n.d"
+  cp -a "$root/packages" "$pkgdir/usr/share/kvarts/builtin"
+  cp -a "$root/shell/deco" "$pkgdir/usr/share/kvarts/deco"
+  cp -a "$root/shell/greeter" "$pkgdir/usr/share/kvarts/greeter-host"
+  cp -a "$root/kwin/outline" "$pkgdir/usr/share/kvarts/outline"
+  cp -a "$root/session/fastfetch" "$pkgdir/usr/share/kvarts/fastfetch"
+  install -m644 "$root/slots.toml" "$pkgdir/usr/share/kvarts/slots.toml"
+
+  # Plugin sources for automatic rebuild after Qt/KWin upgrades (ALPM hook)
+  install -dm755 "$pkgdir/usr/share/kvarts/src"
+  cp -a "$root/qt/style" "$pkgdir/usr/share/kvarts/src/qt-style"
+  cp -a "$root/kwin/frame" "$pkgdir/usr/share/kvarts/src/kwin-frame"
+  cp -a "$root/kwin/mouse" "$pkgdir/usr/share/kvarts/src/kwin-mouse"
+  cp -a "$root/kwin/corners" "$pkgdir/usr/share/kvarts/src/kwin-corners"
+  cp -a "$root/kwin/snow" "$pkgdir/usr/share/kvarts/src/kwin-snow"
+  cp -a "$root/kwin/veil" "$pkgdir/usr/share/kvarts/src/kwin-veil"
+  cp -a "$root/kwin/shake" "$pkgdir/usr/share/kvarts/src/kwin-shake"
+  cp -a "$root/kwin/password" "$pkgdir/usr/share/kvarts/src/kwin-password"
+  cp -a "$root/kwin/curtain" "$pkgdir/usr/share/kvarts/src/kwin-curtain"
+  cp -a "$root/kwin/motion" "$pkgdir/usr/share/kvarts/src/kwin-motion"
+
+  # 4. Compiled Qt & KWin C++ plugins -> /usr/lib/kvarts/plugins
+  install -dm755 "$pkgdir/usr/lib/kvarts/plugins"
+  cp -a "$srcdir/plugins/." "$pkgdir/usr/lib/kvarts/plugins/"
+
+  # 5. Pure-QtQuick lockscreen host (Plasma/Shell KPackage) + KWin scripts + default switcher/snap
+  install -dm755 "$pkgdir/usr/share/plasma/shells"
+  cp -a "$root/shell/lockscreen" "$pkgdir/usr/share/plasma/shells/org.kvarts.lockscreen"
+  cat > "$pkgdir/usr/share/plasma/shells/org.kvarts.lockscreen/contents/lockscreen/state.js" <<'EOF'
+.pragma library
+var data = {"packageUrl":"file:///usr/share/kvarts/builtin/lockscreen/kvarts/Main.qml","fallbackUrl":"file:///usr/share/kvarts/builtin/lockscreen/kvarts/Main.qml","theme":{},"lockscreen":{},"i18n":{}};
+EOF
+
+  install -dm755 "$pkgdir/usr/share/kwin/scripts" "$pkgdir/usr/share/kwin/tabbox/kvarts/contents/ui"
+  cp -a "$root/kwin/scripts/kvarts-wm" "$pkgdir/usr/share/kwin/scripts/kvarts-wm"
+  install -dm755 "$pkgdir/usr/share/kwin/effects"
+  cp -a "$root/kwin/stretch" "$pkgdir/usr/share/kwin/effects/kvartsstretch"
+  cp -a "$root/kwin/unlock" "$pkgdir/usr/share/kwin/effects/kvartsunlock"
+  cp "$root/packages/switchers/kvarts/Main.qml" "$pkgdir/usr/share/kwin/tabbox/kvarts/contents/ui/main.qml"
+  cp -a "$root/kwin/kit" "$pkgdir/usr/share/kvarts/kwin-kit"
+  "$root/scripts/kvarts-kwin-kit" "$pkgdir/usr/share/kwin/tabbox/kvarts/contents/ui/kit" "$root/shell/qml" "$root/kwin/kit"
+  cat > "$pkgdir/usr/share/kwin/tabbox/kvarts/metadata.json" <<'EOF'
+{
+    "KPackageStructure": "KWin/WindowSwitcher",
+    "KPlugin": {
+        "Id": "kvarts",
+        "Name": "Kvarts",
+        "Description": "Kvarts window switcher (pure QtQuick)",
+        "License": "GPL-3.0-or-later"
+    }
+}
+EOF
+  install -dm755 "$pkgdir/usr/share/kvarts/snap-active"
+  cp "$root/packages/snap/kvarts/Main.qml" "$pkgdir/usr/share/kvarts/snap-active/Main.qml"
+
+  # 6. Fonts & fontconfig
+  install -dm755 "$pkgdir/usr/share/fonts/kvarts" "$pkgdir/etc/fonts/conf.d"
+  cp -a "$root/fonts/." "$pkgdir/usr/share/fonts/kvarts/"
+  install -m644 "$root/session/fontconfig-kvarts.conf" "$pkgdir/etc/fonts/conf.d/60-kvarts.conf"
+
+  # 7. Systemd user units (rewritten for system paths /usr/bin, /usr/share/kvarts, /usr/lib/kvarts)
+  install -dm755 "$pkgdir/usr/lib/systemd/user"
+  for f in "$root"/session/systemd/*.service "$root"/session/systemd/*.target; do
+    sed -e 's|%h/.local/bin|/usr/bin|g' \
+        -e 's|%h/.local/share/kvarts|/usr/share/kvarts|g' \
+        -e 's|%h/.local/lib/kvarts/plugins|/usr/lib/kvarts/plugins|g' \
+        -e 's|ExecStart=/usr/bin/quickshell -c kvarts|ExecStart=/usr/bin/quickshell -p /usr/share/kvarts/shell|g' \
+        "$f" > "$pkgdir/usr/lib/systemd/user/$(basename "$f")"
+    chmod 644 "$pkgdir/usr/lib/systemd/user/$(basename "$f")"
+  done
+  for s in polkit aux; do
+    install -Dm644 "$root/session/systemd/slot-software.conf" \
+      "$pkgdir/usr/lib/systemd/user/kvarts-slot@$s.service.d/software.conf"
+  done
+
+  # 8. XDG portals, D-Bus services, desktop entries & icons
+  install -Dm644 "$root/session/kvarts-portals.conf" "$pkgdir/usr/share/xdg-desktop-portal/kvarts-portals.conf"
+  for p in kvarts.portal kvarts-settings.portal kvarts-screen.portal; do
+    install -Dm644 "$root/session/$p" "$pkgdir/usr/share/xdg-desktop-portal/portals/$p"
+  done
+  for d in org.freedesktop.impl.portal.desktop.kvarts.service \
+           org.freedesktop.impl.portal.desktop.kvarts.settings.service \
+           org.freedesktop.impl.portal.desktop.kvarts.screen.service \
+           org.freedesktop.FileManager1.service; do
+    sed 's|%h/.local/bin|/usr/bin|g' "$root/session/$d" > "$pkgdir/usr/share/dbus-1/services/$d"
+    chmod 644 "$pkgdir/usr/share/dbus-1/services/$d"
+  done
+  install -Dm644 "$root/session/kvarts-settings.desktop" "$pkgdir/usr/share/applications/kvarts-settings.desktop"
+  install -Dm644 "$root/session/kvarts-settings.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/kvarts-settings.svg"
+  install -Dm644 "$root/session/kvarts-taskmgr.desktop" "$pkgdir/usr/share/applications/kvarts-taskmgr.desktop"
+  install -Dm644 "$root/session/kvarts-taskmgr.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/kvarts-taskmgr.svg"
+  install -Dm644 "$root/session/kvarts-files.desktop" "$pkgdir/usr/share/applications/kvarts-files.desktop"
+  install -Dm644 "$root/session/kvarts-files.png" "$pkgdir/usr/share/icons/hicolor/512x512/apps/kvarts-files.png"
+  sed 's|@BIN@|/usr/bin|' "$root/session/kvarts-wmd.desktop" > "$pkgdir/usr/share/applications/kvarts-wmd.desktop"
+  chmod 644 "$pkgdir/usr/share/applications/kvarts-wmd.desktop"
+
+  # 9. Pacman ALPM hook: rebuild Kvarts KWin/Qt C++ plugins automatically after Qt or KWin upgrades
+  install -Dm644 "$startdir/kvarts-kwin-rebuild.hook" "$pkgdir/usr/share/libalpm/hooks/90-kvarts-kwin-rebuild.hook"
+  install -Dm755 "$startdir/rebuild-plugins" "$pkgdir/usr/lib/kvarts/rebuild-plugins"
+}

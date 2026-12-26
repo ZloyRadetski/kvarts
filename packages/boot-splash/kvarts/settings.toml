@@ -1,0 +1,74 @@
+# Settings of this boot splash. Shown on the Boot and Login page while it is the chosen package.
+extends = "boot"
+
+[[section]]
+id = "content"
+column = 0
+title = "Contents"
+
+  [[section.field]]
+  key = "boot-splash.kvarts.mark"
+  kind = "toggle"
+  default = true
+  title = "Show the mark"
+
+  [[section.field]]
+  key = "boot-splash.kvarts.wordmark"
+  kind = "text"
+  default = "KVARTS"
+  title = "Name under the mark"
+
+  [[section.field]]
+  key = "boot-splash.kvarts.spacing"
+  kind = "slider"
+  default = 14
+  title = "Letter spacing"
+  min = 0
+  max = 30
+  step = 1
+  unit = "px"
+
+  [[section.field]]
+  key = "boot-splash.kvarts.progress"
+  kind = "toggle"
+  default = true
+  title = "Progress line"
+
+  [[section.field]]
+  key = "boot-splash.kvarts.bar_width"
+  kind = "slider"
+  default = 180
+  title = "Progress line width"
+  min = 80
+  max = 600
+  step = 20
+  unit = "px"
+
+[[section]]
+id = "colors"
+column = 1
+title = "Colours"
+
+  [[section.field]]
+  key = "boot-splash.kvarts.background"
+  kind = "color"
+  default = "#000000"
+  title = "Background"
+
+  [[section.field]]
+  key = "boot-splash.kvarts.ink"
+  kind = "color"
+  default = "#ffffff"
+  title = "Text and mark"
+
+  [[section.field]]
+  key = "boot-splash.kvarts.dim"
+  kind = "color"
+  default = "#8a8a8a"
+  title = "Secondary text"
+
+  [[section.field]]
+  key = "boot-splash.kvarts.line"
+  kind = "color"
+  default = "#2a2a2a"
+  title = "Lines"

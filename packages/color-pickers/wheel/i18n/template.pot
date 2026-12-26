@@ -1,0 +1,11 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: kvarts.toml
+msgid "Hue around a wheel, brightness in the strip under it."
+msgstr ""
+
+#: kvarts.toml
+msgid "Colour wheel"
+msgstr ""

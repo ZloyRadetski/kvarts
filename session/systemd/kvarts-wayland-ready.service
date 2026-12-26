@@ -1,0 +1,9 @@
+[Unit]
+Description=Wait until KWin has published WAYLAND_DISPLAY
+After=kvarts-kwin.service
+Requires=kvarts-kwin.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c 'for i in $(seq 500); do systemctl --user show-environment | grep -q "^WAYLAND_DISPLAY=" && exit 0; sleep 0.02; done; echo "KWin never published WAYLAND_DISPLAY" >&2; exit 1'

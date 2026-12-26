@@ -1,0 +1,15 @@
+[package]
+name = "kvarts-ctl"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Command line for the Kvarts shell: open the launcher, report a failed slot, control the system proxy"
+
+[dependencies]
+kvarts-config = { path = "../kvarts-config" }
+kvarts-dialog = { path = "../kvarts-dialog" }
+kvarts-proto = { path = "../kvarts-proto" }
+kvarts-ipc = { path = "../kvarts-ipc" }
+anyhow.workspace = true
+serde_json.workspace = true
+libc = "0.2"

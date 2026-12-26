@@ -1,0 +1,8 @@
+id = "palette"
+version = "1.0.0"
+api = 1
+slot = "color-picker"
+name = "Compact palette"
+description = "A small window of ready colours, one click each."
+author = "Kvarts"
+order = 30

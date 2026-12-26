@@ -1,0 +1,107 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml
+msgid "%1 h %2 min"
+msgstr ""
+
+#: Main.qml
+msgid "%1 min"
+msgstr ""
+
+#: Main.qml
+msgid "Full in %1"
+msgstr ""
+
+#: Main.qml
+msgid "%1 left"
+msgstr ""
+
+#: Main.qml
+msgid "Plugged in"
+msgstr ""
+
+#: Main.qml
+msgid "Battery"
+msgstr ""
+
+#: Main.qml
+msgid "Brightness"
+msgstr ""
+
+#: Main.qml
+msgid "Turn night light off"
+msgstr ""
+
+#: Main.qml
+msgid "Turn night light on"
+msgstr ""
+
+#: Main.qml
+msgid "Display settings…"
+msgstr ""
+
+#: Main.qml kvarts.toml
+msgid "Battery and brightness"
+msgstr ""
+
+#: Popup.qml
+msgid "Low battery"
+msgstr ""
+
+#: Popup.qml
+msgid "Power profile"
+msgstr ""
+
+#: Popup.qml
+msgid "Performance"
+msgstr ""
+
+#: Popup.qml
+msgid "Balanced"
+msgstr ""
+
+#: Popup.qml
+msgid "Power saver"
+msgstr ""
+
+#: Popup.qml
+msgid "Screens"
+msgstr ""
+
+#: Popup.qml
+msgid "Built-in screen"
+msgstr ""
+
+#: Popup.qml
+msgid "Night light"
+msgstr ""
+
+#: Popup.qml
+msgid "Warmer colors"
+msgstr ""
+
+#: Popup.qml
+msgid "Warmth"
+msgstr ""
+
+#: kvarts.toml
+msgid "The battery or a sun on the panel. Click for the power profile, screen brightness and night light."
+msgstr ""
+
+#: settings.toml
+msgid "Battery percent next to the icon"
+msgstr ""
+
+#: settings.toml
+msgid "Wheel over the icon changes the brightness"
+msgstr ""
+
+#: settings.toml
+msgid "Brightness step"
+msgstr ""
+
+#: settings.toml
+msgid "Battery and brightness applet"
+msgstr ""

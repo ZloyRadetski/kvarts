@@ -1,0 +1,150 @@
+# What the file manager offers under "Convert to". Own entries go into ~/.config/kvarts/converters.toml, in the same
+# form; they come before these. An entry is offered when its program is installed.
+#
+#   from  extensions it takes
+#   to    the extension it makes
+#   run   the program and its arguments: {in} the source, {out} the new file, {base} the same without the extension,
+#         {dir} the folder it is made in. Several files made there end up in a folder of their own
+#   join  true: all the chosen files make one ("{in}" as an argument of its own stands for all of them)
+#
+# "kvarts:pdf" is built in: pictures as the pages of a document.
+
+# ---- Pictures ----
+[[converter]]
+from = ["png", "webp", "bmp", "gif", "tif", "tiff", "avif", "jxl", "jpeg"]
+to = "jpg"
+run = ["ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "file", "-i", "file:{in}", "-filter_complex", "[0:v]format=rgba,split[a][b];[a]drawbox=c=white:t=fill:replace=1[w];[w][b]overlay=format=rgb,format=yuvj444p", "-frames:v", "1", "-q:v", "2", "file:{out}"]
+
+[[converter]]
+from = ["jpg", "jpeg", "webp", "bmp", "gif", "tif", "tiff", "avif", "jxl"]
+to = "png"
+run = ["ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "file", "-i", "file:{in}", "-frames:v", "1", "file:{out}"]
+
+[[converter]]
+from = ["jpg", "jpeg", "png", "bmp", "tif", "tiff", "avif", "jxl"]
+to = "webp"
+run = ["ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "file", "-i", "file:{in}", "-frames:v", "1", "-c:v", "libwebp", "-quality", "88", "file:{out}"]
+
+[[converter]]
+from = ["gif"]
+to = "webp"
+run = ["ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "file", "-i", "file:{in}", "-c:v", "libwebp_anim", "-quality", "80", "-loop", "0", "file:{out}"]
+
+[[converter]]
+from = ["png", "jpg", "jpeg"]
+to = "avif"
+run = ["avifenc", "-q", "70", "-s", "6", "{in}", "{out}"]
+
+[[converter]]
+from = ["heic", "heif"]
+to = "jpg"
+run = ["heif-convert", "-q", "92", "{in}", "{out}"]
+
+[[converter]]
+from = ["heic", "heif"]
+to = "png"
+run = ["heif-convert", "{in}", "{out}"]
+
+[[converter]]
+from = ["svg", "svgz"]
+to = "png"
+run = ["rsvg-convert", "--keep-aspect-ratio", "--zoom", "2", "-o", "{out}", "{in}"]
+
+[[converter]]
+from = ["svg", "svgz"]
+to = "pdf"
+run = ["rsvg-convert", "-f", "pdf", "-o", "{out}", "{in}"]
+
+[[converter]]
+from = ["jpg", "jpeg", "png", "webp", "bmp", "gif"]
+to = "pdf"
+join = true
+run = ["kvarts:pdf"]
+
+# ---- Sound ----
+[[converter]]
+from = ["wav", "flac", "ogg", "oga", "opus", "m4a", "aac", "wma", "aiff", "aif", "ape", "wv", "mka"]
+to = "mp3"
+run = ["ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "file", "-i", "file:{in}", "-map", "0:a:0", "-map", "0:v?", "-c:v", "copy", "-c:a", "libmp3lame", "-q:a", "0", "-map_metadata", "0", "-map_metadata", "0:s:a:0", "file:{out}"]
+
+[[converter]]
+from = ["wav", "aiff", "aif", "ape", "wv", "m4a"]
+to = "flac"
+run = ["ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "file", "-i", "file:{in}", "-map", "0:a:0", "-map", "0:v?", "-c:v", "copy", "-c:a", "flac", "file:{out}"]
+
+[[converter]]
+from = ["mp3", "flac", "ogg", "oga", "opus", "m4a", "aac", "wma", "aiff", "aif", "ape", "wv", "mka"]
+to = "wav"
+run = ["ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "file", "-i", "file:{in}", "-map", "0:a:0", "file:{out}"]
+
+[[converter]]
+from = ["wav", "flac", "mp3", "aiff", "aif", "ape", "wv", "m4a", "wma", "mka"]
+to = "ogg"
+run = ["ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "file", "-i", "file:{in}", "-map", "0:a:0", "-c:a", "libvorbis", "-q:a", "6", "file:{out}"]
+
+[[converter]]
+from = ["wav", "flac", "mp3", "aiff", "aif", "ape", "wv", "ogg", "wma", "mka"]
+to = "m4a"
+run = ["ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "file", "-i", "file:{in}", "-map", "0:a:0", "-map", "0:v?", "-c:v", "copy", "-disposition:v", "attached_pic", "-c:a", "aac", "-b:a", "224k", "file:{out}"]
+
+# ---- Video ----
+[[converter]]
+from = ["mkv", "webm", "mov", "avi", "wmv", "flv", "m4v", "ts", "mts", "mpg", "mpeg", "3gp", "ogv", "gif"]
+to = "mp4"
+run = ["ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "file", "-i", "file:{in}", "-map", "0:v:0", "-map", "0:a?", "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2", "-c:v", "libx264", "-crf", "20", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "file:{out}"]
+
+[[converter]]
+from = ["mp4", "mkv", "mov", "avi", "wmv", "flv", "m4v", "ts", "mts", "mpg", "mpeg", "3gp", "gif"]
+to = "webm"
+run = ["ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "file", "-i", "file:{in}", "-map", "0:v:0", "-map", "0:a?", "-c:v", "libvpx-vp9", "-crf", "31", "-b:v", "0", "-row-mt", "1", "-cpu-used", "3", "-pix_fmt", "yuv420p", "-c:a", "libopus", "-b:a", "128k", "file:{out}"]
+
+[[converter]]
+from = ["mp4", "webm", "mov", "avi", "m4v", "ts", "mts", "flv"]
+to = "mkv"
+run = ["ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "file", "-i", "file:{in}", "-map", "0:v", "-map", "0:a?", "-c", "copy", "file:{out}"]
+
+[[converter]]
+from = ["mp4", "mkv", "webm", "mov", "avi", "m4v", "wmv", "flv"]
+to = "gif"
+run = ["ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "file", "-i", "file:{in}", "-filter_complex", "[0:v]fps=12,scale='min(640,iw)':-1:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse", "file:{out}"]
+
+[[converter]]
+from = ["mp4", "mkv", "webm", "mov", "avi", "m4v", "wmv", "flv"]
+to = "mp3"
+run = ["ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "file", "-i", "file:{in}", "-map", "0:a:0", "-c:a", "libmp3lame", "-q:a", "0", "file:{out}"]
+
+# ---- Documents ----
+[[converter]]
+from = ["pdf"]
+to = "png"
+run = ["pdftoppm", "-png", "-r", "150", "{in}", "{base}"]
+
+[[converter]]
+from = ["pdf"]
+to = "jpg"
+run = ["pdftoppm", "-jpeg", "-r", "150", "{in}", "{base}"]
+
+[[converter]]
+from = ["pdf"]
+to = "txt"
+run = ["pdftotext", "-layout", "{in}", "{out}"]
+
+[[converter]]
+from = ["docx", "doc", "odt", "rtf", "xlsx", "xls", "ods", "pptx", "ppt", "odp"]
+to = "pdf"
+run = ["soffice", "--headless", "--convert-to", "pdf", "--outdir", "{dir}", "{in}"]
+
+[[converter]]
+from = ["doc", "odt", "rtf"]
+to = "docx"
+run = ["soffice", "--headless", "--convert-to", "docx", "--outdir", "{dir}", "{in}"]
+
+[[converter]]
+from = ["md"]
+to = "html"
+run = ["pandoc", "--standalone", "-o", "{out}", "{in}"]
+
+[[converter]]
+from = ["md"]
+to = "docx"
+run = ["pandoc", "-o", "{out}", "{in}"]

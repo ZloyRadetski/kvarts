@@ -1,0 +1,16 @@
+[package]
+name = "kvarts-configd"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Serves Kvarts configuration (defaults + config.toml) live over config.sock"
+
+[dependencies]
+kvarts-proto = { path = "../kvarts-proto" }
+kvarts-ipc = { path = "../kvarts-ipc" }
+kvarts-config = { path = "../kvarts-config" }
+tokio.workspace = true
+zbus.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+libc = "0.2"

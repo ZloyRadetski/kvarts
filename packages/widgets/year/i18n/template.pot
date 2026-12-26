@@ -1,0 +1,11 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: kvarts.toml
+msgid "Every day of the year as a square."
+msgstr ""
+
+#: kvarts.toml
+msgid "Year"
+msgstr ""

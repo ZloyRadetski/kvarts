@@ -1,0 +1,29 @@
+# Options of the Bluetooth applet. They appear on the Taskbar page while "bluetooth" is in the layout.
+extends = "dock"
+
+[[section]]
+id = "bluetooth"
+column = 1
+collapsed = true
+title = "Bluetooth applet"
+
+  [[section.field]]
+  key = "panel-parts.bluetooth.width"
+  kind = "slider"
+  default = 400
+  min = 360
+  max = 560
+  step = 10
+  unit = "px"
+  title = "Menu width"
+
+  [[section.field]]
+  key = "panel-parts.bluetooth.middle"
+  kind = "choice"
+  default = "settings"
+  title = "Middle click"
+  choices = [
+    { value = "settings", label = "Open Bluetooth settings" },
+    { value = "power", label = "Switch Bluetooth" },
+    { value = "none", label = "Nothing" },
+  ]

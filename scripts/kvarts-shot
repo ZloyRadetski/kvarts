@@ -1,0 +1,53 @@
+#!/bin/sh
+# Kvarts screenshot helper (calls kvarts-wmd over D-Bus); recording is passed on to kvarts-recordd.
+# Usage: kvarts-shot [region|window|screen|workspace|record|stop]
+set -eu
+BUS="org.freedesktop.impl.portal.desktop.kvarts.screen"
+OBJ="/org/kvarts/Capture"
+IFACE="org.kvarts.Capture"
+
+case "${1:-region}" in
+    region|window|screen|workspace)
+        exec busctl --user call "$BUS" "$OBJ" "$IFACE" Screenshot s "${1:-region}" >/dev/null
+        ;;
+    record)
+        exec kvarts-recordd record "${2:-}"
+        ;;
+    stop)
+        exec kvarts-recordd stop
+        ;;
+    copy|save)
+        # prints where the kept picture lies; fails when it was not kept (kvarts-wmd says why)
+        [ "$1" = save ] && save=true || save=false
+        at=$(busctl --user -j call "$BUS" "$OBJ" "$IFACE" FinishShot sb "$2" "$save" | sed -n 's/.*"data":\["\([^"]*\)"\].*/\1/p')
+        [ -n "$at" ] || exit 1
+        printf '%s\n' "$at"
+        ;;
+    close)
+        exec busctl --user call "$BUS" "$OBJ" "$IFACE" CloseShot >/dev/null
+        ;;
+    search)
+        # search by picture in the default browser; prints the browser, so that the caller can bring it forward
+        page=$(busctl --user -j call "$BUS" "$OBJ" "$IFACE" SearchPage s "$(realpath -- "$2")" | sed -n 's/.*"data":\["\([^"]*\)"\].*/\1/p')
+        [ -n "$page" ] || exit 1
+        # not simply xdg-open: web pages in files may belong to an editor
+        browser=$(xdg-settings get default-web-browser 2>/dev/null || true)
+        if [ -z "$browser" ] || ! gtk-launch "$browser" "$page" >/dev/null 2>&1; then
+            xdg-open "$page" >/dev/null 2>&1
+        fi
+        printf '%s\n' "${browser%.desktop}"
+        ;;
+    qr)
+        exec busctl --user -j call "$BUS" "$OBJ" "$IFACE" ScanQr siiii "$2" "$3" "$4" "$5" "$6"
+        ;;
+    ocr)
+        exec busctl --user -j call "$BUS" "$OBJ" "$IFACE" Ocr siiiis "$2" "$3" "$4" "$5" "$6" "${7:-tesseract}"
+        ;;
+    copy-text)
+        printf '%s' "$2" | wl-copy
+        ;;
+    *)
+        echo "usage: kvarts-shot [region|window|screen|workspace|record|stop|copy <png>|save <png>|search <png>|qr <png> x y w h|ocr <png> x y w h [engine]|copy-text <text>]" >&2
+        exit 2
+        ;;
+esac

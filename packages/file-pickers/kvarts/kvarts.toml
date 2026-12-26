@@ -1,0 +1,8 @@
+id = "kvarts"
+version = "1.0.0"
+api = 1
+slot = "file-picker"
+name = "Kvarts files"
+description = "Places as a tree, tiles, list and columns, what a folder is made of, details of the chosen file, and a quick look on Space."
+author = "Kvarts"
+order = 10

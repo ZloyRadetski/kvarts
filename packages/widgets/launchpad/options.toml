@@ -1,0 +1,6 @@
+[[field]]
+key = "apps"
+kind = "list"
+item = "app"
+title = "Applications"
+max = 24

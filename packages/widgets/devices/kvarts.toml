@@ -1,0 +1,9 @@
+id = "devices"
+version = "1.0.0"
+api = 1
+slot = "widget"
+name = "Bluetooth devices"
+description = "Your devices, their charge, and one click to connect."
+author = "Kvarts"
+order = 84
+permissions = ["bluetooth"]

@@ -1,0 +1,19 @@
+id = "minimal"
+version = "1.0.0"
+api = 1
+slot = "decoration"
+name = "Minimal"
+description = "Hairline frame; buttons are dots until you point at them."
+author = "Kvarts"
+order = 50
+
+[frame]
+layout = "||minimize,maximize,close"
+title_h = 32
+border = 1
+radius = -1
+btn_size = 24
+btn_gap = 2
+align = "center"
+show_title = true
+icons = "hover"

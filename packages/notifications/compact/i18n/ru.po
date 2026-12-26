@@ -1,0 +1,37 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml
+msgid "Urgent"
+msgstr "Срочное"
+
+#: Main.qml
+msgid "Show less"
+msgstr "Свернуть"
+
+#: Main.qml
+msgid "Show all"
+msgstr "Показать всё"
+
+#: Main.qml
+msgid "Close"
+msgstr "Закрыть"
+
+#: kvarts.toml
+msgid "One-line pills at the top centre. An example package to copy."
+msgstr "Однострочные «таблетки» сверху по центру. Пример пакета для копирования."
+
+#: kvarts.toml
+msgid "Compact pills"
+msgstr "Компактные таблетки"
+
+#: settings.toml
+msgid "Duration"
+msgstr "Длительность"
+
+#: settings.toml
+msgid "Popup animation"
+msgstr "Анимация уведомлений"

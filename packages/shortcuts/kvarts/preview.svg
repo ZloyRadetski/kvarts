@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180">
+  <rect width="320" height="180" fill="#080808"/>
+  <path d="M34 18H286L292 24V156L286 162H34L28 156V24Z" fill="#0c0c0c" stroke="#303030"/>
+  <rect x="42" y="31" width="74" height="7" fill="#f2f2f2"/>
+  <rect x="200" y="28" width="78" height="13" fill="#080808" stroke="#828282"/>
+  <path d="M42 56H152M168 56H278M42 112H152M168 124H278" stroke="#303030"/>
+  <g fill="#a3a3a3"><rect x="42" y="66" width="46" height="4"/><rect x="42" y="80" width="58" height="4"/><rect x="42" y="94" width="38" height="4"/><rect x="42" y="122" width="52" height="4"/><rect x="42" y="136" width="42" height="4"/><rect x="168" y="66" width="50" height="4"/><rect x="168" y="80" width="40" height="4"/><rect x="168" y="94" width="56" height="4"/><rect x="168" y="108" width="44" height="4"/><rect x="168" y="136" width="48" height="4"/></g>
+  <g fill="#191919" stroke="#828282"><path d="M122 63h12v10h-12zM138 63h14v10h-14zM138 77h14v10h-14zM122 91h12v10h-12zM138 91h14v10h-14zM122 119h12v10h-12zM138 119h14v10h-14zM138 133h14v10h-14zM248 63h12v10h-12zM264 63h14v10h-14zM232 77h12v10h-12zM248 77h12v10h-12zM264 77h14v10h-14zM264 91h14v10h-14zM248 105h12v10h-12zM264 105h14v10h-14zM248 133h12v10h-12zM264 133h14v10h-14z"/></g>
+</svg>

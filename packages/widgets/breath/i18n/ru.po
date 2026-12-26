@@ -1,0 +1,53 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml kvarts.toml
+msgid "Breathing"
+msgstr "Дыхание"
+
+#: Main.qml
+msgid "In"
+msgstr "Вдох"
+
+#: Main.qml
+msgid "Out"
+msgstr "Выдох"
+
+#: Main.qml
+msgid "Hold"
+msgstr "Держите"
+
+#: Main.qml
+msgid "Stop"
+msgstr "Остановить"
+
+#: Main.qml
+msgid "Start"
+msgstr "Начать"
+
+#: kvarts.toml
+msgid "A circle to breathe with for a few minutes."
+msgstr "Круг, с которым можно подышать несколько минут."
+
+#: options.toml
+msgid "Calm 4–4–4–4"
+msgstr "Спокойствие 4–4–4–4"
+
+#: options.toml
+msgid "Sleep 4–7–8"
+msgstr "Сон 4–7–8"
+
+#: options.toml
+msgid "Even 5–5"
+msgstr "Ровно 5–5"
+
+#: options.toml
+msgid "Rhythm, seconds"
+msgstr "Ритм, секунды"
+
+#: options.toml
+msgid "How long"
+msgstr "Сколько длится"

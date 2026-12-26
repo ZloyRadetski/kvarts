@@ -1,0 +1,11 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: kvarts.toml
+msgid "KDE's own window frame (follows the app colour scheme)."
+msgstr ""
+
+#: kvarts.toml
+msgid "Breeze"
+msgstr ""

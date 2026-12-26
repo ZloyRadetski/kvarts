@@ -1,0 +1,35 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml kvarts.toml
+msgid "Shelf"
+msgstr ""
+
+#: Main.qml
+msgid "Things: {n}"
+msgstr ""
+
+#: Main.qml
+msgid "Shake what you are dragging, or drop it here"
+msgstr ""
+
+#: Main.qml
+msgid "Take everything off"
+msgstr ""
+
+#: Main.qml
+msgid "Shelf settings…"
+msgstr ""
+
+#: kvarts.toml
+msgid "Shows and hides the shelf; anything dropped on the icon is put there."
+msgstr ""
+
+#: settings.toml
+msgid "Show how many things are there"
+msgstr ""
+
+#: settings.toml
+msgid "Shelf part"
+msgstr ""

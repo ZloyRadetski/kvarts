@@ -1,0 +1,8 @@
+id = "gauge"
+version = "1.0.0"
+api = 1
+slot = "widget"
+name = "Gauge"
+description = "One load of the machine, large: processor, memory, disk or heat."
+author = "Kvarts"
+order = 83

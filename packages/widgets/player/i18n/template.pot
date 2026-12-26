@@ -1,0 +1,15 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml
+msgid "Nothing is playing"
+msgstr ""
+
+#: kvarts.toml
+msgid "What is playing, with the buttons to control it."
+msgstr ""
+
+#: kvarts.toml
+msgid "Player"
+msgstr ""

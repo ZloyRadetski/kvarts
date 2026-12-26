@@ -1,0 +1,11 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: kvarts.toml
+msgid "Tall header with a bold centred title and round grey buttons."
+msgstr ""
+
+#: kvarts.toml
+msgid "GNOME"
+msgstr ""

@@ -1,0 +1,29 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml
+msgid "Power"
+msgstr "Питание"
+
+#: Main.qml
+msgid "Lock"
+msgstr "Заблокировать"
+
+#: Main.qml
+msgid "Sleep"
+msgstr "Сон"
+
+#: Main.qml
+msgid "Power menu"
+msgstr "Меню питания"
+
+#: kvarts.toml
+msgid "Opens the power menu (also Ctrl+Alt+Delete): lock, sleep, restart, shut down."
+msgstr "Открывает меню питания (ещё Ctrl+Alt+Delete): блокировка, сон, перезагрузка, выключение."
+
+#: kvarts.toml
+msgid "Power button"
+msgstr "Кнопка питания"

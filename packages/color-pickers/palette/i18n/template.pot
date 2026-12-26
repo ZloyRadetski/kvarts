@@ -1,0 +1,19 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml
+msgid "Eyedropper"
+msgstr ""
+
+#: Main.qml
+msgid "Copy"
+msgstr ""
+
+#: kvarts.toml
+msgid "A small window of ready colours, one click each."
+msgstr ""
+
+#: kvarts.toml
+msgid "Compact palette"
+msgstr ""

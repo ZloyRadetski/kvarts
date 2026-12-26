@@ -1,0 +1,223 @@
+# Window frames are packages (packages/decorations, ~/.local/share/kvarts/decorations): pick one here,
+# change how one looks by editing its files. See packages/decorations/README.md.
+[page]
+id = "windows"
+group = "look"
+order = 40
+tag = "WIN"
+title = "Windows"
+subtitle = "The frame around windows. Styles are packages: pick one, install more (Kvarts styles or KDE Store Aurorae themes), or write your own."
+
+[[section]]
+id = "style"
+column = 2
+title = "Style"
+
+  [[section.field]]
+  key = "slot.decoration"
+  kind = "packages"
+  source = "decorations"
+  default = "kvarts"
+  apply = "kvarts-wmdeco style={slot.decoration} radius={wm.deco_radius} p_radius={shape.radius} cut={shape.cut} p_paper={palette.paper} p_well={palette.well} p_ink={palette.ink} p_faint={palette.faint} p_line={palette.line} p_accent={palette.accent} p_red={palette.red} p_raised={palette.raised} grab={wm.resize_grab} pin_border={wm.pin_border} pin_width={wm.pin_border_width} pin_color={wm.pin_border_color}"
+  title = "Window frame"
+  desc = "Your own style: a folder with kvarts.toml, Frame.qml and Button.qml in ~/.local/share/kvarts/decorations (copy a built-in one to start)."
+
+[[section]]
+id = "shape"
+column = 0
+title = "Corners"
+also = ["theme.shape.cut"]   # people look for it here too
+
+  [[section.field]]
+  key = "wm.deco_radius"
+  kind = "slider"
+  default = -1
+  min = -1
+  max = 24
+  step = 1
+  unit = "px"
+  apply = "kvarts-wmdeco style={slot.decoration} radius={wm.deco_radius} p_radius={shape.radius} cut={shape.cut} p_paper={palette.paper} p_well={palette.well} p_ink={palette.ink} p_faint={palette.faint} p_line={palette.line} p_accent={palette.accent} p_red={palette.red} p_raised={palette.raised} grab={wm.resize_grab} pin_border={wm.pin_border} pin_width={wm.pin_border_width} pin_color={wm.pin_border_color}"
+  title = "Window corner rounding"
+  desc = "−1: as the style intends (or the global theme's rounding, if the style leaves it open)."
+
+[[section]]
+id = "switcher"
+column = 2
+title = "Window switcher"
+
+  [[section.field]]
+  key = "slot.switcher"
+  kind = "packages"
+  source = "switchers"
+  default = "kvarts"
+  apply = "kvarts-switcher {slot.switcher}"
+  title = "Alt+Tab switcher"
+  desc = "The picture shown while Alt is held. Put your own in ~/.local/share/kvarts/switchers."
+
+  [[section.field]]
+  key = "wm.switcher_size"
+  when = { key = "slot.switcher", is = "kvarts" }
+  kind = "slider"
+  default = 22
+  min = 14
+  max = 36
+  step = 1
+  unit = "%"
+  title = "Size of the thumbnails"
+  desc = "Height of the chosen window's thumbnail, as a part of the screen's height. With many windows they get smaller by themselves."
+
+[[section]]
+id = "snap"
+column = 2
+title = "Window snapping"
+
+  [[section.field]]
+  key = "wm.snap_edges"
+  kind = "toggle"
+  default = true
+  apply = "kvarts-kwinopt Windows ElectricBorderTiling {wm.snap_edges} kwin"
+  title = "Halves and quarters at the sides"
+  desc = "Drag a window to the left or right edge for half the screen, to a corner for a quarter. Drag it back for its old size."
+
+  [[section.field]]
+  key = "wm.snap_top"
+  kind = "toggle"
+  default = true
+  apply = "kvarts-kwinopt Windows ElectricBorderMaximize {wm.snap_top} kwin"
+  title = "Whole screen at the top edge"
+
+  [[section.field]]
+  key = "wm.snap_corner"
+  when = { key = "wm.snap_edges", is = true }
+  kind = "slider"
+  default = 25
+  min = 5
+  max = 45
+  step = 5
+  unit = "%"
+  apply = "kvarts-kwinopt Windows ElectricBorderCornerRatio $(printf 0.%02d {wm.snap_corner}) kwin"
+  title = "Size of the corners"
+  desc = "How much of a side edge, from its top and from its bottom, gives a quarter instead of a half."
+
+  [[section.field]]
+  key = "wm.snap_gap"
+  kind = "slider"
+  default = 0
+  min = 0
+  max = 32
+  step = 2
+  unit = "px"
+  apply = "kvarts-kwinopt Effect-kvartsmouse SnapGap {wm.snap_gap} kvartsmouse"
+  title = "Gaps between windows"
+
+  [[section.field]]
+  key = "wm.snap_split"
+  kind = "slider"
+  default = 50
+  min = 25
+  max = 75
+  step = 5
+  unit = "%"
+  apply = "kvarts-kwinopt Effect-kvartsmouse SnapSplit {wm.snap_split} kvartsmouse"
+  title = "Width of the left side"
+  desc = "The right side gets the rest. The border between two snapped windows can also be dragged."
+
+  [[section.field]]
+  key = "wm.snap_repeat"
+  kind = "choice"
+  default = "maximize"
+  apply = "kvarts-kwinopt Effect-kvartsmouse SnapRepeat {wm.snap_repeat} kvartsmouse"
+  title = "Same arrow again"
+  desc = "Super + arrows. Further: Up twice fills the screen, to the side twice goes to the next screen."
+  choices = [
+    { value = "maximize", label = "Further" },
+    { value = "size", label = "1/2, 2/3, 1/3" },
+    { value = "none", label = "Nothing" },
+  ]
+
+  [[section.field]]
+  key = "wm.snap_minimize"
+  kind = "toggle"
+  default = true
+  apply = "kvarts-kwinopt Effect-kvartsmouse SnapMinimize {wm.snap_minimize} kvartsmouse"
+  title = "Down from the bottom minimizes"
+
+  [[section.field]]
+  key = "wm.snap_key_preview"
+  kind = "toggle"
+  default = true
+  apply = "kvarts-kwinopt Effect-kvartsmouse SnapKeyPreview {wm.snap_key_preview} kvartsmouse"
+  title = "Show the preview for the arrows too"
+
+  [[section.field]]
+  key = "slot.snap"
+  kind = "packages"
+  source = "snap"
+  default = "kvarts"
+  apply = "kvarts-snap {slot.snap}"
+  title = "Snap outline"
+  desc = "Preview shown when dragging a window to a screen edge. Put your own in ~/.local/share/kvarts/snap."
+
+[[section]]
+id = "overview"
+column = 2
+title = "Window overview"
+
+  [[section.field]]
+  key = "slot.overview"
+  kind = "packages"
+  source = "overview"
+  default = "kvarts"
+  title = "Overview package"
+  desc = "Customizable thumbnail grid of open windows (kvarts/overview shortcut). Put your own in ~/.local/share/kvarts/overview."
+
+[[section]]
+id = "resize"
+column = 0
+title = "Resizing"
+
+  [[section.field]]
+  key = "wm.resize_grab"
+  kind = "slider"
+  default = 8
+  min = 2
+  max = 24
+  step = 1
+  unit = "px"
+  apply = "kvarts-wmdeco style={slot.decoration} radius={wm.deco_radius} p_radius={shape.radius} cut={shape.cut} p_paper={palette.paper} p_well={palette.well} p_ink={palette.ink} p_faint={palette.faint} p_line={palette.line} p_accent={palette.accent} p_red={palette.red} p_raised={palette.raised} grab={wm.resize_grab} pin_border={wm.pin_border} pin_width={wm.pin_border_width} pin_color={wm.pin_border_color}"
+  title = "Grab area around windows"
+  desc = "How far outside a window's edge the pointer still resizes it — also for windows without a frame."
+
+[[section]]
+id = "pinned"
+column = 1
+title = "Pinned windows"
+
+  [[section.field]]
+  key = "wm.pin_border"
+  kind = "toggle"
+  default = true
+  apply = "kvarts-wmdeco style={slot.decoration} radius={wm.deco_radius} p_radius={shape.radius} cut={shape.cut} p_paper={palette.paper} p_well={palette.well} p_ink={palette.ink} p_faint={palette.faint} p_line={palette.line} p_accent={palette.accent} p_red={palette.red} p_raised={palette.raised} grab={wm.resize_grab} pin_border={wm.pin_border} pin_width={wm.pin_border_width} pin_color={wm.pin_border_color}"
+  title = "Border around pinned windows"
+  desc = "Outline windows kept above others or pinned to all desktops."
+
+  [[section.field]]
+  key = "wm.pin_border_width"
+  when = { key = "wm.pin_border", is = true }
+  kind = "slider"
+  default = 2
+  min = 1
+  max = 8
+  step = 1
+  unit = "px"
+  apply = "kvarts-wmdeco style={slot.decoration} radius={wm.deco_radius} p_radius={shape.radius} cut={shape.cut} p_paper={palette.paper} p_well={palette.well} p_ink={palette.ink} p_faint={palette.faint} p_line={palette.line} p_accent={palette.accent} p_red={palette.red} p_raised={palette.raised} grab={wm.resize_grab} pin_border={wm.pin_border} pin_width={wm.pin_border_width} pin_color={wm.pin_border_color}"
+  title = "Border thickness"
+
+  [[section.field]]
+  key = "wm.pin_border_color"
+  when = { key = "wm.pin_border", is = true }
+  kind = "color"
+  default = ""
+  apply = "kvarts-wmdeco style={slot.decoration} radius={wm.deco_radius} p_radius={shape.radius} cut={shape.cut} p_paper={palette.paper} p_well={palette.well} p_ink={palette.ink} p_faint={palette.faint} p_line={palette.line} p_accent={palette.accent} p_red={palette.red} p_raised={palette.raised} grab={wm.resize_grab} pin_border={wm.pin_border} pin_width={wm.pin_border_width} pin_color={wm.pin_border_color}"
+  title = "Border colour"
+  desc = "Empty: follow the theme accent colour."

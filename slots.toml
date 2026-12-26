@@ -1,0 +1,278 @@
+# The slots of Kvarts: the roles a package can fill (docs/ARCHITECTURE.md §3).
+# The list belongs to the platform: a new slot is a change of Kvarts, not of a package. Every slot
+# that is chosen has a default package, which Kvarts falls back to when the chosen one cannot run
+# (newer or older API, broken manifest, missing file, not installed).
+#
+# id         the slot, as a package names it in `slot = "…"` of its kvarts.toml
+# kind       the folder kind under packages/ (and ~/.local/share/kvarts/<kind>/)
+# file       what the slot loads from the package folder
+# default    the package used when the choice cannot run
+# instances  one      = a single instance
+#            monitor  = one per monitor (the panels of every monitor live in one process, the `panel` slot)
+#            event    = one per event (menu, launcher, notify, tooltip …), chosen by its own key
+#            many     = any number, placed by another package (not chosen: the owner lists them)
+# scope      "monitor" = the choice may differ per monitor (the setting has `scope = "monitor"`);
+#            "global" (default) = the same on every monitor
+# key        the setting that holds the chosen package id; default `slot.<id>`. `{event}` stands for the event.
+# publish    where configd publishes the resolved file URL for QML; default `pkg.<id>`. `{event}`/`{id}` as above.
+# popup      the slot is a popup window that takes the keyboard (launcher, session menu, clipboard history): the name
+#            of its shortcut (`kvarts/<name>` in KGlobalAccel) and of its state in kvarts-shelld. At most one popup
+#            is open at a time. QML: `Shell.isOpen("<name>")`, `Shell.toggle("<name>")`, `Shell.close("<name>")`;
+#            terminal: `kvarts-ctl popup <name> [toggle|open|close]`
+# process    true = the slot runs as its own `kvarts-slot@<id>.service` (kvarts-shelld supervises it; the list of
+#            its slots comes from here). The wallpaper is a process too, but not a package: it is the one slot
+#            kvarts-shelld names itself
+# place      where the host puts the window of a one-instance slot: "pointer" = the screen under the pointer when
+#            it opens (for a popup: the one its shortcut was pressed on), "first" (default) = the first screen,
+#            "window" = a real KWin window, the host gives it no screen (the clipboard)
+#            configd publishes the slots with `process = true` and `instances = "one"` as `shell.slots`
+#            = [{id, kind, default, place, popup}], from which shell.qml starts the hosts
+# closable   true = KWin's "close window" (Super + middle click) reaches every layer window; for this slot it means
+#            "dismiss" (clear the notifications, close the popup). Default false: the window is built anew
+#            (panel, wallpaper, polkit). Decided here, never by a package: an overlay must not make itself unclosable
+# resolve    false = configd does not resolve it: something else loads the package and checks it
+#            (the decoration is built by `kvarts-wmdeco`, which also accepts KDE Aurorae themes)
+#
+# configd publishes the result in the snapshot: `slots.<id>` = { package, fallback_from, reason, file }
+# (per event: `slots.<id>.<event>`), see crates/kvarts-config/src/slots.rs.
+
+[[slot]]
+id = "panel"
+# not the panel itself but its editor (BarEditor in Kvarts.Controls), for the panels that have one
+popup = "panel_editor"
+animations = ["menu", "tooltip", "popup"]
+kind = "panels"
+file = "Main.qml"
+default = "kvarts"
+instances = "monitor"
+process = true
+scope = "monitor"
+
+[[slot]]
+id = "panel-part"
+kind = "panel-parts"
+file = "Main.qml"
+instances = "many"
+publish = "parts.{id}"
+
+[[slot]]
+id = "widget"
+# not a widget itself but the widget editor of the desktop: a request that the desktop takes and lets go of
+popup = "widget_editor"
+kind = "widgets"
+file = "Main.qml"
+instances = "many"
+publish = "widgets.{id}"
+
+[[slot]]
+id = "launcher"
+popup = "launcher"
+animations = ["launcher"]
+kind = "launchers"
+file = "Main.qml"
+default = "kvarts"
+instances = "one"
+process = true
+place = "pointer"
+closable = true
+
+[[slot]]
+id = "notifications"
+animations = ["notify"]
+kind = "notifications"
+file = "Main.qml"
+default = "kvarts"
+instances = "one"
+process = true
+closable = true
+
+[[slot]]
+id = "decoration"
+kind = "decorations"
+file = "Frame.qml"
+default = "kvarts"
+instances = "one"
+resolve = false
+
+[[slot]]
+id = "animation"
+kind = "animations"
+file = "Effect.qml"
+default = "fade"
+instances = "event"
+key = "anim.{event}"
+publish = "pkg.fx.{event}"
+
+[[slot]]
+id = "osd"
+animations = ["osd"]
+kind = "osd"
+file = "Main.qml"
+default = "kvarts"
+instances = "one"
+process = true
+place = "pointer"
+closable = true
+
+[[slot]]
+id = "polkit"
+animations = ["polkit"]
+kind = "polkit"
+file = "Main.qml"
+default = "kvarts"
+instances = "one"
+process = true
+
+[[slot]]
+id = "session-menu"
+popup = "session_menu"
+animations = ["session"]
+kind = "session-menu"
+file = "Main.qml"
+default = "kvarts"
+instances = "one"
+process = true
+closable = true
+
+[[slot]]
+id = "clipboard"
+popup = "clipboard"
+animations = ["clipboard"]
+kind = "clipboard"
+file = "Main.qml"
+default = "kvarts"
+instances = "one"
+process = true
+place = "window"
+
+[[slot]]
+# things put aside while dragging (Shelf in QML). Not a popup: it stays while others open and close
+id = "shelf"
+kind = "shelves"
+file = "Main.qml"
+default = "kvarts"
+instances = "one"
+process = true
+# it finds its screen itself
+place = "window"
+closable = true
+
+[[slot]]
+id = "greeter"
+kind = "greeter"
+file = "Main.qml"
+default = "kvarts"
+instances = "one"
+
+[[slot]]
+id = "boot-splash"
+kind = "boot-splash"
+file = "splash.script"
+default = "kvarts"
+instances = "one"
+
+# the look of the colour picker; the window is built by the desktop slot, on request
+[[slot]]
+id = "color-picker"
+kind = "color-pickers"
+file = "Main.qml"
+default = "kvarts"
+instances = "one"
+
+# the file chooser: its own slot process (`kvarts-slot@file-picker`), hosted inside a trusted platform frame
+[[slot]]
+id = "file-picker"
+animations = ["popup"]
+kind = "file-pickers"
+file = "Main.qml"
+default = "kvarts"
+instances = "one"
+process = true
+place = "window"
+closable = true
+
+[[slot]]
+# the look switcher: hosted by the wallpaper process, built only while its popup is open
+id = "looks"
+popup = "looks"
+animations = ["looks"]
+kind = "look-switchers"
+file = "Main.qml"
+default = "kvarts"
+instances = "one"
+
+[[slot]]
+# the Alt+Tab window switcher: staged into KWin's tabbox folder by `kvarts-switcher`
+id = "switcher"
+kind = "switchers"
+file = "Main.qml"
+default = "kvarts"
+instances = "one"
+resolve = false
+
+[[slot]]
+# the lock screen: hosted by `org.kvarts.lockscreen` (pure QtQuick KPackage for kscreenlocker_greet)
+id = "lockscreen"
+kind = "lockscreen"
+file = "Main.qml"
+default = "kvarts"
+instances = "one"
+
+[[slot]]
+# screen-edge window snap preview: staged into ~/.local/share/kvarts/snap-active/ by `kvarts-snap`
+id = "snap"
+kind = "snap"
+file = "Main.qml"
+default = "kvarts"
+instances = "one"
+resolve = false
+
+[[slot]]
+# window overview popup: live thumbnail grid of open windows with search and keyboard navigation
+id = "overview"
+popup = "overview"
+animations = ["launcher"]
+kind = "overview"
+file = "Main.qml"
+default = "kvarts"
+instances = "one"
+process = true
+place = "pointer"
+closable = true
+
+[[slot]]
+# instant replay and recording with all their settings, over a game (Super+Alt+R)
+id = "recorder"
+popup = "recorder"
+animations = ["launcher"]
+kind = "recorder"
+file = "Main.qml"
+default = "kvarts"
+instances = "one"
+process = true
+place = "pointer"
+closable = true
+
+[[slot]]
+# every keyboard shortcut that works right now, with search (Super+.)
+id = "shortcuts"
+popup = "shortcuts"
+animations = ["launcher"]
+kind = "shortcuts"
+file = "Main.qml"
+default = "kvarts"
+instances = "one"
+process = true
+place = "pointer"
+closable = true
+
+[[slot]]
+# what falls over the desktop (snow): data only, drawn by the KWin effect kwin/snow; kvarts-wmd hands it over
+id = "weather"
+kind = "weather"
+file = "kvarts.toml"
+default = "kvarts"
+instances = "one"
+
+# Not slots yet (see §3 and the migration plan): wallpaper (pictures and wallpaper folders, not packages
+# with a manifest), window-animation (KWin effects, chosen by `anim.kwin_*`).

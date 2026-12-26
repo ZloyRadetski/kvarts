@@ -1,0 +1,257 @@
+#!/bin/sh
+# kvarts-look WHAT ARGS…  — apply look settings system-wide (KDE/Qt, GTK, X cursors), no Plasma needed.
+#   icons NAME | cursor NAME SIZE | sounds THEME on/true|off/false | play EVENT [THEME]
+#   qtstyle NAME | kvantum NAME | qtopt menu_icons|toolbar|single_click VALUE
+#   fonts FONT SIZE MONO UIFONT MONOFONT  (empty FONT/MONO = the theme's UIFONT/MONOFONT)
+#   gtk NAME [BGCOLOUR] [ACCENT_ON ACCENT] [CUT RADIUS] | colors SCHEME key=#hex…  (SCHEME: kvarts = from the theme, or a .colors name)
+kw() { kwriteconfig6 --file "$1" --group "$2" --key "$3" "$4"; }
+# several of these run at once at login; the GTK files are edited by one at a time
+GTK_LOCK=${XDG_RUNTIME_DIR:-/tmp}/kvarts-gtk.lock
+gtkset() {   # key value  -> gtk-3.0 and gtk-4.0 settings.ini
+  ( flock -w 10 8; for v in 3.0 4.0; do
+    f=$HOME/.config/gtk-$v/settings.ini; mkdir -p "${f%/*}"; [ -f "$f" ] || printf '[Settings]\n' > "$f"
+    if grep -q "^$1=" "$f"; then sed -i "s|^$1=.*|$1=$2|" "$f"; else sed -i "/^\[Settings\]/a $1=$2" "$f"; fi
+  done ) 8> "$GTK_LOCK"
+}
+gs() { command -v gsettings >/dev/null && gsettings set org.gnome.desktop.interface "$1" "$2" 2>/dev/null; }
+# KGlobalSettings::notifyChange(type, arg): 0 palette, 2 style, 3 settings, 4 icons, 5 cursor
+notify() { dbus-send --session --type=signal /KGlobalSettings org.kde.KGlobalSettings.notifyChange "int32:$1" int32:0 2>/dev/null; }
+# ---- other toolkits: Qt apps outside Plasma read their palette / icons / fonts / style through qt6ct
+# (the session sets QT_QPA_PLATFORMTHEME=kvarts = qt6ct + file dialog), GTK / libadwaita through @define-color in gtk.css
+QT6CT=$HOME/.config/qt6ct/qt6ct.conf
+qtc() { mkdir -p "${QT6CT%/*}"; kwriteconfig6 --file "$QT6CT" --group "$1" --key "$2" "$3"; }
+# KDE .colors file -> qt6ct palette + GTK colours
+others() {
+  scheme=$1
+  mkdir -p "$HOME/.config/qt6ct/colors"
+  vals=$(awk -F= '
+    /^\[/ { g = substr($0, 2, length($0) - 2); next }
+    NF >= 2 { split($2, c, ","); v[g "." $1] = sprintf("#%02x%02x%02x", c[1], c[2], c[3]) }
+    function get(k, d) { return (k in v) ? v[k] : d }
+    function mix(a, b, t,   r) { r = sprintf("#%02x%02x%02x",
+        hx(a, 2) * (1 - t) + hx(b, 2) * t, hx(a, 4) * (1 - t) + hx(b, 4) * t, hx(a, 6) * (1 - t) + hx(b, 6) * t); return r }
+    function hx(s, i,   h, d, n, k) { h = "0123456789abcdef"; d = tolower(substr(s, i, 2));
+        return (index(h, substr(d, 1, 1)) - 1) * 16 + index(h, substr(d, 2, 1)) - 1 }
+    END {
+      win = get("Colors:Window.BackgroundNormal", "#202024"); wfg = get("Colors:Window.ForegroundNormal", "#e0e0e0")
+      base = get("Colors:View.BackgroundNormal", win); alt = get("Colors:View.BackgroundAlternate", base)
+      text = get("Colors:View.ForegroundNormal", wfg); inact = get("Colors:View.ForegroundInactive", mix(text, base, 0.45))
+      btn = get("Colors:Button.BackgroundNormal", win); bfg = get("Colors:Button.ForegroundNormal", wfg)
+      sel = get("Colors:Selection.BackgroundNormal", "#3daee9"); sfg = get("Colors:Selection.ForegroundNormal", "#ffffff")
+      tip = get("Colors:Tooltip.BackgroundNormal", alt); tfg = get("Colors:Tooltip.ForegroundNormal", text)
+      link = get("Colors:View.ForegroundLink", sel); visited = get("Colors:View.ForegroundVisited", link)
+      acc = get("Colors:View.DecorationFocus", sel); hdr = get("Colors:Header.BackgroundNormal", win)
+      neg = get("Colors:View.ForegroundNegative", "#da4453"); pos = get("Colors:View.ForegroundPositive", "#27ae60")
+      neu = get("Colors:View.ForegroundNeutral", "#f67400")
+      light = mix(btn, "#ffffff", 0.25); midl = mix(btn, "#ffffff", 0.12); dark = mix(btn, "#000000", 0.45); mid = mix(btn, "#000000", 0.2)
+      # QPalette role order: WindowText Button Light Midlight Dark Mid Text BrightText ButtonText Base Window Shadow
+      #   Highlight HighlightedText Link LinkVisited AlternateBase NoRole ToolTipBase ToolTipText PlaceholderText Accent
+      act = wfg ", " btn ", " light ", " midl ", " dark ", " mid ", " text ", #ffffff, " bfg ", " base ", " win ", #000000, " \
+            sel ", " sfg ", " link ", " visited ", " alt ", " win ", " tip ", " tfg ", " inact ", " acc
+      dis = inact ", " btn ", " light ", " midl ", " dark ", " mid ", " inact ", #ffffff, " inact ", " base ", " win ", #000000, " \
+            mix(sel, win, 0.5) ", " inact ", " link ", " visited ", " alt ", " win ", " tip ", " tfg ", " inact ", " acc
+      print "ACT=\"" act "\""; print "DIS=\"" dis "\""
+      print "G_WIN=" win; print "G_WFG=" wfg; print "G_BASE=" base; print "G_TEXT=" text; print "G_HDR=" hdr
+      print "G_BTN=" btn; print "G_ALT=" alt; print "G_SEL=" sel; print "G_SFG=" sfg; print "G_ACC=" acc; print "G_INACT=" inact
+      print "G_NEG=" neg; print "G_POS=" pos; print "G_NEU=" neu; print "G_TIP=" tip; print "G_TFG=" tfg
+    }' "$scheme")
+  eval "$vals"
+  qp=$HOME/.config/qt6ct/colors/Kvarts.conf
+  printf '[ColorScheme]\nactive_colors=%s\ninactive_colors=%s\ndisabled_colors=%s\n' "$ACT" "$ACT" "$DIS" > "$qp"
+  qtc Appearance custom_palette true; qtc Appearance color_scheme_path "$qp"
+  # KDE apps with their own scheme menu (KColorSchemeManager) default to Breeze outside Plasma:
+  # [UiSettings] in kdeglobals is the fallback every app config cascades to
+  n=$(basename "$scheme" .colors); kw kdeglobals UiSettings ColorScheme "$n"
+  # …but an empty one in the app's own config (left by "Default" under Plasma) hides it: Breeze Light
+  for f in "$HOME"/.config/*rc; do
+    grep -qsx 'ColorScheme=' "$f" && kwriteconfig6 --file "$f" --group UiSettings --key ColorScheme --delete
+  done
+  ( flock -w 10 8; for v in 3.0 4.0; do
+    css=$HOME/.config/gtk-$v/gtk.css; mkdir -p "${css%/*}"; touch "$css"
+    sed -i '/\/\* kvarts-colors \*\//,/\/\* kvarts-colors-end \*\//d' "$css"
+    {
+      echo '/* kvarts-colors */'
+      # libadwaita (GTK 4) and adw-gtk3
+      for p in "window_bg_color $G_WIN" "window_fg_color $G_WFG" "view_bg_color $G_BASE" "view_fg_color $G_TEXT" \
+               "headerbar_bg_color $G_HDR" "headerbar_fg_color $G_WFG" "headerbar_backdrop_color $G_WIN" \
+               "sidebar_bg_color $G_HDR" "sidebar_fg_color $G_WFG" "secondary_sidebar_bg_color $G_WIN" \
+               "card_bg_color $G_ALT" "card_fg_color $G_TEXT" "dialog_bg_color $G_WIN" "dialog_fg_color $G_WFG" \
+               "popover_bg_color $G_ALT" "popover_fg_color $G_TEXT" "thumbnail_bg_color $G_ALT" \
+               "accent_color $G_ACC" "accent_bg_color $G_ACC" "destructive_color $G_NEG" "destructive_bg_color $G_NEG" \
+               "success_color $G_POS" "warning_color $G_NEU" "error_color $G_NEG" \
+               "theme_bg_color $G_WIN" "theme_fg_color $G_WFG" "theme_base_color $G_BASE" "theme_text_color $G_TEXT" \
+               "theme_selected_bg_color $G_SEL" "theme_selected_fg_color $G_SFG" "insensitive_fg_color $G_INACT" \
+               "theme_tooltip_bg_color $G_TIP" "theme_tooltip_fg_color $G_TFG"; do
+        set -- $p; printf '@define-color %s %s;\n' "$1" "$2"
+      done
+      echo '/* kvarts-colors-end */'
+    } >> "$css"
+  done ) 8> "$GTK_LOCK"
+}
+others_off() {
+  qtc Appearance custom_palette false; kwriteconfig6 --file kdeglobals --group UiSettings --key ColorScheme --delete
+  ( flock -w 10 8; for v in 3.0 4.0; do css=$HOME/.config/gtk-$v/gtk.css; [ -f "$css" ] && sed -i '/\/\* kvarts-colors \*\//,/\/\* kvarts-colors-end \*\//d' "$css"; done ) 8> "$GTK_LOCK"
+}
+# KDE apps (KIconThemes) look for a .png of any size before an .svg: of a theme that has both, like Adwaita, they
+# take the 16 px picture and blow it up. What a theme lacks they take from light Breeze, dark on a dark window.
+# So they get a small theme over the chosen one: links to its scalable folders, then the theme itself, then the
+# Breeze that fits the colours. Prints the theme to use. Its name says what is in it, as apps cache icons by name.
+OVERLAY=kvarts-overlay-   # kvarts-config hides these from the lists of themes
+icons_kde() {   # name
+  roots="$HOME/.local/share/icons $HOME/.icons /usr/local/share/icons /usr/share/icons"
+  src=; for d in $roots; do [ -f "$d/$1/index.theme" ] && { src=$d/$1; break; }; done
+  dirs=$([ -n "$src" ] && awk -F= '
+    { sub(/\r$/, "") }
+    /^\[/ { g = substr($0, 2, length($0) - 2); next }
+    g == "Icon Theme" && $1 == "Directories" { n = split($2, d, ",") }
+    $1 == "Type" { t[g] = $2 }
+    END { for (i = 1; i <= n; i++) if (t[d[i]] == "Scalable" && d[i] !~ /symbolic/ && d[i] !~ /\.\./) print d[i] }' "$src/index.theme")
+  # only themes that mix the two need it
+  if [ -z "$dirs" ] || [ -z "$(find -L "$src" -name '*.png' -print -quit 2>/dev/null)" ]; then echo "$1"; return; fi
+  bg=$(kreadconfig6 --file kdeglobals --group Colors:Window --key BackgroundNormal)
+  shade=$(echo "${bg:-0,0,0}" | awk -F, '{ print ($1 * 299 + $2 * 587 + $3 * 114 < 128000) ? "dark" : "light" }')
+  [ $shade = dark ] && breeze=breeze-dark || breeze=breeze
+  name=$OVERLAY$1-$shade; out=$HOME/.local/share/icons/$name; tmp=$HOME/.local/share/icons/${OVERLAY}tmp.$$
+  mkdir -p "$tmp"
+  echo "$dirs" | cut -d/ -f1 | sort -u | while IFS= read -r top; do ln -s "$src/$top" "$tmp/$top"; done
+  {
+    printf '[Icon Theme]\nName=%s\nHidden=true\nInherits=%s,%s,hicolor\nDirectories=%s\n' "$1" "$1" "$breeze" "$(echo "$dirs" | paste -sd,)"
+    echo "$dirs" | awk 'NR == FNR { want["[" $0 "]"]; next } /^\[/ { on = ($0 in want); if (on) print "" } on && NF' - "$src/index.theme"
+  } > "$tmp/index.theme"
+  rm -rf "$out"; mv "$tmp" "$out"
+  echo "$name"
+}
+# `icons` and `colors` run side by side (at login, when a global theme changes both): one at a time, or the second
+# would write back the theme it read before the first one changed it
+icons_lock() { exec 9> "${XDG_RUNTIME_DIR:-/tmp}/kvarts-icons.lock"; flock -w 10 9; }
+icons_apply() {   # name
+  t=$(icons_kde "$1")
+  kw kdeglobals Icons Theme "$t"; qtc Appearance icon_theme "$t"
+  for o in "$HOME/.local/share/icons/$OVERLAY"*; do case $o in *"/$t") ;; *) rm -rf "$o" ;; esac; done
+  notify 4; dbus-send --session --type=signal /KIconLoader org.kde.KIconLoader.iconChanged int32:0 2>/dev/null
+}
+# the colours changed: the icons over them may need the other Breeze
+icons_recolor() {
+  icons_lock
+  t=$(kreadconfig6 --file kdeglobals --group Icons --key Theme)
+  case $t in "$OVERLAY"*) t=${t#"$OVERLAY"}; icons_apply "${t%-*}" ;; esac
+}
+what=$1; shift
+case $what in
+  icons)
+    [ -n "$1" ] || exit 0
+    gtkset gtk-icon-theme-name "$1"; gs icon-theme "$1"; icons_lock; icons_apply "$1" ;;
+  cursor)
+    name=${1:-kvarts}; size=${2:-24}
+    kw kcminputrc Mouse cursorTheme "$name"; kw kcminputrc Mouse cursorSize "$size"
+    gtkset gtk-cursor-theme-name "$name"; gtkset gtk-cursor-theme-size "$size"; gs cursor-theme "$name"; gs cursor-size "$size"
+    mkdir -p "$HOME/.icons/default"; printf '[Icon Theme]\nInherits=%s\n' "$name" > "$HOME/.icons/default/index.theme"
+    systemctl --user set-environment XCURSOR_THEME="$name" XCURSOR_SIZE="$size" 2>/dev/null
+    notify 5; busctl --user call org.kde.KWin /KWin org.kde.KWin reconfigure 2>/dev/null ;;
+  sounds)
+    theme=${1:-freedesktop}; case $2 in true|on|1) on=true ;; *) on=false ;; esac
+    kw kdeglobals Sounds Theme "$theme"; kw kdeglobals Sounds Enable "$on"
+    gtkset gtk-sound-theme-name "$theme"; gtkset gtk-enable-event-sounds "$( [ $on = true ] && echo 1 || echo 0 )"
+    command -v gsettings >/dev/null && { gsettings set org.gnome.desktop.sound theme-name "$theme"; gsettings set org.gnome.desktop.sound event-sounds $on; } 2>/dev/null ;;
+  play)
+    ev=${1:-message-new-instant}; theme=${2:-$(kreadconfig6 --file kdeglobals --group Sounds --key Theme)}
+    # a path: an app's own sound, sent with its notification
+    case $ev in /*) [ -f "$ev" ] && { paplay "$ev" 2>/dev/null || pw-play "$ev"; }; exit 0 ;; esac
+    if command -v canberra-gtk-play >/dev/null; then canberra-gtk-play -i "$ev" 2>/dev/null && exit 0; fi
+    for d in "$HOME/.local/share/sounds/$theme" "/usr/share/sounds/$theme" /usr/share/sounds/freedesktop /usr/share/sounds/ocean; do
+      f=$(find "$d" -name "$ev.*" 2>/dev/null | head -1); [ -n "$f" ] && { paplay "$f" 2>/dev/null || pw-play "$f"; exit 0; }
+    done ;;
+  qtstyle)
+    [ -n "$1" ] || exit 0; kw kdeglobals KDE widgetStyle "$1"; qtc Appearance style "$1"; notify 2 ;;
+  kvantum)
+    [ -n "$1" ] || exit 0
+    mkdir -p "$HOME/.config/Kvantum"; kwriteconfig6 --file "$HOME/.config/Kvantum/kvantum.kvconfig" --group General --key theme "$1"; qtc Appearance style kvantum; notify 2 ;;
+  qtopt)
+    case $1 in
+      menu_icons) kw kdeglobals KDE ShowIconsInMenuItems "$2" ;;
+      toolbar) kw kdeglobals Toolbar\ style ToolButtonStyle "$2"; kw kdeglobals Toolbar\ style ToolButtonStyleOtherToolbars "$2" ;;
+      single_click) kw kdeglobals KDE SingleClick "$2" ;;
+    esac; notify 3 ;;
+  fonts)
+    font=${1:-$4}; size=${2:-10}; mono=${3:-$5}; size=${size%.0}
+    q() { printf '%s,%s,-1,5,400,0,0,0,0,0,0,0,0,0,0,1' "$1" "$2"; }
+    small=$(awk "BEGIN { print ($size - 2 < 6) ? 6 : $size - 2 }")
+    kw kdeglobals General font "$(q "$font" "$size")"; kw kdeglobals General menuFont "$(q "$font" "$size")"
+    kw kdeglobals General toolBarFont "$(q "$font" "$size")"; kw kdeglobals General smallestReadableFont "$(q "$font" "$small")"
+    kw kdeglobals General fixed "$(q "$mono" "$size")"; kw kdeglobals WM activeFont "$(q "$font" "$size")"
+    qtc Fonts general "\"$(q "$font" "$size")\""; qtc Fonts fixed "\"$(q "$mono" "$size")\""
+    gtkset gtk-font-name "$font $size"; gs font-name "$font $size"; gs monospace-font-name "$mono $size"
+    notify 0; busctl --user call org.kde.KWin /KWin org.kde.KWin reconfigure 2>/dev/null ;;
+  gtk)
+    name=${1:-Default}; bg=${2:-#111113}
+    # Our own look of GTK windows (gtk/*.css), a marked block at the end of gtk.css. Another theme draws its own way.
+    # GTK 3 has no theme called Default and falls back to light Adwaita, whatever the dark preference says;
+    # GTK 4 takes Adwaita for its default.
+    # $5 = cut (1|0), $6 = radius: CSS cannot cut a corner, so cut ones become 2 px, rounded ones the theme's radius
+    shape() { cat "$@"; }
+    if [ -n "${5:-}" ]; then
+      case $5 in 0|0.0) r=${6:-6}; pill=99 ;; *) r=2; pill=2 ;; esac
+      small=$r; [ "${r%.*}" -gt 4 ] && small=4   # checks and the like: more would make a circle of them
+      shape() { cat "$@" | sed -E ":a; s/(border-radius:[^;]*[ :])[45]px/\\1@S@/; ta; s/(border-radius:[^;]*[ :])[68]px/\\1@R@/; ta; s/(border-radius: )99px/\\1${pill}px/; s/@R@/${r}px/g; s/@S@/${small}px/g"; }
+    fi
+    dir=; for d in "$HOME/.local/share/kvarts/gtk" /usr/share/kvarts/gtk; do [ -f "$d/common.css" ] && { dir=$d; break; }; done
+    ( flock -w 10 8; for v in 3 4; do
+      css=$HOME/.config/gtk-$v.0/gtk.css; mkdir -p "${css%/*}"; touch "$css"
+      sed -i -e '/\/\* kvarts-dialogs \*\//,/\/\* kvarts-dialogs-end \*\//d' \
+             -e '/\/\* kvarts-widgets \*\//,/\/\* kvarts-widgets-end \*\//d' "$css"
+      [ "$name" = Default ] && [ -n "$dir" ] &&
+        { echo '/* kvarts-widgets */'; shape "$dir/common.css" "$dir/gtk$v.css"; echo '/* kvarts-widgets-end */'; } >> "$css"
+    done ) 8> "$GTK_LOCK"
+    [ "$name" = Default ] && name=Adwaita
+    gtkset gtk-theme-name "$name"; gs gtk-theme "$name"
+    # dark preference from the theme background brightness
+    h=${bg#\#}; l=$(( (0x${h%????} * 299 + 0x$(echo "$h" | cut -c3-4) * 587 + 0x${h#????} * 114) / 1000 ))
+    if [ "$l" -lt 128 ]; then gtkset gtk-application-prefer-dark-theme 1; gs color-scheme prefer-dark
+    else gtkset gtk-application-prefer-dark-theme 0; gs color-scheme default; fi
+    # the Kvarts accent for libadwaita / GTK apps (a marked block in gtk.css, the rest of the file is yours)
+    # text on the accent: dark on a light one, white on a dark one
+    on='#ffffff'; if [ "${#4}" = 7 ]; then a=${4#\#}
+      [ $(( (0x${a%????} * 299 + 0x$(echo "$a" | cut -c3-4) * 587 + 0x${a#????} * 114) / 1000 )) -gt 150 ] && on='#111111'; fi
+    ( flock -w 10 8; for v in 3.0 4.0; do
+      css=$HOME/.config/gtk-$v/gtk.css; mkdir -p "${css%/*}"; touch "$css"
+      sed -i '/\/\* kvarts-accent \*\//,/\/\* kvarts-accent-end \*\//d' "$css"
+      [ "$3" = true ] && [ -n "$4" ] && printf '/* kvarts-accent */\n@define-color accent_color %s;\n@define-color accent_bg_color %s;\n@define-color accent_fg_color %s;\n/* kvarts-accent-end */\n' "$4" "$4" "$on" >> "$css"
+    done ) 8> "$GTK_LOCK" ;;
+  colors)
+    scheme=$1; shift
+    [ "$scheme" = true ] && scheme=kvarts
+    merge() { cur=""; while IFS= read -r l; do
+      case $l in "["*"]") cur=${l#[}; cur=${cur%]} ;; *=*) [ -n "$cur" ] && kw kdeglobals "$cur" "${l%%=*}" "${l#*=}" ;; esac
+    done < "$1"; }
+    if [ "$scheme" != kvarts ]; then
+      [ -z "$scheme" ] || [ "$scheme" = false ] && { kw kdeglobals General ColorScheme ""; others_off; notify 0; exit 0; }
+      for d in "$HOME/.local/share/color-schemes" /usr/local/share/color-schemes /usr/share/color-schemes; do
+        [ -f "$d/$scheme.colors" ] && { merge "$d/$scheme.colors"; kw kdeglobals General ColorScheme "$scheme"; others "$d/$scheme.colors"; notify 0; icons_recolor; exit 0; }
+      done
+      echo "kvarts-look: colour scheme $scheme not found" >&2; exit 1
+    fi
+    for kv in "$@"; do eval "c_${kv%%=*}=\${kv#*=}"; done
+    # the corners of Qt programs (qt/style): cut=1|0 radius=N, when the setting hands them over
+    if [ -n "${c_cut:-}" ]; then kw kdeglobals Kvarts Cut "$c_cut"; kw kdeglobals Kvarts Radius "${c_radius:-6}"; fi
+    rgb() { h=${1#\#}; printf '%d,%d,%d' "0x$(echo "$h" | cut -c1-2)" "0x$(echo "$h" | cut -c3-4)" "0x$(echo "$h" | cut -c5-6)"; }
+    # one colour scheme, written straight into kdeglobals (what KDE apps read) and kept as a .colors file too
+    out=$HOME/.local/share/color-schemes/Kvarts.colors; mkdir -p "${out%/*}"
+    grp() {   # group bg alt fg
+      printf '[%s]\nBackgroundNormal=%s\nBackgroundAlternate=%s\nForegroundNormal=%s\nForegroundInactive=%s\nForegroundActive=%s\nForegroundLink=%s\nForegroundVisited=%s\nForegroundNegative=%s\nForegroundNeutral=%s\nForegroundPositive=%s\nDecorationFocus=%s\nDecorationHover=%s\n\n' \
+        "$1" "$(rgb "$2")" "$(rgb "$3")" "$(rgb "$4")" "$(rgb "$c_dim")" "$(rgb "$c_accent")" "$(rgb "$c_blue")" "$(rgb "$c_dim")" "$(rgb "$c_red")" "$(rgb "$c_gold")" "$(rgb "$c_green")" "$(rgb "$c_accent")" "$(rgb "$c_line")"
+    }
+    {
+      printf '[General]\nColorScheme=Kvarts\nName=Kvarts\n\n'
+      grp "Colors:Window" "$c_bg" "$c_base" "$c_fg"
+      grp "Colors:View" "$c_base" "$c_alt" "$c_fg"
+      grp "Colors:Button" "$c_button" "$c_raised" "$c_fg"
+      grp "Colors:Selection" "$c_plate" "$c_plate" "$c_bright"
+      grp "Colors:Tooltip" "$c_alt" "$c_base" "$c_fg"
+      grp "Colors:Complementary" "$c_bg" "$c_base" "$c_fg"
+      grp "Colors:Header" "$c_alt" "$c_base" "$c_fg"
+      printf '[WM]\nactiveBackground=%s\nactiveForeground=%s\ninactiveBackground=%s\ninactiveForeground=%s\n' "$(rgb "$c_alt")" "$(rgb "$c_fg")" "$(rgb "$c_bg")" "$(rgb "$c_faint")"
+    } > "$out"
+    merge "$out"; others "$out"
+    notify 0; icons_recolor ;;
+esac
+exit 0

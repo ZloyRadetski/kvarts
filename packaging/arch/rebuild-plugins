@@ -1,0 +1,22 @@
+#!/bin/sh
+# Rebuilds Kvarts C++ plugins (Qt widget style, KWin window frame, KWin effects: mouse shortcuts, corners, snow)
+# after a Qt6 or KWin upgrade, and warns if Quickshell's linked Qt version no longer matches.
+set -u
+SRC=/usr/share/kvarts/src
+OUT=/usr/lib/kvarts/plugins
+mkdir -p "$OUT"
+rc=0
+for part in qt-style kwin-frame kwin-mouse kwin-corners kwin-snow kwin-veil kwin-shake kwin-password kwin-curtain kwin-motion; do
+  if [ -x "$SRC/$part/build.sh" ]; then
+    if ! "$SRC/$part/build.sh" "$OUT"; then
+      echo "kvarts: WARNING: failed to rebuild $part plugin (check gcc/kwin headers); Kvarts will fall back cleanly." >&2
+      rc=1
+    fi
+  fi
+done
+if command -v quickshell >/dev/null 2>&1; then
+  if ! quickshell --version >/dev/null 2>&1; then
+    echo "kvarts: WARNING: quickshell failed to start after Qt6 upgrade — rebuild/update the quickshell package before logging into Kvarts." >&2
+  fi
+fi
+exit $rc

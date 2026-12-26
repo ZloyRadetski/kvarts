@@ -1,0 +1,80 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml
+msgid "Recording is paused"
+msgstr "Запись на паузе"
+
+#: Main.qml
+msgid "Recording screen"
+msgstr "Идёт запись экрана"
+
+#: Main.qml kvarts.toml
+msgid "Screen recording"
+msgstr "Запись экрана"
+
+#: Main.qml
+msgid "Click to stop recording"
+msgstr "Нажмите, чтобы остановить запись"
+
+#: Main.qml
+msgid "Instant replay is running"
+msgstr "Мгновенный повтор работает"
+
+#: Main.qml
+msgid "Click to start recording"
+msgstr "Нажмите, чтобы начать запись"
+
+#: Main.qml
+msgid "Go on recording"
+msgstr "Продолжить запись"
+
+#: Main.qml
+msgid "Pause recording"
+msgstr "Приостановить запись"
+
+#: Main.qml
+msgid "Stop recording"
+msgstr "Остановить запись"
+
+#: Main.qml
+msgid "Record region"
+msgstr "Записать область"
+
+#: Main.qml
+msgid "Record window"
+msgstr "Записать окно"
+
+#: Main.qml
+msgid "Record screen"
+msgstr "Записать экран"
+
+#: Main.qml
+msgid "Save the replay"
+msgstr "Сохранить повтор"
+
+#: Main.qml
+msgid "Turn instant replay off"
+msgstr "Выключить мгновенный повтор"
+
+#: Main.qml
+msgid "Turn instant replay on"
+msgstr "Включить мгновенный повтор"
+
+#: Main.qml
+msgid "Recording settings…"
+msgstr "Настройки записи…"
+
+#: Main.qml
+msgid "Screenshot region"
+msgstr "Снимок области"
+
+#: kvarts.toml
+msgid "Shows when the screen is being recorded and how long; starts recordings and saves replays."
+msgstr "Показывает, что идёт запись экрана и сколько она длится; начинает записи и сохраняет повторы."
+
+#~ msgid "Shows when the screen is being recorded, with elapsed time and a stop button."
+#~ msgstr "Показывает, что идёт запись экрана, сколько прошло времени, и кнопку остановки."

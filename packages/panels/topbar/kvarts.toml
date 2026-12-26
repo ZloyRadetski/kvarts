@@ -1,0 +1,9 @@
+id = "topbar"
+version = "1.0.0"
+api = 1
+slot = "panel"
+name = "Top bar"
+description = "Thin bar at the top: menu, window title, clock in the middle, tray. An example package."
+author = "Kvarts"
+order = 30
+permissions = ["windows.read", "audio"]

@@ -1,0 +1,99 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml
+msgid "Password"
+msgstr ""
+
+#: Main.qml
+msgid "Checking…"
+msgstr ""
+
+#: Main.qml
+msgid "Wrong password"
+msgstr ""
+
+#: Main.qml
+msgid "Caps Lock"
+msgstr ""
+
+#: Main.qml
+msgid "Sleep"
+msgstr ""
+
+#: kvarts.toml
+msgid "A large clock, the day as a ruler and the password line; a wave of dots answers every key. One scene with the login screen."
+msgstr ""
+
+#: kvarts.toml
+msgid "Kvarts lock screen"
+msgstr ""
+
+#: settings.toml
+msgid "Clock"
+msgstr ""
+
+#: settings.toml
+msgid "Time format"
+msgstr ""
+
+#: settings.toml
+msgid "Clock size"
+msgstr ""
+
+#: settings.toml
+msgid "Date"
+msgstr ""
+
+#: settings.toml
+msgid "Left"
+msgstr ""
+
+#: settings.toml
+msgid "Centre"
+msgstr ""
+
+#: settings.toml
+msgid "Right"
+msgstr ""
+
+#: settings.toml
+msgid "Position of the field"
+msgstr ""
+
+#: settings.toml
+msgid "Sleep button"
+msgstr ""
+
+#: settings.toml
+msgid "Lock screen"
+msgstr ""
+
+#: settings.toml
+msgid "Background picture"
+msgstr ""
+
+#: settings.toml
+msgid "Picture darkening"
+msgstr ""
+
+#: settings.toml
+msgid "Background"
+msgstr ""
+
+#: settings.toml
+msgid "Text"
+msgstr ""
+
+#: settings.toml
+msgid "Secondary text"
+msgstr ""
+
+#: settings.toml
+msgid "Lines"
+msgstr ""
+
+#: settings.toml
+msgid "Lock screen look"
+msgstr ""

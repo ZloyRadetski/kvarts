@@ -1,0 +1,19 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml
+msgid "W{n}"
+msgstr ""
+
+#: Main.qml
+msgid "The wheel turns the weeks; a click comes back"
+msgstr ""
+
+#: kvarts.toml
+msgid "The seven days around today and the number of the week."
+msgstr ""
+
+#: kvarts.toml
+msgid "Week"
+msgstr ""

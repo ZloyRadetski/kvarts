@@ -1,0 +1,39 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml
+msgid "Filter windows…"
+msgstr ""
+
+#: Main.qml
+msgid "No open windows"
+msgstr ""
+
+#: Main.qml
+msgid "No matching windows"
+msgstr ""
+
+#: Main.qml
+msgid "Arrows choose · Enter opens · Ctrl+W closes the window · Esc leaves"
+msgstr ""
+
+#: Main.qml
+msgid "Close window"
+msgstr ""
+
+#: kvarts.toml
+msgid "Live thumbnail grid of all open windows with search, keyboard navigation, and quick close."
+msgstr ""
+
+#: kvarts.toml
+msgid "Kvarts overview"
+msgstr ""
+
+#: settings.toml
+msgid "Dimming"
+msgstr ""
+
+#: settings.toml
+msgid "Window overview"
+msgstr ""

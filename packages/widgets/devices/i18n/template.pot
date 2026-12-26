@@ -1,0 +1,51 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml
+msgid "Devices"
+msgstr ""
+
+#: Main.qml
+msgid "One moment…"
+msgstr ""
+
+#: Main.qml
+msgid "Connected"
+msgstr ""
+
+#: Main.qml
+msgid "Not connected"
+msgstr ""
+
+#: Main.qml
+msgid "Disconnected"
+msgstr ""
+
+#: Main.qml
+msgid "Connect"
+msgstr ""
+
+#: Main.qml
+msgid "No Bluetooth here"
+msgstr ""
+
+#: Main.qml
+msgid "Bluetooth is off"
+msgstr ""
+
+#: Main.qml
+msgid "No paired devices"
+msgstr ""
+
+#: Main.qml
+msgid "Turn on"
+msgstr ""
+
+#: kvarts.toml
+msgid "Your devices, their charge, and one click to connect."
+msgstr ""
+
+#: kvarts.toml
+msgid "Bluetooth devices"
+msgstr ""

@@ -1,0 +1,8 @@
+id = "slide"
+version = "1.0.0"
+api = 1
+slot = "animation"
+name = "Slide"
+description = "Slides in a little from its edge."
+author = "Kvarts"
+order = 30

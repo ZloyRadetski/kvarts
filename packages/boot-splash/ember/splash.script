@@ -1,0 +1,94 @@
+Window.SetBackgroundTopColor(cfg.background.r, cfg.background.g, cfg.background.b);
+Window.SetBackgroundBottomColor(cfg.background.r, cfg.background.g, cfg.background.b);
+
+cx = Window.GetX() + Window.GetWidth() / 2;
+cy = Window.GetY() + Window.GetHeight() / 2;
+
+if (cfg.mark) {
+    logo.image = Image("logo.png");
+    logo.sprite = Sprite(logo.image);
+    logo.sprite.SetPosition(cx - logo.image.GetWidth() / 2, cy - logo.image.GetHeight() - 4, 10);
+}
+
+word.image = Image("wordmark.png");
+wy = cy + 12;
+sq.image = Image("square.png");
+wx = cx - (sq.image.GetWidth() + 18 + word.image.GetWidth()) / 2;
+sq.sprite = Sprite(sq.image);
+sq.sprite.SetPosition(wx, wy + (word.image.GetHeight() - sq.image.GetHeight()) / 2, 10);
+word.sprite = Sprite(word.image);
+word.sprite.SetPosition(wx + sq.image.GetWidth() + 18, wy, 10);
+
+# the square breathes slowly
+t = 0;
+fun refresh_cb() {
+    t++;
+    if (cfg.pulse) sq.sprite.SetOpacity(0.55 + 0.45 * Math.Cos(t / 22));
+}
+Plymouth.SetRefreshFunction(refresh_cb);
+
+BAR = cfg.bar_width;
+by = wy + word.image.GetHeight() + 34;
+if (cfg.progress) {
+    track.sprite = Sprite(Image("track.png").Scale(BAR, 2));
+    track.sprite.SetPosition(cx - BAR / 2, by, 10);
+    fillimg = Image("fill.png");
+    fill.sprite = Sprite();
+    fill.sprite.SetPosition(cx - BAR / 2, by, 11);
+}
+fun progress_cb(duration, progress) {
+    if (!cfg.progress) return;
+    w = Math.Int(BAR * progress);
+    if (w < 1) w = 1;
+    fill.sprite.SetImage(fillimg.Scale(w, 2));
+}
+Plymouth.SetBootProgressFunction(progress_cb);
+
+# password field (disk encryption): label, a well with an edge, square bullets
+label.image = Image("password.png");
+wrongimg = Image("wrong.png");
+fieldimg = Image("field.png"); edgeimg = Image("edge.png"); bulletimg = Image("bullet.png");
+FW = 260; FH = 40;
+fx = cx - FW / 2; fy = by + 56;
+# a name first used inside a function lives only as long as the function: these must exist before it
+bullets[0] = NULL; msg.image = NULL; edge.sprite = NULL; field.sprite = NULL; ask.image = NULL; ask.sprite = NULL;
+# a question that comes back after it was answered means the answer was wrong
+asked = ""; answered = 0; wrong = 0;
+fun hide_password() {
+    label.sprite = NULL; edge.sprite = NULL; field.sprite = NULL; ask.sprite = NULL;
+    for (i = 0; bullets[i]; i++) bullets[i] = NULL;
+    if (asked != "") answered = 1;
+}
+fun password_cb(prompt, count) {
+    if (answered) wrong = (prompt == asked);
+    if (count > 0) wrong = 0;
+    answered = 0; asked = prompt;
+    if (wrong) title = wrongimg; else title = label.image;
+    label.sprite = Sprite(title);
+    label.sprite.SetPosition(cx - title.GetWidth() / 2, fy - title.GetHeight() - 10, 20);
+    # the system's own question says which disk
+    ask.image = Image.Text(prompt, cfg.dim.r, cfg.dim.g, cfg.dim.b);
+    if (ask.image.GetWidth() > Window.GetWidth() * 0.9) ask.image = ask.image.Scale(Math.Int(Window.GetWidth() * 0.9), ask.image.GetHeight());
+    ask.sprite = Sprite(ask.image);
+    ask.sprite.SetPosition(cx - ask.image.GetWidth() / 2, fy + FH + 14, 20);
+    edge.sprite = Sprite(edgeimg.Scale(FW + 2, FH + 2));
+    edge.sprite.SetPosition(fx - 1, fy - 1, 20);
+    field.sprite = Sprite(fieldimg.Scale(FW, FH));
+    field.sprite.SetPosition(fx, fy, 21);
+    for (i = 0; bullets[i]; i++) bullets[i] = NULL;
+    n = count; if (n > 18) n = 18;
+    for (i = 0; i < n; i++) {
+        bullets[i] = Sprite(bulletimg);
+        bullets[i].SetPosition(cx - (n * 14) / 2 + i * 14 + 3, fy + FH / 2 - 4, 22);
+    }
+}
+Plymouth.SetDisplayPasswordFunction(password_cb);
+Plymouth.SetDisplayNormalFunction(hide_password);
+
+# messages from the system (fsck, errors) under everything
+fun message_cb(text) {
+    msg.image = Image.Text(text, cfg.ink.r, cfg.ink.g, cfg.ink.b);
+    msg.sprite = Sprite(msg.image);
+    msg.sprite.SetPosition(cx - msg.image.GetWidth() / 2, Window.GetY() + Window.GetHeight() - 80, 30);
+}
+Plymouth.SetMessageFunction(message_cb);

@@ -1,0 +1,8 @@
+id = "quote"
+version = "1.0.0"
+api = 1
+slot = "widget"
+name = "Lines"
+description = "Your own lines, one at a time: quotes, words to learn, reminders."
+author = "Kvarts"
+order = 32

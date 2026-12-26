@@ -1,0 +1,97 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml Popup.qml
+msgid "Sound"
+msgstr "Звук"
+
+#: Main.qml
+msgid "muted"
+msgstr "выключен"
+
+#: Main.qml
+msgid "Unmute"
+msgstr "Включить звук"
+
+#: Main.qml settings.toml
+msgid "Mute"
+msgstr "Выключить звук"
+
+#: Main.qml
+msgid "Unmute the microphone"
+msgstr "Включить микрофон"
+
+#: Main.qml
+msgid "Mute the microphone"
+msgstr "Выключить микрофон"
+
+#: Main.qml
+msgid "Sound settings…"
+msgstr "Настройки звука…"
+
+#: Popup.qml
+msgid "Programs"
+msgstr "Программы"
+
+#: Popup.qml
+msgid "Output"
+msgstr "Выход"
+
+#: Popup.qml
+msgid "Microphone"
+msgstr "Микрофон"
+
+#: kvarts.toml
+msgid "The speaker on the panel. Click for outputs, the microphone and the volume of each program."
+msgstr "Значок звука на панели. Щелчок открывает выходы, микрофон и громкость каждой программы."
+
+#: kvarts.toml
+msgid "Volume"
+msgstr "Громкость"
+
+#: settings.toml
+msgid "Volume percent next to the icon"
+msgstr "Проценты громкости рядом со значком"
+
+#: settings.toml
+msgid "Wheel over the icon changes the volume"
+msgstr "Колесо над значком меняет громкость"
+
+#: settings.toml
+msgid "Volume step"
+msgstr "Шаг громкости"
+
+#: settings.toml
+msgid "Open Sound settings"
+msgstr "Открыть настройки звука"
+
+#: settings.toml
+msgid "Nothing"
+msgstr "Ничего"
+
+#: settings.toml
+msgid "Middle click"
+msgstr "Средний щелчок"
+
+#: settings.toml
+msgid "Menu width"
+msgstr "Ширина меню"
+
+#: settings.toml
+msgid "Menu: choice of output"
+msgstr "Меню: выбор выхода"
+
+#: settings.toml
+msgid "Menu: microphone"
+msgstr "Меню: микрофон"
+
+#: settings.toml
+msgid "Menu: volume of each program"
+msgstr "Меню: громкость программ"
+
+#: settings.toml
+msgid "Volume applet"
+msgstr "Апплет громкости"

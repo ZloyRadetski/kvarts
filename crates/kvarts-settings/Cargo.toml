@@ -1,0 +1,23 @@
+[package]
+name = "kvarts-settings"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Kvarts Settings — renders every settings manifest (kvarts-config) as a native window"
+build = "build.rs"
+
+[dependencies]
+kvarts-config = { path = "../kvarts-config" }
+kvarts-ui = { path = "../kvarts-ui" }
+slint = { version = "1", default-features = false, features = ["std", "backend-winit-wayland", "renderer-femtovg", "renderer-software", "accessibility", "compat-1-2", "image-default-formats", "unstable-winit-030"] }
+serde.workspace = true
+serde_json.workspace = true
+libc = "0.2"
+anyhow.workspace = true
+kvarts-dialog = { path = "../kvarts-dialog" }
+kvarts-ipc = { path = "../kvarts-ipc" }
+kvarts-proto = { version = "0.1.0", path = "../kvarts-proto" }
+kvarts-keys = { path = "../kvarts-keys" }
+
+[build-dependencies]
+slint-build = "1"

@@ -1,0 +1,139 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml Popup.qml
+msgid "Bluetooth is off"
+msgstr ""
+
+#: Main.qml
+msgid "Not connected"
+msgstr ""
+
+#: Main.qml
+msgid "Turn Bluetooth off"
+msgstr ""
+
+#: Main.qml
+msgid "Turn Bluetooth on"
+msgstr ""
+
+#: Main.qml
+msgid "Bluetooth settings…"
+msgstr ""
+
+#: Popup.qml
+msgid "Type this code on {name} and press Enter there."
+msgstr ""
+
+#: Popup.qml
+msgid "{name} asks for its PIN code."
+msgstr ""
+
+#: Popup.qml
+msgid "Does {name} show the same code?"
+msgstr ""
+
+#: Popup.qml
+msgid "Pair with {name}?"
+msgstr ""
+
+#: Popup.qml
+msgid "Cancel"
+msgstr ""
+
+#: Popup.qml
+msgid "Pair"
+msgstr ""
+
+#: Popup.qml
+msgid "Could not connect to {name}. Is it on, near and in pairing mode?"
+msgstr ""
+
+#: Popup.qml
+msgid "No Bluetooth adapter"
+msgstr ""
+
+#: Popup.qml
+msgid "Devices"
+msgstr ""
+
+#: Popup.qml
+msgid "Searching…"
+msgstr ""
+
+#: Popup.qml
+msgid "Search"
+msgstr ""
+
+#: Popup.qml
+msgid "Looking for devices…"
+msgstr ""
+
+#: Popup.qml
+msgid "Press Search to find devices."
+msgstr ""
+
+#: Popup.qml
+msgid "Connecting…"
+msgstr ""
+
+#: Popup.qml
+msgid "Connected"
+msgstr ""
+
+#: Popup.qml
+msgid "Paired"
+msgstr ""
+
+#: Popup.qml
+msgid "battery {n}%"
+msgstr ""
+
+#: Popup.qml
+msgid "Disconnect"
+msgstr ""
+
+#: Popup.qml
+msgid "Connect"
+msgstr ""
+
+#: Popup.qml
+msgid "Forget"
+msgstr ""
+
+#: Popup.qml
+msgid "Forget {name}? It will have to be paired again."
+msgstr ""
+
+#: kvarts.toml
+msgid "Bluetooth on the panel. Click for your devices: switch on, search, pair, connect, battery charge."
+msgstr ""
+
+#: kvarts.toml
+msgid "Bluetooth"
+msgstr ""
+
+#: settings.toml
+msgid "Menu width"
+msgstr ""
+
+#: settings.toml
+msgid "Open Bluetooth settings"
+msgstr ""
+
+#: settings.toml
+msgid "Switch Bluetooth"
+msgstr ""
+
+#: settings.toml
+msgid "Nothing"
+msgstr ""
+
+#: settings.toml
+msgid "Middle click"
+msgstr ""
+
+#: settings.toml
+msgid "Bluetooth applet"
+msgstr ""

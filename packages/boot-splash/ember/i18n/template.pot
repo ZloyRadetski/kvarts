@@ -1,0 +1,63 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: kvarts.toml
+msgid "Warm charcoal with a breathing red square."
+msgstr ""
+
+#: kvarts.toml
+msgid "Ember splash"
+msgstr ""
+
+#: settings.toml
+msgid "Show the mark"
+msgstr ""
+
+#: settings.toml
+msgid "Name under the mark"
+msgstr ""
+
+#: settings.toml
+msgid "Letter spacing"
+msgstr ""
+
+#: settings.toml
+msgid "Progress line"
+msgstr ""
+
+#: settings.toml
+msgid "Progress line width"
+msgstr ""
+
+#: settings.toml
+msgid "Breathing square"
+msgstr ""
+
+#: settings.toml
+msgid "Contents"
+msgstr ""
+
+#: settings.toml
+msgid "Background"
+msgstr ""
+
+#: settings.toml
+msgid "Text and mark"
+msgstr ""
+
+#: settings.toml
+msgid "Secondary text"
+msgstr ""
+
+#: settings.toml
+msgid "Lines"
+msgstr ""
+
+#: settings.toml
+msgid "Square"
+msgstr ""
+
+#: settings.toml
+msgid "Colours"
+msgstr ""

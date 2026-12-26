@@ -1,0 +1,19 @@
+[Unit]
+Description=Kvarts configuration daemon
+PartOf=graphical-session.target
+# its start-up commands (kscreen-doctor, KWin D-Bus) need KWin up and WAYLAND_DISPLAY set; without
+# a display kscreen-doctor crashes (a core dump at every login)
+After=kvarts-wayland-ready.service
+Wants=kvarts-wayland-ready.service
+# never given up on after a few quick crashes
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=%h/.local/bin/kvarts-configd
+# a daemon that hangs is restarted too: it reports to systemd itself (kvarts-ipc, alive.rs)
+NotifyAccess=main
+Restart=on-failure
+RestartSec=1
+RestartSteps=5
+RestartMaxDelaySec=5
+Slice=session.slice

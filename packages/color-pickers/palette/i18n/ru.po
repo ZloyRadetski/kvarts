@@ -1,0 +1,21 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml
+msgid "Eyedropper"
+msgstr "Пипетка"
+
+#: Main.qml
+msgid "Copy"
+msgstr "Копировать"
+
+#: kvarts.toml
+msgid "A small window of ready colours, one click each."
+msgstr "Маленькое окно с готовыми цветами: щелчок — и цвет выбран."
+
+#: kvarts.toml
+msgid "Compact palette"
+msgstr "Компактная палитра"

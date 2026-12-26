@@ -1,0 +1,9 @@
+id = "kvarts"
+version = "1.0.0"
+api = 1
+slot = "launcher"
+name = "Kvarts launcher"
+description = "Search box with results and power buttons over a dimmed desktop."
+author = "Kvarts"
+order = 10
+permissions = ["session", "files.home"]

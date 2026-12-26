@@ -1,0 +1,149 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml
+msgid "Log out now?"
+msgstr "Выйти сейчас?"
+
+#: Main.qml
+msgid "Log out anyway"
+msgstr "Всё равно выйти"
+
+#: Main.qml
+msgid "Restart now?"
+msgstr "Перезагрузить сейчас?"
+
+#: Main.qml
+msgid "Restart anyway"
+msgstr "Всё равно перезагрузить"
+
+#: Main.qml
+msgid "Shut down now?"
+msgstr "Выключить сейчас?"
+
+#: Main.qml
+msgid "Shut down anyway"
+msgstr "Всё равно выключить"
+
+#: Main.qml
+msgid "← → or 1–5 choose · Enter confirm · Esc close"
+msgstr "← → или 1–5 — выбрать · Enter — подтвердить · Esc — закрыть"
+
+#: Main.qml
+msgid "Still open: {list}. Cancel to go back and save your work; going on loses what is not saved."
+msgstr "Ещё открыты: {list}. Нажмите «Отмена», чтобы вернуться и сохранить работу; если продолжить, несохранённое пропадёт."
+
+#: Main.qml
+msgid "Closing programs…"
+msgstr "Программы закрываются…"
+
+#: Main.qml
+msgid "Open programs are closed first, so that they can ask you to save."
+msgstr "Сначала открытые программы закрываются, чтобы они успели предложить сохранить работу."
+
+#: Main.qml
+msgid "Cancel"
+msgstr "Отмена"
+
+#: Main.qml
+msgctxt "session menu"
+msgid "Lock"
+msgstr "Блокировка"
+
+#: Main.qml
+msgctxt "session menu"
+msgid "Sleep"
+msgstr "Сон"
+
+#: Main.qml
+msgctxt "session menu"
+msgid "Log out"
+msgstr "Выход"
+
+#: Main.qml
+msgctxt "session menu"
+msgid "Restart"
+msgstr "Перезагрузка"
+
+#: Main.qml
+msgctxt "session menu"
+msgid "Shut down"
+msgstr "Выключение"
+
+#: Main.qml
+msgctxt "session question"
+msgid "Log out"
+msgstr "Выйти"
+
+#: Main.qml
+msgctxt "session question"
+msgid "Restart"
+msgstr "Перезагрузить"
+
+#: Main.qml
+msgctxt "session question"
+msgid "Shut down"
+msgstr "Выключить"
+
+#: kvarts.toml
+msgid "Large buttons over the dimmed screen, driven by mouse or keys."
+msgstr "Крупные кнопки поверх затемнённого экрана, мышью или клавишами."
+
+#: kvarts.toml
+msgid "Kvarts session menu"
+msgstr "Меню сеанса Kvarts"
+
+#: settings.toml
+msgid "Dimming"
+msgstr "Затемнение"
+
+#: settings.toml
+msgid "Appearance"
+msgstr "Внешний вид"
+
+#: settings.toml
+msgid "Effect"
+msgstr "Эффект"
+
+#: settings.toml
+msgid "Duration"
+msgstr "Длительность"
+
+#: settings.toml
+msgid "Smooth stop"
+msgstr "Плавная остановка"
+
+#: settings.toml
+msgid "Quick, long stop"
+msgstr "Быстро, долгая остановка"
+
+#: settings.toml
+msgid "Overshoot (Back)"
+msgstr "С перелётом (Back)"
+
+#: settings.toml
+msgid "Spring"
+msgstr "Пружина"
+
+#: settings.toml
+msgid "Bounce"
+msgstr "Отскок"
+
+#: settings.toml
+msgid "Soft in and out"
+msgstr "Мягкий вход и выход"
+
+#: settings.toml
+msgid "Linear"
+msgstr "Линейно"
+
+#: settings.toml
+msgid "Curve"
+msgstr "Кривая"
+
+#: settings.toml
+msgid "Animation"
+msgstr "Анимация"

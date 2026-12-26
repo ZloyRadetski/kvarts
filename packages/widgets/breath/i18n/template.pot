@@ -1,0 +1,51 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml kvarts.toml
+msgid "Breathing"
+msgstr ""
+
+#: Main.qml
+msgid "In"
+msgstr ""
+
+#: Main.qml
+msgid "Out"
+msgstr ""
+
+#: Main.qml
+msgid "Hold"
+msgstr ""
+
+#: Main.qml
+msgid "Stop"
+msgstr ""
+
+#: Main.qml
+msgid "Start"
+msgstr ""
+
+#: kvarts.toml
+msgid "A circle to breathe with for a few minutes."
+msgstr ""
+
+#: options.toml
+msgid "Calm 4–4–4–4"
+msgstr ""
+
+#: options.toml
+msgid "Sleep 4–7–8"
+msgstr ""
+
+#: options.toml
+msgid "Even 5–5"
+msgstr ""
+
+#: options.toml
+msgid "Rhythm, seconds"
+msgstr ""
+
+#: options.toml
+msgid "How long"
+msgstr ""

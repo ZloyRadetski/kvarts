@@ -1,0 +1,9 @@
+id = "classic"
+version = "1.0.0"
+api = 1
+slot = "panel"
+name = "Classic taskbar"
+description = "Full-width bar with a start button and labelled window buttons. An example package to copy."
+author = "Kvarts"
+order = 20
+permissions = ["windows.read", "windows.control", "privacy", "media", "audio"]

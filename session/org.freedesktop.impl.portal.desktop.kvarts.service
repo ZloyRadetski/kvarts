@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=org.freedesktop.impl.portal.desktop.kvarts
+Exec=/bin/sh -c 'exec "$HOME/.local/bin/kvarts-filed"'
+SystemdService=kvarts-filed.service

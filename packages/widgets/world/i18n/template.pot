@@ -1,0 +1,19 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml kvarts.toml
+msgid "World time"
+msgstr ""
+
+#: Main.qml
+msgid "Add places in the widget's settings"
+msgstr ""
+
+#: kvarts.toml
+msgid "Other places: their time and where their working day is."
+msgstr ""
+
+#: options.toml
+msgid "Places"
+msgstr ""

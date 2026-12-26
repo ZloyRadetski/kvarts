@@ -1,0 +1,10 @@
+[package]
+name = "kvarts-spectrum"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Spectrum of what the system plays, for desktop widgets: lines of JSON on stdout while it runs"
+
+[dependencies]
+anyhow.workspace = true
+libc = "0.2"

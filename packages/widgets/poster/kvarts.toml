@@ -1,0 +1,8 @@
+id = "poster"
+version = "1.0.0"
+api = 1
+slot = "widget"
+name = "Poster clock"
+description = "The time as large as a poster, with the date up its side."
+author = "Kvarts"
+order = 12

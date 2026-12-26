@@ -1,0 +1,10 @@
+id = "player"
+version = "1.0.0"
+api = 1
+slot = "panel-part"
+name = "Media player"
+description = "What plays, on the panel. Click for the cover, the position and the choice of player."
+author = "Kvarts"
+icon = "media-playback-start"
+order = 14
+permissions = ["media"]

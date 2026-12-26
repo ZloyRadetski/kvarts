@@ -1,0 +1,31 @@
+# Cursors: on the Icons page
+extends = "icons"
+
+[[section]]
+id = "size"
+column = 2
+title = "Cursor size"
+
+  [[section.field]]
+  key = "look.cursor_size"
+  kind = "slider"
+  default = 24
+  min = 16
+  max = 96
+  step = 4
+  unit = "px"
+  apply = "kvarts-look cursor {look.cursor} {value}"
+  title = "Cursor size"
+
+[[section]]
+id = "cursor"
+column = 2
+title = "Cursor theme"
+
+  [[section.field]]
+  key = "look.cursor"
+  kind = "packages"
+  source = "cursors"
+  default = "kvarts"
+  apply = "kvarts-look cursor {value} {look.cursor_size}"
+  title = "Installed themes"

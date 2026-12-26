@@ -1,0 +1,8 @@
+id = "wheel"
+version = "1.0.0"
+api = 1
+slot = "color-picker"
+name = "Colour wheel"
+description = "Hue around a wheel, brightness in the strip under it."
+author = "Kvarts"
+order = 20

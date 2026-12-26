@@ -1,0 +1,26 @@
+[[field]]
+key = "color"
+kind = "color"
+title = "Colour"
+sources = ["theme", "wallpaper", "own"]
+default = "theme:ink-bright"
+
+[[field]]
+key = "font"
+kind = "font"
+title = "Font"
+sources = ["theme", "own"]
+default = "theme:ui"
+
+[[field]]
+key = "seconds"
+kind = "toggle"
+title = "Show seconds"
+default = false
+
+[[field]]
+key = "zones"
+kind = "list"
+item = "zone"
+title = "Other time zones"
+max = 4

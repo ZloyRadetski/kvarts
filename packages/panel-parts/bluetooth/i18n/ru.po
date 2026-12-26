@@ -1,0 +1,147 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml Popup.qml
+msgid "Bluetooth is off"
+msgstr "Bluetooth выключен"
+
+#: Main.qml
+msgid "Not connected"
+msgstr "Нет подключений"
+
+#: Main.qml
+msgid "Turn Bluetooth off"
+msgstr "Выключить Bluetooth"
+
+#: Main.qml
+msgid "Turn Bluetooth on"
+msgstr "Включить Bluetooth"
+
+#: Main.qml
+msgid "Bluetooth settings…"
+msgstr "Настройки Bluetooth…"
+
+#: Popup.qml
+msgid "Type this code on {name} and press Enter there."
+msgstr "Наберите этот код на устройстве {name} и нажмите там Enter."
+
+#: Popup.qml
+msgid "{name} asks for its PIN code."
+msgstr "Устройство {name} просит свой PIN-код."
+
+#: Popup.qml
+msgid "Does {name} show the same code?"
+msgstr "Устройство {name} показывает тот же код?"
+
+#: Popup.qml
+msgid "Pair with {name}?"
+msgstr "Выполнить сопряжение с {name}?"
+
+#: Popup.qml
+msgid "Cancel"
+msgstr "Отмена"
+
+#: Popup.qml
+msgid "Pair"
+msgstr "Сопрячь"
+
+#: Popup.qml
+msgid "Could not connect to {name}. Is it on, near and in pairing mode?"
+msgstr "Не удалось подключиться к {name}. Оно включено, рядом и в режиме сопряжения?"
+
+#: Popup.qml
+msgid "No Bluetooth adapter"
+msgstr "Нет Bluetooth-адаптера"
+
+#: Popup.qml
+msgid "Devices"
+msgstr "Устройства"
+
+#: Popup.qml
+msgid "Searching…"
+msgstr "Идёт поиск…"
+
+#: Popup.qml
+msgid "Search"
+msgstr "Искать"
+
+#: Popup.qml
+msgid "Looking for devices…"
+msgstr "Ищем устройства…"
+
+#: Popup.qml
+msgid "Press Search to find devices."
+msgstr "Нажмите «Искать», чтобы найти устройства."
+
+#: Popup.qml
+msgid "Connecting…"
+msgstr "Подключение…"
+
+#: Popup.qml
+msgid "Connected"
+msgstr "Подключено"
+
+#: Popup.qml
+msgid "Paired"
+msgstr "Сопряжено"
+
+#: Popup.qml
+msgid "battery {n}%"
+msgstr "заряд {n}%"
+
+#: Popup.qml
+msgid "Disconnect"
+msgstr "Отключить"
+
+#: Popup.qml
+msgid "Connect"
+msgstr "Подключить"
+
+#: Popup.qml
+msgid "Forget"
+msgstr "Забыть"
+
+#: Popup.qml
+msgid "Forget {name}? It will have to be paired again."
+msgstr "Забыть {name}? Устройство придётся связывать заново."
+
+#: kvarts.toml
+msgid "Bluetooth on the panel. Click for your devices: switch on, search, pair, connect, battery charge."
+msgstr "Bluetooth на панели. По щелчку — ваши устройства: включить, найти, сопрячь, подключить, заряд."
+
+#: kvarts.toml
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+#: settings.toml
+msgid "Menu width"
+msgstr "Ширина меню"
+
+#: settings.toml
+msgid "Open Bluetooth settings"
+msgstr "Открыть настройки Bluetooth"
+
+#: settings.toml
+msgid "Switch Bluetooth"
+msgstr "Включить или выключить Bluetooth"
+
+#: settings.toml
+msgid "Nothing"
+msgstr "Ничего"
+
+#: settings.toml
+msgid "Middle click"
+msgstr "Щелчок средней кнопкой"
+
+#: settings.toml
+msgid "Bluetooth applet"
+msgstr "Апплет Bluetooth"
+
+#~ msgid "On"
+#~ msgstr "Включён"
+
+#~ msgid "Off"
+#~ msgstr "Выключен"

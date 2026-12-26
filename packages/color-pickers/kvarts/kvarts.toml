@@ -1,0 +1,8 @@
+id = "kvarts"
+version = "1.0.0"
+api = 1
+slot = "color-picker"
+name = "Square"
+description = "A colour square with a hue strip."
+author = "Kvarts"
+order = 10

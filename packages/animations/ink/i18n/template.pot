@@ -1,0 +1,11 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: kvarts.toml
+msgid "A splash of ink spreads and shows the content; closing soaks it back."
+msgstr ""
+
+#: kvarts.toml
+msgid "Ink splash"
+msgstr ""

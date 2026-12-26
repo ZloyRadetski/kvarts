@@ -1,0 +1,53 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml
+msgid "Stopwatch reset"
+msgstr "Секундомер сброшен"
+
+#: Main.qml
+msgid "Timer reset"
+msgstr "Таймер сброшен"
+
+#: Main.qml
+msgid "Undo"
+msgstr "Отменить"
+
+#: Main.qml
+msgid "Time is up"
+msgstr "Время вышло"
+
+#: Main.qml
+msgid "{n} min"
+msgstr "{n} мин"
+
+#: Main.qml kvarts.toml
+msgid "Timer"
+msgstr "Таймер"
+
+#: Main.qml
+msgid "Stopwatch"
+msgstr "Секундомер"
+
+#: Main.qml
+msgid "The wheel sets the minutes"
+msgstr "Колесо меняет минуты"
+
+#: Main.qml
+msgid "Pause"
+msgstr "Пауза"
+
+#: Main.qml
+msgid "Start"
+msgstr "Пуск"
+
+#: Main.qml
+msgid "Reset"
+msgstr "Сброс"
+
+#: kvarts.toml
+msgid "A countdown and a stopwatch."
+msgstr "Обратный отсчёт и секундомер."

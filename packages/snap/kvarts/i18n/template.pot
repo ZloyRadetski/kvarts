@@ -1,0 +1,11 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: kvarts.toml
+msgid "Rounded accent card that grows smoothly from the dragged window to the snap zone."
+msgstr ""
+
+#: kvarts.toml
+msgid "Kvarts"
+msgstr ""

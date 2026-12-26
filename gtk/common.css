@@ -1,0 +1,136 @@
+/* The Kvarts look of GTK windows: flat, rounded, hairline controls, the same as qt/style draws for Qt programs.
+   scripts/kvarts-look puts this file, then gtk3.css or gtk4.css, into the user's gtk.css as one marked block.
+   Only named colours of the colour scheme (kvarts-colors in the same gtk.css), so it follows any scheme. */
+@define-color kvarts_line mix(@theme_bg_color, @theme_fg_color, 0.17);
+@define-color kvarts_edge mix(@theme_bg_color, @theme_fg_color, 0.3);
+@define-color kvarts_strong mix(@theme_bg_color, @theme_fg_color, 0.45);
+@define-color kvarts_button mix(@theme_bg_color, @theme_fg_color, 0.09);
+@define-color kvarts_hover mix(@theme_bg_color, @theme_fg_color, 0.16);
+@define-color kvarts_down mix(@theme_bg_color, @theme_fg_color, 0.23);
+@define-color kvarts_paper mix(@theme_bg_color, @theme_fg_color, 0.05);
+@define-color kvarts_main_hover mix(@theme_fg_color, @theme_bg_color, 0.1);
+@define-color kvarts_main_down mix(@theme_fg_color, @theme_bg_color, 0.2);
+
+/* windows and bars */
+window.background, .background { background-color: @theme_bg_color; color: @theme_fg_color; }
+headerbar, .titlebar:not(headerbar) {
+  background-color: @kvarts_paper; background-image: none; color: @theme_fg_color;
+  border: none; border-bottom: 1px solid @kvarts_line; box-shadow: none; text-shadow: none; min-height: 38px;
+}
+headerbar:backdrop { background-color: @theme_bg_color; color: @insensitive_fg_color; }
+toolbar, .toolbar, actionbar > revealer > box, statusbar, searchbar > revealer > box, .inline-toolbar {
+  background-color: @kvarts_paper; background-image: none; border-color: @kvarts_line; box-shadow: none;
+}
+separator { background-color: @kvarts_line; background-image: none; }
+paned > separator { background-color: @kvarts_line; background-image: none; }
+frame > border, frame { border-color: @kvarts_line; border-radius: 6px; }
+
+/* buttons */
+button:not(.flat) {
+  background-color: @kvarts_button; background-image: none; border: 1px solid @kvarts_line; color: @theme_fg_color;
+  box-shadow: none; text-shadow: none; -gtk-icon-shadow: none;
+}
+button { border-radius: 6px; }
+button.circular, button.pill { border-radius: 99px; }
+button.flat { background-image: none; border-color: transparent; box-shadow: none; text-shadow: none; -gtk-icon-shadow: none; }
+button:hover { background-color: @kvarts_hover; background-image: none; }
+button:active, button:checked { background-color: @kvarts_down; background-image: none; color: @theme_fg_color; box-shadow: none; }
+button:disabled { background-image: none; color: @insensitive_fg_color; opacity: 0.6; }
+button:not(.flat):disabled { background-color: @kvarts_paper; }
+button.suggested-action, button.default:not(.flat) {
+  background-color: @theme_fg_color; border-color: @theme_fg_color; color: @theme_bg_color;
+}
+button.suggested-action:hover, button.default:not(.flat):hover { background-color: @kvarts_main_hover; }
+button.suggested-action:active, button.default:not(.flat):active { background-color: @kvarts_main_down; color: @theme_bg_color; }
+button.destructive-action { background-color: @error_color; border-color: @error_color; color: #ffffff; }
+button.destructive-action:hover { background-color: mix(@error_color, #ffffff, 0.1); }
+button.destructive-action:active { background-color: mix(@error_color, #000000, 0.15); color: #ffffff; }
+.linked:not(.vertical) > button:not(:first-child):not(:last-child) { border-radius: 0; border-left-width: 0; }
+.linked:not(.vertical) > button:first-child:not(:last-child) { border-radius: 6px 0 0 6px; }
+.linked:not(.vertical) > button:last-child:not(:first-child) { border-radius: 0 6px 6px 0; border-left-width: 0; }
+.linked:not(.vertical) > button:only-child { border-radius: 6px; }
+
+/* the bar's own buttons are plain until pointed at */
+headerbar button:not(.suggested-action):not(.destructive-action):not(:hover):not(:checked):not(:active) {
+  background-color: transparent; border-color: transparent;
+}
+headerbar button:not(.suggested-action):not(.destructive-action):hover { border-color: @kvarts_line; }
+
+/* fields */
+entry, spinbutton:not(.vertical) {
+  background-color: @theme_base_color; background-image: none; color: @theme_text_color;
+  border: 1px solid @kvarts_line; border-radius: 6px; box-shadow: none;
+}
+entry:disabled, spinbutton:disabled { background-color: @theme_bg_color; color: @insensitive_fg_color; }
+entry.error { border-color: @error_color; }
+spinbutton:not(.vertical) > button {
+  background-color: transparent; border: none; border-left: 1px solid @kvarts_line; border-radius: 0;
+}
+spinbutton:not(.vertical) > button:hover { background-color: @kvarts_hover; }
+spinbutton:not(.vertical) > button:last-child { border-radius: 0 5px 5px 0; }
+selection, *:selected > selection { background-color: @theme_selected_bg_color; color: @theme_selected_fg_color; }
+
+/* checks, radios, switches */
+check, radio {
+  background-color: @theme_base_color; background-image: none; border: 1px solid @kvarts_edge;
+  box-shadow: none; color: @theme_bg_color; -gtk-icon-shadow: none;
+}
+check { border-radius: 4px; }
+check:hover, radio:hover { border-color: @kvarts_strong; }
+check:checked, check:indeterminate, radio:checked, radio:indeterminate {
+  background-color: @theme_fg_color; background-image: none; border-color: @theme_fg_color; color: @theme_bg_color;
+}
+check:disabled, radio:disabled { opacity: 0.5; }
+switch {
+  background-color: transparent; background-image: none; border: 1px solid @insensitive_fg_color; border-radius: 99px;
+  box-shadow: none; color: transparent; text-shadow: none;
+}
+switch:checked { background-color: @accent_color; border-color: @accent_color; }
+switch:disabled { opacity: 0.5; }
+switch > slider, switch slider {
+  background-color: @insensitive_fg_color; background-image: none; border: none; border-radius: 99px; box-shadow: none;
+  min-width: 14px; min-height: 14px; margin: 3px;
+}
+switch:checked > slider, switch:checked slider { background-color: @theme_bg_color; }
+
+/* sliders and progress */
+scale trough, progressbar trough, levelbar trough {
+  background-color: @kvarts_hover; background-image: none; border: none; box-shadow: none; border-radius: 99px;
+}
+scale trough highlight, progressbar trough progress, levelbar trough block.filled {
+  background-color: @accent_color; background-image: none; border: none; box-shadow: none; border-radius: 99px; margin: 0;
+}
+levelbar trough block.empty { background-color: transparent; border: none; }
+scale trough slider { min-width: 16px; min-height: 16px; margin: -8px; background-color: @theme_fg_color; background-image: none; border: 1px solid @theme_bg_color; border-radius: 99px; box-shadow: none; }
+scale:disabled { opacity: 0.5; }
+scrollbar { background-color: transparent; background-image: none; border: none; }
+scrollbar slider { background-color: @kvarts_edge; border-radius: 99px; }
+scrollbar slider:hover { background-color: @kvarts_strong; }
+scrollbar slider:active { background-color: @theme_fg_color; }
+
+/* tabs */
+notebook, notebook > stack { background-color: @theme_bg_color; border-color: @kvarts_line; }
+notebook > header { background-color: @kvarts_paper; background-image: none; border-color: @kvarts_line; box-shadow: none; }
+notebook > header tab { background-color: transparent; background-image: none; border-color: transparent; box-shadow: none; color: @insensitive_fg_color; }
+notebook > header tab:hover { background-color: @kvarts_button; color: @theme_fg_color; }
+notebook > header tab:checked { background-color: transparent; color: @theme_fg_color; }
+notebook > header.top tab:checked { box-shadow: inset 0 -2px @accent_color; }
+notebook > header.bottom tab:checked { box-shadow: inset 0 2px @accent_color; }
+notebook > header.left tab:checked { box-shadow: inset -2px 0 @accent_color; }
+notebook > header.right tab:checked { box-shadow: inset 2px 0 @accent_color; }
+
+/* lists and text */
+.view, textview text, iconview { background-color: @theme_base_color; color: @theme_text_color; }
+.view:selected, .view:selected:focus, iconview:selected, row:selected, textview text selection {
+  background-color: @theme_selected_bg_color; background-image: none; color: @theme_selected_fg_color;
+}
+treeview.view { border-color: @kvarts_line; }
+treeview.view header button, treeview.view > header > button {
+  background-color: @kvarts_paper; border: none; border-right: 1px solid @kvarts_line; border-bottom: 1px solid @kvarts_line;
+  border-radius: 0; color: @insensitive_fg_color;
+}
+treeview.view header button:hover, treeview.view > header > button:hover { background-color: @kvarts_hover; color: @theme_fg_color; }
+row:selected label, row:selected image { color: inherit; }
+.sidebar, stacksidebar { background-color: @kvarts_paper; border-color: @kvarts_line; }
+infobar > revealer > box { background-color: @kvarts_button; background-image: none; border-color: @kvarts_line; color: @theme_fg_color; }
+tooltip, tooltip.background { background-color: @theme_tooltip_bg_color; background-image: none; color: @theme_tooltip_fg_color; }

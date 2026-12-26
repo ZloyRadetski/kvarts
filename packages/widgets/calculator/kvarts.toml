@@ -1,0 +1,8 @@
+id = "calculator"
+version = "1.0.0"
+api = 1
+slot = "widget"
+name = "Calculator"
+description = "Quick sums, by mouse or keyboard."
+author = "Kvarts"
+order = 60

@@ -1,0 +1,11 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: kvarts.toml
+msgid "Soft flakes and small six-armed crystals, white piles with a cold shade."
+msgstr ""
+
+#: kvarts.toml
+msgid "Snow"
+msgstr ""

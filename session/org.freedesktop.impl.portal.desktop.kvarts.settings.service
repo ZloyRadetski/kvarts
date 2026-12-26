@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=org.freedesktop.impl.portal.desktop.kvarts.settings
+Exec=/bin/sh -c 'exec "$HOME/.local/bin/kvarts-configd"'
+SystemdService=kvarts-configd.service

@@ -1,0 +1,123 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: kvarts.toml
+msgid "Whatever the system plays, drawn in one of fourteen looks, in any size."
+msgstr ""
+
+#: kvarts.toml
+msgid "Sound"
+msgstr ""
+
+#: options.toml
+msgid "Colour"
+msgstr ""
+
+#: options.toml
+msgid "Bars"
+msgstr ""
+
+#: options.toml
+msgid "Split"
+msgstr ""
+
+#: options.toml
+msgid "Dots"
+msgstr ""
+
+#: options.toml
+msgid "Segments"
+msgstr ""
+
+#: options.toml
+msgid "Wave"
+msgstr ""
+
+#: options.toml
+msgid "Ribbon"
+msgstr ""
+
+#: options.toml
+msgid "Curtain"
+msgstr ""
+
+#: options.toml
+msgid "Line"
+msgstr ""
+
+#: options.toml
+msgid "Helix"
+msgstr ""
+
+#: options.toml
+msgid "Sparks"
+msgstr ""
+
+#: options.toml
+msgid "Frame"
+msgstr ""
+
+#: options.toml
+msgid "Radial"
+msgstr ""
+
+#: options.toml
+msgid "Orb"
+msgstr ""
+
+#: options.toml
+msgid "Spiral"
+msgstr ""
+
+#: options.toml
+msgid "Look"
+msgstr ""
+
+#: options.toml
+msgid "Bottom"
+msgstr ""
+
+#: options.toml
+msgid "Middle"
+msgstr ""
+
+#: options.toml
+msgid "Top"
+msgstr ""
+
+#: options.toml
+msgid "Grow from"
+msgstr ""
+
+#: options.toml
+msgid "Bar width"
+msgstr ""
+
+#: options.toml
+msgid "Gap"
+msgstr ""
+
+#: options.toml
+msgid "Rounded ends"
+msgstr ""
+
+#: options.toml
+msgid "Sensitivity"
+msgstr ""
+
+#: options.toml
+msgid "Smoothing"
+msgstr ""
+
+#: options.toml
+msgid "A thin line"
+msgstr ""
+
+#: options.toml
+msgid "Hide"
+msgstr ""
+
+#: options.toml
+msgid "When nothing plays"
+msgstr ""

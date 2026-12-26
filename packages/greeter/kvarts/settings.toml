@@ -1,0 +1,94 @@
+# Settings of the Kvarts login screen, on the Boot and login page while it is the chosen package.
+extends = "boot"
+
+[[section]]
+id = "login_content"
+column = 0
+title = "Login screen"
+
+  [[section.field]]
+  key = "greeter.kvarts.clock"
+  kind = "toggle"
+  default = true
+  title = "Clock"
+
+  [[section.field]]
+  key = "greeter.kvarts.clock_format"
+  kind = "text"
+  default = "HH:mm"
+  title = "Time format"
+
+  [[section.field]]
+  key = "greeter.kvarts.clock_height"
+  kind = "slider"
+  default = 20
+  title = "Clock size"
+  min = 10
+  max = 50
+  step = 2
+  unit = "%"
+
+  [[section.field]]
+  key = "greeter.kvarts.date"
+  kind = "toggle"
+  default = true
+  title = "Date"
+
+  [[section.field]]
+  key = "greeter.kvarts.position"
+  kind = "choice"
+  default = "center"
+  title = "Position of the field"
+  choices = [{ value = "left", label = "Left" }, { value = "center", label = "Centre" }, { value = "right", label = "Right" }]
+
+  [[section.field]]
+  key = "greeter.kvarts.power"
+  kind = "toggle"
+  default = true
+  title = "Sleep, restart and shut down buttons"
+
+[[section]]
+id = "login_look"
+column = 1
+title = "Login screen look"
+
+  [[section.field]]
+  key = "greeter.kvarts.picture"
+  kind = "packages"
+  source = "wallpapers"
+  default = ""
+  title = "Background picture"
+
+  [[section.field]]
+  key = "greeter.kvarts.shade"
+  kind = "slider"
+  default = 40
+  title = "Picture darkening"
+  min = 0
+  max = 90
+  step = 5
+  unit = "%"
+
+  [[section.field]]
+  key = "greeter.kvarts.background"
+  kind = "color"
+  default = "#000000"
+  title = "Background"
+
+  [[section.field]]
+  key = "greeter.kvarts.ink"
+  kind = "color"
+  default = "#ffffff"
+  title = "Text"
+
+  [[section.field]]
+  key = "greeter.kvarts.dim"
+  kind = "color"
+  default = "#8a8a8a"
+  title = "Secondary text"
+
+  [[section.field]]
+  key = "greeter.kvarts.line"
+  kind = "color"
+  default = "#2a2a2a"
+  title = "Lines"

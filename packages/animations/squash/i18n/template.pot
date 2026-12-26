@@ -1,0 +1,11 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: kvarts.toml
+msgid "Unrolls from its edge."
+msgstr ""
+
+#: kvarts.toml
+msgid "Squash"
+msgstr ""

@@ -1,0 +1,45 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml
+msgid "Hide"
+msgstr "Скрыть"
+
+#: Main.qml
+msgid "Hidden icons: {n}"
+msgstr "Скрытых значков: {n}"
+
+#: kvarts.toml
+msgid "The icons programs put next to the clock. Those that do not fit wait behind an arrow."
+msgstr "Значки программ рядом с часами. Не поместившиеся ждут за стрелкой."
+
+#: kvarts.toml settings.toml
+msgid "System tray"
+msgstr "Системный трей"
+
+#: settings.toml
+msgid "The rest wait behind an arrow. 0 shows all."
+msgstr "Остальные — за стрелкой. 0 — показывать все."
+
+#: settings.toml
+msgid "Icons in sight"
+msgstr "Значков на виду"
+
+#: settings.toml
+msgid "Names of the programs, comma-separated, as their icon's hint says them."
+msgstr "Названия программ через запятую, как в подсказке значка."
+
+#: settings.toml
+msgid "Always behind the arrow"
+msgstr "Всегда за стрелкой"
+
+#: settings.toml
+msgid "Names as above. Not behind the arrow either, even when the program asks for attention."
+msgstr "Названия так же, как выше. Их нет и за стрелкой, даже если программа просит внимания."
+
+#: settings.toml
+msgid "Never shown"
+msgstr "Не показывать никогда"

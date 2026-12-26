@@ -1,0 +1,109 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml
+msgid "%1 h %2 min"
+msgstr "%1 ч %2 мин"
+
+#: Main.qml
+msgid "%1 min"
+msgstr "%1 мин"
+
+#: Main.qml
+msgid "Full in %1"
+msgstr "Зарядится через %1"
+
+#: Main.qml
+msgid "%1 left"
+msgstr "Осталось %1"
+
+#: Main.qml
+msgid "Plugged in"
+msgstr "От сети"
+
+#: Main.qml
+msgid "Battery"
+msgstr "Батарея"
+
+#: Main.qml
+msgid "Brightness"
+msgstr "Яркость"
+
+#: Main.qml
+msgid "Turn night light off"
+msgstr "Выключить ночной свет"
+
+#: Main.qml
+msgid "Turn night light on"
+msgstr "Включить ночной свет"
+
+#: Main.qml
+msgid "Display settings…"
+msgstr "Настройки экрана…"
+
+#: Main.qml kvarts.toml
+msgid "Battery and brightness"
+msgstr "Батарея и яркость"
+
+#: Popup.qml
+msgid "Low battery"
+msgstr "Низкий заряд"
+
+#: Popup.qml
+msgid "Power profile"
+msgstr "Режим питания"
+
+#: Popup.qml
+msgid "Performance"
+msgstr "Производительность"
+
+#: Popup.qml
+msgid "Balanced"
+msgstr "Сбалансированный"
+
+#: Popup.qml
+msgid "Power saver"
+msgstr "Экономия энергии"
+
+#: Popup.qml
+msgid "Screens"
+msgstr "Экраны"
+
+#: Popup.qml
+msgid "Built-in screen"
+msgstr "Встроенный экран"
+
+#: Popup.qml
+msgid "Night light"
+msgstr "Ночной свет"
+
+#: Popup.qml
+msgid "Warmer colors"
+msgstr "Тёплые цвета"
+
+#: Popup.qml
+msgid "Warmth"
+msgstr "Теплота"
+
+#: kvarts.toml
+msgid "The battery or a sun on the panel. Click for the power profile, screen brightness and night light."
+msgstr "Батарея или солнце на панели. По щелчку: режим питания, яркость экранов и ночной свет."
+
+#: settings.toml
+msgid "Battery percent next to the icon"
+msgstr "Процент заряда рядом со значком"
+
+#: settings.toml
+msgid "Wheel over the icon changes the brightness"
+msgstr "Колесо над значком меняет яркость"
+
+#: settings.toml
+msgid "Brightness step"
+msgstr "Шаг яркости"
+
+#: settings.toml
+msgid "Battery and brightness applet"
+msgstr "Апплет батареи и яркости"

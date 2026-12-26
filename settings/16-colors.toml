@@ -1,0 +1,161 @@
+# Colours, shape and fonts of the current theme (overrides). Every token is a field.
+[page]
+id = "colors"
+group = "look"
+order = 20
+tag = "COL"
+title = "Colours & fonts"
+subtitle = "Tune the current theme: any colour, the corners, the fonts. Empty = as in the theme."
+
+[[section]]
+id = "accent"
+column = 1
+layout = "swatches"
+title = "Accent & status"
+
+  [[section.field]]
+  key = "theme.colors.accent"
+  kind = "color"
+  title = "Accent"
+  desc = "Active marks, focus, the K button."
+
+  [[section.field]]
+  key = "theme.colors.red"
+  kind = "color"
+  title = "Danger"
+  desc = "Critical notifications, low battery."
+
+  [[section.field]]
+  key = "theme.colors.gold"
+  kind = "color"
+  title = "Attention"
+  desc = "Unsaved changes, warnings."
+
+[[section]]
+id = "surfaces"
+column = 0
+layout = "swatches"
+title = "Surfaces"
+
+  [[section.field]]
+  key = "theme.colors.well"
+  kind = "color"
+  title = "Background"
+
+  [[section.field]]
+  key = "theme.colors.sheet"
+  kind = "color"
+  title = "Sidebar"
+
+  [[section.field]]
+  key = "theme.colors.paper"
+  kind = "color"
+  title = "Panels"
+  desc = "Dock, popups, cards."
+
+  [[section.field]]
+  key = "theme.colors.button"
+  kind = "color"
+  title = "Buttons"
+
+  [[section.field]]
+  key = "theme.colors.raised"
+  kind = "color"
+  title = "Hover"
+
+  [[section.field]]
+  key = "theme.colors.line"
+  kind = "color"
+  title = "Borders"
+
+  [[section.field]]
+  key = "theme.colors.plate"
+  kind = "color"
+  title = "Selection plate"
+
+[[section]]
+id = "text"
+column = 1
+layout = "swatches"
+title = "Text"
+
+  [[section.field]]
+  key = "theme.colors.ink-bright"
+  kind = "color"
+  title = "Bright text"
+
+  [[section.field]]
+  key = "theme.colors.ink"
+  kind = "color"
+  title = "Text"
+
+  [[section.field]]
+  key = "theme.colors.dim"
+  kind = "color"
+  title = "Secondary text"
+
+  [[section.field]]
+  key = "theme.colors.faint"
+  kind = "color"
+  title = "Hints"
+
+[[section]]
+id = "shape"
+column = 0
+layout = "instrument"
+preview = "shape"
+title = "Shape"
+
+  [[section.field]]
+  key = "theme.shape.cut"
+  kind = "choice"
+  choices = [ { value = "1", label = "Cut" }, { value = "0", label = "Rounded" } ]
+  title = "Corner shape"
+  desc = "For Kvarts itself and for the windows of all programs."
+
+  [[section.field]]
+  key = "theme.shape.radius"
+  kind = "slider"
+  min = 0
+  max = 24
+  step = 1
+  unit = "px"
+  title = "Corner radius"
+  desc = "0 is sharp, the classic Kvarts look."
+
+  [[section.field]]
+  key = "theme.shape.border"
+  kind = "slider"
+  min = 0
+  max = 3
+  step = 1
+  unit = "px"
+  title = "Border width"
+
+[[section]]
+id = "fonts"
+column = 1
+preview = "fonts"
+title = "Fonts"
+
+  [[section.field]]
+  key = "theme.fonts.ui"
+  kind = "font"
+  title = "Interface font"
+
+  [[section.field]]
+  key = "theme.fonts.mono"
+  kind = "font"
+  title = "Label font"
+  desc = "Monospace family for small caps labels."
+
+  [[section.field]]
+  key = "text.scale"
+  kind = "slider"
+  min = 90
+  max = 130
+  step = 5
+  unit = "%"
+  default = 100
+  title = "Text size"
+  desc = "For Kvarts itself: the panels, the menus, the settings and the files."

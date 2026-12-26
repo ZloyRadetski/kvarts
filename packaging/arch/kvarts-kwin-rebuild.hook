@@ -1,0 +1,10 @@
+[Trigger]
+Operation = Upgrade
+Type = Package
+Target = kwin
+Target = qt6-base
+
+[Action]
+Description = Rebuilding Kvarts KWin & Qt6 plugins after KWin/Qt upgrade...
+When = PostTransaction
+Exec = /usr/lib/kvarts/rebuild-plugins

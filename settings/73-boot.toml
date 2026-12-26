@@ -1,0 +1,47 @@
+[page]
+aliases = ["session-menu#session-style","polkit#polkit-style"]
+id = "boot"
+group = "desktop"
+order = 70
+tag = "BOOT"
+title = "Login & lock"
+subtitle = "The boot splash, the login and lock screens, the session menu and the administrator password window."
+
+[[section]]
+id = "login"
+column = 2
+title = "Login screen"
+
+  [[section.field]]
+  key = "slot.greeter"
+  kind = "packages"
+  source = "greeter"
+  default = "kvarts"
+  title = "Login screen package"
+  desc = "A QML package in ~/.local/share/kvarts/greeter."
+
+[[section]]
+id = "lock"
+column = 2
+title = "Screen lock"
+
+  [[section.field]]
+  key = "slot.lockscreen"
+  kind = "packages"
+  source = "lockscreen"
+  default = "kvarts"
+  title = "Lock screen package"
+  desc = "A pure QtQuick package in ~/.local/share/kvarts/lockscreen (no plasma-workspace)."
+
+[[section]]
+id = "splash"
+column = 2
+title = "Boot splash"
+
+  [[section.field]]
+  key = "slot.boot-splash"
+  kind = "packages"
+  source = "boot-splash"
+  default = "kvarts"
+  title = "Splash package"
+  desc = "A Plymouth package in ~/.local/share/kvarts/boot-splash."

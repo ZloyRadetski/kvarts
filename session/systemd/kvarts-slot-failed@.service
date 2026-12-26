@@ -1,0 +1,7 @@
+[Unit]
+Description=Kvarts: slot %i could not be kept running
+# started by OnFailure= of kvarts-slot@%i.service; kvarts-shelld disables the package and tells the user
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/kvarts-ctl slot-failed %i

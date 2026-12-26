@@ -1,0 +1,27 @@
+# the city is one of the time zones: its place is read from the system, nothing is asked over the internet
+[[field]]
+key = "city"
+kind = "list"
+item = "zone"
+max = 1
+title = "City (else that of the time zone)"
+
+[[field]]
+key = "latitude"
+kind = "slider"
+title = "Own latitude (south is below zero)"
+default = 55.5
+min = -90
+max = 90
+step = 0.5
+unit = "°"
+
+[[field]]
+key = "longitude"
+kind = "slider"
+title = "Own longitude (west is below zero)"
+default = 37.5
+min = -180
+max = 180
+step = 0.5
+unit = "°"

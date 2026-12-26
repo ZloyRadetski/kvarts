@@ -1,0 +1,77 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml
+msgid "Desktop"
+msgstr "Рабочий стол"
+
+#: Main.qml
+msgid "Wallpaper"
+msgstr "Обои"
+
+#: Main.qml
+msgid "Profile"
+msgstr "Профиль"
+
+#: Main.qml
+msgid "No presets yet. Save one in the widget editor, on the Presets tab."
+msgstr "Пресетов пока нет. Сохраните пресет в редакторе виджетов, на вкладке «Пресеты»."
+
+#: Main.qml
+msgid "Current"
+msgstr "Сейчас"
+
+#: kvarts.toml
+msgid "Slanted cards of desktop presets and settings profiles, driven by mouse or keys."
+msgstr "Наклонные карточки пресетов и профилей; управление мышью и клавишами."
+
+#: kvarts.toml
+msgid "Kvarts look switcher"
+msgstr "Переключатель Kvarts"
+
+#: settings.toml
+msgid "Effect"
+msgstr "Эффект"
+
+#: settings.toml
+msgid "Duration"
+msgstr "Длительность"
+
+#: settings.toml
+msgid "Smooth stop"
+msgstr "Плавная остановка"
+
+#: settings.toml
+msgid "Quick, long stop"
+msgstr "Быстро, долгая остановка"
+
+#: settings.toml
+msgid "Overshoot (Back)"
+msgstr "С перелётом (Back)"
+
+#: settings.toml
+msgid "Spring"
+msgstr "Пружина"
+
+#: settings.toml
+msgid "Bounce"
+msgstr "Отскок"
+
+#: settings.toml
+msgid "Soft in and out"
+msgstr "Мягко туда и обратно"
+
+#: settings.toml
+msgid "Linear"
+msgstr "Равномерно"
+
+#: settings.toml
+msgid "Curve"
+msgstr "Кривая"
+
+#: settings.toml
+msgid "Animation"
+msgstr "Анимация"

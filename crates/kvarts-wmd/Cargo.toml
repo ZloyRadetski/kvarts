@@ -1,0 +1,31 @@
+[package]
+name = "kvarts-wmd"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Window bridge: KWin script <-> D-Bus <-> unix socket for shell modules"
+
+[dependencies]
+kvarts-proto = { path = "../kvarts-proto" }
+kvarts-ipc = { path = "../kvarts-ipc" }
+kvarts-config = { path = "../kvarts-config" }
+kvarts-keys = { path = "../kvarts-keys" }
+tokio.workspace = true
+zbus.workspace = true
+serde = { version = "1", features = ["derive"] }
+serde_json.workspace = true
+toml.workspace = true
+anyhow.workspace = true
+futures-util.workspace = true
+wayland-client = "0.31"
+wayland-scanner = "0.31"
+wayland-backend = "0.3"
+bitflags = "2"
+wayland-protocols = { version = "0.32", features = ["client"] }
+libc = "0.2"
+png = "0.17"
+wayland-protocols-plasma = { version = "0.3", features = ["client"] }
+wayland-protocols-wlr = { version = "0.3", features = ["client"] }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }

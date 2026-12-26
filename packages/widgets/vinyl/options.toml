@@ -1,0 +1,5 @@
+[[field]]
+key = "spin"
+kind = "toggle"
+title = "The record turns"
+default = true

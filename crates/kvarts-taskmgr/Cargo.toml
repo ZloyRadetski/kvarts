@@ -1,0 +1,22 @@
+[package]
+name = "kvarts-taskmgr"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Kvarts Task Manager — processes, performance and details in a Kvarts-styled window"
+build = "build.rs"
+
+[dependencies]
+kvarts-config = { path = "../kvarts-config" }
+kvarts-ui = { path = "../kvarts-ui" }
+slint = { version = "1", default-features = false, features = ["std", "backend-winit-wayland", "renderer-femtovg", "renderer-software", "compat-1-2", "image-default-formats"] }
+anyhow.workspace = true
+libc = "0.2"
+libloading = "0.8"
+serde.workspace = true
+toml.workspace = true
+kvarts-ipc = { path = "../kvarts-ipc" }
+kvarts-proto = { path = "../kvarts-proto" }
+
+[build-dependencies]
+slint-build = "1"

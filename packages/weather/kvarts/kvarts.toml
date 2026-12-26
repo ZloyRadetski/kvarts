@@ -1,0 +1,25 @@
+id = "kvarts"
+version = "1.0.0"
+api = 1
+slot = "weather"
+name = "Snow"
+description = "Soft flakes and small six-armed crystals, white piles with a cold shade."
+author = "Kvarts"
+order = 10
+
+# every key is explained in packages/weather/README.md
+[weather]
+flakes = [
+  "flakes/soft-1.png", "flakes/soft-2.png", "flakes/soft-3.png",
+  "flakes/crystal-1.png", "flakes/crystal-2.png", "flakes/crystal-3.png", "flakes/crystal-4.png",
+]
+size = [3, 9]
+fall = [30, 80]
+sway = 14
+weight = 1.0
+stick = 1.0
+slope = 0.7
+top = "#ffffff"
+bottom = "#cfe0f2"
+edge = "#8fa9c4"
+opacity = 0.95

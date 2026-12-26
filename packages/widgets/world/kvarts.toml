@@ -1,0 +1,8 @@
+id = "world"
+version = "1.0.0"
+api = 1
+slot = "widget"
+name = "World time"
+description = "Other places: their time and where their working day is."
+author = "Kvarts"
+order = 26

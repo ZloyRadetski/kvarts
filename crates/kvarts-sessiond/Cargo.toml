@@ -1,0 +1,19 @@
+[package]
+name = "kvarts-sessiond"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Session actions (lock, log out, suspend, reboot, power off) for shell modules"
+
+[dependencies]
+kvarts-proto = { path = "../kvarts-proto" }
+kvarts-ipc = { path = "../kvarts-ipc" }
+tokio.workspace = true
+anyhow.workspace = true
+serde_json.workspace = true
+zbus.workspace = true
+futures-util.workspace = true
+libc = "0.2"
+wayland-client = "0.31"
+wayland-protocols = { version = "0.32", features = ["client", "staging"] }
+wayland-protocols-plasma = { version = "0.3", features = ["client"] }

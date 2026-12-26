@@ -1,0 +1,11 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: kvarts.toml
+msgid "Hairline frame; buttons are dots until you point at them."
+msgstr ""
+
+#: kvarts.toml
+msgid "Minimal"
+msgstr ""

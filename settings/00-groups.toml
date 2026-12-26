@@ -1,0 +1,43 @@
+# Sidebar groups. Any manifest may add more.
+[[group]]
+id = "network"
+hero = "herodotos"
+order = 10
+title = "Connections"
+
+[[group]]
+id = "hardware"
+hero = "matron"
+order = 20
+title = "Devices"
+
+[[group]]
+id = "look"
+hero = "antoninus"
+order = 30
+title = "Look"
+
+[[group]]
+id = "desktop"
+hero = "orator"
+order = 40
+title = "Desktop"
+
+# what the desktop remembers or shows of the user: hidden windows, what was copied, put aside or recorded
+[[group]]
+id = "personal"
+hero = "matron"
+order = 45
+title = "Personal data"
+
+[[group]]
+id = "apps"
+hero = "herodotos"
+order = 50
+title = "Applications"
+
+[[group]]
+id = "system"
+hero = "youth"
+order = 90
+title = "System"

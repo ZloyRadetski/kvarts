@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Id": "org.kvarts.decoration",
+        "Name": "Kvarts",
+        "Description": "Window frames made from Kvarts frame packages (rendered by kvarts-deco)",
+        "License": "GPL",
+        "ServiceTypes": ["org.kde.kdecoration3"]
+    },
+    "org.kde.kdecoration3": {
+        "themes": false
+    }
+}

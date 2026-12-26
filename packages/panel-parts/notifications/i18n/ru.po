@@ -1,0 +1,77 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml Popup.qml
+msgid "Do not disturb"
+msgstr "Не беспокоить"
+
+#: Main.qml
+msgid "Notifications"
+msgstr "Уведомления"
+
+#: Main.qml
+msgid "Not looked at: {n}"
+msgstr "Непросмотренных: {n}"
+
+#: Main.qml
+msgid "Clear the history"
+msgstr "Очистить историю"
+
+#: Main.qml
+msgid "Notification settings"
+msgstr "Настройки уведомлений"
+
+#: Popup.qml
+msgid "Notifications are kept here without popping up"
+msgstr "Уведомления не всплывают, а сохраняются здесь"
+
+#: Popup.qml
+msgid "History"
+msgstr "История"
+
+#: Popup.qml
+msgid "Clear"
+msgstr "Очистить"
+
+#: Popup.qml
+msgid "History cleared"
+msgstr "История очищена"
+
+#: Popup.qml
+msgid "Removed"
+msgstr "Удалено"
+
+#: Popup.qml
+msgid "Undo"
+msgstr "Отменить"
+
+#: Popup.qml
+msgid "No notifications"
+msgstr "Уведомлений нет"
+
+#: Popup.qml
+msgid "Remove"
+msgstr "Убрать"
+
+#: kvarts.toml
+msgid "The bell on the panel. Click for what you have missed; middle click: do not disturb."
+msgstr "Колокольчик на панели. Щелчок — что вы пропустили; средний щелчок — не беспокоить."
+
+#: kvarts.toml
+msgid "Notification history"
+msgstr "История уведомлений"
+
+#: settings.toml
+msgid "Number of new ones next to the icon"
+msgstr "Число новых рядом со значком"
+
+#: settings.toml
+msgid "Menu width"
+msgstr "Ширина меню"
+
+#: settings.toml
+msgid "Notification history applet"
+msgstr "Апплет истории уведомлений"

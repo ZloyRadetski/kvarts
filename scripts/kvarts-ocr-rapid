@@ -1,0 +1,76 @@
+#!/bin/sh
+# RapidOCR (PaddleOCR PP-OCRv5 ONNX, East Slavic = Russian + English) helper for Kvarts screenshotter.
+# Adds 32px border padding so tight 1-line crops are always detected, and splits lines into word boxes.
+set -eu
+PY="$HOME/.local/share/kvarts/ocr-venv/bin/python"
+[ -x "$PY" ] || PY="python3"
+
+exec "$PY" - "$1" <<'PYEOF'
+import contextlib, io, json, logging, sys
+
+logging.disable(logging.CRITICAL)
+img_path = sys.argv[1]
+
+import cv2
+img = cv2.imread(img_path)
+if img is None:
+    print(json.dumps({"text": "", "blocks": [], "error": "cannot read image"}))
+    sys.exit(0)
+
+# Pad 32px with edge pixels so DBNet detects text right next to the crop border
+PAD = 32
+padded = cv2.copyMakeBorder(img, PAD, PAD, PAD, PAD, cv2.BORDER_REPLICATE)
+
+with contextlib.redirect_stdout(io.StringIO()):
+    try:
+        from rapidocr import RapidOCR, LangRec, OCRVersion, ModelType
+        ocr = RapidOCR(params={
+            "Rec.ocr_version": OCRVersion.PPOCRV5,
+            "Rec.model_type": ModelType.MOBILE,
+            "Rec.lang_type": LangRec.ESLAV,
+        })
+    except ImportError:
+        try:
+            from rapidocr_onnxruntime import RapidOCR
+            ocr = RapidOCR()
+        except ImportError:
+            sys.stderr.write("RapidOCR не установлен (~/.local/share/kvarts/ocr-venv)\n")
+            sys.exit(1)
+
+    result = ocr(padded)
+
+raw_lines = []
+if isinstance(result, tuple):
+    for item in (result[0] or []):
+        raw_lines.append((item[0], str(item[1]).strip()))
+elif hasattr(result, "boxes") and hasattr(result, "txts") and result.boxes is not None and result.txts is not None:
+    for box, txt in zip(result.boxes, result.txts):
+        raw_lines.append((box, str(txt).strip()))
+
+# Sort top-to-bottom, left-to-right and split each line into proportional word boxes
+blocks = []
+full_lines = []
+for line_idx, (box, txt) in enumerate(raw_lines):
+    if not txt:
+        continue
+    xs = [int(round(float(p[0]))) - PAD for p in box]
+    ys = [int(round(float(p[1]))) - PAD for p in box]
+    x0, y0 = max(0, min(xs)), max(0, min(ys))
+    w = max(8, max(xs) - min(xs))
+    h = max(8, max(ys) - min(ys))
+    full_lines.append(txt)
+
+    words = txt.split()
+    total_chars = max(1, len(txt))
+    cursor = 0
+    for word in words:
+        pos = txt.find(word, cursor)
+        if pos < 0:
+            pos = cursor
+        wx = x0 + int(round(w * (pos / total_chars)))
+        ww = max(8, int(round(w * (len(word) / total_chars))))
+        blocks.append({"text": word, "x": wx, "y": y0, "w": ww, "h": h, "line": line_idx})
+        cursor = pos + len(word)
+
+print(json.dumps({"text": "\n".join(full_lines), "blocks": blocks, "error": ""}, ensure_ascii=False))
+PYEOF

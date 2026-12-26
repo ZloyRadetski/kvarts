@@ -1,0 +1,8 @@
+id = "rings"
+version = "1.0.0"
+api = 1
+slot = "widget"
+name = "Rings"
+description = "Hours, minutes and seconds as three rings of ticks."
+author = "Kvarts"
+order = 13

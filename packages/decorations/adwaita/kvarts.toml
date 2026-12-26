@@ -1,0 +1,19 @@
+id = "adwaita"
+version = "1.0.0"
+api = 1
+slot = "decoration"
+name = "GNOME"
+description = "Tall header with a bold centred title and round grey buttons."
+author = "Kvarts"
+order = 40
+
+[frame]
+layout = "||minimize,maximize,close"
+title_h = 42
+border = 0
+radius = 12
+btn_size = 24
+btn_gap = 10
+align = "center"
+show_title = true
+icons = "always"

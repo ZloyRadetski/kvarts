@@ -1,0 +1,147 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml
+msgid "Log out now?"
+msgstr ""
+
+#: Main.qml
+msgid "Log out anyway"
+msgstr ""
+
+#: Main.qml
+msgid "Restart now?"
+msgstr ""
+
+#: Main.qml
+msgid "Restart anyway"
+msgstr ""
+
+#: Main.qml
+msgid "Shut down now?"
+msgstr ""
+
+#: Main.qml
+msgid "Shut down anyway"
+msgstr ""
+
+#: Main.qml
+msgid "← → or 1–5 choose · Enter confirm · Esc close"
+msgstr ""
+
+#: Main.qml
+msgid "Still open: {list}. Cancel to go back and save your work; going on loses what is not saved."
+msgstr ""
+
+#: Main.qml
+msgid "Closing programs…"
+msgstr ""
+
+#: Main.qml
+msgid "Open programs are closed first, so that they can ask you to save."
+msgstr ""
+
+#: Main.qml
+msgid "Cancel"
+msgstr ""
+
+#: Main.qml
+msgctxt "session menu"
+msgid "Lock"
+msgstr ""
+
+#: Main.qml
+msgctxt "session menu"
+msgid "Sleep"
+msgstr ""
+
+#: Main.qml
+msgctxt "session menu"
+msgid "Log out"
+msgstr ""
+
+#: Main.qml
+msgctxt "session menu"
+msgid "Restart"
+msgstr ""
+
+#: Main.qml
+msgctxt "session menu"
+msgid "Shut down"
+msgstr ""
+
+#: Main.qml
+msgctxt "session question"
+msgid "Log out"
+msgstr ""
+
+#: Main.qml
+msgctxt "session question"
+msgid "Restart"
+msgstr ""
+
+#: Main.qml
+msgctxt "session question"
+msgid "Shut down"
+msgstr ""
+
+#: kvarts.toml
+msgid "Large buttons over the dimmed screen, driven by mouse or keys."
+msgstr ""
+
+#: kvarts.toml
+msgid "Kvarts session menu"
+msgstr ""
+
+#: settings.toml
+msgid "Dimming"
+msgstr ""
+
+#: settings.toml
+msgid "Appearance"
+msgstr ""
+
+#: settings.toml
+msgid "Effect"
+msgstr ""
+
+#: settings.toml
+msgid "Duration"
+msgstr ""
+
+#: settings.toml
+msgid "Smooth stop"
+msgstr ""
+
+#: settings.toml
+msgid "Quick, long stop"
+msgstr ""
+
+#: settings.toml
+msgid "Overshoot (Back)"
+msgstr ""
+
+#: settings.toml
+msgid "Spring"
+msgstr ""
+
+#: settings.toml
+msgid "Bounce"
+msgstr ""
+
+#: settings.toml
+msgid "Soft in and out"
+msgstr ""
+
+#: settings.toml
+msgid "Linear"
+msgstr ""
+
+#: settings.toml
+msgid "Curve"
+msgstr ""
+
+#: settings.toml
+msgid "Animation"
+msgstr ""

@@ -1,0 +1,44 @@
+[[field]]
+key = "lines"
+kind = "list"
+item = "text"
+title = "Lines (what follows a long dash is written small)"
+max = 100
+
+[[field]]
+key = "change"
+kind = "choice"
+title = "A new one"
+default = "day"
+choices = [
+  { value = "day", label = "Every day" },
+  { value = "hour", label = "Every hour" },
+]
+
+[[field]]
+key = "font"
+kind = "font"
+title = "Font"
+
+[[field]]
+key = "color"
+kind = "color"
+title = "Colour"
+sources = ["theme", "wallpaper", "own"]
+default = "theme:ink-bright"
+
+[[field]]
+key = "align"
+kind = "choice"
+title = "Alignment"
+default = "start"
+choices = [
+  { value = "start", label = "To the edge" },
+  { value = "center", label = "Centred" },
+]
+
+[[field]]
+key = "plate"
+kind = "toggle"
+title = "Plate under the words"
+default = true

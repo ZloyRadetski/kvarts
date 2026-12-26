@@ -1,0 +1,127 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml
+msgid "Removed"
+msgstr ""
+
+#: Main.qml
+msgid "Cleared"
+msgstr ""
+
+#: Main.qml
+msgid "Undo"
+msgstr ""
+
+#: Main.qml
+msgid "just now"
+msgstr ""
+
+#: Main.qml
+msgid "{m} min ago"
+msgstr ""
+
+#: Main.qml
+msgid "{h} h ago"
+msgstr ""
+
+#: Main.qml
+msgid "{d} d ago"
+msgstr ""
+
+#: Main.qml
+msgid "Clipboard"
+msgstr ""
+
+#: Main.qml
+msgid "Clear unpinned"
+msgstr ""
+
+#: Main.qml
+msgid "Search the history"
+msgstr ""
+
+#: Main.qml
+msgid "Picture"
+msgstr ""
+
+#: Main.qml
+msgid "pinned"
+msgstr ""
+
+#: Main.qml
+msgid "Unpin"
+msgstr ""
+
+#: Main.qml
+msgid "Pin"
+msgstr ""
+
+#: Main.qml
+msgid "Delete"
+msgstr ""
+
+#: Main.qml
+msgid "Nothing copied yet"
+msgstr ""
+
+#: Main.qml
+msgid "Nothing found"
+msgstr ""
+
+#: Main.qml
+msgid "Enter copy · Ctrl+P pin · Ctrl+Delete delete · Esc close"
+msgstr ""
+
+#: kvarts.toml
+msgid "What you copied lately, on Super+V: search, pick with the arrows, pin what you need again."
+msgstr ""
+
+#: kvarts.toml
+msgid "Kvarts clipboard"
+msgstr ""
+
+#: settings.toml
+msgid "Effect"
+msgstr ""
+
+#: settings.toml
+msgid "Duration"
+msgstr ""
+
+#: settings.toml
+msgid "Smooth stop"
+msgstr ""
+
+#: settings.toml
+msgid "Quick, long stop"
+msgstr ""
+
+#: settings.toml
+msgid "Overshoot (Back)"
+msgstr ""
+
+#: settings.toml
+msgid "Spring"
+msgstr ""
+
+#: settings.toml
+msgid "Bounce"
+msgstr ""
+
+#: settings.toml
+msgid "Soft in and out"
+msgstr ""
+
+#: settings.toml
+msgid "Linear"
+msgstr ""
+
+#: settings.toml
+msgid "Curve"
+msgstr ""
+
+#: settings.toml
+msgid "Animation"
+msgstr ""

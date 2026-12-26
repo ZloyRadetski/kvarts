@@ -1,0 +1,23 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: kvarts.toml
+msgid "The time as large as a poster, with the date up its side."
+msgstr ""
+
+#: kvarts.toml
+msgid "Poster clock"
+msgstr ""
+
+#: options.toml
+msgid "Colour"
+msgstr ""
+
+#: options.toml
+msgid "Font"
+msgstr ""
+
+#: options.toml
+msgid "Date"
+msgstr ""

@@ -1,0 +1,55 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml options.toml
+msgid "Coin"
+msgstr ""
+
+#: Main.qml kvarts.toml
+msgid "Dice"
+msgstr ""
+
+#: Main.qml
+msgid "Heads"
+msgstr ""
+
+#: Main.qml
+msgid "Tails"
+msgstr ""
+
+#: kvarts.toml
+msgid "Throw dice or a coin."
+msgstr ""
+
+#: options.toml
+msgid "4"
+msgstr ""
+
+#: options.toml
+msgid "6"
+msgstr ""
+
+#: options.toml
+msgid "8"
+msgstr ""
+
+#: options.toml
+msgid "10"
+msgstr ""
+
+#: options.toml
+msgid "12"
+msgstr ""
+
+#: options.toml
+msgid "20"
+msgstr ""
+
+#: options.toml
+msgid "What to throw"
+msgstr ""
+
+#: options.toml
+msgid "How many"
+msgstr ""

@@ -1,0 +1,11 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: kvarts.toml
+msgid "Menu items pop in one by one from the cursor with a subtle scale overshoot."
+msgstr ""
+
+#: kvarts.toml
+msgid "Cascade"
+msgstr ""

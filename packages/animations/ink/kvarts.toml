@@ -1,0 +1,8 @@
+id = "ink"
+version = "1.0.0"
+api = 1
+slot = "animation"
+name = "Ink splash"
+description = "A splash of ink spreads and shows the content; closing soaks it back."
+author = "Kvarts"
+order = 90

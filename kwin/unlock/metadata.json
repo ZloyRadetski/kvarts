@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "KWin/Effect",
+    "KPlugin": {
+        "Category": "Appearance",
+        "Description": "The lock screen gives way to the desktop in one wave, only after the right password",
+        "EnabledByDefault": false,
+        "Icon": "preferences-desktop-user-password",
+        "Id": "kvartsunlock",
+        "License": "MIT",
+        "Name": "Kvarts Unlock"
+    },
+    "X-KDE-Ordering": 90,
+    "X-Plasma-API": "javascript"
+}

@@ -1,0 +1,30 @@
+[[field]]
+key = "color"
+kind = "color"
+title = "Colour"
+sources = ["theme", "wallpaper", "own"]
+default = "theme:ink-bright"
+
+[[field]]
+key = "seconds"
+kind = "toggle"
+title = "Show seconds"
+default = true
+
+[[field]]
+key = "numerals"
+kind = "toggle"
+title = "Numerals"
+default = true
+
+[[field]]
+key = "date"
+kind = "toggle"
+title = "Date"
+default = true
+
+[[field]]
+key = "plate"
+kind = "toggle"
+title = "Plate under the face"
+default = true

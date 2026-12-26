@@ -1,0 +1,47 @@
+[theme]
+id = "charcoal"
+name = "Charcoal"
+description = "The former Kvarts look: charcoal, warm white and small rounded corners."
+author = "Kvarts"
+variant = "dark"
+# window frame, icons, panel, animations: the same as in Kvarts
+extends = "kvarts"
+
+[colors]
+well = "#151517"
+sheet = "#1a1a1c"
+paper = "#1f1f21"
+button = "#262628"
+raised = "#2e2e30"
+line = "#3d3b37"
+plate = "#464441"
+ink-bright = "#f5f1ea"
+ink = "#d4cdc3"
+dim = "#a39c93"
+faint = "#948d85"
+accent = "#f5f1ea"
+red = "#e2342a"
+gold = "#c9a25e"
+ink-soft = "#b5afa6"
+ash = "#635e58"
+neutral = "#43403d"
+red-bright = "#f26b62"
+gold-bright = "#dbb878"
+green = "#9aa57f"
+green-bright = "#b3bd98"
+teal = "#7fa3a0"
+teal-bright = "#9bbdb9"
+blue = "#7d8fa3"
+blue-bright = "#98a9bb"
+violet = "#a5869a"
+violet-bright = "#bfa0b4"
+
+[fonts]
+ui = "Space Grotesk"
+mono = "Space Mono"
+
+[shape]
+radius = 6
+border = 1
+cut = 0
+latin = 0

@@ -1,0 +1,9 @@
+id = "kvarts"
+version = "1.0.0"
+api = 1
+slot = "overview"
+name = "Kvarts overview"
+description = "Live thumbnail grid of all open windows with search, keyboard navigation, and quick close."
+author = "Kvarts"
+order = 10
+permissions = ["windows.read", "windows.control"]

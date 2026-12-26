@@ -1,0 +1,19 @@
+id = "windows"
+version = "1.0.0"
+api = 1
+slot = "decoration"
+name = "Windows"
+description = "Wide flat buttons the height of the title bar; close turns red."
+author = "Kvarts"
+order = 30
+
+[frame]
+layout = "menu||minimize,maximize,close"
+title_h = 32
+border = 1
+radius = 8
+btn_size = 32
+btn_gap = 0
+align = "left"
+show_title = true
+icons = "always"

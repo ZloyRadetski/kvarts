@@ -1,0 +1,44 @@
+#!/bin/sh
+# kvarts-nightlight ON MODE KELVIN [FROM] [TO] — KWin's night light (kwinrc [NightColor]).
+# ON: true|false; MODE: always | schedule (sunset..sunrise) | custom (FROM..TO in HH:MM, driven by kvarts-sessiond)
+on="$1"
+mode_arg="$2"
+temp="$3"
+from_arg="${4:-21:00}"
+to_arg="${5:-07:00}"
+
+to_min() {
+  h=${1%%:*}; m=${1#*:}
+  case "$h:$m" in *[!0-9:]*) echo -1; return ;; esac
+  h=${h#0}; m=${m#0}
+  echo $(( ${h:-0} * 60 + ${m:-0} ))
+}
+
+mode=Constant
+active="$on"
+if [ "$mode_arg" = schedule ]; then
+  mode=DarkLight
+elif [ "$mode_arg" = custom ]; then
+  mode=Constant
+  if [ "$on" = true ]; then
+    now=$(to_min "$(date +%H:%M)")
+    fm=$(to_min "$from_arg")
+    tm=$(to_min "$to_arg")
+    if [ "$now" -ge 0 ] && [ "$fm" -ge 0 ] && [ "$tm" -ge 0 ]; then
+      if [ "$fm" -eq "$tm" ]; then
+        active=true
+      elif [ "$fm" -lt "$tm" ]; then
+        [ "$now" -ge "$fm" ] && [ "$now" -lt "$tm" ] && active=true || active=false
+      else
+        [ "$now" -ge "$fm" ] || [ "$now" -lt "$tm" ] && active=true || active=false
+      fi
+    fi
+  else
+    active=false
+  fi
+fi
+
+k() { kwriteconfig6 --notify --file kwinrc --group NightColor --key "$1" "$2"; }
+k Mode "$mode"
+k NightTemperature "$temp"
+k Active "$active"

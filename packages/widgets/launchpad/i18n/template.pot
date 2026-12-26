@@ -1,0 +1,15 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml options.toml
+msgid "Applications"
+msgstr ""
+
+#: kvarts.toml
+msgid "A sheet of applications, the pinned ones until you choose."
+msgstr ""
+
+#: kvarts.toml
+msgid "Launchpad"
+msgstr ""

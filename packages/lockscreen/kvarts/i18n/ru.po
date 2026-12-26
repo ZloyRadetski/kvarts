@@ -1,0 +1,131 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml
+msgid "Password"
+msgstr "Пароль"
+
+#: Main.qml
+msgid "Checking…"
+msgstr "Проверка…"
+
+#: Main.qml
+msgid "Wrong password"
+msgstr "Неверный пароль"
+
+#: Main.qml
+msgid "Caps Lock"
+msgstr "Caps Lock"
+
+#: Main.qml
+msgid "Sleep"
+msgstr "Сон"
+
+#: kvarts.toml
+msgid "A large clock, the day as a ruler and the password line; a wave of dots answers every key. One scene with the login screen."
+msgstr "Крупные часы, день в виде линейки и строка пароля; на каждую клавишу отвечает волна точек. Одна сцена с экраном входа."
+
+#: kvarts.toml
+msgid "Kvarts lock screen"
+msgstr "Экран блокировки Kvarts"
+
+#: settings.toml
+msgid "Clock"
+msgstr "Часы"
+
+#: settings.toml
+msgid "Time format"
+msgstr "Формат времени"
+
+#: settings.toml
+msgid "Clock size"
+msgstr "Размер часов"
+
+#: settings.toml
+msgid "Date"
+msgstr "Дата"
+
+#: settings.toml
+msgid "Left"
+msgstr "Слева"
+
+#: settings.toml
+msgid "Centre"
+msgstr "По центру"
+
+#: settings.toml
+msgid "Right"
+msgstr "Справа"
+
+#: settings.toml
+msgid "Position of the field"
+msgstr "Положение поля"
+
+#: settings.toml
+msgid "Sleep button"
+msgstr "Кнопка сна"
+
+#: settings.toml
+msgid "Lock screen"
+msgstr "Экран блокировки"
+
+#: settings.toml
+msgid "Background picture"
+msgstr "Фоновое изображение"
+
+#: settings.toml
+msgid "Picture darkening"
+msgstr "Затемнение изображения"
+
+#: settings.toml
+msgid "Background"
+msgstr "Фон"
+
+#: settings.toml
+msgid "Text"
+msgstr "Текст"
+
+#: settings.toml
+msgid "Secondary text"
+msgstr "Второстепенный текст"
+
+#: settings.toml
+msgid "Lines"
+msgstr "Линии"
+
+#: settings.toml
+msgid "Lock screen look"
+msgstr "Вид экрана блокировки"
+
+#~ msgid "A bust and a clock made of dots, the day as a ruler, and the password line; one scene with the login screen."
+#~ msgstr "Бюст и часы из точек, день в виде линейки и строка пароля; одна сцена с экраном входа."
+
+#~ msgid "Youth"
+#~ msgstr "Юноша"
+
+#~ msgid "Herodotus"
+#~ msgstr "Геродот"
+
+#~ msgid "Matron"
+#~ msgstr "Матрона"
+
+#~ msgid "Orator"
+#~ msgstr "Оратор"
+
+#~ msgid "Antoninus"
+#~ msgstr "Антонин"
+
+#~ msgid "None"
+#~ msgstr "Нет"
+
+#~ msgid "The bust between the hours and the minutes, while no background picture is chosen."
+#~ msgstr "Бюст между часами и минутами, пока не выбрано фоновое изображение."
+
+#~ msgid "Figure"
+#~ msgstr "Фигура"
+
+#~ msgid "Draw the picture in dots"
+#~ msgstr "Рисовать изображение точками"

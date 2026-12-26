@@ -1,0 +1,10 @@
+{
+    "KPackageStructure": "Plasma/Shell",
+    "KPlugin": {
+        "Id": "org.kvarts.lockscreen",
+        "Name": "Kvarts Lockscreen",
+        "Description": "Thin pure-QtQuick host for Kvarts lockscreen slot packages (no plasma-workspace)",
+        "License": "GPL-3.0-or-later"
+    },
+    "X-Plasma-APIVersion": "2"
+}

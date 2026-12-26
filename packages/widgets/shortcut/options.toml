@@ -1,0 +1,15 @@
+[[field]]
+key = "app"
+kind = "app"
+title = "Application"
+
+[[field]]
+key = "icon"
+kind = "icon"
+title = "Own icon"
+
+[[field]]
+key = "label"
+kind = "toggle"
+title = "Name under the icon"
+default = true

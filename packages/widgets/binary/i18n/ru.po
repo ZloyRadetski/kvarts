@@ -1,0 +1,25 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: kvarts.toml
+msgid "The time in ones and zeros, a column for each digit."
+msgstr "Время единицами и нулями, по столбцу на цифру."
+
+#: kvarts.toml
+msgid "Binary clock"
+msgstr "Двоичные часы"
+
+#: options.toml
+msgid "Colour"
+msgstr "Цвет"
+
+#: options.toml
+msgid "Show seconds"
+msgstr "Показывать секунды"
+
+#: options.toml
+msgid "Digits under the columns"
+msgstr "Цифры под столбцами"

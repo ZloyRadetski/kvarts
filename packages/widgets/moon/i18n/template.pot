@@ -1,0 +1,61 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml
+msgid "New moon"
+msgstr ""
+
+#: Main.qml
+msgid "Waxing crescent"
+msgstr ""
+
+#: Main.qml
+msgid "First quarter"
+msgstr ""
+
+#: Main.qml
+msgid "Waxing gibbous"
+msgstr ""
+
+#: Main.qml
+msgid "Full moon"
+msgstr ""
+
+#: Main.qml
+msgid "Waning gibbous"
+msgstr ""
+
+#: Main.qml
+msgid "Last quarter"
+msgstr ""
+
+#: Main.qml
+msgid "Waning crescent"
+msgstr ""
+
+#: Main.qml
+msgid "full today"
+msgstr ""
+
+#: Main.qml
+msgid "full in {n} day"
+msgid_plural "full in {n} days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: kvarts.toml
+msgid "The moon as it stands tonight."
+msgstr ""
+
+#: kvarts.toml
+msgid "Moon"
+msgstr ""
+
+#: options.toml
+msgid "Colour"
+msgstr ""
+
+#: options.toml
+msgid "As seen from the southern hemisphere"
+msgstr ""

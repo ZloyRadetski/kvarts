@@ -1,0 +1,31 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml kvarts.toml
+msgid "Controls"
+msgstr ""
+
+#: Main.qml
+msgid "Unmute"
+msgstr ""
+
+#: Main.qml
+msgid "Mute"
+msgstr ""
+
+#: Main.qml
+msgid "Unmute the microphone"
+msgstr ""
+
+#: Main.qml
+msgid "Mute the microphone"
+msgstr ""
+
+#: Main.qml
+msgid "Keep the screen on"
+msgstr ""
+
+#: kvarts.toml
+msgid "Volume, microphone, brightness and staying awake."
+msgstr ""

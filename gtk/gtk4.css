@@ -1,0 +1,24 @@
+
+/* GTK 4 (libadwaita programs read this file too: they get the same controls) */
+entry:focus-within, spinbutton:focus-within { border-color: @kvarts_strong; outline: none; }
+spinbutton:not(.vertical) > text { background: none; border: none; box-shadow: none; }
+button:not(.flat):focus-visible { border-color: @kvarts_strong; outline: none; }
+window.csd { border-radius: 8px; box-shadow: 0 6px 24px rgba(0,0,0,.45), 0 0 0 1px @kvarts_line; }
+window.csd.maximized, window.csd.tiled, window.csd.fullscreen { border-radius: 0; }
+windowcontrols > button { border-radius: 6px; min-width: 24px; min-height: 24px; padding: 2px; }
+menubutton > button.toggle:not(.flat), dropdown > button { background-image: none; }
+/* the window of a popover is larger than its card, by the room for the shadow: the .background colour of common.css would show there */
+popover.background { background-color: transparent; }
+popover > contents { background-color: @theme_bg_color; color: @theme_fg_color; border: 1px solid @kvarts_line; border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,.4); }
+popover > arrow { background-color: @theme_bg_color; border: 1px solid @kvarts_line; }
+popover modelbutton { border-radius: 4px; }
+popover modelbutton:hover { background-color: @kvarts_hover; color: @theme_fg_color; }
+popover listview, popover list, popover .view { background-color: transparent; }
+listview, list:not(.boxed-list):not(.boxed-list-separate), columnview { background-color: @theme_base_color; color: @theme_text_color; border-color: @kvarts_line; }
+.navigation-sidebar, .navigation-sidebar listview { background-color: transparent; }
+columnview > header > button { background-color: @kvarts_paper; border: none; border-right: 1px solid @kvarts_line; border-bottom: 1px solid @kvarts_line; border-radius: 0; color: @insensitive_fg_color; }
+row.activatable:hover:not(:selected) { background-color: @kvarts_button; }
+tooltip > contents, tooltip.background > contents { background-color: transparent; }
+windowcontrols > button > image { background: none; box-shadow: none; }
+row.spin spinbutton:not(.vertical) { background: none; border: none; }
+row.spin spinbutton:not(.vertical) > button { border: none; border-radius: 6px; }

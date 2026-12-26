@@ -1,0 +1,89 @@
+# Windows left out of screen shares, recordings and screenshots (crates/kvarts-wmd/src/hide.rs)
+[page]
+id = "privacy"
+group = "personal"
+order = 10
+tag = "PRIV"
+title = "Privacy"
+subtitle = "What others do not see when you share or record the screen, and what they see instead."
+
+[[section]]
+id = "hidden-look"
+column = 0
+title = "What others see instead of a hidden window"
+
+  [[section.field]]
+  key = "privacy.hidden_look"
+  kind = "choice"
+  default = "absent"
+  title = "How to hide windows"
+  desc = "Blurred: a few average colours, once a second; text cannot be brought back from them. For one window it is chosen in its menu on the panel, under Screen sharing. Hidden notifications never leave a trace."
+  choices = [
+    { value = "absent", label = "Nothing" },
+    { value = "black", label = "Black" },
+    { value = "blur", label = "Blurred" },
+  ]
+
+  [[section.field]]
+  key = "privacy.absent_apps"
+  kind = "list"
+  item = "app"
+  default = []
+  title = "Nothing for these programs"
+  desc = "Only how they look when they are hidden. Whether they are is set above."
+
+  [[section.field]]
+  key = "privacy.black_apps"
+  kind = "list"
+  item = "app"
+  default = []
+  title = "Black for these programs"
+
+  [[section.field]]
+  key = "privacy.blurred_apps"
+  kind = "list"
+  item = "app"
+  default = []
+  title = "Blurred for these programs"
+
+[[section]]
+id = "hidden"
+column = 1
+title = "Hidden from screen sharing"
+
+  [[section.field]]
+  key = "privacy.hidden_apps"
+  kind = "list"
+  item = "app"
+  default = []
+  title = "Always hide these programs"
+  desc = "Their windows are missing from screen shares, recordings and screenshots, yours included. One window is hidden from its menu on the panel. A program that shares that very window still shows it."
+
+  [[section.field]]
+  key = "privacy.password_managers"
+  kind = "toggle"
+  default = true
+  title = "Hide password managers"
+  desc = "KeePassXC, Bitwarden, 1Password, Proton Pass, Enpass, Passwords and Keys."
+
+  [[section.field]]
+  key = "privacy.shown_apps"
+  when = { key = "privacy.password_managers", is = true }
+  kind = "list"
+  item = "app"
+  default = []
+  title = "Except these"
+
+  [[section.field]]
+  key = "privacy.hide_notifications"
+  kind = "toggle"
+  default = true
+  title = "Hide notifications"
+  desc = "You see them, those who watch your screen do not."
+
+  [[section.field]]
+  key = "privacy.hide_titles"
+  kind = "toggle"
+  default = true
+  title = "Hide the titles of hidden windows"
+  desc = "The panel shows the program's name instead."

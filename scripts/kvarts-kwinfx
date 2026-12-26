@@ -1,0 +1,63 @@
+#!/bin/sh
+# kvarts-kwinfx key=value…  — window animations through KWin's own effects, no Plasma needed.
+#   open      none | fade | glide | scale | <a scripted effect in ~/.local/share/kwin/effects>
+#   minimize  none | magiclamp | squash        desktop  none | slide | fadedesktop
+#   popups maximize wobbly unlock   true | false      (fadingpopups, kvartsstretch, kvartsjelly, kvartsunlock)
+#   magiclamp is ours (kvartslamp, kwin/motion); KWin's own only where ours was not built
+#   outline   kvarts | kde: the preview while a window is dragged to a screen edge
+#   scale     duration multiplier (KDE AnimationDurationFactor)   enabled  false = every animation off
+for kv in "$@"; do eval "v_${kv%%=*}=\${kv#*=}"; done
+: "${v_open:=scale}" "${v_minimize:=squash}" "${v_desktop:=slide}" "${v_popups:=true}" "${v_maximize:=true}" "${v_wobbly:=false}" "${v_unlock:=true}"
+: "${v_scale:=1}" "${v_enabled:=true}" "${v_outline:=kvarts}"
+state=${XDG_STATE_HOME:-$HOME/.local/state}/kvarts; mkdir -p "$state"
+# At session start this runs while KWin is still starting: write kwinrc first (KWin reads it when it
+# loads its effects), then, once KWin answers on D-Bus, load/unload them in the running KWin too.
+# (An `a && on || off` here once turned every chosen effect off: a failed D-Bus call fell into `off`.)
+live=""
+fx() {   # effect on|off
+  kwriteconfig6 --file kwinrc --group Plugins --key "${1}Enabled" "$2"
+  live="$live $1=$2"
+}
+one_of() {   # chosen member…  — exactly the chosen one on
+  c=$1; shift
+  for m in "$@"; do
+    if [ "$m" = "$c" ]; then fx "$m" true; else fx "$m" false; fi
+  done
+}
+# a user effect chosen for open/close last time is switched off when another one is picked
+prev=$(cat "$state/kwinfx-open" 2>/dev/null)
+case $v_open in none|fade|glide|scale) user="" ;; *) user=$v_open ;; esac
+[ -n "$prev" ] && [ "$prev" != "$user" ] && fx "$prev" false
+echo "$user" > "$state/kwinfx-open"
+one_of "$v_open" fade glide scale $user
+built() { [ -f "$HOME/.local/lib/kvarts/plugins/kwin/effects/plugins/$1.so" ] || [ -f "/usr/lib/kvarts/plugins/kwin/effects/plugins/$1.so" ]; }
+[ "$v_minimize" = magiclamp ] && built kvartslamp && v_minimize=kvartslamp
+one_of "$v_minimize" kvartslamp magiclamp squash
+one_of "$v_desktop" slide fadedesktop
+fx fadingpopups "$v_popups"; fx wobblywindows false; fx kvartsjelly "$v_wobbly"; fx kvartsunlock "$v_unlock"
+# ours glides for snapping too, KWin's `maximize` only for maximising: one of them, never both
+if [ -f "${XDG_DATA_HOME:-$HOME/.local/share}/kwin/effects/kvartsstretch/metadata.json" ] || [ -f /usr/share/kwin/effects/kvartsstretch/metadata.json ]; then
+  fx maximize false; fx kvartsstretch "$v_maximize"
+else fx maximize "$v_maximize"; fi
+# The third-party "Geometry Change" effect animates the same resize: both at once leave artefacts.
+[ "$v_maximize" = true ] && fx kwin4_effect_geometry_change false
+# relative: KWin looks it up in the data folders. Unset = KWin's own.
+if [ "$v_outline" = kvarts ]; then
+  if [ -f "$HOME/.local/share/kvarts/snap-active/Main.qml" ]; then
+    kwriteconfig6 --file kwinrc --group Outline --key QmlPath kvarts/snap-active/Main.qml
+  else
+    kwriteconfig6 --file kwinrc --group Outline --key QmlPath kvarts/outline/outline.qml
+  fi
+else kwriteconfig6 --file kwinrc --group Outline --key QmlPath --delete; fi
+[ "$v_enabled" = true ] && f=$v_scale || f=0
+kwriteconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor "$f"
+i=0
+until busctl --user call org.kde.KWin /Effects org.kde.kwin.Effects isEffectLoaded s fade >/dev/null 2>&1; do
+  i=$((i + 1)); [ $i -gt 150 ] && exit 0; sleep 0.2      # no KWin after 30 s: it reads kwinrc when it comes
+done
+for e in $live; do
+  if [ "${e#*=}" = true ]; then m=loadEffect; else m=unloadEffect; fi
+  busctl --user call org.kde.KWin /Effects org.kde.kwin.Effects $m s "${e%%=*}" >/dev/null 2>&1
+done
+busctl --user call org.kde.KWin /KWin org.kde.KWin reconfigure >/dev/null 2>&1
+exit 0

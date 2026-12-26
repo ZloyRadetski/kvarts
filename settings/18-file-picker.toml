@@ -1,0 +1,127 @@
+# Files & file chooser: shared browser package and defaults for Kvarts Files and the system file picker
+[page]
+aliases = ["picker#picker-look"]
+id = "file-picker"
+group = "desktop"
+order = 60
+tag = "FIL"
+title = "Files & pickers"
+subtitle = "The file browser of Kvarts Files and the system file chooser, and the colour picker. They follow the theme and run in their own process."
+
+[[section]]
+id = "file-picker-look"
+column = 2
+title = "File picker"
+
+  [[section.field]]
+  key = "slot.file-picker"
+  kind = "packages"
+  source = "file-pickers"
+  default = "kvarts"
+  title = "File picker package"
+  desc = "A QML package in ~/.local/share/kvarts/file-pickers."
+
+[[section]]
+id = "file-picker-view"
+column = 0
+title = "View"
+
+  [[section.field]]
+  key = "file_picker.view"
+  kind = "choice"
+  default = "list"
+  title = "Default layout"
+  desc = "Every folder opens this way. By content: tiles where most files are pictures, a list elsewhere. A layout chosen in a folder is kept for that folder."
+  choices = [
+    { value = "list", label = "List" },
+    { value = "grid", label = "Tiles" },
+    { value = "columns", label = "Columns" },
+    { value = "auto", label = "By content" },
+  ]
+
+  [[section.field]]
+  key = "file_picker.thumb_size"
+  kind = "choice"
+  default = "medium"
+  title = "Thumbnail size"
+  choices = [
+    { value = "small", label = "Small" },
+    { value = "medium", label = "Medium" },
+    { value = "large", label = "Large" },
+  ]
+
+  [[section.field]]
+  key = "file_picker.sort"
+  kind = "choice"
+  default = "name"
+  title = "Sort by"
+  choices = [
+    { value = "name", label = "Name" },
+    { value = "mtime", label = "Modified" },
+    { value = "size", label = "Size" },
+    { value = "kind", label = "Type" },
+  ]
+
+  [[section.field]]
+  key = "file_picker.dirs_first"
+  kind = "toggle"
+  default = true
+  title = "Folders before files"
+
+  [[section.field]]
+  key = "file_picker.show_hidden"
+  kind = "toggle"
+  default = false
+  title = "Show hidden files"
+
+  [[section.field]]
+  key = "file_picker.enter_archives"
+  kind = "toggle"
+  default = true
+  title = "Open archives like folders"
+  desc = "Off: a double click starts the archive's own program; the menu still offers to look inside."
+
+[[section]]
+id = "file-picker-ways"
+column = 1
+title = "How it works"
+
+  [[section.field]]
+  key = "file_picker.one_click"
+  kind = "toggle"
+  default = false
+  title = "Open with one click"
+  desc = "A click on the icon or the name opens it, a click beside them chooses it."
+
+  [[section.field]]
+  key = "file_picker.restore_tabs"
+  kind = "toggle"
+  default = true
+  title = "Bring the tabs back"
+  desc = "A new window opens with the tabs of the last one, when it had several."
+
+  [[section.field]]
+  key = "file_picker.recent"
+  kind = "toggle"
+  default = true
+  title = "Remember recent files"
+  desc = "Files opened from Kvarts Files are listed under Recents. Off: nothing is written down."
+
+[[section]]
+id = "file-picker-preview"
+column = 1
+title = "Preview"
+
+  [[section.field]]
+  key = "file_picker.preview_pane"
+  kind = "toggle"
+  default = true
+  title = "Preview sidebar"
+  desc = "Shows dimensions, duration, audio tags, and Kvarts package details."
+
+  [[section.field]]
+  key = "file_picker.video_thumbs"
+  kind = "toggle"
+  default = true
+  title = "Video thumbnails"
+  desc = "Extracts a preview frame with ffmpegthumbnailer or ffmpeg when available."

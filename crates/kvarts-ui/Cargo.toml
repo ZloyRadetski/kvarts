@@ -1,0 +1,9 @@
+[package]
+name = "kvarts-ui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "The one look of Kvarts' Slint windows: tokens, controls and how the resolved theme fills them"
+
+[dependencies]
+serde_json.workspace = true

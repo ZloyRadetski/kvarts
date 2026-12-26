@@ -1,0 +1,53 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml
+msgid "Devices"
+msgstr "Устройства"
+
+#: Main.qml
+msgid "One moment…"
+msgstr "Секунду…"
+
+#: Main.qml
+msgid "Connected"
+msgstr "Подключено"
+
+#: Main.qml
+msgid "Not connected"
+msgstr "Не подключено"
+
+#: Main.qml
+msgid "Disconnected"
+msgstr "Отключено"
+
+#: Main.qml
+msgid "Connect"
+msgstr "Подключить"
+
+#: Main.qml
+msgid "No Bluetooth here"
+msgstr "Bluetooth здесь нет"
+
+#: Main.qml
+msgid "Bluetooth is off"
+msgstr "Bluetooth выключен"
+
+#: Main.qml
+msgid "No paired devices"
+msgstr "Нет сопряжённых устройств"
+
+#: Main.qml
+msgid "Turn on"
+msgstr "Включить"
+
+#: kvarts.toml
+msgid "Your devices, their charge, and one click to connect."
+msgstr "Ваши устройства, их заряд и подключение одним щелчком."
+
+#: kvarts.toml
+msgid "Bluetooth devices"
+msgstr "Устройства Bluetooth"

@@ -1,0 +1,41 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml
+msgid "The picture cannot be read"
+msgstr "Картинку не удаётся прочитать"
+
+#: Main.qml
+msgid "Choose a picture in the widget's settings"
+msgstr "Выберите картинку в настройках виджета"
+
+#: kvarts.toml
+msgid "A picture of your own on the desktop."
+msgstr "Своя картинка на рабочем столе."
+
+#: kvarts.toml
+msgid "Photo"
+msgstr "Фото"
+
+#: options.toml
+msgid "Picture"
+msgstr "Картинка"
+
+#: options.toml
+msgid "Fill"
+msgstr "Заполнить"
+
+#: options.toml
+msgid "Whole picture"
+msgstr "Целиком"
+
+#: options.toml
+msgid "Size"
+msgstr "Размер"
+
+#: options.toml
+msgid "Turn"
+msgstr "Повернуть"

@@ -1,0 +1,12 @@
+[package]
+name = "kvarts-ipc"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Unix-socket JSON-lines server used by all Kvarts daemons"
+
+[dependencies]
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true

@@ -1,0 +1,55 @@
+# Settings of the Kvarts session-menu package. Shown on its page while it is the chosen package.
+extends = "session-menu"
+
+[[section]]
+id = "appearance"
+column = 0
+title = "Appearance"
+
+  [[section.field]]
+  key = "session-menu.kvarts.dim"
+  kind = "slider"
+  default = 55
+  min = 0
+  max = 90
+  step = 5
+  unit = "%"
+  title = "Dimming"
+
+[[section]]
+id = "motion"
+column = 0
+collapsed = true
+title = "Animation"
+
+  [[section.field]]
+  key = "anim.session"
+  kind = "choice"
+  source = "animations"
+  default = "fade"
+  title = "Effect"
+
+  [[section.field]]
+  key = "anim.session_ms"
+  kind = "slider"
+  default = 160
+  min = 0
+  max = 800
+  step = 10
+  unit = "ms"
+  title = "Duration"
+
+  [[section.field]]
+  key = "anim.session_curve"
+  kind = "choice"
+  default = "OutCubic"
+  title = "Curve"
+  choices = [
+    { value = "OutCubic", label = "Smooth stop" },
+    { value = "OutQuint", label = "Quick, long stop" },
+    { value = "OutBack", label = "Overshoot (Back)" },
+    { value = "OutElastic", label = "Spring" },
+    { value = "OutBounce", label = "Bounce" },
+    { value = "InOutSine", label = "Soft in and out" },
+    { value = "Linear", label = "Linear" },
+  ]

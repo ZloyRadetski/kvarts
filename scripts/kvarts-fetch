@@ -1,0 +1,3 @@
+#!/bin/sh
+# System summary with the Kvarts logo (fastfetch). Extra arguments go to fastfetch.
+exec fastfetch -c "${XDG_DATA_HOME:-$HOME/.local/share}/kvarts/fastfetch/config.jsonc" "$@"

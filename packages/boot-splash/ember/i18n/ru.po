@@ -1,0 +1,65 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: kvarts.toml
+msgid "Warm charcoal with a breathing red square."
+msgstr "Тёплый тёмный фон с дышащим красным квадратом."
+
+#: kvarts.toml
+msgid "Ember splash"
+msgstr "Заставка «Уголёк»"
+
+#: settings.toml
+msgid "Show the mark"
+msgstr "Показывать знак"
+
+#: settings.toml
+msgid "Name under the mark"
+msgstr "Название под знаком"
+
+#: settings.toml
+msgid "Letter spacing"
+msgstr "Разрядка букв"
+
+#: settings.toml
+msgid "Progress line"
+msgstr "Полоса загрузки"
+
+#: settings.toml
+msgid "Progress line width"
+msgstr "Ширина полосы загрузки"
+
+#: settings.toml
+msgid "Breathing square"
+msgstr "Дышащий квадрат"
+
+#: settings.toml
+msgid "Contents"
+msgstr "Содержимое"
+
+#: settings.toml
+msgid "Background"
+msgstr "Фон"
+
+#: settings.toml
+msgid "Text and mark"
+msgstr "Текст и знак"
+
+#: settings.toml
+msgid "Secondary text"
+msgstr "Второстепенный текст"
+
+#: settings.toml
+msgid "Lines"
+msgstr "Линии"
+
+#: settings.toml
+msgid "Square"
+msgstr "Квадрат"
+
+#: settings.toml
+msgid "Colours"
+msgstr "Цвета"

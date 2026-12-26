@@ -1,0 +1,27 @@
+#cloud-config
+hostname: kvarts-vm
+ssh_pwauth: true
+users:
+  - name: kv
+    groups: [wheel]
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    shell: /bin/bash
+    lock_passwd: false
+    plain_text_passwd: kvarts
+    ssh_authorized_keys:
+      - ssh-ed25519 PUT-YOUR-PUBLIC-KEY-HERE   # ssh-keygen -t ed25519 -f ~/vm/id_kvarts
+write_files:
+  - path: /etc/sddm.conf.d/10-kvarts-vm.conf
+    content: |
+      [General]
+      DisplayServer=wayland
+      [Wayland]
+      CompositorCommand=kwin_wayland --drm --no-lockscreen --no-global-shortcuts --locale1
+  - path: /etc/profile.d/kvarts-vm.sh
+    content: |
+      export CARGO_TARGET_DIR=$HOME/.cache/kvarts-target
+runcmd:
+  - [ bash, -c, "echo 'ru_RU.UTF-8 UTF-8' >> /etc/locale.gen && locale-gen" ]
+  - [ bash, -c, "pacman-key --init && pacman-key --populate archlinux" ]
+  - [ bash, -c, "pacman -Syu --noconfirm --needed kwin sddm quickshell rust git base-devel qt6-wayland xdg-desktop-portal-gtk alacritty libnotify noto-fonts ttf-dejavu rsync mesa > /var/log/kvarts-vm-setup.log 2>&1" ]
+  - [ bash, -c, "systemctl enable sddm && systemctl set-default graphical.target && touch /var/lib/kvarts-vm-ready && reboot" ]

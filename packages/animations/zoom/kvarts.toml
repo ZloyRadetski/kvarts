@@ -1,0 +1,8 @@
+id = "zoom"
+version = "1.0.0"
+api = 1
+slot = "animation"
+name = "Zoom"
+description = "Zooms in from half size around the centre."
+author = "Kvarts"
+order = 60

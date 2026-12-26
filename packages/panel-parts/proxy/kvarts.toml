@@ -1,0 +1,10 @@
+id = "proxy"
+version = "1.0.0"
+api = 1
+slot = "panel-part"
+name = "Proxy"
+description = "Shows whether the system proxy is on. Click to switch it on or off; the hint shows the server and the last check. Set the proxy up in Settings → Proxy."
+author = "Kvarts"
+icon = "network-vpn"
+order = 20
+permissions = ["network"]

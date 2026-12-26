@@ -1,0 +1,6 @@
+[[field]]
+key = "habits"
+kind = "list"
+item = "text"
+title = "Habits"
+max = 10

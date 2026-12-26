@@ -1,0 +1,13 @@
+[package]
+name = "kvarts-clipd"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Clipboard history for the shell (Super+V)"
+
+[dependencies]
+kvarts-proto = { path = "../kvarts-proto" }
+kvarts-ipc = { path = "../kvarts-ipc" }
+tokio.workspace = true
+anyhow.workspace = true
+serde_json.workspace = true

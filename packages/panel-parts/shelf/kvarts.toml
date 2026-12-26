@@ -1,0 +1,10 @@
+id = "shelf"
+version = "1.0.0"
+api = 1
+slot = "panel-part"
+name = "Shelf"
+description = "Shows and hides the shelf; anything dropped on the icon is put there."
+author = "Kvarts"
+icon = "kvarts-shelf"
+order = 16
+permissions = ["shelf"]

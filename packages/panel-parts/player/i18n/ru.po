@@ -1,0 +1,33 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml
+msgid "Player"
+msgstr "Плеер"
+
+#: Popup.qml
+msgid "Nothing is playing"
+msgstr "Ничего не играет"
+
+#: Popup.qml
+msgid "Players"
+msgstr "Плееры"
+
+#: kvarts.toml
+msgid "What plays, on the panel. Click for the cover, the position and the choice of player."
+msgstr "Что играет — на панели. Щелчок — обложка, перемотка и выбор плеера."
+
+#: kvarts.toml settings.toml
+msgid "Media player"
+msgstr "Плеер"
+
+#: settings.toml
+msgid "Player width"
+msgstr "Ширина плеера"
+
+#: settings.toml
+msgid "Media player applet"
+msgstr "Апплет плеера"

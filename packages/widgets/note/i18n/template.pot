@@ -1,0 +1,15 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml
+msgid "Write a note…"
+msgstr ""
+
+#: kvarts.toml
+msgid "A note on the desktop, in a colour of your choice."
+msgstr ""
+
+#: kvarts.toml
+msgid "Sticky note"
+msgstr ""

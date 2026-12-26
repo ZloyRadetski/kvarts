@@ -1,0 +1,17 @@
+# Settings of the Kvarts recorder package. Shown on the Recording page while it is the chosen package.
+extends = "recording"
+
+[[section]]
+id = "overlay-look"
+column = 2
+title = "Overlay look"
+
+  [[section.field]]
+  key = "recorder.kvarts.dim"
+  kind = "slider"
+  default = 45
+  min = 0
+  max = 90
+  step = 5
+  unit = "%"
+  title = "Dimming"

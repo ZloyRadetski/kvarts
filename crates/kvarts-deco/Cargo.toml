@@ -1,0 +1,11 @@
+[package]
+name = "kvarts-deco"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Turns a Kvarts window-frame package (QML) into an Aurorae SVG theme KWin paints natively"
+
+[dependencies]
+kvarts-proto = { path = "../kvarts-proto" }
+anyhow.workspace = true
+serde_json.workspace = true

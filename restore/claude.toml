@@ -1,0 +1,8 @@
+# A terminal program that can continue where it was. Only programs described like this are started again in a
+# terminal, never any other command.
+# `session` = a JSON file the program keeps while it runs ({pid} = its process), `id` = the key in it to continue with
+[[program]]
+name = "claude"
+session = "~/.claude/sessions/{pid}.json"
+id = "sessionId"
+resume = ["claude", "--resume", "{id}"]

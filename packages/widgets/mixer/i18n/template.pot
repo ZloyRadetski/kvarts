@@ -1,0 +1,19 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml kvarts.toml
+msgid "Mixer"
+msgstr ""
+
+#: Main.qml
+msgid "System"
+msgstr ""
+
+#: Main.qml
+msgid "Nothing is playing"
+msgstr ""
+
+#: kvarts.toml
+msgid "The volume of each program that plays."
+msgstr ""

@@ -1,0 +1,228 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml Popup.qml
+msgid "Airplane mode"
+msgstr ""
+
+#: Main.qml
+msgid "Not connected"
+msgstr ""
+
+#: Main.qml Popup.qml
+msgid "Signal"
+msgstr ""
+
+#: Main.qml
+msgid "Turn Wi-Fi off"
+msgstr ""
+
+#: Main.qml
+msgid "Turn Wi-Fi on"
+msgstr ""
+
+#: Main.qml
+msgid "Turn airplane mode off"
+msgstr ""
+
+#: Main.qml
+msgid "Turn airplane mode on"
+msgstr ""
+
+#: Main.qml
+msgid "Network settings…"
+msgstr ""
+
+#: Main.qml
+msgid "Networks"
+msgstr ""
+
+#: Popup.qml
+msgid "{n} B/s"
+msgstr ""
+
+#: Popup.qml
+msgid "{n} KiB/s"
+msgstr ""
+
+#: Popup.qml
+msgid "{n} MiB/s"
+msgstr ""
+
+#: Popup.qml
+msgid "Hotspot"
+msgstr ""
+
+#: Popup.qml
+msgid "Share by QR"
+msgstr ""
+
+#: Popup.qml
+msgid "Hide the password"
+msgstr ""
+
+#: Popup.qml
+msgid "Show the password"
+msgstr ""
+
+#: Popup.qml
+msgid "Could not connect to {name}. Check the password."
+msgstr ""
+
+#: Popup.qml
+msgid "That did not work. Try again."
+msgstr ""
+
+#: Popup.qml
+msgid "NetworkManager is not running"
+msgstr ""
+
+#: Popup.qml
+msgid "Connected"
+msgstr ""
+
+#: Popup.qml
+msgid "Connecting…"
+msgstr ""
+
+#: Popup.qml
+msgid "Disconnect"
+msgstr ""
+
+#: Popup.qml
+msgid "IP address"
+msgstr ""
+
+#: Popup.qml
+msgid "Gateway"
+msgstr ""
+
+#: Popup.qml
+msgid "MAC address"
+msgstr ""
+
+#: Popup.qml
+msgid "Speed"
+msgstr ""
+
+#: Popup.qml
+msgid "{n} Mbit/s"
+msgstr ""
+
+#: Popup.qml
+msgid "Security"
+msgstr ""
+
+#: Popup.qml
+msgid "Device"
+msgstr ""
+
+#: Popup.qml
+msgid "Available"
+msgstr ""
+
+#: Popup.qml
+msgid "Search"
+msgstr ""
+
+#: Popup.qml
+msgid "Wi-Fi is off"
+msgstr ""
+
+#: Popup.qml
+msgid "Nothing found"
+msgstr ""
+
+#: Popup.qml
+msgid "Looking for networks…"
+msgstr ""
+
+#: Popup.qml
+msgid "Wrong password. Check it and try again."
+msgstr ""
+
+#: Popup.qml
+msgid "Could not connect. Check the password and try again."
+msgstr ""
+
+#: Popup.qml
+msgid "Saved"
+msgstr ""
+
+#: Popup.qml
+msgid "Connect"
+msgstr ""
+
+#: Popup.qml
+msgid "Password"
+msgstr ""
+
+#: Popup.qml
+msgid "Hide"
+msgstr ""
+
+#: Popup.qml
+msgid "Show"
+msgstr ""
+
+#: Popup.qml
+msgid "Forget"
+msgstr ""
+
+#: Popup.qml
+msgid "Forget {name}? The password will have to be typed again."
+msgstr ""
+
+#: Popup.qml
+msgid "Cancel"
+msgstr ""
+
+#: Popup.qml
+msgctxt "network"
+msgid "Open"
+msgstr ""
+
+#: kvarts.toml
+msgid "The network on the panel. Click for connections and Wi-Fi networks, airplane mode, a hotspot and QR codes."
+msgstr ""
+
+#: kvarts.toml
+msgid "Network"
+msgstr ""
+
+#: settings.toml
+msgid "Menu width"
+msgstr ""
+
+#: settings.toml
+msgid "Open Wi-Fi settings"
+msgstr ""
+
+#: settings.toml
+msgid "Switch Wi-Fi"
+msgstr ""
+
+#: settings.toml
+msgid "Nothing"
+msgstr ""
+
+#: settings.toml
+msgid "Middle click"
+msgstr ""
+
+#: settings.toml
+msgid "Menu: download and upload speed"
+msgstr ""
+
+#: settings.toml
+msgid "Menu: airplane mode"
+msgstr ""
+
+#: settings.toml
+msgid "Menu: hotspot button"
+msgstr ""
+
+#: settings.toml
+msgid "Network applet"
+msgstr ""

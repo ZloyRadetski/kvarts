@@ -1,0 +1,31 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml
+msgid "Player"
+msgstr ""
+
+#: Popup.qml
+msgid "Nothing is playing"
+msgstr ""
+
+#: Popup.qml
+msgid "Players"
+msgstr ""
+
+#: kvarts.toml
+msgid "What plays, on the panel. Click for the cover, the position and the choice of player."
+msgstr ""
+
+#: kvarts.toml settings.toml
+msgid "Media player"
+msgstr ""
+
+#: settings.toml
+msgid "Player width"
+msgstr ""
+
+#: settings.toml
+msgid "Media player applet"
+msgstr ""

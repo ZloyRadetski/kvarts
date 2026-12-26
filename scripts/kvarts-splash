@@ -1,0 +1,323 @@
+#!/usr/bin/python3 -I
+"""kvarts-splash build [--out DIR] | apply | restore
+
+The boot splash (Plymouth) is a package of the `boot-splash` slot: splash.script, assets.toml and the files
+it names. Settings reach the script as `cfg.<name>`; images are drawn from them. Nothing of the package is
+run here. `apply` installs the result for the system and rebuilds the initramfs (asks for the password).
+"""
+import io, json, math, os, re, shutil, socket, stat, subprocess, sys, tempfile, tomllib
+from pathlib import Path
+
+THEMES = Path('/usr/share/plymouth/themes')
+NAME = 'kvarts'
+BACKUP = Path('/var/lib/kvarts/splash-previous')
+# The splash starts on the plain framebuffer of the firmware. When the graphics driver comes later, from the disk, it takes the
+# screen away and everything blinks. A driver in the initramfs comes before the first frame, so there is nothing to interrupt
+EARLY = Path('/etc/mkinitcpio.conf.d/20-kvarts-early-graphics.conf')
+PLYMOUTHD = Path('/etc/plymouth/plymouthd.conf')
+DRIVERS = {'nvidia': 'nvidia? nvidia_modeset? nvidia_uvm? nvidia_drm?', 'amdgpu': 'amdgpu?', 'i915': 'i915?', 'xe': 'xe?'}
+SAFE = re.compile(r'[A-Za-z0-9_][A-Za-z0-9_.-]*')
+PLYMOUTH = f'''[Plymouth Theme]
+Name=Kvarts
+Description=Kvarts boot splash
+ModuleName=script
+
+[script]
+ImageDir={THEMES / NAME}
+ScriptFile={THEMES / NAME}/splash.script
+'''
+
+
+def fail(msg):
+    sys.exit(f'kvarts-splash: {msg}')
+
+
+def snapshot():
+    s = socket.socket(socket.AF_UNIX)
+    try:
+        s.connect(os.environ['XDG_RUNTIME_DIR'] + '/kvarts/config.sock')
+        return json.loads(s.makefile().readline())['values']
+    except (OSError, KeyError, ValueError) as e:
+        fail(f'kvarts-configd does not answer: {e}')
+
+
+def inside(root, name):
+    p = (root / name).resolve()
+    if not p.is_relative_to(root.resolve()) or not p.is_file():
+        fail(f'no file "{name}" in the package')
+    return p
+
+
+def settings(pkg, values):
+    """the package's settings: the user's value, else the default of settings.toml"""
+    mine = values.get('boot-splash', {}).get(pkg.name, {})
+    out = {}
+    if (pkg / 'settings.toml').is_file():
+        for section in tomllib.loads((pkg / 'settings.toml').read_text()).get('section', []):
+            for field in section.get('field', []):
+                key = field['key'].rsplit('.', 1)[-1]
+                if re.fullmatch(r'[a-z][a-z0-9_]*', key):
+                    out[key] = mine.get(key, field.get('default', ''))
+    return out
+
+
+def rgb(colour):
+    if not re.fullmatch(r'#[0-9a-fA-F]{6}', str(colour)):
+        fail(f'"{colour}" is not a #rrggbb colour')
+    return tuple(int(colour[i:i + 2], 16) for i in (1, 3, 5))
+
+
+def number(v, low, high):
+    return max(low, min(high, int(v)))
+
+
+def font_file(family):
+    return subprocess.run(['fc-match', '-f', '%{file}', family], capture_output=True, text=True, check=True).stdout
+
+
+def cells():
+    """the size of one dot's place for every monitor here and the usual ones: 144 rows on a screen, as on the login
+    screen (packages/greeter/kvarts/Scene.qml). At boot the script takes the one that fits."""
+    heights = [1440, 1080, 2160]
+    for modes in Path('/sys/class/drm').glob('card*-*/modes'):
+        first = modes.read_text().split()[:1]
+        if first and re.fullmatch(r'\d+x\d+', first[0]):
+            heights.insert(0, int(first[0].split('x')[1]))
+    found = dict.fromkeys(number(h / 144 + 0.5, 4, 40) for h in heights)
+    return sorted(list(found)[:6])
+
+
+def disc(radius, cell, colour):
+    """one dot in its place, with a smooth edge"""
+    from PIL import Image, ImageDraw
+    big = Image.new('L', (cell * 8, cell * 8), 0)
+    c, r = cell * 4 - 0.5, radius * cell * 8
+    if r > 0:
+        ImageDraw.Draw(big).ellipse((c - r, c - r, c + r, c + r), fill=255)
+    im = Image.new('RGBA', (cell, cell), rgb(colour) + (255,))
+    im.putalpha(big.resize((cell, cell), Image.BOX))
+    return im
+
+
+FULL = 0.45     # radius of a full dot, in places
+
+
+def dots(image, svg, cfg, colour, out):
+    """a mark made of round dots, frame by frame: `intro` frames in which it grows from the middle, then `wave` frames
+    in which a ripple runs through it; the last one is the mark at rest"""
+    from PIL import Image
+    n = number(image['dots'], 4, 64)
+    intro, wave = number(image.get('intro', 0), 0, 40), number(image.get('wave', 0), 0, 80)
+    fine = subprocess.run(['rsvg-convert', '-w', str(n * 8), '-h', str(n * 8)], input=svg.encode(), check=True,
+                          capture_output=True).stdout
+    cover = Image.open(io.BytesIO(fine)).convert('RGBA').getchannel('A').resize((n, n), Image.BOX)
+    mark = []
+    for y in range(n):
+        for x in range(n):
+            a = cover.getpixel((x, y)) / 255
+            if a > 0.04:
+                mark.append((x, y, min(FULL, 0.5642 * math.sqrt(a)), math.hypot(x + 0.5 - n / 2, y + 0.5 - n / 2) / (n * 0.6)))
+    smooth = lambda t: (t := max(0.0, min(1.0, t))) * t * (3 - 2 * t)
+    for cell in cells():
+        stamps = {}
+        for f in range(max(1, intro + wave)):
+            im = Image.new('RGBA', (n * cell, n * cell), (0, 0, 0, 0))
+            for x, y, r, far in mark:
+                if f < intro:
+                    r *= smooth((f + 1) / intro * 1.9 - far * 0.9)
+                elif wave:
+                    r *= 1 - 0.55 * smooth(1 - abs(far - ((f - intro + 1) / wave * 1.6 - 0.3)) / 0.3)
+                step = round(r * 100)
+                if step:
+                    if step not in stamps:
+                        stamps[step] = disc(step / 100, cell, colour)
+                    im.paste(stamps[step], (x * cell, y * cell))
+            im.save(out / f'{image["file"]}-{cell}-{f}.png')
+
+
+def draw(image, pkg, cfg, theme, out):
+    from PIL import Image, ImageDraw, ImageFont
+    val = lambda v: cfg.get(v[1:], '') if isinstance(v, str) and v.startswith('$') else v
+    name = image["file"]
+    if not SAFE.fullmatch(name):
+        fail(f'bad image name "{name}"')
+    # an empty colour setting means the theme's colour
+    colour = val(image.get('color', '')) or theme.get('colors', {}).get(image.get('theme', 'ink'), '#ffffff')
+    path = out / f'{name}.png'
+    if 'solid' in image:
+        w, h = (number(x, 1, 4096) for x in image['solid'])
+        Image.new('RGBA', (w, h), rgb(colour) + (255,)).save(path)
+    elif 'dots' in image:
+        dots(image, inside(pkg, image['svg']).read_text(), cfg, colour, out)
+    elif image.get('dot'):
+        for cell in cells():
+            disc(FULL, cell, colour).save(out / f'{name}-{cell}.png')
+    elif 'svg' in image:
+        size = str(number(val(image.get('size', 150)), 8, 2048))
+        # a mark that is meant to be recoloured paints itself `currentColor`
+        svg = inside(pkg, image['svg']).read_text().replace('currentColor', '#%02x%02x%02x' % rgb(colour))
+        subprocess.run(['rsvg-convert', '-w', size, '-h', size, '-o', str(path)], input=svg.encode(), check=True)
+    else:
+        # text; `bold` for the family's bold face
+        text = str(val(image.get('text', '')))[:80]
+        if not text and os.environ.get('LANG', '').startswith('ru'):
+            text = image.get('fallback_ru', '')
+        text = text or image.get('fallback', ' ')
+        family = val(image.get('font', '')) or theme.get('fonts', {}).get('mono', 'monospace')
+        font = ImageFont.truetype(font_file(family + (':bold' if image.get('bold') else '')), number(val(image.get('size', 24)), 6, 200))
+        spacing = number(val(image.get('spacing', 0)), 0, 100)
+        width = int(sum(font.getlength(c) for c in text) + spacing * (len(text) - 1)) + 4
+        bottom = font.getbbox('ЖQ|')[3]
+        im = Image.new('RGBA', (width, bottom + 4), (0, 0, 0, 0))
+        d, x = ImageDraw.Draw(im), 2
+        for c in text:
+            d.text((x, 2), c, font=font, fill=rgb(colour) + (255,))
+            x += font.getlength(c) + spacing
+        im.save(path)
+
+
+def literal(v):
+    """a setting as Plymouth script. The script runs at boot as root: nothing in a value may end a string."""
+    if isinstance(v, (bool, int)):
+        return str(int(v))
+    if isinstance(v, float):
+        return f'{v:.4f}'
+    return '"' + re.sub(r'[\x00-\x1f"\\]', '', str(v)) + '"'
+
+
+def header(cfg):
+    lines = ['# generated by kvarts-splash']
+    # the sizes the dot pictures were drawn in: mark-<cell>-<frame>.png
+    lines += [f'cfg.cells[{i}] = {c};' for i, c in enumerate(cells())]
+    for k, v in cfg.items():
+        if isinstance(v, str) and re.fullmatch(r'#[0-9a-fA-F]{6}', v):
+            lines += [f'cfg.{k}.{n} = {c / 255:.4f};' for n, c in zip('rgb', rgb(v))]
+        else:
+            lines.append(f'cfg.{k} = {literal(v)};')
+    return '\n'.join(lines) + '\n\n'
+
+
+def build(out):
+    values = snapshot()
+    slot = values.get('slots', {}).get('boot-splash')
+    if not slot or not slot.get('file'):
+        fail('configd knows no boot-splash package (is it the new version? run session/install.sh)')
+    pkg = Path(slot['file'].removeprefix('file://')).parent
+    theme = values.get('theme', {})
+    cfg = settings(pkg, values)
+    out.mkdir(parents=True, exist_ok=True)
+    for old in out.iterdir():
+        old.unlink()
+    for image in tomllib.loads(inside(pkg, 'assets.toml').read_text()).get('image', []):
+        draw(image, pkg, cfg, theme, out)
+    (out / 'splash.script').write_text(header(cfg) + inside(pkg, 'splash.script').read_text())
+    (out / f'{NAME}.plymouth').write_text(PLYMOUTH)
+    return pkg.name
+
+
+def early_graphics(on):
+    """put the driver of this computer's graphics into the initramfs and let the splash wait for it, or undo that"""
+    used = {os.path.basename(os.path.realpath(p)) for p in Path('/sys/class/drm').glob('card[0-9]*/device/driver')}
+    modules = ' '.join(DRIVERS[d] for d in sorted(used & DRIVERS.keys()))
+    # nvidia brings about 60 MB for every kernel: never fill a small /boot
+    if not EARLY.exists() and shutil.disk_usage('/boot').free < 700 * 2**20:
+        print('kvarts-splash: /boot is too full for the graphics driver, the splash may blink once', file=sys.stderr)
+        modules = ''
+    on = on and bool(modules) and EARLY.parent.is_dir()
+    text = PLYMOUTHD.read_text() if PLYMOUTHD.is_file() else '[Daemon]\n'
+    before = re.search(r'(?m)^UseSimpledrm=\w+$', EARLY.read_text().replace('# before: ', '') if EARLY.exists() else text)
+    before = before[0] if before else ''
+    if on:
+        EARLY.write_text(f'# written by kvarts-splash: no blink in the boot splash. `kvarts-splash restore` removes it\n'
+                         f'# before: {before}\n'
+                         f'MODULES+=({modules})\n')
+    elif EARLY.exists():
+        EARLY.unlink()
+    else:
+        return
+    text = re.sub(r'(?m)^UseSimpledrm=.*\n?', '', text)
+    if '[Daemon]' not in re.findall(r'(?m)^\[.*\]$', text):
+        text = '[Daemon]\n' + text
+    PLYMOUTHD.write_text(re.sub(r'(?m)^\[Daemon\]$', '\n'.join(filter(None, ['[Daemon]', 'UseSimpledrm=0' if on else before])), text, count=1))
+
+
+def rebuild_initramfs():
+    tool = shutil.which('limine-mkinitcpio')
+    subprocess.run([tool] if tool else ['mkinitcpio', '-P'], check=True)
+
+
+def root_install(source):
+    """run as root: takes only plain png and script files, writes the .plymouth file itself"""
+    # the folder belongs to the user: open it without following a link and read every file through that handle,
+    # so that nothing can be swapped for a link between the check and the copy
+    try:
+        dfd = os.open(source, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    except OSError as e:
+        fail(f'cannot read the files: {e}')
+    contents = {}
+    try:
+        for name in os.listdir(dfd):
+            if not SAFE.fullmatch(name) or Path(name).suffix not in ('.png', '.script'):
+                continue
+            try:
+                fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=dfd)
+            except OSError:
+                continue
+            with os.fdopen(fd, 'rb') as f:
+                if stat.S_ISREG(os.fstat(f.fileno()).st_mode):
+                    contents[name] = f.read()
+    finally:
+        os.close(dfd)
+    if 'splash.script' not in contents:
+        fail('no splash.script to install')
+    theme = THEMES / NAME
+    stage = THEMES / (NAME + '.new')
+    if theme.exists() and not BACKUP.exists():
+        shutil.copytree(theme, BACKUP)
+    shutil.rmtree(stage, ignore_errors=True)
+    stage.mkdir(mode=0o755)
+    for name, data in contents.items():
+        (stage / name).write_bytes(data)
+        (stage / name).chmod(0o644)
+    (stage / f'{NAME}.plymouth').write_text(PLYMOUTH)
+    old = THEMES / (NAME + '.old')
+    shutil.rmtree(old, ignore_errors=True)
+    if theme.exists():
+        theme.rename(old)
+    stage.rename(theme)
+    shutil.rmtree(old, ignore_errors=True)
+    subprocess.run(['plymouth-set-default-theme', NAME], check=True)
+    early_graphics(True)
+    rebuild_initramfs()
+
+
+def root_restore():
+    if not BACKUP.is_dir():
+        fail('nothing to restore')
+    shutil.rmtree(THEMES / NAME, ignore_errors=True)
+    shutil.copytree(BACKUP, THEMES / NAME)
+    early_graphics(False)
+    rebuild_initramfs()
+
+
+def main():
+    args = sys.argv[1:]
+    me = os.path.realpath(__file__)
+    if args[:1] == ['build'] and len(args) in (1, 3):
+        out = Path(args[2]) if len(args) == 3 else Path.home() / '.cache/kvarts/boot-splash'
+        print(f'built "{build(out)}" in {out}')
+    elif args == ['apply']:
+        with tempfile.TemporaryDirectory() as tmp:
+            build(Path(tmp))
+            subprocess.run(['pkexec', sys.executable, '-I', me, '--install', tmp], check=True)
+    elif args == ['restore']:
+        subprocess.run(['pkexec', sys.executable, '-I', me, '--restore'], check=True)
+    elif args[:1] == ['--install'] and len(args) == 2 and os.geteuid() == 0:
+        root_install(args[1])
+    elif args == ['--restore'] and os.geteuid() == 0:
+        root_restore()
+    else:
+        fail('usage: kvarts-splash build [--out DIR] | apply | restore')
+
+
+main()

@@ -1,0 +1,47 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml kvarts.toml
+msgid "Countdown"
+msgstr "Обратный отсчёт"
+
+#: Main.qml
+msgid "New Year"
+msgstr "Новый год"
+
+#: Main.qml
+msgid "Today"
+msgstr "Сегодня"
+
+#: Main.qml
+msgid "Date as 2027-05-09"
+msgstr "Дата в виде 2027-05-09"
+
+#: Main.qml
+msgid "day"
+msgid_plural "days"
+msgstr[0] "день"
+msgstr[1] "дня"
+msgstr[2] "дней"
+
+#: Main.qml
+msgid "day ago"
+msgid_plural "days ago"
+msgstr[0] "день назад"
+msgstr[1] "дня назад"
+msgstr[2] "дней назад"
+
+#: kvarts.toml
+msgid "Days left until a date that matters."
+msgstr "Сколько дней до важной даты."
+
+#: options.toml
+msgid "What for"
+msgstr "Что ждём"
+
+#: options.toml
+msgid "Date (2027-05-09, or 05-09 for every year)"
+msgstr "Дата (2027-05-09, или 05-09 — каждый год)"

@@ -1,0 +1,9 @@
+id = "kvarts"
+version = "1.0.0"
+api = 1
+slot = "session-menu"
+name = "Kvarts session menu"
+description = "Large buttons over the dimmed screen, driven by mouse or keys."
+author = "Kvarts"
+order = 10
+permissions = ["session", "windows.read", "windows.control"]

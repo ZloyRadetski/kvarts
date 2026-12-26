@@ -1,0 +1,386 @@
+# Animations: every one is swappable. Shell animations are packages (packages/animations, an Effect.qml each,
+# picked per event in the settings of the package that plays it); window animations are KWin effects. A global theme may set all of them ([settings.anim]).
+[page]
+id = "animations"
+group = "look"
+order = 70
+tag = "ANIM"
+title = "Animations"
+subtitle = "The global switch and the animations of windows. A panel, launcher or notification package has its own on its page."
+
+[[section]]
+id = "general"
+column = 0
+title = "Everywhere"
+
+  [[section.field]]
+  key = "anim.enabled"
+  kind = "toggle"
+  default = true
+  apply = "kvarts-kwinfx open={anim.kwin_open} minimize={anim.kwin_minimize} desktop={anim.kwin_desktop} popups={anim.kwin_popups} wobbly={anim.kwin_wobbly} maximize={anim.kwin_maximize} unlock={anim.kwin_unlock} outline={anim.kwin_outline} scale={anim.scale} enabled={anim.enabled}"
+  title = "Animations"
+  desc = "Off: everything appears at once — the shell and windows."
+
+  [[section.field]]
+  key = "anim.scale"
+  when = { key = "anim.enabled", is = true }
+  kind = "slider"
+  default = 1
+  min = 0.25
+  max = 3
+  step = 0.05
+  unit = "×"
+  apply = "kvarts-kwinfx open={anim.kwin_open} minimize={anim.kwin_minimize} desktop={anim.kwin_desktop} popups={anim.kwin_popups} wobbly={anim.kwin_wobbly} maximize={anim.kwin_maximize} unlock={anim.kwin_unlock} outline={anim.kwin_outline} scale={anim.scale} enabled={anim.enabled}"
+  title = "Duration multiplier"
+  desc = "Below 1 faster, above 1 slower; applies to every duration below and to KWin."
+
+  [[section.field]]
+  key = "anim.startup"
+  when = { key = "anim.enabled", is = true }
+  kind = "toggle"
+  default = true
+  title = "Login and desktop startup animation"
+  desc = "Smoothly reveal the login screen, lock screen, wallpaper, panel and widgets on startup."
+
+  [[section.field]]
+  key = "anim.launch"
+  when = { key = "anim.enabled", is = true }
+  kind = "choice"
+  default = "pulse"
+  title = "Icon of a starting application"
+  desc = "What its taskbar icon does until the window appears."
+  choices = [
+    { value = "pulse", label = "Pulses" },
+    { value = "bounce", label = "Bounces" },
+    { value = "none", label = "Stays still" },
+  ]
+
+  [[section.field]]
+  key = "anim.action.install_animations"
+  kind = "action"
+  title = "Effect package from a file"
+  desc = "A folder with kvarts.toml + Effect.qml (packages/animations/README.md)."
+  button = "Install…"
+
+[[section]]
+id = "kwin"
+when = { key = "anim.enabled", is = true }
+column = 0
+title = "Windows (KWin)"
+
+  [[section.field]]
+  key = "anim.kwin_open"
+  kind = "choice"
+  source = "kwin-open"
+  default = "scale"
+  apply = "kvarts-kwinfx open={anim.kwin_open} minimize={anim.kwin_minimize} desktop={anim.kwin_desktop} popups={anim.kwin_popups} wobbly={anim.kwin_wobbly} maximize={anim.kwin_maximize} unlock={anim.kwin_unlock} outline={anim.kwin_outline} scale={anim.scale} enabled={anim.enabled}"
+  title = "Open and close"
+
+  [[section.field]]
+  key = "anim.kwin_minimize"
+  kind = "choice"
+  source = "kwin-minimize"
+  default = "squash"
+  apply = "kvarts-kwinfx open={anim.kwin_open} minimize={anim.kwin_minimize} desktop={anim.kwin_desktop} popups={anim.kwin_popups} wobbly={anim.kwin_wobbly} maximize={anim.kwin_maximize} unlock={anim.kwin_unlock} outline={anim.kwin_outline} scale={anim.scale} enabled={anim.enabled}"
+  title = "Minimise"
+
+  [[section.field]]
+  key = "anim.kwin_desktop"
+  kind = "choice"
+  source = "kwin-desktop"
+  default = "slide"
+  apply = "kvarts-kwinfx open={anim.kwin_open} minimize={anim.kwin_minimize} desktop={anim.kwin_desktop} popups={anim.kwin_popups} wobbly={anim.kwin_wobbly} maximize={anim.kwin_maximize} unlock={anim.kwin_unlock} outline={anim.kwin_outline} scale={anim.scale} enabled={anim.enabled}"
+  title = "Switching desktops"
+
+  [[section.field]]
+  key = "anim.kwin_popups"
+  kind = "toggle"
+  default = true
+  apply = "kvarts-kwinfx open={anim.kwin_open} minimize={anim.kwin_minimize} desktop={anim.kwin_desktop} popups={anim.kwin_popups} wobbly={anim.kwin_wobbly} maximize={anim.kwin_maximize} unlock={anim.kwin_unlock} outline={anim.kwin_outline} scale={anim.scale} enabled={anim.enabled}"
+  title = "Fade app menus and tooltips"
+
+  [[section.field]]
+  key = "anim.kwin_maximize"
+  kind = "toggle"
+  default = true
+  apply = "kvarts-kwinfx open={anim.kwin_open} minimize={anim.kwin_minimize} desktop={anim.kwin_desktop} popups={anim.kwin_popups} wobbly={anim.kwin_wobbly} maximize={anim.kwin_maximize} unlock={anim.kwin_unlock} outline={anim.kwin_outline} scale={anim.scale} enabled={anim.enabled}"
+  title = "Animate snapping and maximising"
+
+  [[section.field]]
+  key = "anim.kwin_unlock"
+  kind = "toggle"
+  default = true
+  apply = "kvarts-kwinfx open={anim.kwin_open} minimize={anim.kwin_minimize} desktop={anim.kwin_desktop} popups={anim.kwin_popups} wobbly={anim.kwin_wobbly} maximize={anim.kwin_maximize} unlock={anim.kwin_unlock} outline={anim.kwin_outline} scale={anim.scale} enabled={anim.enabled}"
+  title = "Open the lock screen into the desktop"
+  desc = "After the right password the lock screen gives way in a wave from the password line. Nothing of the desktop is seen before that."
+
+  [[section.field]]
+  key = "anim.kwin_outline"
+  kind = "choice"
+  default = "kvarts"
+  apply = "kvarts-kwinfx open={anim.kwin_open} minimize={anim.kwin_minimize} desktop={anim.kwin_desktop} popups={anim.kwin_popups} wobbly={anim.kwin_wobbly} maximize={anim.kwin_maximize} unlock={anim.kwin_unlock} outline={anim.kwin_outline} scale={anim.scale} enabled={anim.enabled}"
+  title = "Preview when dragging to the screen edge"
+  desc = "Where the window will land. A change takes effect from the next login."
+  choices = [
+    { value = "kvarts", label = "Kvarts" },
+    { value = "kde", label = "KDE" },
+  ]
+
+  [[section.field]]
+  key = "anim.kwin_wobbly"
+  kind = "toggle"
+  default = false
+  apply = "kvarts-kwinfx open={anim.kwin_open} minimize={anim.kwin_minimize} desktop={anim.kwin_desktop} popups={anim.kwin_popups} wobbly={anim.kwin_wobbly} maximize={anim.kwin_maximize} unlock={anim.kwin_unlock} outline={anim.kwin_outline} scale={anim.scale} enabled={anim.enabled}"
+  title = "Wobbly windows"
+
+  [[section.field]]
+  key = "anim.action.install_kwin_effects"
+  kind = "action"
+  title = "KWin effect from a file"
+  desc = "Scripted KWin effects from the KDE Store appear in the lists above."
+  button = "Install…"
+
+[[section]]
+id = "kwin_open"
+when = { key = "anim.enabled", is = true }
+collapsed = false
+column = 0
+title = "Opening and closing windows"
+
+  [[section.field]]
+  key = "anim.scale_ms"
+  when = { key = "anim.kwin_open", is = "scale" }
+  kind = "slider"
+  default = 200
+  min = 50
+  max = 1500
+  step = 10
+  unit = "ms"
+  apply = "kvarts-kwinopt Effect-scale Duration {anim.scale_ms} scale"
+  title = "Scale: duration"
+  desc = "Scale effect. Also follows the duration multiplier above."
+
+  [[section.field]]
+  key = "anim.scale_in"
+  when = { key = "anim.kwin_open", is = "scale" }
+  kind = "slider"
+  default = 0.8
+  min = 0.1
+  max = 1
+  step = 0.05
+  unit = "×"
+  apply = "kvarts-kwinopt Effect-scale InScale {anim.scale_in} scale"
+  title = "Scale: opening starts at"
+  desc = "How small a window is when it begins to appear."
+
+  [[section.field]]
+  key = "anim.scale_out"
+  when = { key = "anim.kwin_open", is = "scale" }
+  kind = "slider"
+  default = 0.8
+  min = 0.1
+  max = 1.5
+  step = 0.05
+  unit = "×"
+  apply = "kvarts-kwinopt Effect-scale OutScale {anim.scale_out} scale"
+  title = "Scale: closing ends at"
+
+  [[section.field]]
+  key = "anim.fade_windows"
+  when = { key = "anim.kwin_open", is = "fade" }
+  kind = "toggle"
+  default = true
+  apply = "kvarts-kwinopt Effect-fade FadeWindows {anim.fade_windows} fade"
+  title = "Fade: also fade the window"
+
+  [[section.field]]
+  key = "anim.fade_in_ms"
+  when = { key = "anim.kwin_open", is = "fade" }
+  kind = "slider"
+  default = 150
+  min = 0
+  max = 1500
+  step = 10
+  unit = "ms"
+  apply = "kvarts-kwinopt Effect-fade FadeInTime {anim.fade_in_ms} fade"
+  title = "Fade: appearing"
+
+  [[section.field]]
+  key = "anim.fade_out_ms"
+  when = { key = "anim.kwin_open", is = "fade" }
+  kind = "slider"
+  default = 150
+  min = 0
+  max = 1500
+  step = 10
+  unit = "ms"
+  apply = "kvarts-kwinopt Effect-fade FadeOutTime {anim.fade_out_ms} fade"
+  title = "Fade: disappearing"
+
+[[section]]
+id = "menus"
+when = { key = "anim.enabled", is = true }
+column = 1
+title = "Dropdown and context menus"
+
+  [[section.field]]
+  key = "anim.menu"
+  kind = "choice"
+  source = "animations"
+  default = "cascade"
+  title = "Menu effect"
+  desc = "Applies to all context menus, cascading submenus, panel menus, and popovers."
+
+  [[section.field]]
+  key = "anim.menu_ms"
+  kind = "slider"
+  default = 160
+  min = 0
+  max = 800
+  step = 10
+  unit = "ms"
+  title = "Menu duration"
+
+  [[section.field]]
+  key = "anim.menu_curve"
+  kind = "choice"
+  default = "OutQuint"
+  title = "Menu curve"
+  choices = [
+    { value = "OutQuint", label = "Quick, long stop" },
+    { value = "OutCubic", label = "Smooth stop" },
+    { value = "OutExpo", label = "Snappy expo" },
+    { value = "OutBack", label = "Overshoot (Back)" },
+    { value = "OutElastic", label = "Spring" },
+    { value = "OutBounce", label = "Bounce" },
+    { value = "InOutSine", label = "Soft in and out" },
+    { value = "Linear", label = "Linear" },
+  ]
+
+[[section]]
+id = "kwin_other"
+when = { key = "anim.enabled", is = true }
+collapsed = false
+column = 1
+title = "Minimising and desktops"
+
+  [[section.field]]
+  key = "anim.lamp_ms"
+  when = { key = "anim.kwin_minimize", is = "magiclamp" }
+  kind = "slider"
+  default = 520
+  min = 100
+  max = 2000
+  step = 10
+  unit = "ms"
+  apply = "kvarts-kwinopt Effect-kvartslamp Duration {anim.lamp_ms} kvartslamp"
+  title = "Magic lamp: duration"
+  desc = "The window flows into its taskbar icon."
+
+  [[section.field]]
+  key = "anim.desktop_ms"
+  when = { key = "anim.kwin_desktop", is = "fadedesktop" }
+  kind = "slider"
+  default = 250
+  min = 50
+  max = 1500
+  step = 10
+  unit = "ms"
+  apply = "kvarts-kwinopt Effect-fadedesktop AnimationDuration {anim.desktop_ms} fadedesktop"
+  title = "Fade between desktops: duration"
+
+[[section]]
+id = "unlock"
+when = [{ key = "anim.enabled", is = true }, { key = "anim.kwin_unlock", is = true }]
+collapsed = false
+column = 1
+title = "Unlocking"
+
+  [[section.field]]
+  key = "anim.unlock_ms"
+  kind = "slider"
+  default = 560
+  min = 100
+  max = 2000
+  step = 20
+  unit = "ms"
+  apply = "kvarts-kwinopt Effect-kvartsunlock Duration {anim.unlock_ms} kvartsunlock"
+  title = "Duration"
+  desc = "How long the lock screen takes to open into the desktop."
+
+[[section]]
+id = "stretch"
+when = [{ key = "anim.enabled", is = true }, { key = "anim.kwin_maximize", is = true }]
+collapsed = false
+column = 1
+title = "Snapping and maximising"
+
+  [[section.field]]
+  key = "anim.stretch_ms"
+  kind = "slider"
+  default = 260
+  min = 50
+  max = 1500
+  step = 10
+  unit = "ms"
+  apply = "kvarts-kwinopt Effect-kvartsstretch Duration {anim.stretch_ms} kvartsstretch"
+  title = "Duration"
+  desc = "The window glides to its new size and place."
+
+  [[section.field]]
+  key = "anim.stretch_curve"
+  kind = "choice"
+  default = "OutCubic"
+  apply = "kvarts-kwinopt Effect-kvartsstretch Curve {anim.stretch_curve} kvartsstretch"
+  title = "Curve"
+  choices = [
+    { value = "OutCubic", label = "Smooth stop" },
+    { value = "InOutCubic", label = "Smooth start and stop" },
+    { value = "OutQuint", label = "Quick, long stop" },
+    { value = "OutExpo", label = "Snappy expo" },
+    { value = "OutBack", label = "Overshoot (Back)" },
+  ]
+
+[[section]]
+id = "wobbly"
+when = [{ key = "anim.enabled", is = true }, { key = "anim.kwin_wobbly", is = true }]
+column = 1
+title = "Wobbly windows"
+
+  [[section.field]]
+  key = "anim.wobbly_move"
+  kind = "toggle"
+  default = true
+  apply = "kvarts-kwinopt Effect-kvartsjelly Move {anim.wobbly_move} kvartsjelly"
+  title = "Wobble when moving"
+
+  [[section.field]]
+  key = "anim.wobbly_resize"
+  kind = "toggle"
+  default = true
+  apply = "kvarts-kwinopt Effect-kvartsjelly Resize {anim.wobbly_resize} kvartsjelly"
+  title = "Wobble when resizing"
+
+  [[section.field]]
+  key = "anim.wobbly_soft"
+  kind = "slider"
+  default = 50
+  min = 0
+  max = 100
+  step = 5
+  unit = "%"
+  apply = "kvarts-kwinopt Effect-kvartsjelly Softness {anim.wobbly_soft} kvartsjelly"
+  title = "Softness"
+  desc = "How far the window stretches and how slowly it catches up."
+
+  [[section.field]]
+  key = "anim.wobbly_bounce"
+  kind = "slider"
+  default = 40
+  min = 0
+  max = 100
+  step = 5
+  unit = "%"
+  apply = "kvarts-kwinopt Effect-kvartsjelly Bounce {anim.wobbly_bounce} kvartsjelly"
+  title = "Bounce"
+  desc = "0: it settles without swinging. 100: it swings for a long time."

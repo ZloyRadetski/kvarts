@@ -1,0 +1,24 @@
+# Options of the notification history applet. They appear on the Taskbar page while "notifications" is in the layout.
+extends = "dock"
+
+[[section]]
+id = "notifications"
+column = 1
+collapsed = true
+title = "Notification history applet"
+
+  [[section.field]]
+  key = "panel-parts.notifications.count"
+  kind = "toggle"
+  default = true
+  title = "Number of new ones next to the icon"
+
+  [[section.field]]
+  key = "panel-parts.notifications.width"
+  kind = "slider"
+  default = 420
+  min = 320
+  max = 560
+  step = 10
+  unit = "px"
+  title = "Menu width"

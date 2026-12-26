@@ -1,0 +1,85 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml
+msgid "Volume"
+msgstr "Громкость"
+
+#: Main.qml
+msgid "Brightness"
+msgstr "Яркость"
+
+#: kvarts.toml
+msgid "A card with an icon and a bar near the screen edge."
+msgstr "Карточка со значком и полоской у края экрана."
+
+#: kvarts.toml
+msgid "Kvarts indicator"
+msgstr "Индикатор Kvarts"
+
+#: settings.toml
+msgid "Bottom"
+msgstr "Снизу"
+
+#: settings.toml
+msgid "Top"
+msgstr "Сверху"
+
+#: settings.toml
+msgid "Screen edge"
+msgstr "Край экрана"
+
+#: settings.toml
+msgid "Stays for"
+msgstr "Держится"
+
+#: settings.toml
+msgid "Position"
+msgstr "Положение"
+
+#: settings.toml
+msgid "Effect"
+msgstr "Эффект"
+
+#: settings.toml
+msgid "Duration"
+msgstr "Длительность"
+
+#: settings.toml
+msgid "Smooth stop"
+msgstr "Плавная остановка"
+
+#: settings.toml
+msgid "Quick, long stop"
+msgstr "Быстро, долгая остановка"
+
+#: settings.toml
+msgid "Overshoot (Back)"
+msgstr "С перелётом (Back)"
+
+#: settings.toml
+msgid "Spring"
+msgstr "Пружина"
+
+#: settings.toml
+msgid "Bounce"
+msgstr "Отскок"
+
+#: settings.toml
+msgid "Soft in and out"
+msgstr "Мягко туда и обратно"
+
+#: settings.toml
+msgid "Linear"
+msgstr "Равномерно"
+
+#: settings.toml
+msgid "Curve"
+msgstr "Кривая"
+
+#: settings.toml
+msgid "Animation"
+msgstr "Анимация"

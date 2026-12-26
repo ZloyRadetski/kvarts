@@ -1,0 +1,183 @@
+#!/bin/bash
+# Installs the Kvarts session for the current user (+ one pkexec step for /usr/share and /usr/local).
+# KVARTS_PREBUILT=1  no cargo build, the binaries are already in ~/.local/bin (vm/deploy.sh copies them)
+# KVARTS_NO_ROOT=1   skip the pkexec step (the system files do not change between deploys)
+set -eu
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+U=~/.config/systemd/user
+# Everything is copied, never symlinked into the repo: the installed session must be one build. With links, the
+# next login ran new QML and KWin scripts against the old binaries (that is how the shortcuts were lost).
+# The old target is removed first, so a link left by an older install is never written through.
+# The copy is made first and swapped in with renames, so that an interrupted install leaves the old target (or the
+# new one), never a missing one.
+put() {
+  rm -rf "$2.new" "$2.old"; cp -a "$1" "$2.new"
+  if [ -e "$2" ] || [ -L "$2" ]; then mv -T "$2" "$2.old"; fi
+  if mv -T "$2.new" "$2"; then rm -rf "$2.old"; else [ ! -e "$2.old" ] || mv -T "$2.old" "$2"; return 1; fi
+}
+mkdir -p ~/.local/bin; [ -n "${KVARTS_PREBUILT:-}" ] || cargo build --release --manifest-path "$ROOT/Cargo.toml"
+mkdir -p ~/.local/bin ~/.config/quickshell ~/.local/share/kwin/scripts "$U"
+T=${CARGO_TARGET_DIR:-$ROOT/target}
+[ -n "${KVARTS_PREBUILT:-}" ] || install -m755 "$T"/release/kvarts-{wmd,notifyd,sessiond,authd,searchd,netd,configd,shelld,ctl,settings,taskmgr,deco,i18n,cutout,clipd,filed,recordd,record-engine,spectrum} ~/.local/bin/
+# prebuilt means "I put them there": say so when this repository holds newer ones, or old daemons run under a new shell
+[ -z "${KVARTS_PREBUILT:-}" ] || for b in ~/.local/bin/kvarts-*; do n="$T/release/${b##*/}"
+  [ ! "$n" -nt "$b" ] || cmp -s "$n" "$b" || { echo "error: $b is older than $n; run without KVARTS_PREBUILT" >&2; exit 1; }; done
+install -m755 "$ROOT"/scripts/kvarts-* ~/.local/bin/
+# the Kvarts QML API (`import Kvarts`, `import Kvarts.Controls`), found through QML_IMPORT_PATH (kvarts-slot@.service).
+# Before the shell: a running one reloads as soon as its files change, and must already find what they import
+mkdir -p ~/.local/share/kvarts
+put "$ROOT/shell/qml" ~/.local/share/kvarts/qml
+put "$ROOT/shell/kvarts" ~/.config/quickshell/kvarts
+mkdir -p ~/.local/share/kvarts ~/.local/share/applications
+put "$ROOT/settings" ~/.local/share/kvarts/settings.d
+put "$ROOT/themes" ~/.local/share/kvarts/themes
+put "$ROOT/restore" ~/.local/share/kvarts/restore.d
+put "$ROOT/gtk" ~/.local/share/kvarts/gtk   # the look of GTK windows (kvarts-look gtk)
+# the cursor theme (drawn by cursors/build.py); chosen in Settings like any other
+mkdir -p ~/.local/share/icons
+put "$ROOT/cursors/kvarts" ~/.local/share/icons/kvarts
+# the fonts of the themes (OFL), and the rule that pairs each with a face that has Cyrillic
+mkdir -p ~/.local/share/fonts ~/.config/fontconfig/conf.d
+put "$ROOT/fonts" ~/.local/share/fonts/kvarts
+put "$ROOT/session/fontconfig-kvarts.conf" ~/.config/fontconfig/conf.d/60-kvarts.conf
+fc-cache -f ~/.local/share/fonts >/dev/null 2>&1 || true
+# the slot registry: which roles a package can fill, with the default package of each (docs/ARCHITECTURE.md §3)
+put "$ROOT/slots.toml" ~/.local/share/kvarts/slots.toml
+# translations (gettext catalogs); the user's own go to ~/.local/share/kvarts/i18n
+put "$ROOT/i18n" ~/.local/share/kvarts/i18n.d
+# Kvarts' own packages (frames, panels, notifications, launchers, animations); the user's go next to it
+[ -L ~/.local/share/kvarts/decorations ] && rm ~/.local/share/kvarts/decorations   # older installs linked the repo here
+put "$ROOT/packages" ~/.local/share/kvarts/builtin
+# the window-frame renderer of kvarts-deco (render.qml + a stand-in for KWin's decoration module)
+put "$ROOT/shell/deco" ~/.local/share/kvarts/deco
+# the host of the login screen preview (scripts/kvarts-greeter)
+put "$ROOT/shell/greeter" ~/.local/share/kvarts/greeter-host
+# the pure-QtQuick lockscreen host for kscreenlocker_greet (PLASMA_DEFAULT_SHELL=org.kvarts.lockscreen)
+mkdir -p ~/.local/share/plasma/shells
+put "$ROOT/shell/lockscreen" ~/.local/share/plasma/shells/org.kvarts.lockscreen
+cat > ~/.local/share/plasma/shells/org.kvarts.lockscreen/contents/lockscreen/state.js <<EOF
+.pragma library
+var data = {"packageUrl":"file://$HOME/.local/share/kvarts/builtin/lockscreen/kvarts/Main.qml","fallbackUrl":"file://$HOME/.local/share/kvarts/builtin/lockscreen/kvarts/Main.qml","theme":{},"lockscreen":{},"i18n":{}};
+EOF
+# the preview of a window dragged to a screen edge (kvarts-kwinfx points KWin at it)
+put "$ROOT/kwin/outline" ~/.local/share/kvarts/outline
+# fastfetch with the Kvarts logo (kvarts-fetch); ~/.config/fastfetch is replaced only if it is ours or absent
+put "$ROOT/session/fastfetch" ~/.local/share/kvarts/fastfetch
+if [ ! -e ~/.config/fastfetch/config.jsonc ] || head -1 ~/.config/fastfetch/config.jsonc | grep -q '^// Kvarts'; then
+  mkdir -p ~/.config/fastfetch; cp "$ROOT/session/fastfetch/config.jsonc" ~/.config/fastfetch/config.jsonc
+fi
+# what a picture drawn inside KWin takes in place of Quickshell (kvarts-kwin-kit)
+put "$ROOT/kwin/kit" ~/.local/share/kvarts/kwin-kit
+# the Alt+Tab switcher (staged from packages/switchers/kvarts into KWin's tabbox folder)
+mkdir -p ~/.local/share/kwin/tabbox
+~/.local/bin/kvarts-switcher --stage kvarts
+# the screen-edge snap preview (staged from packages/snap/kvarts into ~/.local/share/kvarts/snap-active)
+~/.local/bin/kvarts-snap --stage kvarts
+# the widget style of Qt programs (their dialogs), found through QT_PLUGIN_PATH (kvarts-session)
+"$ROOT/qt/style/build.sh" ~/.local/lib/kvarts/plugins || echo "warning: the Qt widget style did not build (needs g++)" >&2
+# the Qt platform theme: qt6ct + the Kvarts file dialog for every Qt program (kvarts-session picks it up)
+put "$ROOT/qt/platformtheme" ~/.local/share/kvarts/qt-platformtheme
+~/.local/share/kvarts/qt-platformtheme/build.sh ~/.local/lib/kvarts/plugins || echo "warning: the Qt platform theme did not build (needs g++, Qt private headers); Qt programs keep their own file dialog" >&2
+# menus of Qt programs are drawn by the shell: a library that the platform theme loads
+"$ROOT/qt/menu/build.sh" ~/.local/lib/kvarts/plugins || echo "warning: the Qt menu library did not build (needs g++, Qt Widgets); Qt programs keep their own menus" >&2
+# menus of GTK 4 programs are drawn by the shell: a module every GTK 4 program loads (GTK_PATH, kvarts-session)
+"$ROOT/gtk/module4/build.sh" ~/.local/lib/kvarts/gtk || echo "warning: the GTK 4 menu module did not build (needs gcc, gtk4); those programs keep their own menus" >&2
+# Kvarts' window-frame plugin for KWin (found through QT_PLUGIN_PATH, kvarts-kwin.service); frames fall back
+# to Aurorae without it, and then have no resize area outside their border
+put "$ROOT/kwin/frame" ~/.local/share/kvarts/kwin-frame
+~/.local/share/kvarts/kwin-frame/build.sh ~/.local/lib/kvarts/plugins || echo "warning: the KWin frame plugin did not build (needs g++)" >&2
+# mouse buttons as shortcuts: a KWin effect; its source is installed, kvarts-kwin.service rebuilds it after updates
+put "$ROOT/kwin/mouse" ~/.local/share/kvarts/kwin-mouse
+~/.local/share/kvarts/kwin-mouse/build.sh ~/.local/lib/kvarts/plugins || echo "warning: the KWin mouse plugin did not build (needs g++)" >&2
+# uniform rounded corners & pinned-window border for all windows (SSD + CSD): a KWin effect
+put "$ROOT/kwin/corners" ~/.local/share/kvarts/kwin-corners
+~/.local/share/kvarts/kwin-corners/build.sh ~/.local/lib/kvarts/plugins || echo "warning: the KWin corners plugin did not build (needs g++)" >&2
+# snow over the wallpaper, on windows and on the taskbar: a KWin effect, loaded by kvarts-wmd only while it is on
+put "$ROOT/kwin/snow" ~/.local/share/kvarts/kwin-snow
+~/.local/share/kvarts/kwin-snow/build.sh ~/.local/lib/kvarts/plugins || echo "warning: the KWin snow plugin did not build (needs g++)" >&2
+# windows glide to their new size and place (snapping, maximising): a scripted KWin effect
+mkdir -p ~/.local/share/kwin/effects
+put "$ROOT/kwin/stretch" ~/.local/share/kwin/effects/kvartsstretch
+put "$ROOT/kwin/unlock" ~/.local/share/kwin/effects/kvartsunlock
+# English layout and no Caps Lock while a password is asked for: a KWin plugin
+put "$ROOT/kwin/password" ~/.local/share/kvarts/kwin-password
+~/.local/share/kvarts/kwin-password/build.sh ~/.local/lib/kvarts/plugins || echo "warning: the KWin password keyboard plugin did not build (needs g++)" >&2
+# shaking the pointer while something is dragged calls the shelf: a KWin plugin
+put "$ROOT/kwin/shake" ~/.local/share/kvarts/kwin-shake
+~/.local/share/kvarts/kwin-shake/build.sh ~/.local/lib/kvarts/plugins || echo "warning: the KWin shake plugin did not build (needs g++)" >&2
+# black or blurred shapes in place of windows hidden from screen sharing: a KWin effect
+put "$ROOT/kwin/veil" ~/.local/share/kvarts/kwin-veil
+~/.local/share/kvarts/kwin-veil/build.sh ~/.local/lib/kvarts/plugins || echo "warning: the KWin veil plugin did not build (needs g++)" >&2
+# wobbly windows and the magic lamp: KWin effects
+put "$ROOT/kwin/motion" ~/.local/share/kvarts/kwin-motion
+~/.local/share/kvarts/kwin-motion/build.sh ~/.local/lib/kvarts/plugins || echo "warning: the KWin effects of moving windows did not build (needs g++)" >&2
+# the wallpaper from KWin's first frame, until the desktop is there: a KWin plugin
+put "$ROOT/kwin/curtain" ~/.local/share/kvarts/kwin-curtain
+~/.local/share/kvarts/kwin-curtain/build.sh ~/.local/lib/kvarts/plugins || echo "warning: the KWin curtain plugin did not build (needs g++)" >&2
+install -m644 "$ROOT/session/kvarts-settings.desktop" ~/.local/share/applications/kvarts-settings.desktop
+install -D -m644 "$ROOT/session/kvarts-settings.svg" ~/.local/share/icons/hicolor/scalable/apps/kvarts-settings.svg
+install -m644 "$ROOT/session/kvarts-taskmgr.desktop" ~/.local/share/applications/kvarts-taskmgr.desktop
+install -D -m644 "$ROOT/session/kvarts-taskmgr.svg" ~/.local/share/icons/hicolor/scalable/apps/kvarts-taskmgr.svg
+install -m644 "$ROOT/session/kvarts-files.desktop" ~/.local/share/applications/kvarts-files.desktop
+install -D -m644 "$ROOT/session/kvarts-files.png" ~/.local/share/icons/hicolor/512x512/apps/kvarts-files.png
+gtk-update-icon-cache -f -t ~/.local/share/icons/hicolor >/dev/null 2>&1 || true
+update-desktop-database ~/.local/share/applications >/dev/null 2>&1 || true
+xdg-mime default kvarts-files.desktop inode/directory >/dev/null 2>&1 || true
+put "$ROOT/kwin/scripts/kvarts-wm" ~/.local/share/kwin/scripts/kvarts-wm
+# window previews on the taskbar: KWin lets a program take pictures of windows only if its desktop file says so
+sed "s|@BIN@|$HOME/.local/bin|" "$ROOT/session/kvarts-wmd.desktop" > ~/.local/share/applications/kvarts-wmd.desktop
+kbuildsycoca6 >/dev/null 2>&1 || true
+# older installs ran the whole shell as one process, kvarts-shell.service; it is now one kvarts-slot@<slot>.service
+# per slot (docs/ARCHITECTURE.md §7): stop the old one and forget its unit (it also rid the stale `wants` link)
+if [ -L "$U/kvarts-shell.service" ] || [ -e "$U/kvarts-shell.service" ]; then
+  systemctl --user stop kvarts-shell.service 2>/dev/null || true
+  rm -f "$U/kvarts-shell.service"
+fi
+# older installs started KDE's polkit agent; the `polkit` slot is the agent now
+if [ -L "$U/kvarts-polkit.service" ]; then
+  systemctl --user stop kvarts-polkit.service 2>/dev/null || true
+  rm -f "$U/kvarts-polkit.service"
+fi
+for f in "$ROOT"/session/systemd/*.service "$ROOT"/session/systemd/*.target "$ROOT"/session/systemd/*.path; do put "$f" "$U/$(basename "$f")"; done
+mkdir -p ~/.local/share/dbus-1/services
+put "$ROOT/session/org.freedesktop.impl.portal.desktop.kvarts.service" ~/.local/share/dbus-1/services/org.freedesktop.impl.portal.desktop.kvarts.service
+put "$ROOT/session/org.freedesktop.impl.portal.desktop.kvarts.settings.service" ~/.local/share/dbus-1/services/org.freedesktop.impl.portal.desktop.kvarts.settings.service
+put "$ROOT/session/org.freedesktop.impl.portal.desktop.kvarts.screen.service" ~/.local/share/dbus-1/services/org.freedesktop.impl.portal.desktop.kvarts.screen.service
+put "$ROOT/session/org.freedesktop.FileManager1.service" ~/.local/share/dbus-1/services/org.freedesktop.FileManager1.service
+rm -f "$U/plasma-xdg-desktop-portal-kde.service.d/kvarts.conf"
+# slots without GPU shaders run on the CPU renderer (no GL context per process: saves 50-80 MiB each).
+# notifications, osd, session-menu, clipboard, overview, recorder, shortcuts, file-picker, file-manager, shelf share one `aux` process.
+for s in notifications osd session-menu clipboard shelf overview recorder shortcuts file-picker file-manager; do
+  systemctl --user stop "kvarts-slot@$s.service" 2>/dev/null || true
+  rm -rf "$U/kvarts-slot@$s.service.d"
+done
+for s in polkit aux; do
+  mkdir -p "$U/kvarts-slot@$s.service.d"
+  put "$ROOT/session/systemd/slot-software.conf" "$U/kvarts-slot@$s.service.d/software.conf"
+done
+# legacy Plasma-widget helpers (this machine only) must not run in the Kvarts session
+rm -f "$U"/plasma-plasmashell.service.d/kvarts-session.conf "$U"/plasma-ksplash.service.d/kvarts-session.conf "$U"/graphical-session.target.wants/kvarts-{wmd,notifyd,shell}.service "$U"/*.wants/kvarts-shell.service
+for s in kvarts-tasks-helper kvarts-tray-helper kvarts-panel-sync; do
+  mkdir -p "$U/$s.service.d"
+  printf '[Unit]\nConditionPathExists=!%%t/kvarts/session-active\n' > "$U/$s.service.d/kvarts-session.conf"
+done
+systemctl --user daemon-reload
+# a running Kvarts session moves to the new build at once (not KWin: restarting it would end the session)
+if systemctl --user is-active --quiet kvarts-session.target; then
+  systemctl --user try-restart kvarts-{configd,shelld,wmd,notifyd,sessiond,authd,searchd,netd,clipd,filed,recordd}.service 'kvarts-slot@*.service'
+  systemctl --user start kvarts-session.target
+  # kvarts-wmd remembers windows only after this has run in the session
+  systemctl --user start --no-block kvarts-reopen.service
+fi
+if [ -n "${KVARTS_NO_ROOT:-}" ]; then echo "Kvarts session files updated (system files skipped)."; exit 0; fi
+# one password prompt for the system files (session entry + portal descriptor)
+${ELEVATE:-pkexec} sh -c 'install -D -m755 "$1/session/kvarts-session" /usr/local/bin/kvarts-session &&
+  install -D -m644 "$1/session/kvarts.desktop" /usr/share/wayland-sessions/kvarts.desktop &&
+  install -D -m644 "$1/session/kvarts-portals.conf" /usr/share/xdg-desktop-portal/kvarts-portals.conf &&
+  install -D -m644 "$1/session/kvarts.portal" /usr/share/xdg-desktop-portal/portals/kvarts.portal &&
+  install -D -m644 "$1/session/kvarts-settings.portal" /usr/share/xdg-desktop-portal/portals/kvarts-settings.portal &&
+  install -D -m644 "$1/session/kvarts-screen.portal" /usr/share/xdg-desktop-portal/portals/kvarts-screen.portal &&
+  install -D -m644 "$1/session/org.freedesktop.impl.portal.desktop.kvarts.service" /usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.kvarts.service &&
+  install -D -m644 "$1/session/org.freedesktop.impl.portal.desktop.kvarts.settings.service" /usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.kvarts.settings.service &&
+  install -D -m644 "$1/session/org.freedesktop.impl.portal.desktop.kvarts.screen.service" /usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.kvarts.screen.service' sh "$ROOT"
+echo "Kvarts session installed. Log out and pick 'Kvarts' on the login screen."

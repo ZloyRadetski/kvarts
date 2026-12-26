@@ -1,0 +1,43 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml kvarts.toml
+msgid "Countdown"
+msgstr ""
+
+#: Main.qml
+msgid "New Year"
+msgstr ""
+
+#: Main.qml
+msgid "Today"
+msgstr ""
+
+#: Main.qml
+msgid "Date as 2027-05-09"
+msgstr ""
+
+#: Main.qml
+msgid "day"
+msgid_plural "days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: Main.qml
+msgid "day ago"
+msgid_plural "days ago"
+msgstr[0] ""
+msgstr[1] ""
+
+#: kvarts.toml
+msgid "Days left until a date that matters."
+msgstr ""
+
+#: options.toml
+msgid "What for"
+msgstr ""
+
+#: options.toml
+msgid "Date (2027-05-09, or 05-09 for every year)"
+msgstr ""

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Kvarts Files
+Name[ru]=Файлы Kvarts
+Comment=Browse and manage your files
+Comment[ru]=Просмотр и управление файлами
+Exec=kvarts-ctl files %U
+Icon=kvarts-files
+Categories=System;FileTools;FileManager;
+MimeType=inode/directory;
+Keywords=files;folders;explorer;file manager;файлы;папки;проводник;файловый менеджер;

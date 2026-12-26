@@ -1,0 +1,25 @@
+# Options of the "note" panel part. They appear on the Taskbar page while "note" is in the layout.
+# Keys start with panel-parts.note.
+extends = "dock"
+
+[[section]]
+id = "note"
+column = 1
+title = "Note part"
+
+  [[section.field]]
+  key = "panel-parts.note.text"
+  kind = "text"
+  default = "Kvarts"
+  title = "Text"
+  desc = "Shown where \"note\" stands in the layout. Empty hides the part."
+
+  [[section.field]]
+  key = "panel-parts.note.size"
+  kind = "slider"
+  default = 13
+  min = 9
+  max = 24
+  step = 1
+  unit = "px"
+  title = "Text size"

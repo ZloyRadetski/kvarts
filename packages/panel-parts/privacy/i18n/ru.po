@@ -1,0 +1,105 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml Popup.qml
+msgid "Screen"
+msgstr "Экран"
+
+#: Main.qml Popup.qml
+msgid "Microphone"
+msgstr "Микрофон"
+
+#: Main.qml Popup.qml
+msgid "Camera"
+msgstr "Камера"
+
+#: Main.qml
+msgid "Stop: %1"
+msgstr "Остановить: %1"
+
+#: Main.qml
+msgid "Unmute the microphone"
+msgstr "Включить микрофон"
+
+#: Main.qml
+msgid "Mute the microphone"
+msgstr "Выключить микрофон"
+
+#: Main.qml
+msgid "Indicator settings…"
+msgstr "Настройки индикаторов…"
+
+#: Main.qml
+msgid "Privacy"
+msgstr "Приватность"
+
+#: Popup.qml
+msgid "Screen %1"
+msgstr "Экран %1"
+
+#: Popup.qml
+msgid "Part of the screen %1"
+msgstr "Часть экрана %1"
+
+#: Popup.qml
+msgid "Window: %1"
+msgstr "Окно: %1"
+
+#: Popup.qml
+msgid "A window"
+msgstr "Окно"
+
+#: Popup.qml
+msgid "Screen recording"
+msgstr "Запись экрана"
+
+#: Popup.qml
+msgid "Instant replay"
+msgstr "Мгновенный повтор"
+
+#: Popup.qml
+msgid "Stop"
+msgstr "Остановить"
+
+#: Popup.qml
+msgid "Unmute"
+msgstr "Включить звук"
+
+#: Popup.qml
+msgid "Mute"
+msgstr "Выключить звук"
+
+#: Popup.qml
+msgid "Kvarts recording"
+msgstr "Запись Kvarts"
+
+#: Popup.qml
+msgid "Hidden windows"
+msgstr "Скрытые окна"
+
+#: Popup.qml
+msgid "Password manager"
+msgstr "Менеджер паролей"
+
+#: Popup.qml
+msgid "Always hidden"
+msgstr "Скрыто всегда"
+
+#: Popup.qml
+msgid "Hidden by you"
+msgstr "Скрыто вами"
+
+#: Popup.qml
+msgid "Show"
+msgstr "Показать"
+
+#: kvarts.toml
+msgid "Appears while a program is watching your screen, listening to the microphone or using the camera: which one and what it gets. Stops screen sharing and mutes the microphone."
+msgstr "Появляется, пока программа видит ваш экран, слушает микрофон или снимает камерой: кто это и что получает. Останавливает показ экрана и выключает микрофон."
+
+#: kvarts.toml
+msgid "Privacy center"
+msgstr "Центр приватности"

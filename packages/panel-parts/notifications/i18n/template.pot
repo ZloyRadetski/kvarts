@@ -1,0 +1,75 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml Popup.qml
+msgid "Do not disturb"
+msgstr ""
+
+#: Main.qml
+msgid "Notifications"
+msgstr ""
+
+#: Main.qml
+msgid "Not looked at: {n}"
+msgstr ""
+
+#: Main.qml
+msgid "Clear the history"
+msgstr ""
+
+#: Main.qml
+msgid "Notification settings"
+msgstr ""
+
+#: Popup.qml
+msgid "Notifications are kept here without popping up"
+msgstr ""
+
+#: Popup.qml
+msgid "History"
+msgstr ""
+
+#: Popup.qml
+msgid "Clear"
+msgstr ""
+
+#: Popup.qml
+msgid "History cleared"
+msgstr ""
+
+#: Popup.qml
+msgid "Removed"
+msgstr ""
+
+#: Popup.qml
+msgid "Undo"
+msgstr ""
+
+#: Popup.qml
+msgid "No notifications"
+msgstr ""
+
+#: Popup.qml
+msgid "Remove"
+msgstr ""
+
+#: kvarts.toml
+msgid "The bell on the panel. Click for what you have missed; middle click: do not disturb."
+msgstr ""
+
+#: kvarts.toml
+msgid "Notification history"
+msgstr ""
+
+#: settings.toml
+msgid "Number of new ones next to the icon"
+msgstr ""
+
+#: settings.toml
+msgid "Menu width"
+msgstr ""
+
+#: settings.toml
+msgid "Notification history applet"
+msgstr ""

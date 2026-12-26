@@ -1,0 +1,19 @@
+[[field]]
+key = "from"
+kind = "slider"
+title = "From"
+default = 0
+min = 0
+max = 23
+step = 1
+unit = " h"
+
+[[field]]
+key = "to"
+kind = "slider"
+title = "To"
+default = 24
+min = 1
+max = 24
+step = 1
+unit = " h"

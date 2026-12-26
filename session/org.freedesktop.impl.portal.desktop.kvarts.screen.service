@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=org.freedesktop.impl.portal.desktop.kvarts.screen
+Exec=/bin/sh -c 'exec "$HOME/.local/bin/kvarts-wmd"'
+SystemdService=kvarts-wmd.service

@@ -1,0 +1,57 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml options.toml
+msgid "Coin"
+msgstr "Монета"
+
+#: Main.qml kvarts.toml
+msgid "Dice"
+msgstr "Кубики"
+
+#: Main.qml
+msgid "Heads"
+msgstr "Орёл"
+
+#: Main.qml
+msgid "Tails"
+msgstr "Решка"
+
+#: kvarts.toml
+msgid "Throw dice or a coin."
+msgstr "Бросить кубики или монету."
+
+#: options.toml
+msgid "4"
+msgstr "4"
+
+#: options.toml
+msgid "6"
+msgstr "6"
+
+#: options.toml
+msgid "8"
+msgstr "8"
+
+#: options.toml
+msgid "10"
+msgstr "10"
+
+#: options.toml
+msgid "12"
+msgstr "12"
+
+#: options.toml
+msgid "20"
+msgstr "20"
+
+#: options.toml
+msgid "What to throw"
+msgstr "Что бросать"
+
+#: options.toml
+msgid "How many"
+msgstr "Сколько"

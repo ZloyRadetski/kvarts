@@ -1,0 +1,43 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml
+msgid "Hide"
+msgstr ""
+
+#: Main.qml
+msgid "Hidden icons: {n}"
+msgstr ""
+
+#: kvarts.toml
+msgid "The icons programs put next to the clock. Those that do not fit wait behind an arrow."
+msgstr ""
+
+#: kvarts.toml settings.toml
+msgid "System tray"
+msgstr ""
+
+#: settings.toml
+msgid "The rest wait behind an arrow. 0 shows all."
+msgstr ""
+
+#: settings.toml
+msgid "Icons in sight"
+msgstr ""
+
+#: settings.toml
+msgid "Names of the programs, comma-separated, as their icon's hint says them."
+msgstr ""
+
+#: settings.toml
+msgid "Always behind the arrow"
+msgstr ""
+
+#: settings.toml
+msgid "Names as above. Not behind the arrow either, even when the program asks for attention."
+msgstr ""
+
+#: settings.toml
+msgid "Never shown"
+msgstr ""

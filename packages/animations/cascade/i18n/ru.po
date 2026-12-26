@@ -1,0 +1,13 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: kvarts.toml
+msgid "Menu items pop in one by one from the cursor with a subtle scale overshoot."
+msgstr "Пункты меню появляются по очереди от курсора с лёгким перехлёстом масштаба."
+
+#: kvarts.toml
+msgid "Cascade"
+msgstr "Каскад"

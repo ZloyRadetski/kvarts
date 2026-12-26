@@ -1,0 +1,12 @@
+[package]
+name = "kvarts-dialog"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "The Kvarts file chooser client, asked the same way from every Rust part of Kvarts"
+
+[dependencies]
+kvarts-proto = { path = "../kvarts-proto" }
+kvarts-config = { path = "../kvarts-config" }
+kvarts-ipc = { path = "../kvarts-ipc" }
+serde_json.workspace = true

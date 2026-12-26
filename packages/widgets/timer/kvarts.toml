@@ -1,0 +1,8 @@
+id = "timer"
+version = "1.0.0"
+api = 1
+slot = "widget"
+name = "Timer"
+description = "A countdown and a stopwatch."
+author = "Kvarts"
+order = 50

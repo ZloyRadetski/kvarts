@@ -1,0 +1,27 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml
+msgid "Power"
+msgstr ""
+
+#: Main.qml
+msgid "Lock"
+msgstr ""
+
+#: Main.qml
+msgid "Sleep"
+msgstr ""
+
+#: Main.qml
+msgid "Power menu"
+msgstr ""
+
+#: kvarts.toml
+msgid "Opens the power menu (also Ctrl+Alt+Delete): lock, sleep, restart, shut down."
+msgstr ""
+
+#: kvarts.toml
+msgid "Power button"
+msgstr ""

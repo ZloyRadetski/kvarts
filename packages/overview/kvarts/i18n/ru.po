@@ -1,0 +1,41 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml
+msgid "Filter windows…"
+msgstr "Найти окно…"
+
+#: Main.qml
+msgid "No open windows"
+msgstr "Нет открытых окон"
+
+#: Main.qml
+msgid "No matching windows"
+msgstr "Подходящих окон нет"
+
+#: Main.qml
+msgid "Arrows choose · Enter opens · Ctrl+W closes the window · Esc leaves"
+msgstr "Стрелки — выбор · Enter — открыть · Ctrl+W — закрыть окно · Esc — выход"
+
+#: Main.qml
+msgid "Close window"
+msgstr "Закрыть окно"
+
+#: kvarts.toml
+msgid "Live thumbnail grid of all open windows with search, keyboard navigation, and quick close."
+msgstr "Живая сетка миниатюр всех открытых окон с поиском, управлением с клавиатуры и быстрым закрытием."
+
+#: kvarts.toml
+msgid "Kvarts overview"
+msgstr "Обзор Kvarts"
+
+#: settings.toml
+msgid "Dimming"
+msgstr "Затемнение"
+
+#: settings.toml
+msgid "Window overview"
+msgstr "Обзор окон"

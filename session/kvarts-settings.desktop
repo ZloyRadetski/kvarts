@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Kvarts Settings
+Name[ru]=Настройки Kvarts
+Comment=Themes and settings of the Kvarts desktop
+Comment[ru]=Темы и настройки рабочего стола Kvarts
+Exec=kvarts-settings
+Icon=kvarts-settings
+Categories=Settings;
+Keywords=settings;theme;настройки;тема;

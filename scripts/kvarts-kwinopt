@@ -1,0 +1,12 @@
+#!/bin/sh
+# kvarts-kwinopt GROUP KEY VALUE [EFFECT]  — one option of a KWin effect (kwinrc [GROUP] KEY=VALUE), then
+# the running effect is told to read its options again. Options that KWin knows nothing about are harmless.
+#   kvarts-kwinopt Effect-kvartslamp Duration 400 kvartslamp
+# EFFECT "kwin": an option of KWin itself, the whole KWin reads its options again.
+kwriteconfig6 --file kwinrc --group "$1" --key "$2" "$3"
+if [ "$4" = kwin ]; then
+  busctl --user call org.kde.KWin /KWin org.kde.KWin reconfigure >/dev/null 2>&1
+elif [ -n "$4" ]; then
+  busctl --user call org.kde.KWin /Effects org.kde.kwin.Effects reconfigureEffect s "$4" >/dev/null 2>&1
+fi
+exit 0

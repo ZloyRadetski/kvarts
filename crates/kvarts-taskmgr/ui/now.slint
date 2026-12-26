@@ -1,0 +1,210 @@
+// The first page: a sentence, a map of the programs and the line of the last five minutes (src/now.rs).
+import { Pal, Motion, Size, Cut, Btn, Cap, Tag, Check, CrossGrid, Segmented, Press } from "../../kvarts-ui/ui/kit.slint";
+import { Tr } from "common.slint";
+
+// a program on the map: its place in shares of the map, its load over the last minute, and what it is called
+export struct Block { x: float, y: float, w: float, h: float, live: bool, fresh: bool, rest: bool, sel: bool, still: bool, heat: float, name: string, value: string, note: string, tag: string, pulse: string, icon: image, has-icon: bool }
+// a program opened or closed at this share of the line
+export struct Mark { at: float, opened: bool }
+
+export global Page {
+    in property <string> title;
+    in property <string> lead;
+    in property <[Block]> blocks;
+    in-out property <float> map-width;
+    in-out property <float> map-height;
+    in property <float> used;           // of the memory, 0 to 1
+    in property <string> free;
+    in property <bool> by-cpu;
+    in property <string> t-area;
+    in property <string> t-cpu;
+    in property <string> t-mem;
+    in property <string> t-from;
+    in property <float> t-at: 1;
+    in property <bool> t-back;
+    in property <string> t-words;
+    in property <[Mark]> marks;
+    in property <string> picked;
+    in property <string> gone;
+    in property <bool> again;
+    in property <bool> can-end;
+    in property <bool> can-freeze;
+    in property <bool> can-window;
+    in property <bool> frozen;
+    callback block-click(int);
+    callback map-by(bool);
+    callback time-go(float);
+    callback time-step(int);
+    callback time-now();
+    callback open-again();
+    callback show-window();
+    callback freeze(bool);
+}
+
+component Piece inherits Cut {
+    in property <Block> b;
+    in property <bool> to-scale;
+    callback clicked();
+    callback menu(length, length);
+    property <bool> tall: self.height > 104px * (Size.row / 15px) && self.width > 120px;
+    property <bool> pictured: b.has-icon && self.width > 24px && self.height > 24px;
+    property <bool> wide: self.width > (b.has-icon ? 74px : 48px);
+    property <length> pad: self.width > 100px ? 12px : Size.s2;
+    size: Pal.r-tile;
+    clip: true;
+    fill: b.rest ? transparent : ta.pressed ? Pal.plate : b.sel || ta.has-hover ? Pal.raised : Pal.button;
+    line: b.sel ? Pal.ink-bright : ta.has-hover && !b.rest ? Pal.plate : Pal.line;
+    line-width: b.sel ? 2px : Pal.border;
+    opacity: !b.live ? 0 : b.still ? 0.5 : 1;
+    animate opacity { duration: Motion.change; easing: ease-out; }
+    // the busier the program, the lighter its piece
+    if !b.rest && !b.sel: Cut { x: 0; y: 0; width: parent.width; height: parent.height; size: parent.size; fill: Pal.ink-bright.with-alpha(b.heat * 0.22); }
+    if root.tall && b.pulse != "": Path {
+        x: 1px; y: parent.height - self.height - 1px; width: parent.width - 2px; height: min(56px, parent.height * 0.3);
+        viewbox-width: 600; viewbox-height: 100; fit: fill; commands: b.pulse; stroke: b.sel ? Pal.ink : Pal.dim; stroke-width: 1px;
+    }
+    if root.pictured: Image {
+        x: min(root.pad, (root.width - self.width) / 2); y: min(root.pad, (root.height - self.height) / 2); width: root.tall ? 32px : 20px; height: self.width; source: b.icon; image-fit: contain;
+    }
+    if root.wide && root.height > 24px: VerticalLayout {
+        x: root.pad + (root.pictured && !root.tall ? 28px : 0px);
+        y: root.tall && b.has-icon ? 52px : root.height < 60px ? Size.s1 : root.pad - 2px;
+        width: root.width - self.x - Size.s2;
+        alignment: start;
+        Text { text: b.name; overflow: elide; wrap: root.tall || (b.rest && root.height > 104px) ? word-wrap : no-wrap; color: b.rest ? Pal.dim : Pal.ink-bright; font-family: Pal.ui; font-size: root.tall ? Size.row : Size.note; font-weight: 700; }
+        if root.height > 46px: Text { text: b.value; overflow: elide; color: b.rest ? Pal.dim : Pal.ink; font-family: Pal.mono; font-size: root.tall ? Size.body : Size.label; }
+        if root.tall: Text { text: b.note; overflow: elide; wrap: word-wrap; color: Pal.dim; font-family: Pal.mono; font-size: Size.label; }
+    }
+    if b.tag != "" && root.tall: Tag { x: root.width - self.width - root.pad - (b.sel ? 20px : 0px); y: root.pad; width: self.preferred-width; text: b.tag; strong: true; }
+    if b.sel && root.wide: Check { x: root.width - 22px; y: root.pad + 2px; }
+    ta := TouchArea {
+        enabled: b.live && !b.rest;
+        clicked => { root.clicked(); }
+        pointer-event(e) => {
+            if e.button == PointerEventButton.right && e.kind == PointerEventKind.down {
+                root.menu(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
+            }
+        }
+    }
+}
+
+export component NowPage inherits Rectangle {
+    in property <string> msg;
+    callback grab();                    // the keyboard goes back to the page
+    callback menu(int, length, length);
+    callback end();
+    property <length> side: Size.s4;
+
+    // ---- the sentence
+    Text {
+        x: root.side; y: Size.s3; width: root.width - 2 * root.side - by.width - Size.s3; height: 44px;
+        text: Page.title; overflow: elide; vertical-alignment: center;
+        color: Pal.ink-bright; font-family: Pal.ui; font-size: Size.hero; font-weight: 800;
+    }
+    Text {
+        x: root.side; y: 62px; width: root.width - 2 * root.side; height: 20px;
+        text: Page.lead; overflow: elide; vertical-alignment: center; color: Pal.ink; font-family: Pal.ui; font-size: Size.body;
+    }
+    by := Rectangle {
+        x: root.width - root.side - self.width; y: Size.s3 + 4px; width: choice.preferred-width; height: choice.height;
+        choice := Segmented {
+            width: parent.width;
+            choices: [{ value: "mem", label: Tr.by-mem }, { value: "cpu", label: Tr.by-cpu }];
+            current: Page.by-cpu ? "cpu" : "mem";
+            picked(v) => { Page.map-by(v == "cpu"); root.grab(); }
+        }
+    }
+
+    // ---- the map: the programs, and beside them what is free
+    field := Rectangle {
+        x: root.side; y: 98px; width: root.width - 2 * root.side; height: root.height - self.y - 44px - 118px;
+        property <length> room: Page.by-cpu ? 0px : clamp(self.width * (1 - Page.used), 104px, self.width * 0.3);
+        property <bool> to-scale: abs(self.room / self.width - (1 - Page.used)) < 0.02;
+        animate room { duration: Motion.change; easing: ease-out; }
+        map := Rectangle {
+            x: 0; y: 0; width: parent.width - parent.room + (Page.by-cpu ? 6px : 0px); height: parent.height;     // the last gap hangs over the edge
+            function measure() { Page.map-width = self.width / 1px; Page.map-height = self.height / 1px; }
+            init => { self.measure(); }
+            changed width => { self.measure(); }
+            changed height => { self.measure(); }
+            for b[i] in Page.blocks: Piece {
+                b: b;
+                x: b.x * map.width; y: b.y * map.height;
+                width: max(1px, b.w * map.width - 6px); height: max(1px, b.h * map.height - 6px);
+                // a program that has just come appears in its place, the others glide to theirs
+                animate x, y, width, height { duration: b.fresh ? 0ms : Motion.change; easing: ease-out; }
+                clicked => { root.grab(); Page.block-click(i); }
+                menu(x, y) => { root.grab(); root.menu(i, x, y); }
+            }
+        }
+        if !Page.by-cpu: Rectangle {
+            x: map.width; y: 0; width: field.room; height: parent.height - 6px; clip: true;
+            CrossGrid { x: 0; y: 0; width: parent.width; height: parent.height; }
+            // the broken edge of a drawing: this part is shorter than it should be
+            if !field.to-scale: Path {
+                x: parent.width - 13px; y: 0; width: 12px; height: parent.height; viewbox-width: 12; viewbox-height: 100; fit: fill;
+                stroke: Pal.dim; stroke-width: 1px;
+                commands: "M 6 0 L 6 44 L 0 47 L 12 53 L 6 56 L 6 100";
+            }
+            VerticalLayout {
+                x: 12px; y: 10px; width: parent.width - 30px; alignment: start;
+                Text { text: Tr.free; color: Pal.dim; font-family: Pal.ui; font-size: Size.note; font-weight: 700; overflow: elide; }
+                Text { text: Page.free; color: Pal.ink-bright; font-family: Pal.mono; font-size: Size.row; overflow: elide; }
+            }
+        }
+    }
+
+    // ---- the line of time
+    time := Rectangle {
+        x: root.side; y: root.height - 44px - 112px; width: root.width - 2 * root.side; height: 104px;
+        Cap { x: 0; y: 0; height: 24px; vertical-alignment: center; text: Page.t-words; color: Page.t-back ? Pal.ink-bright : Pal.dim; }
+        HorizontalLayout {
+            x: parent.width - self.width; y: 0; width: self.preferred-width; height: 24px; spacing: Size.s3;
+            Cap { text: "— " + Tr.c-cpu; vertical-alignment: center; color: Pal.ink-bright; }
+            Cap { text: "— " + Tr.c-mem; vertical-alignment: center; color: Pal.dim; }
+        }
+        rail := Rectangle {
+            x: 0; y: 28px; width: parent.width; height: 58px; background: Pal.sheet; border-width: Pal.border; border-color: ta.has-hover ? Pal.plate : Pal.line;
+            for k in [1, 2, 3, 4]: Rectangle { x: parent.width * k / 5; y: parent.height - 6px; width: 1px; height: 6px; background: Pal.plate; }
+            Path { x: 0; y: 0; width: parent.width; height: parent.height; viewbox-width: 600; viewbox-height: 100; fit: fill; commands: Page.t-area; fill: Pal.ink-bright.with-alpha(0.13); }
+            Path { x: 0; y: 0; width: parent.width; height: parent.height; viewbox-width: 600; viewbox-height: 100; fit: fill; commands: Page.t-mem; stroke: Pal.dim; stroke-width: 1px; }
+            Path { x: 0; y: 0; width: parent.width; height: parent.height; viewbox-width: 600; viewbox-height: 100; fit: fill; commands: Page.t-cpu; stroke: Pal.ink-bright; stroke-width: 1.5px; }
+            // a program opened: a full mark; closed: an empty one
+            for m in Page.marks: Rectangle {
+                x: m.at * parent.width - 3px; y: 4px; width: 6px; height: 6px;
+                background: m.opened ? Pal.ink-bright : Pal.sheet; border-width: 1px; border-color: Pal.ink-bright;
+            }
+            // what comes after the moment that is shown
+            if Page.t-back: Rectangle { x: Page.t-at * parent.width; y: 0; width: parent.width - self.x; height: parent.height; background: Pal.shade; }
+            Rectangle { x: clamp(Page.t-at * parent.width - 1px, 0px, parent.width - 2px); y: -4px; width: 2px; height: parent.height + 8px; background: Pal.ink-bright; }
+            ta := TouchArea {
+                mouse-cursor: ew-resize;
+                pointer-event(e) => {
+                    if e.button == PointerEventButton.left && e.kind == PointerEventKind.down { root.grab(); Page.time-go(self.mouse-x / self.width); }
+                }
+                moved => { Page.time-go(self.mouse-x / self.width); }
+            }
+        }
+        Cap { x: 0; y: 88px; height: 16px; text: Page.t-from; color: Pal.faint; }
+        Cap { x: parent.width - self.width; y: 88px; height: 16px; text: Tr.now-end; color: Pal.faint; }
+    }
+
+    // ---- what can be done with the chosen program
+    Rectangle {
+        x: 0; y: root.height - 44px; width: root.width; height: 44px; background: Pal.sheet;
+        Rectangle { x: 0; y: 0; width: parent.width; height: Pal.border; background: Pal.line; }
+        HorizontalLayout {
+            padding-left: root.side; padding-right: root.side; padding-top: 8px; padding-bottom: 8px; spacing: Size.s2;
+            Text {
+                horizontal-stretch: 1; min-width: 0px; vertical-alignment: center; overflow: elide;
+                text: root.msg != "" ? root.msg : Page.picked != "" ? Page.picked : Page.gone != "" ? Page.gone : Tr.now-hint;
+                color: root.msg != "" ? Pal.red-bright : Page.picked != "" || Page.gone != "" ? Pal.ink : Pal.dim; font-family: Pal.ui; font-size: Size.body;
+            }
+            if Page.t-back: Btn { text: Tr.to-now; clicked => { Page.time-now(); root.grab(); } }
+            if Page.picked == "" && Page.gone != "" && Page.again: Btn { text: Tr.open-again; primary: true; clicked => { Page.open-again(); root.grab(); } }
+            if Page.can-window: Btn { text: Tr.show-window; clicked => { Page.show-window(); } }
+            if Page.can-freeze: Btn { text: Page.frozen ? Tr.unfreeze : Tr.freeze; clicked => { Page.freeze(!Page.frozen); root.grab(); } }
+            if Page.can-end: Btn { text: Tr.end-task; primary: true; clicked => { root.end(); root.grab(); } }
+        }
+    }
+}

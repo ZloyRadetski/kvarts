@@ -1,0 +1,129 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml
+msgid "Removed"
+msgstr "Удалено"
+
+#: Main.qml
+msgid "Cleared"
+msgstr "Очищено"
+
+#: Main.qml
+msgid "Undo"
+msgstr "Отменить"
+
+#: Main.qml
+msgid "just now"
+msgstr "только что"
+
+#: Main.qml
+msgid "{m} min ago"
+msgstr "{m} мин назад"
+
+#: Main.qml
+msgid "{h} h ago"
+msgstr "{h} ч назад"
+
+#: Main.qml
+msgid "{d} d ago"
+msgstr "{d} дн. назад"
+
+#: Main.qml
+msgid "Clipboard"
+msgstr "Буфер обмена"
+
+#: Main.qml
+msgid "Clear unpinned"
+msgstr "Очистить незакреплённое"
+
+#: Main.qml
+msgid "Search the history"
+msgstr "Поиск по истории"
+
+#: Main.qml
+msgid "Picture"
+msgstr "Изображение"
+
+#: Main.qml
+msgid "pinned"
+msgstr "закреплено"
+
+#: Main.qml
+msgid "Unpin"
+msgstr "Открепить"
+
+#: Main.qml
+msgid "Pin"
+msgstr "Закрепить"
+
+#: Main.qml
+msgid "Delete"
+msgstr "Удалить"
+
+#: Main.qml
+msgid "Nothing copied yet"
+msgstr "Пока ничего не скопировано"
+
+#: Main.qml
+msgid "Nothing found"
+msgstr "Ничего не найдено"
+
+#: Main.qml
+msgid "Enter copy · Ctrl+P pin · Ctrl+Delete delete · Esc close"
+msgstr "Enter — копировать · Ctrl+P — закрепить · Ctrl+Delete — удалить · Esc — закрыть"
+
+#: kvarts.toml
+msgid "What you copied lately, on Super+V: search, pick with the arrows, pin what you need again."
+msgstr "Что вы копировали недавно, по Super+V: поиск, выбор стрелками, закрепление нужного."
+
+#: kvarts.toml
+msgid "Kvarts clipboard"
+msgstr "Буфер обмена Kvarts"
+
+#: settings.toml
+msgid "Effect"
+msgstr "Эффект"
+
+#: settings.toml
+msgid "Duration"
+msgstr "Длительность"
+
+#: settings.toml
+msgid "Smooth stop"
+msgstr "Плавная остановка"
+
+#: settings.toml
+msgid "Quick, long stop"
+msgstr "Быстро, долгая остановка"
+
+#: settings.toml
+msgid "Overshoot (Back)"
+msgstr "С перелётом (Back)"
+
+#: settings.toml
+msgid "Spring"
+msgstr "Пружина"
+
+#: settings.toml
+msgid "Bounce"
+msgstr "Отскок"
+
+#: settings.toml
+msgid "Soft in and out"
+msgstr "Мягкий вход и выход"
+
+#: settings.toml
+msgid "Linear"
+msgstr "Линейно"
+
+#: settings.toml
+msgid "Curve"
+msgstr "Кривая"
+
+#: settings.toml
+msgid "Animation"
+msgstr "Анимация"

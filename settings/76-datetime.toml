@@ -1,0 +1,73 @@
+# The clock: what the computer keeps (zone, network time, the time itself) changes at once and is never part
+# of a profile (`state`, see kvarts-config state.rs); how the shell shows the time is an ordinary setting.
+[page]
+id = "datetime"
+aliases = ["general"]
+group = "system"
+order = 10
+tag = "TIME"
+title = "Date & time"
+subtitle = "The clock of this computer, its time zone and how the desktop shows the time."
+
+[[section]]
+id = "now"
+title = "Now"
+
+  [[section.field]]
+  key = "time.now"
+  kind = "info"
+  state = "time.now"
+  title = "Date and time"
+
+  [[section.field]]
+  key = "time.zone"
+  kind = "text"
+  state = "time.zone"
+  browse = "zone"
+  title = "Time zone"
+  desc = "Changing it asks for your password."
+
+[[section]]
+id = "sync"
+title = "Setting the clock"
+
+  [[section.field]]
+  key = "time.ntp"
+  kind = "toggle"
+  state = "time.ntp"
+  title = "Set the time automatically"
+  desc = "Takes the exact time from time servers on the internet."
+
+  [[section.field]]
+  key = "time.synced"
+  kind = "info"
+  state = "time.synced"
+  title = "Synchronised"
+  when = { key = "time.ntp", is = [true] }
+
+  [[section.field]]
+  key = "time.set"
+  kind = "text"
+  state = "time.set"
+  when = { key = "time.ntp", is = [false] }
+  title = "Set the time by hand"
+  desc = "As 2026-12-21 14:05 or 21.12.2026 14:05, then press Set."
+  button = "Set"
+
+[[section]]
+id = "region"
+title = "Clock on the desktop"
+
+  [[section.field]]
+  key = "general.clock24"
+  kind = "toggle"
+  default = true
+  title = "24-hour clock"
+  desc = "Off shows 12-hour time with AM/PM."
+
+  [[section.field]]
+  key = "general.clock_seconds"
+  kind = "toggle"
+  default = false
+  title = "Show seconds"
+  desc = "The dock clock ticks every second."

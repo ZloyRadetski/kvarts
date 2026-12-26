@@ -1,0 +1,64 @@
+#!/bin/sh
+# Kvarts session. Needs only: systemd --user, kwin, quickshell and the Kvarts daemons. No Plasma shell, no startplasma.
+# NOT "KDE": that makes Qt load its built-in KDE theme, which crashes KWin when plasma-integration is absent
+export XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=Kvarts
+[ -z "$DBUS_SESSION_BUS_ADDRESS" ] && [ -S "$XDG_RUNTIME_DIR/bus" ] && export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
+export PATH="$HOME/.local/bin:$PATH"
+# Qt apps take colours, icons, fonts and style from qt6ct (kvarts-look writes it): without Plasma's
+# platform theme they would ignore kdeglobals. KWin itself is kept off it (see kvarts-kwin.service).
+# "kvarts" is qt6ct plus the native file dialog (our FileChooser portal), see qt/platformtheme; plain qt6ct without it
+if command -v qt6ct >/dev/null || [ -e /usr/lib/qt6/plugins/platformthemes/libqt6ct.so ]; then
+  if [ -e "$HOME/.local/lib/kvarts/plugins/platformthemes/libkvarts.so" ]; then export QT_QPA_PLATFORMTHEME=kvarts
+  else export QT_QPA_PLATFORMTHEME=qt6ct; fi
+fi
+# Kvarts' Qt widget style (the frame plugin lives there too)
+export QT_PLUGIN_PATH="$HOME/.local/lib/kvarts/plugins${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}"
+# KWin does not put X11 windows into a frame window of its own, and Java (AWT/Swing/Compose) then ignores
+# every new size: the window grows, the picture inside stays. startplasma sets the same.
+export _JAVA_AWT_WM_NONREPARENTING=1
+# GTK3 apps use xdg-desktop-portal -> Kvarts file chooser
+export GTK_USE_PORTAL=1
+# GTK 4 programs hand their menus to the Kvarts shell (gtk/module4; KVARTS_MENU=0 for a program that should not)
+export GTK_PATH="$HOME/.local/lib/kvarts/gtk${GTK_PATH:+:$GTK_PATH}"
+# KDE apps (Dolphin, Gwenview, Kate) need XDG_MENU_PREFIX to locate plasma-applications.menu for "Open With"
+[ -z "${XDG_MENU_PREFIX:-}" ] && [ -r /etc/xdg/menus/plasma-applications.menu ] && export XDG_MENU_PREFIX=plasma-
+# system-wide language/region chosen in Kvarts Settings
+if [ -r "$HOME/.config/locale.conf" ]; then set -a; . "$HOME/.config/locale.conf"; set +a; fi
+FLAG="$XDG_RUNTIME_DIR/kvarts/session-active"
+say() { echo "kvarts-session: $1" | systemd-cat -t kvarts-session -p "${2:-info}"; }
+alive() { case $(systemctl --user is-active kvarts-kwin.service) in active|activating|deactivating|reloading) return 0;; esac; return 1; }
+# End everything of the session and wait for it, but never for long: whoever logs in next must find nothing of it.
+finish() {
+  trap '' TERM HUP INT
+  timeout -s KILL 5 systemctl --user stop 'app-*.scope' 'app-*.service' graphical-session.target kvarts-session.target kvarts-kwin.service 2>/dev/null
+  if alive; then
+    say "the compositor did not stop: killing it" warning
+    systemctl --user kill -s KILL kvarts-kwin.service
+    timeout -s KILL 4 systemctl --user stop kvarts-session.target graphical-session.target kvarts-kwin.service
+  fi
+  systemctl --user reset-failed 'kvarts-*' 2>/dev/null
+  rm -f "$FLAG"
+  systemctl --user unset-environment WAYLAND_DISPLAY DISPLAY
+}
+# The user's systemd outlives a logout by some seconds. A compositor left in it has lost the screen with its login session;
+# started "again" it would be found running, nothing would start and the screen would stay as the login screen left it.
+if alive; then
+  old=$(systemctl --user show-environment | sed -n 's/^XDG_SESSION_ID=//p')
+  case $(loginctl show-session "$old" -p State --value 2>/dev/null) in
+    active|online) say "session $old of this user is still open: not starting a second one" err; exit 1;;
+  esac
+  say "the last session was still running: closing it" warning
+  finish
+fi
+VARS="XDG_SESSION_ID XDG_SESSION_CLASS XDG_SESSION_DESKTOP XDG_SEAT XDG_VTNR XDG_SESSION_TYPE XDG_CURRENT_DESKTOP XDG_MENU_PREFIX PATH XDG_DATA_DIRS XDG_CONFIG_DIRS LANG LANGUAGE LC_TIME LC_NUMERIC LC_MONETARY LC_PAPER LC_MEASUREMENT XCURSOR_THEME XCURSOR_SIZE QT_QPA_PLATFORMTHEME QT_PLUGIN_PATH _JAVA_AWT_WM_NONREPARENTING GTK_USE_PORTAL GTK_PATH"
+dbus-update-activation-environment --systemd $VARS 2>/dev/null || systemctl --user import-environment $VARS
+mkdir -p "$XDG_RUNTIME_DIR/kvarts" && touch "$FLAG"
+trap 'finish; exit 0' TERM HUP INT   # the login session is being ended from outside
+systemctl --user start kvarts-session.target || say "could not start kvarts-session.target" err
+# the session lives as long as the compositor
+while alive; do
+  pid=$(systemctl --user show -p MainPID --value kvarts-kwin.service)
+  if [ "${pid:-0}" -gt 0 ] && command -v waitpid >/dev/null; then waitpid "$pid" 2>/dev/null; sleep 0.1
+  else sleep 1; fi
+done
+finish

@@ -1,0 +1,51 @@
+# images drawn from the settings before the script runs; "$name" is a setting
+[[image]]
+file = "logo"
+svg = "logo.svg"
+size = 150
+color = "$ink"
+[[image]]
+file = "wordmark"
+text = "$wordmark"
+fallback = "KVARTS"
+color = "$ink"
+size = 32
+spacing = "$spacing"
+[[image]]
+file = "password"
+fallback = "PASSWORD"
+fallback_ru = "ПАРОЛЬ"
+color = "$dim"
+size = 16
+spacing = 4
+[[image]]
+file = "track"
+solid = [1, 1]
+color = "$line"
+[[image]]
+file = "fill"
+solid = [1, 1]
+color = "$ink"
+[[image]]
+file = "field"
+solid = [1, 1]
+color = "$background"
+[[image]]
+file = "edge"
+solid = [1, 1]
+color = "$line"
+[[image]]
+file = "bullet"
+solid = [8, 8]
+color = "$ink"
+[[image]]
+file = "square"
+solid = [14, 14]
+color = "$accent"
+[[image]]
+file = "wrong"
+fallback = "WRONG PASSWORD"
+fallback_ru = "НЕВЕРНЫЙ ПАРОЛЬ"
+theme = "red"
+size = 16
+spacing = 4

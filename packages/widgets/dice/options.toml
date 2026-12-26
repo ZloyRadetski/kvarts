@@ -1,0 +1,23 @@
+[[field]]
+key = "sides"
+kind = "choice"
+title = "What to throw"
+default = "6"
+choices = [
+  { value = "2", label = "Coin" },
+  { value = "4", label = "4" },
+  { value = "6", label = "6" },
+  { value = "8", label = "8" },
+  { value = "10", label = "10" },
+  { value = "12", label = "12" },
+  { value = "20", label = "20" },
+]
+
+[[field]]
+key = "amount"
+kind = "slider"
+title = "How many"
+default = 2
+min = 1
+max = 6
+step = 1

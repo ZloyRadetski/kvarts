@@ -1,0 +1,19 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml
+msgid "Apps"
+msgstr ""
+
+#: Main.qml
+msgid "Needs attention"
+msgstr ""
+
+#: kvarts.toml
+msgid "Full-width bar with a start button and labelled window buttons. An example package to copy."
+msgstr ""
+
+#: kvarts.toml
+msgid "Classic taskbar"
+msgstr ""

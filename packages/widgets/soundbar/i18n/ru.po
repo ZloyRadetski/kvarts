@@ -1,0 +1,158 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: kvarts.toml
+msgid "Whatever the system plays, drawn in one of fourteen looks, in any size."
+msgstr "Всё, что играет в системе, в одном из четырнадцати видов и в любом размере."
+
+#: kvarts.toml
+msgid "Sound"
+msgstr "Звук"
+
+#: options.toml
+msgid "Colour"
+msgstr "Цвет"
+
+#: options.toml
+msgid "Bars"
+msgstr "Полосы"
+
+#: options.toml
+msgid "Split"
+msgstr "Отражение"
+
+#: options.toml
+msgid "Dots"
+msgstr "Точки"
+
+#: options.toml
+msgid "Segments"
+msgstr "Сегменты"
+
+#: options.toml
+msgid "Wave"
+msgstr "Волна"
+
+#: options.toml
+msgid "Ribbon"
+msgstr "Лента"
+
+#: options.toml
+msgid "Curtain"
+msgstr "Занавес"
+
+#: options.toml
+msgid "Line"
+msgstr "Линия"
+
+#: options.toml
+msgid "Helix"
+msgstr "Спираль ДНК"
+
+#: options.toml
+msgid "Sparks"
+msgstr "Искры"
+
+#: options.toml
+msgid "Frame"
+msgstr "Рамка"
+
+#: options.toml
+msgid "Radial"
+msgstr "Лучи"
+
+#: options.toml
+msgid "Orb"
+msgstr "Шар"
+
+#: options.toml
+msgid "Spiral"
+msgstr "Спираль"
+
+#: options.toml
+msgid "Look"
+msgstr "Вид"
+
+#: options.toml
+msgid "Bottom"
+msgstr "Снизу"
+
+#: options.toml
+msgid "Middle"
+msgstr "Из середины"
+
+#: options.toml
+msgid "Top"
+msgstr "Сверху"
+
+#: options.toml
+msgid "Grow from"
+msgstr "Растут"
+
+#: options.toml
+msgid "Bar width"
+msgstr "Ширина полосы"
+
+#: options.toml
+msgid "Gap"
+msgstr "Промежуток"
+
+#: options.toml
+msgid "Rounded ends"
+msgstr "Скруглённые концы"
+
+#: options.toml
+msgid "Sensitivity"
+msgstr "Чувствительность"
+
+#: options.toml
+msgid "Smoothing"
+msgstr "Сглаживание"
+
+#: options.toml
+msgid "A thin line"
+msgstr "Тонкая линия"
+
+#: options.toml
+msgid "Hide"
+msgstr "Скрыть"
+
+#: options.toml
+msgid "When nothing plays"
+msgstr "Когда ничего не играет"
+
+#~ msgid "Bars that dance to whatever the system plays, in any size."
+#~ msgstr "Полосы, танцующие под всё, что играет в системе, любого размера."
+
+#~ msgid "Sound bar"
+#~ msgstr "Звуковые полосы"
+
+#~ msgid "Wallpaper"
+#~ msgstr "Обои"
+
+#~ msgid "Theme"
+#~ msgstr "Тема"
+
+#~ msgid "Own colour"
+#~ msgstr "Свой цвет"
+
+#~ msgid "Colour from"
+#~ msgstr "Откуда цвет"
+
+#~ msgid "Vivid"
+#~ msgstr "Яркий"
+
+#~ msgid "Main"
+#~ msgstr "Основной"
+
+#~ msgid "Light"
+#~ msgstr "Светлый"
+
+#~ msgid "Dark"
+#~ msgstr "Тёмный"
+
+#~ msgid "Wallpaper colour"
+#~ msgstr "Цвет обоев"

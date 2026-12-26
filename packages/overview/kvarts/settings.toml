@@ -1,0 +1,17 @@
+# Settings of the Kvarts window overview package. Shown on the Windows page while this is the chosen package.
+extends = "windows"
+
+[[section]]
+id = "overview_look"
+column = 2
+title = "Window overview"
+
+  [[section.field]]
+  key = "overview.kvarts.dim"
+  kind = "slider"
+  default = 60
+  min = 0
+  max = 90
+  step = 5
+  unit = "%"
+  title = "Dimming"

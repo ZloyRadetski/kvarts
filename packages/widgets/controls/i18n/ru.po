@@ -1,0 +1,33 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml kvarts.toml
+msgid "Controls"
+msgstr "Управление"
+
+#: Main.qml
+msgid "Unmute"
+msgstr "Включить звук"
+
+#: Main.qml
+msgid "Mute"
+msgstr "Выключить звук"
+
+#: Main.qml
+msgid "Unmute the microphone"
+msgstr "Включить микрофон"
+
+#: Main.qml
+msgid "Mute the microphone"
+msgstr "Выключить микрофон"
+
+#: Main.qml
+msgid "Keep the screen on"
+msgstr "Не гасить экран"
+
+#: kvarts.toml
+msgid "Volume, microphone, brightness and staying awake."
+msgstr "Громкость, микрофон, яркость и запрет сна."

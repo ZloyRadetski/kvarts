@@ -1,0 +1,27 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml
+msgid "Hidden from recording"
+msgstr ""
+
+#: Main.qml
+msgid "Minimised"
+msgstr ""
+
+#: Main.qml
+msgid "Arrows choose · Delete closes · Esc cancels"
+msgstr ""
+
+#: Main.qml
+msgid "No open windows"
+msgstr ""
+
+#: kvarts.toml
+msgid "One row of live thumbnails; the frame glides to the chosen window. Arrows choose, a middle click, Delete or Q closes."
+msgstr ""
+
+#: kvarts.toml
+msgid "Kvarts"
+msgstr ""

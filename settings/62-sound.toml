@@ -1,0 +1,65 @@
+[page]
+aliases = ["sounds#sounds"]
+id = "sound"
+group = "hardware"
+order = 20
+tag = "SND"
+title = "Sound"
+subtitle = "Output and input devices, volume and the sounds of the system. Needs PipeWire."
+
+[[section]]
+id = "output"
+title = "Output"
+
+  [[section.field]]
+  key = "sound.sink"
+  kind = "choice"
+  source = "sinks"
+  transient = true
+  apply = "wpctl set-default {value}"
+  title = "Output device"
+
+  [[section.field]]
+  key = "sound.volume"
+  device = true
+  kind = "slider"
+  min = 0
+  max = 100
+  step = 1
+  unit = "%"
+  default = 60
+  apply = "wpctl set-volume @DEFAULT_AUDIO_SINK@ {value}%"
+  title = "Volume"
+
+  [[section.field]]
+  key = "sound.mute"
+  device = true
+  kind = "toggle"
+  default = false
+  apply = "wpctl set-mute @DEFAULT_AUDIO_SINK@ $([ {onoff} = on ] && echo 1 || echo 0)"
+  title = "Mute"
+  desc = "Silences the output device."
+
+[[section]]
+id = "input"
+title = "Input"
+
+  [[section.field]]
+  key = "sound.source"
+  kind = "choice"
+  source = "sources"
+  transient = true
+  apply = "wpctl set-default {value}"
+  title = "Microphone"
+
+  [[section.field]]
+  key = "sound.mic_volume"
+  device = true
+  kind = "slider"
+  min = 0
+  max = 100
+  step = 1
+  unit = "%"
+  default = 80
+  apply = "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ {value}%"
+  title = "Microphone volume"

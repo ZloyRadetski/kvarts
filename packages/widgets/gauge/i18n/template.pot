@@ -1,0 +1,35 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml options.toml
+msgid "Heat"
+msgstr ""
+
+#: Main.qml options.toml
+msgid "Memory"
+msgstr ""
+
+#: Main.qml options.toml
+msgid "Disk"
+msgstr ""
+
+#: Main.qml options.toml
+msgid "Processor"
+msgstr ""
+
+#: kvarts.toml
+msgid "One load of the machine, large: processor, memory, disk or heat."
+msgstr ""
+
+#: kvarts.toml
+msgid "Gauge"
+msgstr ""
+
+#: options.toml
+msgid "What to show"
+msgstr ""
+
+#: options.toml
+msgid "Red from"
+msgstr ""

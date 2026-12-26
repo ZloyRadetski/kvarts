@@ -1,0 +1,31 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml kvarts.toml
+msgid "Day"
+msgstr ""
+
+#: Main.qml
+msgid "Working day"
+msgstr ""
+
+#: Main.qml
+msgid "Over"
+msgstr ""
+
+#: Main.qml
+msgid "{h} h {m} min left"
+msgstr ""
+
+#: kvarts.toml
+msgid "How much of the day, or of your working hours, is gone."
+msgstr ""
+
+#: options.toml
+msgid "From"
+msgstr ""
+
+#: options.toml
+msgid "To"
+msgstr ""

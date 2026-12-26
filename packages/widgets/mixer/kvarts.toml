@@ -1,0 +1,9 @@
+id = "mixer"
+version = "1.0.0"
+api = 1
+slot = "widget"
+name = "Mixer"
+description = "The volume of each program that plays."
+author = "Kvarts"
+order = 92
+permissions = ["audio"]

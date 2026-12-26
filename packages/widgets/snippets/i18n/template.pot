@@ -1,0 +1,19 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml kvarts.toml
+msgid "Pinned clips"
+msgstr ""
+
+#: Main.qml
+msgid "Copied"
+msgstr ""
+
+#: Main.qml
+msgid "Pin something in the clipboard history and it will be here"
+msgstr ""
+
+#: kvarts.toml
+msgid "What you pinned in the clipboard, copied again by a click."
+msgstr ""

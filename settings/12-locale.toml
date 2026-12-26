@@ -1,0 +1,30 @@
+[page]
+id = "locale"
+group = "system"
+order = 20
+tag = "LANG"
+title = "Language & region"
+subtitle = "One setting for the whole system: apps, shell and terminals follow it from the next login."
+
+[[section]]
+id = "lang"
+title = "System language"
+
+  [[section.field]]
+  key = "locale.lang"
+  kind = "choice"
+  source = "locales"
+  default = "en_US.UTF-8"
+  apply = "kvarts-locale {value} {locale.format}"
+  title = "Language"
+  desc = "Language of menus and messages (LANG). Only locales generated on this machine are listed."
+
+  [[section.field]]
+  key = "locale.format"
+  kind = "choice"
+  source = "locales"
+  default = ""
+  apply = "kvarts-locale {locale.lang} {value}"
+  choices = [ { value = "", label = "Same as language" } ]
+  title = "Formats"
+  desc = "Dates, numbers, currency, paper size and units (LC_*)."

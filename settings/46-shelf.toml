@@ -1,0 +1,92 @@
+# The shelf (kvarts-filed keeps it, packages/shelves draw it, kwin/shake calls it)
+[page]
+id = "shelf"
+group = "personal"
+order = 30
+tag = "SHLF"
+title = "Shelf"
+subtitle = "A place to put files, pictures and text aside while you go where they are needed. Files stay where they are; the shelf is not seen in screen shares."
+
+[[section]]
+id = "shelf-call"
+column = 0
+title = "Calling it"
+
+  [[section.field]]
+  key = "shelf.shake"
+  kind = "toggle"
+  default = true
+  apply = "kvarts-kwinopt Effect-kvartsshake Enabled {shelf.shake} kvartsshake"
+  title = "Shake what you are dragging"
+  desc = "It also opens with its shortcut (Shortcuts page) and with the Shelf part of the taskbar."
+
+  [[section.field]]
+  key = "shelf.turns"
+  kind = "slider"
+  default = 4
+  min = 2
+  max = 10
+  step = 1
+  apply = "kvarts-kwinopt Effect-kvartsshake Turns {shelf.turns} kvartsshake"
+  title = "How long to shake"
+  desc = "Changes of direction in a row. Fewer: it comes sooner, and more often when you did not mean it."
+
+  [[section.field]]
+  key = "shelf.place"
+  kind = "choice"
+  default = "pointer"
+  title = "Where it comes"
+  choices = [
+    { value = "pointer", label = "To the pointer" },
+    { value = "left", label = "Left edge" },
+    { value = "right", label = "Right edge" },
+  ]
+
+[[section]]
+id = "shelf-keep"
+column = 1
+title = "What it keeps"
+
+  [[section.field]]
+  key = "shelf.after"
+  kind = "choice"
+  default = "remove"
+  title = "When something was dragged out"
+  desc = "Pinned things always stay."
+  choices = [
+    { value = "remove", label = "It leaves the shelf" },
+    { value = "keep", label = "It stays" },
+  ]
+
+  [[section.field]]
+  key = "shelf.max"
+  kind = "slider"
+  default = 50
+  min = 5
+  max = 200
+  step = 5
+  title = "Things at most"
+
+  [[section.field]]
+  key = "shelf.own_mb"
+  kind = "slider"
+  default = 200
+  min = 20
+  max = 2000
+  step = 20
+  unit = "MB"
+  title = "Room for its own copies"
+  desc = "Pictures dragged out of a page and screenshots that were only copied have no file of their own: the shelf keeps them."
+
+[[section]]
+id = "shelf-style"
+column = 2
+title = "Shelf style"
+
+  [[section.field]]
+  key = "slot.shelf"
+  kind = "packages"
+  source = "shelves"
+  default = "kvarts"
+  title = "Shelf package"
+  desc = "A QML package in ~/.local/share/kvarts/shelves."

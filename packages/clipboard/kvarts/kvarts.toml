@@ -1,0 +1,9 @@
+id = "kvarts"
+version = "1.0.0"
+api = 1
+slot = "clipboard"
+name = "Kvarts clipboard"
+description = "What you copied lately, on Super+V: search, pick with the arrows, pin what you need again."
+author = "Kvarts"
+order = 10
+permissions = ["clipboard"]

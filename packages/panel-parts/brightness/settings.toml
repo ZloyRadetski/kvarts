@@ -1,0 +1,30 @@
+# Options of the battery and brightness applet. They appear on the Taskbar page while it is in the layout.
+extends = "dock"
+
+[[section]]
+id = "brightness"
+column = 1
+collapsed = true
+title = "Battery and brightness applet"
+
+  [[section.field]]
+  key = "panel-parts.brightness.percent"
+  kind = "toggle"
+  default = true
+  title = "Battery percent next to the icon"
+
+  [[section.field]]
+  key = "panel-parts.brightness.wheel"
+  kind = "toggle"
+  default = true
+  title = "Wheel over the icon changes the brightness"
+
+  [[section.field]]
+  key = "panel-parts.brightness.step"
+  kind = "slider"
+  default = 5
+  min = 1
+  max = 20
+  step = 1
+  unit = "%"
+  title = "Brightness step"

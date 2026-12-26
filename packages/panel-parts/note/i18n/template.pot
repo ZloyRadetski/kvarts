@@ -1,0 +1,27 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: kvarts.toml
+msgid "A short text in the taskbar: a greeting, a host name, a reminder. Write it in the part's options."
+msgstr ""
+
+#: kvarts.toml
+msgid "Note"
+msgstr ""
+
+#: settings.toml
+msgid "Shown where \"note\" stands in the layout. Empty hides the part."
+msgstr ""
+
+#: settings.toml
+msgid "Text"
+msgstr ""
+
+#: settings.toml
+msgid "Text size"
+msgstr ""
+
+#: settings.toml
+msgid "Note part"
+msgstr ""

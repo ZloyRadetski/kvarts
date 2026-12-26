@@ -1,0 +1,8 @@
+id = "kvarts"
+version = "1.0.0"
+api = 1
+slot = "switcher"
+name = "Kvarts"
+description = "One row of live thumbnails; the frame glides to the chosen window. Arrows choose, a middle click, Delete or Q closes."
+author = "Kvarts"
+order = 10

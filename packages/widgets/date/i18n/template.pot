@@ -1,0 +1,15 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: kvarts.toml
+msgid "The day of the week and the date."
+msgstr ""
+
+#: kvarts.toml
+msgid "Date"
+msgstr ""
+
+#: options.toml
+msgid "Colour"
+msgstr ""

@@ -1,0 +1,111 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml
+msgid "Removed"
+msgstr ""
+
+#: Main.qml
+msgid "Undo"
+msgstr ""
+
+#: Main.qml
+msgid "Things: {n}"
+msgstr ""
+
+#: Main.qml
+msgid "Open"
+msgstr ""
+
+#: Main.qml
+msgid "Show in the folder"
+msgstr ""
+
+#: Main.qml
+msgid "Edit"
+msgstr ""
+
+#: Main.qml
+msgid "Save to a file"
+msgstr ""
+
+#: Main.qml
+msgid "Copy"
+msgstr ""
+
+#: Main.qml
+msgid "Pack into an archive"
+msgstr ""
+
+#: Main.qml
+msgid "Unpin"
+msgstr ""
+
+#: Main.qml
+msgid "Pin"
+msgstr ""
+
+#: Main.qml
+msgid "Take off the shelf"
+msgstr ""
+
+#: Main.qml
+msgid "Chosen: {n}"
+msgstr ""
+
+#: Main.qml
+msgid "Shelf"
+msgstr ""
+
+#: Main.qml
+msgid "Show as a pile"
+msgstr ""
+
+#: Main.qml
+msgid "Show everything"
+msgstr ""
+
+#: Main.qml
+msgid "More"
+msgstr ""
+
+#: Main.qml
+msgid "Close"
+msgstr ""
+
+#: Main.qml
+msgid "Drop it here"
+msgstr ""
+
+#: Main.qml
+msgid "Enter open · Space choose · Delete take off · Esc close"
+msgstr ""
+
+#: kvarts.toml
+msgid "A small card that comes to the pointer when you shake what you are dragging: put things there, take them out elsewhere."
+msgstr ""
+
+#: kvarts.toml
+msgid "Kvarts shelf"
+msgstr ""
+
+#: settings.toml
+msgid "Width"
+msgstr ""
+
+#: settings.toml
+msgid "Size of the pictures"
+msgstr ""
+
+#: settings.toml
+msgid "Otherwise several things lie in one pile, which can be dragged as a whole and unfolds with a click."
+msgstr ""
+
+#: settings.toml
+msgid "Always show everything"
+msgstr ""
+
+#: settings.toml
+msgid "Look"
+msgstr ""

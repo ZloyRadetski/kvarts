@@ -1,0 +1,13 @@
+# Options of the "shelf" panel part. They appear on the Taskbar page while "shelf" is in the layout.
+extends = "dock"
+
+[[section]]
+id = "shelf"
+column = 1
+title = "Shelf part"
+
+  [[section.field]]
+  key = "panel-parts.shelf.count"
+  kind = "toggle"
+  default = true
+  title = "Show how many things are there"

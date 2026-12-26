@@ -1,0 +1,12 @@
+id = "breeze"
+version = "1.0.0"
+api = 1
+slot = "decoration"
+name = "Breeze"
+description = "KDE's own window frame (follows the app colour scheme)."
+author = "KDE"
+order = 70
+
+[frame]
+engine = "breeze"
+layout = "menu,above||minimize,maximize,close"

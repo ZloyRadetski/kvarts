@@ -1,0 +1,10 @@
+[Unit]
+Description=Kvarts: the login screen gets the brightness of the monitors
+# the file is written at every step of the brightness slider: the limit would stop the watching until the next login
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+# let the slider come to rest: one copy, not one for each step
+ExecStartPre=/usr/bin/sleep 1
+ExecStart=%h/.local/bin/kvarts-greeter screens

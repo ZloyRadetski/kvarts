@@ -1,0 +1,34 @@
+[Unit]
+Description=Kvarts UI slot %i (Quickshell)
+# One process per slot (docs/ARCHITECTURE.md §7): kvarts-slot@panel, @launcher, @notifications, @wallpaper, @osd,
+# @polkit (the password agent), @session-menu.
+# The slot is told apart by KVARTS_SLOT; shell/kvarts/shell.qml builds only that part of the shell.
+PartOf=graphical-session.target
+Requires=kvarts-wayland-ready.service
+Wants=kvarts-wmd.service kvarts-notifyd.service kvarts-configd.service kvarts-shelld.service
+After=kvarts-kwin.service kvarts-wayland-ready.service kvarts-wmd.service kvarts-notifyd.service kvarts-configd.service kvarts-shelld.service
+# a slot that dies 4 times in a minute is given up on: kvarts-shelld then disables its package and starts the default
+StartLimitIntervalSec=60
+StartLimitBurst=4
+OnFailure=kvarts-slot-failed@%i.service
+
+[Service]
+Environment=QS_ICON_THEME=breeze
+Environment=QML_IMPORT_PATH=%h/.local/share/kvarts/qml
+Environment=KVARTS_SLOT=%i
+# one malloc arena per slot and aggressive trim back to the OS: keeps idle QtQuick processes lean
+Environment=MALLOC_ARENA_MAX=1
+Environment=MALLOC_TRIM_THRESHOLD_=65536
+ExecStart=/usr/bin/quickshell -c kvarts
+# also when it exits cleanly (a package that calls Qt.quit() must not leave the desktop without a panel)
+# a restart passes by the "failed" state: OnFailure= runs when systemd gives up, not after every crash
+Restart=always
+RestartMode=direct
+RestartSec=1
+Slice=session.slice
+# programs started from the panel or launcher live in the slot's cgroup: a restart of the slot
+# (package change, crash, another language) must end only the shell process, never them
+KillMode=process
+# the subject cut-out of the wallpaper is a child of the desktop slot and may need gigabytes: if the kernel
+# takes it, the desktop stays
+OOMPolicy=continue

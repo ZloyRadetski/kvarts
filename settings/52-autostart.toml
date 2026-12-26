@@ -1,0 +1,45 @@
+# What starts with the session: the autostart folders of the XDG specification (`state`, see kvarts-config
+# desktop.rs). A system entry is switched off by the user's copy saying Hidden=true; the system file stays.
+[page]
+id = "autostart"
+group = "apps"
+order = 20
+tag = "RUN"
+title = "Autostart"
+subtitle = "Programs and commands that start when you log in."
+
+[[section]]
+id = "list"
+title = "Starts at login"
+
+  [[section.field]]
+  key = "autostart.list"
+  kind = "apps"
+  state = "autostart"
+  title = "Programs"
+  desc = "Switched off entries stay in the list. Those that came with the system can be switched off, not deleted."
+
+[[section]]
+id = "reopen"
+title = "Windows of the last session"
+
+  [[section.field]]
+  key = "session.reopen"
+  kind = "choice"
+  default = "off"
+  title = "Open them again at login"
+  desc = "After a shutdown, a restart or a logout. In a terminal only the folder and Claude conversations come back; other commands are never repeated."
+  choices = [
+    { value = "off", label = "Never" },
+    { value = "ask", label = "Ask" },
+    { value = "always", label = "Always" },
+  ]
+
+  [[section.field]]
+  key = "session.reopen_skip"
+  kind = "list"
+  item = "app"
+  default = []
+  title = "Never open again"
+  desc = "Windows of these programs are not remembered."
+  when = { key = "session.reopen", is = ["ask", "always"] }

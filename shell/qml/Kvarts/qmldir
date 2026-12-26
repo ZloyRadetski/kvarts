@@ -1,0 +1,53 @@
+module Kvarts
+# The Kvarts API for packages: `import Kvarts 1.0`. The major version is the `api` of a package
+# manifest (crates/kvarts-config/src/manifest.rs). Packages use only this and Kvarts.Controls,
+# never the shell's sockets or files.
+singleton Config 1.0 Config.qml
+singleton Theme 1.0 Theme.qml
+singleton Anim 1.0 Anim.qml
+singleton Windows 1.0 Windows.qml
+singleton Apps 1.0 Apps.qml
+singleton Icons 1.0 Icons.qml
+singleton Notifications 1.0 Notifications.qml
+singleton Shell 1.0 Shell.qml
+singleton Search 1.0 Search.qml
+singleton I18n 1.0 I18n.qml
+singleton Keyboard 1.0 Keyboard.qml
+singleton Shortcuts 1.0 Shortcuts.qml
+singleton Session 1.0 Session.qml
+singleton Tray 1.0 Tray.qml
+singleton Audio 1.0 Audio.qml
+singleton Media 1.0 Media.qml
+singleton SystemLoad 1.0 SystemLoad.qml
+singleton Spectrum 1.0 Spectrum.qml
+singleton Power 1.0 Power.qml
+singleton Brightness 1.0 Brightness.qml
+singleton Network 1.0 Network.qml
+singleton Bluetooth 1.0 Bluetooth.qml
+singleton Osd 1.0 Osd.qml
+singleton Auth 1.0 Auth.qml
+singleton ColorPick 1.0 ColorPick.qml
+singleton FontPick 1.0 FontPick.qml
+singleton AppPick 1.0 AppPick.qml
+singleton IconPick 1.0 IconPick.qml
+singleton ZonePick 1.0 ZonePick.qml
+singleton TimeZones 1.0 TimeZones.qml
+singleton PickerHost 1.0 PickerHost.qml
+singleton MenuHost 1.0 MenuHost.qml
+singleton ScreenPick 1.0 ScreenPick.qml
+singleton ScreenPickerHost 1.0 ScreenPickerHost.qml
+singleton FilePickerHost 1.0 FilePickerHost.qml
+singleton FileManagerHost 1.0 FileManagerHost.qml
+singleton FilePick 1.0 FilePick.qml
+singleton FileMemory 1.0 FileMemory.qml
+singleton FileViews 1.0 FileViews.qml
+internal PickCalls PickCalls.qml
+singleton Clipboard 1.0 Clipboard.qml
+singleton Shelf 1.0 Shelf.qml
+singleton Capture 1.0 Capture.qml
+singleton Privacy 1.0 Privacy.qml
+KeyAction 1.0 KeyAction.qml
+IdleWatch 1.0 IdleWatch.qml
+BarShape 1.0 BarShape.qml
+KeepAwake 1.0 KeepAwake.qml
+internal KvartsSocket KvartsSocket.qml

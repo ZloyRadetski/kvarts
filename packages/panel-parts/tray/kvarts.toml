@@ -1,0 +1,10 @@
+id = "tray"
+version = "1.0.0"
+api = 1
+slot = "panel-part"
+name = "System tray"
+description = "The icons programs put next to the clock. Those that do not fit wait behind an arrow."
+author = "Kvarts"
+icon = "view-more"
+order = 16
+permissions = []

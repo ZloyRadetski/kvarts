@@ -1,0 +1,66 @@
+[page]
+aliases = ["osd#osd-style"]
+id = "notifications"
+group = "desktop"
+order = 30
+tag = "NOTE"
+title = "Notifications & indicators"
+subtitle = "Popups of programs, and the card shown for the volume, keyboard layout and media keys."
+
+[[section]]
+id = "style"
+column = 2
+title = "Popup style"
+
+  [[section.field]]
+  key = "slot.notifications"
+  kind = "packages"
+  source = "notifications"
+  default = "kvarts"
+  title = "Notifications package"
+  desc = "How popups look is a QML package (~/.local/share/kvarts/notifications). Each package has its own options: they appear on this page while it is chosen."
+
+[[section]]
+id = "lifetime"
+title = "Lifetime"
+
+  [[section.field]]
+  key = "notifications.timeout"
+  kind = "number"
+  default = 6
+  min = 1
+  max = 60
+  step = 1
+  unit = "s"
+  title = "Default timeout"
+  desc = "For apps that do not ask for their own. Critical ones stay until dismissed, any other one while the pointer is over it."
+
+  [[section.field]]
+  key = "notifications.time_line"
+  kind = "toggle"
+  default = true
+  title = "Show the time left"
+  desc = "A line on the edge of a popup gets shorter until it closes. It stands still while the pointer is over it."
+
+  [[section.field]]
+  key = "notifications.shots_dnd"
+  kind = "toggle"
+  default = true
+  title = "Screenshots and recordings under \"Do not disturb\""
+  desc = "You made them yourself, so they are shown, without a sound."
+
+  [[section.field]]
+  key = "notifications.shots_fly"
+  kind = "toggle"
+  default = true
+  title = "A saved screenshot flies to its notification"
+
+  [[section.field]]
+  key = "notifications.history"
+  kind = "number"
+  default = 50
+  min = 0
+  max = 200
+  step = 10
+  title = "Notifications kept in the history"
+  desc = "0 keeps none. The history is the bell on the panel."

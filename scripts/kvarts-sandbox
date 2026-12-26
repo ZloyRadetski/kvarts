@@ -1,0 +1,35 @@
+#!/bin/bash
+# Run a test (a nested KWin, a hook, a program) so that it cannot reach the session of the person at the computer.
+# Usage: kvarts-sandbox <command> [arguments]        (kvarts-dev starts itself in it)
+#
+# Why: a program started by a nested KWin has the user's own systemd as its parent, so `kill $PPID` in a test script
+# once ended the real session. In here
+#   - only the test's own processes exist, and all of them end with it
+#   - the user's session bus and systemd are out of reach (no logout, no restarted services)
+#   - so is the system bus (no power off); KVARTS_SANDBOX_SYSTEM_BUS=1 leaves it open
+#   - so is the sound server (a test cannot change the volume); KVARTS_SANDBOX_AUDIO=1 leaves it open
+#   - so are the sockets of the running Kvarts
+#   - real passwords cannot be checked, and failed attempts are not counted against the user's account
+#     (three wrong ones in a lock screen test once locked the account for ten minutes)
+#   - what is written to ~/.config, ~/.local/share and ~/.local/state is gone afterwards
+set -eu
+[ $# -gt 0 ] || { sed -n '2,3s/^# //p' "$0"; exit 2; }
+[ -z "${KVARTS_SANDBOXED:-}" ] || exec "$@"
+command -v bwrap >/dev/null || { echo "kvarts-sandbox: bubblewrap is not installed" >&2; exit 1; }
+RUN=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+ARGS=(--dev-bind / / --unshare-pid --proc /proc --die-with-parent --setenv KVARTS_SANDBOXED 1 --unsetenv DBUS_SESSION_BUS_ADDRESS)
+[ -S "$RUN/bus" ] && ARGS+=(--ro-bind /dev/null "$RUN/bus")
+[ -d "$RUN/systemd" ] && ARGS+=(--tmpfs "$RUN/systemd")
+[ -d "$RUN/kvarts" ] && ARGS+=(--tmpfs "$RUN/kvarts")
+if [ "${KVARTS_SANDBOX_AUDIO:-0}" != 1 ]; then
+  [ -d "$RUN/pulse" ] && ARGS+=(--tmpfs "$RUN/pulse")
+  for f in "$RUN"/pipewire-0 "$RUN"/pipewire-0-manager; do [ -S "$f" ] && ARGS+=(--ro-bind /dev/null "$f"); done
+fi
+[ -d /run/faillock ] && ARGS+=(--tmpfs /run/faillock)
+CHK=$(readlink -f "$(command -v unix_chkpwd || echo /usr/bin/unix_chkpwd)")
+[ -e "$CHK" ] && ARGS+=(--ro-bind /dev/null "$CHK")
+[ "${KVARTS_SANDBOX_SYSTEM_BUS:-0}" = 1 ] || ARGS+=(--tmpfs /run/dbus)
+for d in "$HOME/.config" "$HOME/.local/share" "$HOME/.local/state"; do
+  [ -d "$d" ] && ARGS+=(--overlay-src "$d" --tmp-overlay "$d")
+done
+exec bwrap "${ARGS[@]}" -- "$@"

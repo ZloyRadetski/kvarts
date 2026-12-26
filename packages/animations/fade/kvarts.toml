@@ -1,0 +1,8 @@
+id = "fade"
+version = "1.0.0"
+api = 1
+slot = "animation"
+name = "Fade"
+description = "Only the opacity changes."
+author = "Kvarts"
+order = 10

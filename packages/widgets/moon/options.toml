@@ -1,0 +1,12 @@
+[[field]]
+key = "color"
+kind = "color"
+title = "Colour"
+sources = ["theme", "wallpaper", "own"]
+default = "theme:ink-bright"
+
+[[field]]
+key = "south"
+kind = "toggle"
+title = "As seen from the southern hemisphere"
+default = false

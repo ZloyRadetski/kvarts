@@ -1,0 +1,19 @@
+id = "retro"
+version = "1.0.0"
+api = 1
+slot = "decoration"
+name = "Retro"
+description = "Late-90s desktop: bevelled grey buttons on a gradient title bar."
+author = "Kvarts"
+order = 60
+
+[frame]
+layout = "menu||minimize,maximize,spacer,close"
+title_h = 30
+border = 4
+radius = 0
+btn_size = 22
+btn_gap = 2
+align = "left"
+show_title = true
+icons = "always"

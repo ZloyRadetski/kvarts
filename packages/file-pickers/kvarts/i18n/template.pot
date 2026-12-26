@@ -1,0 +1,972 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: BatchRename.qml
+msgid "Replace text"
+msgstr ""
+
+#: BatchRename.qml
+msgid "New names"
+msgstr ""
+
+#: BatchRename.qml
+msgid "Find"
+msgstr ""
+
+#: BatchRename.qml
+msgid "Replace with"
+msgstr ""
+
+#: BatchRename.qml
+msgid "Nothing: the text is taken out"
+msgstr ""
+
+#: BatchRename.qml RowView.qml
+msgid "Name"
+msgstr ""
+
+#: BatchRename.qml
+msgid "Count from"
+msgstr ""
+
+#: BatchRename.qml
+msgid "Add:"
+msgstr ""
+
+#: BatchRename.qml
+msgid "Number"
+msgstr ""
+
+#: BatchRename.qml
+msgid "Old name"
+msgstr ""
+
+#: BatchRename.qml
+msgid "Date of the file"
+msgstr ""
+
+#: BatchRename.qml
+msgid "What will come of it"
+msgstr ""
+
+#: BatchRename.qml Main.qml
+msgid "Cancel"
+msgstr ""
+
+#: BatchRename.qml KeysHelp.qml Main.qml
+msgid "Rename"
+msgstr ""
+
+#: BatchRename.qml
+msgid "Rename {n} file"
+msgid_plural "Rename {n} files"
+msgstr[0] ""
+msgstr[1] ""
+
+#: Conditions.qml
+msgid "Keep this search in the side panel"
+msgstr ""
+
+#: Conditions.qml
+msgid "End the search"
+msgstr ""
+
+#: Details.qml
+msgid "Chosen"
+msgstr ""
+
+#: Details.qml RowView.qml
+msgid "Size"
+msgstr ""
+
+#: Details.qml
+msgid "Contents"
+msgstr ""
+
+#: Details.qml
+msgid "Dimensions"
+msgstr ""
+
+#: Details.qml
+msgid "Length"
+msgstr ""
+
+#: Details.qml
+msgid "Title"
+msgstr ""
+
+#: Details.qml
+msgid "Artist"
+msgstr ""
+
+#: Details.qml
+msgid "Album"
+msgstr ""
+
+#: Details.qml
+msgid "Codec"
+msgstr ""
+
+#: Details.qml
+msgid "Bitrate"
+msgstr ""
+
+#: Details.qml
+msgid "%1 kbit/s"
+msgstr ""
+
+#: Details.qml RowView.qml
+msgid "Type"
+msgstr ""
+
+#: Details.qml
+msgid "In this folder"
+msgstr ""
+
+#: Details.qml
+msgid "Only folders."
+msgstr ""
+
+#: Details.qml
+msgid "It is empty."
+msgstr ""
+
+#: Details.qml
+msgid "Choose a file to see what is known about it."
+msgstr ""
+
+#: Details.qml
+msgid "KVARTS PACKAGE"
+msgstr ""
+
+#: Details.qml
+msgid "Permissions"
+msgstr ""
+
+#: Details.qml KeysHelp.qml Main.qml
+msgid "Open"
+msgstr ""
+
+#: Details.qml Main.qml PageHead.qml
+msgid "Restore"
+msgstr ""
+
+#: Details.qml
+msgid "Set as wallpaper"
+msgstr ""
+
+#: Details.qml Main.qml
+msgid "Open with…"
+msgstr ""
+
+#: Details.qml Main.qml Side.qml
+msgid "Put on the shelf"
+msgstr ""
+
+#: Details.qml Main.qml
+msgid "Rename all…"
+msgstr ""
+
+#: Details.qml
+msgid "Compress"
+msgstr ""
+
+#: Details.qml Main.qml
+msgid "Move to…"
+msgstr ""
+
+#: Details.qml Main.qml
+msgid "Copy to…"
+msgstr ""
+
+#: Details.qml KeysHelp.qml Main.qml
+msgid "Move to Trash"
+msgstr ""
+
+#: Details.qml RowView.qml
+msgctxt "file column"
+msgid "Modified"
+msgstr ""
+
+#: Details.qml
+msgctxt "file manager"
+msgid "Look"
+msgstr ""
+
+#: FileScroll.qml
+msgctxt "place"
+msgid "Files"
+msgstr ""
+
+#: KeysHelp.qml Main.qml
+msgid "Keys"
+msgstr ""
+
+#: KeysHelp.qml
+msgid "Go"
+msgstr ""
+
+#: KeysHelp.qml
+msgid "Back and forward"
+msgstr ""
+
+#: KeysHelp.qml Strip.qml
+msgid "To the folder above"
+msgstr ""
+
+#: KeysHelp.qml Main.qml
+msgid "Type the path"
+msgstr ""
+
+#: KeysHelp.qml
+msgid "To the places and the buttons"
+msgstr ""
+
+#: KeysHelp.qml Main.qml
+msgid "New tab"
+msgstr ""
+
+#: KeysHelp.qml
+msgid "Close the tab"
+msgstr ""
+
+#: KeysHelp.qml
+msgid "Closed tab again"
+msgstr ""
+
+#: KeysHelp.qml
+msgid "Next tab"
+msgstr ""
+
+#: KeysHelp.qml
+msgid "New window"
+msgstr ""
+
+#: KeysHelp.qml
+msgid "See"
+msgstr ""
+
+#: KeysHelp.qml Main.qml
+msgid "Quick look"
+msgstr ""
+
+#: KeysHelp.qml
+msgid "Tiles, list, columns"
+msgstr ""
+
+#: KeysHelp.qml
+msgid "Bigger and smaller"
+msgstr ""
+
+#: KeysHelp.qml Main.qml
+msgid "Show hidden files"
+msgstr ""
+
+#: KeysHelp.qml Strip.qml
+msgid "Search"
+msgstr ""
+
+#: KeysHelp.qml Main.qml
+msgid "Two folders side by side"
+msgstr ""
+
+#: KeysHelp.qml Main.qml
+msgid "Refresh"
+msgstr ""
+
+#: KeysHelp.qml Strip.qml
+msgid "View and other actions"
+msgstr ""
+
+#: KeysHelp.qml
+msgid "Choose"
+msgstr ""
+
+#: KeysHelp.qml TileView.qml
+msgid "Everything"
+msgstr ""
+
+#: KeysHelp.qml
+msgid "The other files instead"
+msgstr ""
+
+#: KeysHelp.qml
+msgid "More, one by one"
+msgstr ""
+
+#: KeysHelp.qml
+msgid "Nothing"
+msgstr ""
+
+#: KeysHelp.qml
+msgid "The menu of the file"
+msgstr ""
+
+#: KeysHelp.qml
+msgid "Change"
+msgstr ""
+
+#: KeysHelp.qml
+msgid "Copy, cut, paste"
+msgstr ""
+
+#: KeysHelp.qml Main.qml
+msgid "Duplicate"
+msgstr ""
+
+#: KeysHelp.qml Main.qml
+msgid "Make a link"
+msgstr ""
+
+#: KeysHelp.qml Main.qml
+msgid "New folder"
+msgstr ""
+
+#: KeysHelp.qml Main.qml
+msgid "New file"
+msgstr ""
+
+#: KeysHelp.qml Main.qml
+msgid "Delete permanently…"
+msgstr ""
+
+#: KeysHelp.qml
+msgid "Undo and redo"
+msgstr ""
+
+#: KeysHelp.qml Main.qml
+msgid "Copy path"
+msgstr ""
+
+#: KeysHelp.qml Main.qml
+msgid "Properties"
+msgstr ""
+
+#: KeysHelp.qml QuickLook.qml
+msgid "Close"
+msgstr ""
+
+#: Main.qml Words.qml
+msgid "Trash"
+msgstr ""
+
+#: Main.qml
+msgid "Take away from here"
+msgstr ""
+
+#: Main.qml
+msgid "Open in %1"
+msgstr ""
+
+#: Main.qml
+msgid "Open in editor"
+msgstr ""
+
+#: Main.qml
+msgid "Open in new tab"
+msgstr ""
+
+#: Main.qml
+msgid "Open in new window"
+msgstr ""
+
+#: Main.qml
+msgid "Open in Terminal"
+msgstr ""
+
+#: Main.qml
+msgid "Unpin"
+msgstr ""
+
+#: Main.qml
+msgid "Empty Trash"
+msgstr ""
+
+#: Main.qml
+msgid "Extract"
+msgstr ""
+
+#: Main.qml
+msgid "Extract to folder"
+msgstr ""
+
+#: Main.qml
+msgid "Extract here"
+msgstr ""
+
+#: Main.qml
+msgid "Convert to"
+msgstr ""
+
+#: Main.qml
+msgid "one file"
+msgstr ""
+
+#: Main.qml
+msgid "Compress to"
+msgstr ""
+
+#: Main.qml
+msgid "Extract next to the archive"
+msgstr ""
+
+#: Main.qml
+msgid "Copy"
+msgstr ""
+
+#: Main.qml
+msgid "Extract everything"
+msgstr ""
+
+#: Main.qml
+msgid "Look inside"
+msgstr ""
+
+#: Main.qml
+msgid "Show in its folder"
+msgstr ""
+
+#: Main.qml
+msgid "Paste into folder"
+msgstr ""
+
+#: Main.qml RowView.qml Side.qml
+msgid "Tags"
+msgstr ""
+
+#: Main.qml
+msgid "Pin to Places"
+msgstr ""
+
+#: Main.qml PageHead.qml
+msgid "Clear the list"
+msgstr ""
+
+#: Main.qml
+msgid "Paste"
+msgstr ""
+
+#: Main.qml
+msgid "Undo"
+msgstr ""
+
+#: Main.qml
+msgid "Redo"
+msgstr ""
+
+#: Main.qml
+msgid "Could not create folder"
+msgstr ""
+
+#: Main.qml
+msgid "No folders inside"
+msgstr ""
+
+#: Main.qml
+msgid "Details of the file"
+msgstr ""
+
+#: Main.qml
+msgid "View"
+msgstr ""
+
+#: Main.qml Strip.qml
+msgid "Tiles"
+msgstr ""
+
+#: Main.qml Strip.qml
+msgid "List"
+msgstr ""
+
+#: Main.qml
+msgid "Sort"
+msgstr ""
+
+#: Main.qml
+msgid "Size of the tiles"
+msgstr ""
+
+#: Main.qml
+msgid "Small"
+msgstr ""
+
+#: Main.qml
+msgid "Medium"
+msgstr ""
+
+#: Main.qml
+msgid "Large"
+msgstr ""
+
+#: Main.qml
+msgid "Buttons on the strip"
+msgstr ""
+
+#: Main.qml
+msgid "Choose the other files"
+msgstr ""
+
+#: Main.qml
+msgid "This folder does not open"
+msgstr ""
+
+#: Main.qml
+msgid "Nothing found"
+msgstr ""
+
+#: Main.qml
+msgid "The Trash is empty"
+msgstr ""
+
+#: Main.qml
+msgid "No recent files yet"
+msgstr ""
+
+#: Main.qml
+msgid "Nothing has this tag"
+msgstr ""
+
+#: Main.qml
+msgid "Nothing here"
+msgstr ""
+
+#: Main.qml
+msgid "No name here has “%1” in it."
+msgstr ""
+
+#: Main.qml
+msgid "Nothing here fits these conditions."
+msgstr ""
+
+#: Main.qml
+msgid "What you delete is kept here until you empty the Trash."
+msgstr ""
+
+#: Main.qml
+msgid "Files you open from here will be listed."
+msgstr ""
+
+#: Main.qml
+msgid "Put it on a file from its menu, under More."
+msgstr ""
+
+#: Main.qml
+msgid "Drop here to copy (%1)"
+msgstr ""
+
+#: Main.qml
+msgid "Drop here to move (%1)"
+msgstr ""
+
+#: Main.qml
+msgid "Keep the search"
+msgstr ""
+
+#: Main.qml
+msgid "Rename the search"
+msgstr ""
+
+#: Main.qml
+msgid "Folder name"
+msgstr ""
+
+#: Main.qml
+msgid "File name"
+msgstr ""
+
+#: Main.qml
+msgid "Name of the search"
+msgstr ""
+
+#: Main.qml
+msgid "Create"
+msgstr ""
+
+#: Main.qml
+msgctxt "edit"
+msgid "Cut"
+msgstr ""
+
+#: Main.qml
+msgctxt "menu"
+msgid "More"
+msgstr ""
+
+#: Main.qml Strip.qml
+msgctxt "view"
+msgid "Columns"
+msgstr ""
+
+#: Main.qml
+msgctxt "search"
+msgid "Keep"
+msgstr ""
+
+#: NameEdit.qml
+msgid "New name"
+msgstr ""
+
+#: PageHead.qml
+msgid "Choose files first"
+msgstr ""
+
+#: PageHead.qml
+msgid "Empty Trash…"
+msgstr ""
+
+#: PageHead.qml
+msgid "%1 found"
+msgid_plural "%1 found"
+msgstr[0] ""
+msgstr[1] ""
+
+#: QuickLook.qml
+msgid "Previous file"
+msgstr ""
+
+#: QuickLook.qml
+msgid "Next file"
+msgstr ""
+
+#: QuickLook.qml
+msgid "Back to the files"
+msgstr ""
+
+#: QuickLook.qml
+msgctxt "which of how many"
+msgid "%1 of %2"
+msgstr ""
+
+#: RowView.qml
+msgid "Where"
+msgstr ""
+
+#: RowView.qml
+msgid "Columns as they were"
+msgstr ""
+
+#: Side.qml Words.qml
+msgid "Recents"
+msgstr ""
+
+#: Side.qml
+msgid "Pinned"
+msgstr ""
+
+#: Side.qml
+msgid "Searches"
+msgstr ""
+
+#: Side.qml
+msgid "Folded"
+msgstr ""
+
+#: Side.qml
+msgid "Unfolded"
+msgstr ""
+
+#: Side.qml
+msgid "Take the disk out safely"
+msgstr ""
+
+#: Side.qml
+msgid "Shelf"
+msgstr ""
+
+#: Side.qml
+msgctxt "file manager"
+msgid "Places"
+msgstr ""
+
+#: Side.qml
+msgctxt "file manager"
+msgid "Disks"
+msgstr ""
+
+#: Side.qml
+msgctxt "disk"
+msgid "%1 free"
+msgstr ""
+
+#: Strip.qml
+msgid "Back"
+msgstr ""
+
+#: Strip.qml
+msgid "Forward"
+msgstr ""
+
+#: Strip.qml
+msgid "Folders in “%1”"
+msgstr ""
+
+#: Strip.qml
+msgid "Inside an archive: take files out to change them"
+msgstr ""
+
+#: Strip.qml
+msgid "You may only read this folder"
+msgstr ""
+
+#: Strip.qml
+msgid "Path"
+msgstr ""
+
+#: TileView.qml
+msgid "Folders"
+msgstr ""
+
+#: TileView.qml
+msgid "Files"
+msgstr ""
+
+#: Words.qml
+msgid "%1 B"
+msgstr ""
+
+#: Words.qml
+msgid "%1 KB"
+msgstr ""
+
+#: Words.qml
+msgid "%1 MB"
+msgstr ""
+
+#: Words.qml
+msgid "%1 GB"
+msgstr ""
+
+#: Words.qml
+msgid "%1 TB"
+msgstr ""
+
+#: Words.qml
+msgid "Today %1"
+msgstr ""
+
+#: Words.qml
+msgid "Yesterday %1"
+msgstr ""
+
+#: Words.qml
+msgid "Today"
+msgstr ""
+
+#: Words.qml
+msgid "Yesterday"
+msgstr ""
+
+#: Words.qml
+msgid "This week"
+msgstr ""
+
+#: Words.qml
+msgid "This month"
+msgstr ""
+
+#: Words.qml
+msgid "Earlier"
+msgstr ""
+
+#: Words.qml
+msgid "Folder"
+msgstr ""
+
+#: Words.qml
+msgid "Picture"
+msgstr ""
+
+#: Words.qml
+msgid "Video"
+msgstr ""
+
+#: Words.qml
+msgid "Sound"
+msgstr ""
+
+#: Words.qml
+msgid "Archive"
+msgstr ""
+
+#: Words.qml
+msgid "Text"
+msgstr ""
+
+#: Words.qml
+msgid "Document"
+msgstr ""
+
+#: Words.qml
+msgid "Disk image"
+msgstr ""
+
+#: Words.qml
+msgid "File"
+msgstr ""
+
+#: Words.qml
+msgid "Pictures"
+msgstr ""
+
+#: Words.qml
+msgid "Videos"
+msgstr ""
+
+#: Words.qml
+msgid "Sounds"
+msgstr ""
+
+#: Words.qml
+msgid "Archives"
+msgstr ""
+
+#: Words.qml
+msgid "Texts"
+msgstr ""
+
+#: Words.qml
+msgid "Other files"
+msgstr ""
+
+#: Words.qml
+msgid "By date"
+msgstr ""
+
+#: Words.qml
+msgid "By size"
+msgstr ""
+
+#: Words.qml
+msgid "By type"
+msgstr ""
+
+#: Words.qml
+msgid "By name"
+msgstr ""
+
+#: Words.qml
+msgctxt "tag"
+msgid "Red"
+msgstr ""
+
+#: Words.qml
+msgctxt "tag"
+msgid "Orange"
+msgstr ""
+
+#: Words.qml
+msgctxt "tag"
+msgid "Yellow"
+msgstr ""
+
+#: Words.qml
+msgctxt "tag"
+msgid "Green"
+msgstr ""
+
+#: Words.qml
+msgctxt "tag"
+msgid "Blue"
+msgstr ""
+
+#: Words.qml
+msgctxt "tag"
+msgid "Purple"
+msgstr ""
+
+#: Words.qml
+msgctxt "tag"
+msgid "Grey"
+msgstr ""
+
+#: Words.qml
+msgctxt "search"
+msgid "Here"
+msgstr ""
+
+#: Words.qml
+msgctxt "search"
+msgid "In folders below"
+msgstr ""
+
+#: Words.qml
+msgctxt "search"
+msgid "Everywhere"
+msgstr ""
+
+#: Words.qml
+msgctxt "search"
+msgid "Any date"
+msgstr ""
+
+#: Words.qml
+msgctxt "search"
+msgid "Today"
+msgstr ""
+
+#: Words.qml
+msgctxt "search"
+msgid "Last 7 days"
+msgstr ""
+
+#: Words.qml
+msgctxt "search"
+msgid "Last 30 days"
+msgstr ""
+
+#: Words.qml
+msgctxt "search"
+msgid "Last year"
+msgstr ""
+
+#: Words.qml
+msgctxt "search"
+msgid "Any size"
+msgstr ""
+
+#: Words.qml
+msgctxt "search"
+msgid "Up to 1 MB"
+msgstr ""
+
+#: Words.qml
+msgctxt "search"
+msgid "1 to 100 MB"
+msgstr ""
+
+#: Words.qml
+msgctxt "search"
+msgid "100 MB to 1 GB"
+msgstr ""
+
+#: Words.qml
+msgctxt "search"
+msgid "Over 1 GB"
+msgstr ""
+
+#: Words.qml
+msgid "%1 item"
+msgid_plural "%1 items"
+msgstr[0] ""
+msgstr[1] ""
+
+#: Words.qml
+msgid "%1 folder"
+msgid_plural "%1 folders"
+msgstr[0] ""
+msgstr[1] ""
+
+#: Words.qml
+msgid "%1 file"
+msgid_plural "%1 files"
+msgstr[0] ""
+msgstr[1] ""
+
+#: kvarts.toml
+msgid "Places as a tree, tiles, list and columns, what a folder is made of, details of the chosen file, and a quick look on Space."
+msgstr ""
+
+#: kvarts.toml
+msgid "Kvarts files"
+msgstr ""

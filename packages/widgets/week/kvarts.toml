@@ -1,0 +1,8 @@
+id = "week"
+version = "1.0.0"
+api = 1
+slot = "widget"
+name = "Week"
+description = "The seven days around today and the number of the week."
+author = "Kvarts"
+order = 21

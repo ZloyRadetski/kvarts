@@ -1,0 +1,21 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml
+msgid "Apps"
+msgstr "Приложения"
+
+#: Main.qml
+msgid "ddd MMM d  HH:mm"
+msgstr "ddd d MMM  HH:mm"
+
+#: kvarts.toml
+msgid "Thin bar at the top: menu, window title, clock in the middle, tray. An example package."
+msgstr "Тонкая строка сверху: меню, заголовок окна, часы по центру, трей. Пример пакета."
+
+#: kvarts.toml
+msgid "Top bar"
+msgstr "Верхняя строка"

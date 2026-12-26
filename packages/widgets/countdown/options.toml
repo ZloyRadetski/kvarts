@@ -1,0 +1,11 @@
+[[field]]
+key = "title"
+kind = "text"
+title = "What for"
+default = ""
+
+[[field]]
+key = "date"
+kind = "text"
+title = "Date (2027-05-09, or 05-09 for every year)"
+default = ""

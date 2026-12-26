@@ -1,0 +1,10 @@
+id = "privacy"
+version = "1.0.0"
+api = 1
+slot = "panel-part"
+name = "Privacy center"
+description = "Appears while a program is watching your screen, listening to the microphone or using the camera: which one and what it gets. Stops screen sharing and mutes the microphone."
+author = "Kvarts"
+icon = "privacy"
+order = 33
+permissions = ["privacy", "audio", "recording", "windows.read"]

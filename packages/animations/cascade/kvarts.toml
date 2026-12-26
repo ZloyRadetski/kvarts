@@ -1,0 +1,8 @@
+id = "cascade"
+version = "1.0.0"
+api = 1
+slot = "animation"
+name = "Cascade"
+description = "Menu items pop in one by one from the cursor with a subtle scale overshoot."
+author = "Kvarts"
+order = 12

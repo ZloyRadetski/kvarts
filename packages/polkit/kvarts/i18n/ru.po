@@ -1,0 +1,125 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml
+msgid "Password"
+msgstr "Пароль"
+
+#: Main.qml
+msgid "Password required"
+msgstr "Нужен пароль"
+
+#: Main.qml
+msgid "It is not known which program is asking."
+msgstr "Неизвестно, какая программа спрашивает."
+
+#: Main.qml
+msgid "{program} is asking."
+msgstr "Спрашивает «{program}»."
+
+#: Main.qml
+msgid "A program that is not installed system-wide is asking: {path}"
+msgstr "Спрашивает программа, не установленная в системе: {path}"
+
+#: Main.qml
+msgid "User: {name}"
+msgstr "Пользователь: {name}"
+
+#: Main.qml
+msgid "User: {name} (click to change)"
+msgstr "Пользователь: {name} (щёлкните, чтобы сменить)"
+
+#: Main.qml
+msgid "Checking…"
+msgstr "Проверка…"
+
+#: Main.qml
+msgid "Caps Lock is on."
+msgstr "Включён Caps Lock."
+
+#: Main.qml
+msgid "That did not work, try again"
+msgstr "Не получилось, попробуйте ещё раз"
+
+#: Main.qml
+msgid "Action: {id}"
+msgstr "Действие: {id}"
+
+#: Main.qml
+msgid "Program: {path}"
+msgstr "Программа: {path}"
+
+#: Main.qml
+msgid "Details"
+msgstr "Подробнее"
+
+#: Main.qml
+msgid "Cancel"
+msgstr "Отмена"
+
+#: Main.qml
+msgid "Allow"
+msgstr "Разрешить"
+
+#: kvarts.toml
+msgid "A card over the dimmed screen."
+msgstr "Карточка поверх затемнённого экрана."
+
+#: kvarts.toml
+msgid "Kvarts password window"
+msgstr "Окно пароля Kvarts"
+
+#: settings.toml
+msgid "Dimming"
+msgstr "Затемнение"
+
+#: settings.toml
+msgid "Appearance"
+msgstr "Внешний вид"
+
+#: settings.toml
+msgid "Effect"
+msgstr "Эффект"
+
+#: settings.toml
+msgid "Duration"
+msgstr "Длительность"
+
+#: settings.toml
+msgid "Smooth stop"
+msgstr "Плавная остановка"
+
+#: settings.toml
+msgid "Quick, long stop"
+msgstr "Быстро, долгая остановка"
+
+#: settings.toml
+msgid "Overshoot (Back)"
+msgstr "С перелётом (Back)"
+
+#: settings.toml
+msgid "Spring"
+msgstr "Пружина"
+
+#: settings.toml
+msgid "Bounce"
+msgstr "Отскок"
+
+#: settings.toml
+msgid "Soft in and out"
+msgstr "Мягкий вход и выход"
+
+#: settings.toml
+msgid "Linear"
+msgstr "Линейно"
+
+#: settings.toml
+msgid "Curve"
+msgstr "Кривая"
+
+#: settings.toml
+msgid "Animation"
+msgstr "Анимация"

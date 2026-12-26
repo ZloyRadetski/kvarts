@@ -1,0 +1,19 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml
+msgid "Apps"
+msgstr ""
+
+#: Main.qml
+msgid "ddd MMM d  HH:mm"
+msgstr ""
+
+#: kvarts.toml
+msgid "Thin bar at the top: menu, window title, clock in the middle, tray. An example package."
+msgstr ""
+
+#: kvarts.toml
+msgid "Top bar"
+msgstr ""

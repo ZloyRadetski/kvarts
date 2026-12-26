@@ -1,0 +1,6 @@
+[Unit]
+Description=Kvarts: watch the monitors' settings for the login screen
+PartOf=graphical-session.target
+
+[Path]
+PathChanged=%h/.config/kwinoutputconfig.json

@@ -1,0 +1,45 @@
+# images drawn from the settings before the script runs; "$name" is a setting
+# `dots`: the picture as so many round dots each way, in frames (mark-<cell>-<frame>.png, see cfg.cells in the script)
+[[image]]
+file = "mark"
+svg = "logo.svg"
+dots = 36
+intro = 14
+wave = 34
+color = "$ink"
+[[image]]
+file = "dot"
+dot = true
+color = "$ink"
+[[image]]
+file = "track"
+solid = [1, 1]
+color = "$line"
+[[image]]
+file = "wordmark"
+text = "$wordmark"
+fallback = "KVARTS"
+color = "$ink"
+size = 46
+bold = true
+spacing = "$spacing"
+[[image]]
+file = "password"
+fallback = "PASSWORD"
+fallback_ru = "ПАРОЛЬ"
+color = "$dim"
+size = 24
+bold = true
+spacing = 3
+[[image]]
+file = "rule"
+solid = [1, 1]
+color = "$ink"
+[[image]]
+file = "wrong"
+fallback = "WRONG PASSWORD"
+fallback_ru = "НЕВЕРНЫЙ ПАРОЛЬ"
+theme = "red"
+size = 24
+bold = true
+spacing = 3

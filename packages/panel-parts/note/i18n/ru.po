@@ -1,0 +1,29 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: kvarts.toml
+msgid "A short text in the taskbar: a greeting, a host name, a reminder. Write it in the part's options."
+msgstr "Короткий текст в панели: приветствие, имя компьютера, напоминание. Текст задаётся в настройках части."
+
+#: kvarts.toml
+msgid "Note"
+msgstr "Заметка"
+
+#: settings.toml
+msgid "Shown where \"note\" stands in the layout. Empty hides the part."
+msgstr "Показывается там, где в раскладке стоит \"note\". Пусто: часть скрыта."
+
+#: settings.toml
+msgid "Text"
+msgstr "Текст"
+
+#: settings.toml
+msgid "Text size"
+msgstr "Размер текста"
+
+#: settings.toml
+msgid "Note part"
+msgstr "Часть «Заметка»"

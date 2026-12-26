@@ -1,0 +1,75 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml
+msgid "Desktop"
+msgstr ""
+
+#: Main.qml
+msgid "Wallpaper"
+msgstr ""
+
+#: Main.qml
+msgid "Profile"
+msgstr ""
+
+#: Main.qml
+msgid "No presets yet. Save one in the widget editor, on the Presets tab."
+msgstr ""
+
+#: Main.qml
+msgid "Current"
+msgstr ""
+
+#: kvarts.toml
+msgid "Slanted cards of desktop presets and settings profiles, driven by mouse or keys."
+msgstr ""
+
+#: kvarts.toml
+msgid "Kvarts look switcher"
+msgstr ""
+
+#: settings.toml
+msgid "Effect"
+msgstr ""
+
+#: settings.toml
+msgid "Duration"
+msgstr ""
+
+#: settings.toml
+msgid "Smooth stop"
+msgstr ""
+
+#: settings.toml
+msgid "Quick, long stop"
+msgstr ""
+
+#: settings.toml
+msgid "Overshoot (Back)"
+msgstr ""
+
+#: settings.toml
+msgid "Spring"
+msgstr ""
+
+#: settings.toml
+msgid "Bounce"
+msgstr ""
+
+#: settings.toml
+msgid "Soft in and out"
+msgstr ""
+
+#: settings.toml
+msgid "Linear"
+msgstr ""
+
+#: settings.toml
+msgid "Curve"
+msgstr ""
+
+#: settings.toml
+msgid "Animation"
+msgstr ""

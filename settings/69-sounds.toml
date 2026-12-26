@@ -1,0 +1,52 @@
+# System sounds: on the Sound page
+extends = "sound"
+
+[[section]]
+id = "sounds"
+column = 0
+title = "System sounds"
+
+  [[section.field]]
+  key = "look.sounds"
+  kind = "toggle"
+  default = true
+  apply = "kvarts-look sounds {look.sound_theme} {value}"
+  title = "Play event sounds"
+
+  [[section.field]]
+  key = "look.sound_notify"
+  when = { key = "look.sounds", is = true }
+  kind = "toggle"
+  default = true
+  title = "Sound on notifications"
+
+  [[section.field]]
+  key = "look.sound_muted_apps"
+  when = { key = "look.sounds", is = true }
+  kind = "apps"
+  default = []
+  title = "System sound per app"
+  desc = "Turn it off for an app that plays a sound of its own. Apps appear here after their first notification."
+
+  [[section.field]]
+  key = "look.sound_test"
+  when = { key = "look.sounds", is = true }
+  kind = "action"
+  apply = "kvarts-look play message-new-instant {look.sound_theme}"
+  title = "Notification sound of the chosen theme"
+  button = "Play"
+
+[[section]]
+id = "themes"
+when = { key = "look.sounds", is = true }
+column = 2
+title = "Sound theme"
+
+  [[section.field]]
+  key = "look.sound_theme"
+  kind = "packages"
+  source = "sounds"
+  default = "freedesktop"
+  apply = "kvarts-look sounds {value} {look.sounds}"
+  title = "Installed themes"
+  desc = "A sound theme is a folder with index.theme and stereo/*.oga (freedesktop sound theme spec)."

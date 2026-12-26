@@ -1,0 +1,41 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml
+msgid "The screen stays on"
+msgstr "Экран не погаснет"
+
+#: Main.qml
+msgid "The computer stays awake"
+msgstr "Компьютер не уснёт"
+
+#: Main.qml kvarts.toml
+msgid "Keep awake"
+msgstr "Не засыпать"
+
+#: Main.qml
+msgid "Click to allow sleep again"
+msgstr "Щёлкните, чтобы снова разрешить сон"
+
+#: Main.qml
+msgid "Keep the screen on"
+msgstr "Не гасить экран"
+
+#: Main.qml
+msgid "Only keep from sleeping"
+msgstr "Только не засыпать"
+
+#: Main.qml
+msgid "Allow sleep"
+msgstr "Разрешить сон"
+
+#: Main.qml
+msgid "Power settings…"
+msgstr "Настройки питания…"
+
+#: kvarts.toml
+msgid "Keeps the computer from turning the screen off and sleeping. Click to switch; right click to hold back only sleep. The screen may still lock."
+msgstr "Не даёт компьютеру гасить экран и засыпать. Щелчок переключает; в меню по правой кнопке можно запретить только сон. Экран всё равно может заблокироваться."

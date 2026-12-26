@@ -1,0 +1,10 @@
+id = "bluetooth"
+version = "1.0.0"
+api = 1
+slot = "panel-part"
+name = "Bluetooth"
+description = "Bluetooth on the panel. Click for your devices: switch on, search, pair, connect, battery charge."
+author = "Kvarts"
+icon = "network-bluetooth"
+order = 12
+permissions = ["bluetooth"]

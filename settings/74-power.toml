@@ -1,0 +1,78 @@
+# What happens without input. kvarts-sessiond turns the screen off and suspends; KWin's locker locks.
+[page]
+id = "power"
+group = "hardware"
+order = 50
+tag = "PWR"
+title = "Power"
+subtitle = "What the computer does when nobody uses it. 0 minutes: never. A playing video holds all of it back."
+
+[[section]]
+id = "idle"
+column = 0
+title = "When idle"
+
+  [[section.field]]
+  key = "power.screen_off_min"
+  kind = "slider"
+  default = 10
+  min = 0
+  max = 120
+  step = 1
+  unit = "min"
+  title = "Turn the screen off after"
+
+  [[section.field]]
+  key = "power.lock_min"
+  kind = "slider"
+  default = 5
+  min = 0
+  max = 120
+  step = 1
+  unit = "min"
+  title = "Lock the screen after"
+  apply = "kvarts-lockopt {power.lock_min} {power.lock_on_sleep}"
+
+  [[section.field]]
+  key = "power.lock_on_sleep"
+  kind = "toggle"
+  default = true
+  title = "Lock the screen before sleep"
+  apply = "kvarts-lockopt {power.lock_min} {power.lock_on_sleep}"
+
+  [[section.field]]
+  key = "power.suspend_min"
+  kind = "slider"
+  default = 0
+  min = 0
+  max = 120
+  step = 1
+  unit = "min"
+  title = "Suspend after"
+
+[[section]]
+id = "battery"
+column = 1
+title = "On battery"
+
+  [[section.field]]
+  key = "power.battery.screen_off_min"
+  kind = "slider"
+  default = 5
+  min = 0
+  max = 120
+  step = 1
+  unit = "min"
+  title = "Turn the screen off after"
+  desc = "Laptops only."
+
+  [[section.field]]
+  key = "power.battery.suspend_min"
+  kind = "slider"
+  default = 15
+  min = 0
+  max = 120
+  step = 1
+  unit = "min"
+  title = "Suspend after"
+  desc = "Laptops only."

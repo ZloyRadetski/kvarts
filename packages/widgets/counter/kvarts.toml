@@ -1,0 +1,8 @@
+id = "counter"
+version = "1.0.0"
+api = 1
+slot = "widget"
+name = "Counter"
+description = "Counts whatever you count, by a click."
+author = "Kvarts"
+order = 73

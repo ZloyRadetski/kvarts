@@ -1,0 +1,73 @@
+[page]
+id = "displays"
+group = "hardware"
+order = 10
+tag = "SCR"
+title = "Displays"
+subtitle = "Arrange the screens, then set each one's resolution, refresh rate, scale and orientation. Any number of screens."
+
+[[section]]
+id = "layout"
+column = 2
+title = "Screens"
+
+  [[section.field]]
+  key = "display.layout"
+  kind = "displays"
+  transient = true
+  title = "Layout"
+
+[[section]]
+id = "night"
+column = 1
+title = "Night light"
+
+  [[section.field]]
+  key = "display.night.on"
+  kind = "toggle"
+  default = false
+  apply = "kvarts-nightlight {display.night.on} {display.night.mode} {display.night.temperature} {display.night.from} {display.night.to}"
+  title = "Night light"
+  desc = "Warmer colors, easier on the eyes in the dark."
+
+  [[section.field]]
+  key = "display.night.mode"
+  kind = "choice"
+  default = "always"
+  apply = "kvarts-nightlight {display.night.on} {display.night.mode} {display.night.temperature} {display.night.from} {display.night.to}"
+  title = "When"
+  choices = [
+    { value = "always", label = "Always" },
+    { value = "schedule", label = "From sunset to sunrise" },
+    { value = "custom", label = "Custom hours" },
+  ]
+
+  [[section.field]]
+  key = "display.night.from"
+  kind = "choice"
+  source = "times:display.night.from"
+  default = "21:00"
+  apply = "kvarts-nightlight {display.night.on} {display.night.mode} {display.night.temperature} {display.night.from} {display.night.to}"
+  title = "Start time"
+  when = { key = "display.night.mode", is = "custom" }
+
+  [[section.field]]
+  key = "display.night.to"
+  kind = "choice"
+  source = "times:display.night.to"
+  default = "07:00"
+  apply = "kvarts-nightlight {display.night.on} {display.night.mode} {display.night.temperature} {display.night.from} {display.night.to}"
+  title = "End time"
+  when = { key = "display.night.mode", is = "custom" }
+
+  [[section.field]]
+  key = "display.night.temperature"
+  kind = "slider"
+  default = 4500
+  min = 1000
+  max = 6500
+  step = 100
+  unit = "K"
+  apply = "kvarts-nightlight {display.night.on} {display.night.mode} {display.night.temperature} {display.night.from} {display.night.to}"
+  title = "Color temperature"
+  desc = "Lower is warmer."

@@ -1,0 +1,321 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml
+msgid "{n} GB"
+msgstr "{n} ГБ"
+
+#: Main.qml
+msgid "{n} MB"
+msgstr "{n} МБ"
+
+#: Main.qml
+msgid "Instant replay"
+msgstr "Мгновенный повтор"
+
+#: Main.qml
+msgid "Off"
+msgstr "Выключен"
+
+#: Main.qml
+msgid "Waiting for a game"
+msgstr "Ждёт запуска игры"
+
+#: Main.qml
+msgid "The screen is locked"
+msgstr "Экран заблокирован"
+
+#: Main.qml
+msgid "Starting…"
+msgstr "Запускается…"
+
+#: Main.qml
+msgid "Turn off"
+msgstr "Выключить"
+
+#: Main.qml
+msgid "Turn on"
+msgstr "Включить"
+
+#: Main.qml
+msgid "Saving…"
+msgstr "Сохраняю…"
+
+#: Main.qml
+msgid "Save"
+msgstr "Сохранить"
+
+#: Main.qml
+msgid "Recording"
+msgstr "Запись"
+
+#: Main.qml
+msgid "with the microphone"
+msgstr "с микрофоном"
+
+#: Main.qml
+msgid "Go on"
+msgstr "Продолжить"
+
+#: Main.qml
+msgid "Pause"
+msgstr "Пауза"
+
+#: Main.qml
+msgid "Stop"
+msgstr "Остановить"
+
+#: Main.qml
+msgid "Screen"
+msgstr "Экран"
+
+#: Main.qml
+msgid "Window"
+msgstr "Окно"
+
+#: Main.qml
+msgid "Region"
+msgstr "Область"
+
+#: Main.qml
+msgid "Show the file"
+msgstr "Показать файл"
+
+#: Main.qml
+msgid "The recorder does not answer"
+msgstr "Служба записи не отвечает"
+
+#: Main.qml
+msgid "Never"
+msgstr "Никогда"
+
+#: Main.qml
+msgid "In games"
+msgstr "В играх"
+
+#: Main.qml
+msgid "Always"
+msgstr "Всегда"
+
+#: Main.qml
+msgid "Length"
+msgstr "Длительность"
+
+#: Main.qml
+msgid "Keep it in"
+msgstr "Где хранить"
+
+#: Main.qml
+msgid "Memory"
+msgstr "Память"
+
+#: Main.qml
+msgid "Disk"
+msgstr "Диск"
+
+#: Main.qml
+msgid "Memory limit"
+msgstr "Предел памяти"
+
+#: Main.qml
+msgid "The buffer takes up to {size}"
+msgstr "Буфер займёт до {size}"
+
+#: Main.qml
+msgid "Files"
+msgstr "Файлы"
+
+#: Main.qml
+msgid "Folder: Videos"
+msgstr "Папка: «Видео»"
+
+#: Main.qml
+msgid "Reset"
+msgstr "Сбросить"
+
+#: Main.qml
+msgid "Space for replays"
+msgstr "Место под повторы"
+
+#: Main.qml
+msgid "No limit"
+msgstr "Без предела"
+
+#: Main.qml
+msgid "Above it the oldest replays are deleted"
+msgstr "Сверх этого самые старые повторы удаляются"
+
+#: Main.qml
+msgid "Tell when a file is saved"
+msgstr "Сообщать о сохранении файла"
+
+#: Main.qml
+msgid "Picture"
+msgstr "Изображение"
+
+#: Main.qml
+msgid "Quality"
+msgstr "Качество"
+
+#: Main.qml
+msgid "Low"
+msgstr "Низкое"
+
+#: Main.qml
+msgid "Medium"
+msgstr "Среднее"
+
+#: Main.qml
+msgid "High"
+msgstr "Высокое"
+
+#: Main.qml
+msgid "Maximum"
+msgstr "Максимум"
+
+#: Main.qml
+msgid "Bitrate limit"
+msgstr "Предел битрейта"
+
+#: Main.qml
+msgid "{n} Mbit/s"
+msgstr "{n} Мбит/с"
+
+#: Main.qml
+msgid "Automatic"
+msgstr "Автоматически"
+
+#: Main.qml
+msgid "Frames per second"
+msgstr "Кадров в секунду"
+
+#: Main.qml
+msgid "Size"
+msgstr "Размер"
+
+#: Main.qml
+msgid "Native"
+msgstr "Как экран"
+
+#: Main.qml
+msgid "Format"
+msgstr "Формат"
+
+#: Main.qml
+msgid "Encode on"
+msgstr "Чем кодировать"
+
+#: Main.qml
+msgid "Graphics card"
+msgstr "Видеокарта"
+
+#: Main.qml
+msgid "Processor"
+msgstr "Процессор"
+
+#: Main.qml
+msgid "Monitor"
+msgstr "Монитор"
+
+#: Main.qml
+msgid "Show the pointer"
+msgstr "Показывать курсор"
+
+#: Main.qml
+msgid "Sound"
+msgstr "Звук"
+
+#: Main.qml
+msgid "System sound"
+msgstr "Звук системы"
+
+#: Main.qml
+msgid "Volume"
+msgstr "Громкость"
+
+#: Main.qml
+msgid "Take the sound of"
+msgstr "Откуда брать звук"
+
+#: Main.qml
+msgid "The default output"
+msgstr "Вывод по умолчанию"
+
+#: Main.qml
+msgid "Microphone"
+msgstr "Микрофон"
+
+#: Main.qml
+msgid "Switching it on clears the replay"
+msgstr "Включение сотрёт накопленный повтор"
+
+#: Main.qml
+msgid "Which microphone"
+msgstr "Какой микрофон"
+
+#: Main.qml
+msgid "The default microphone"
+msgstr "Микрофон по умолчанию"
+
+#: Main.qml
+msgid "Separate tracks"
+msgstr "Раздельные дорожки"
+
+#: Main.qml
+msgid "For editing: players play only the first"
+msgstr "Для монтажа: плееры играют только первую"
+
+#: Main.qml
+msgid "Keys"
+msgstr "Клавиши"
+
+#: Main.qml
+msgid "Change"
+msgstr "Изменить"
+
+#: Main.qml
+msgid "Open the recording overlay"
+msgstr "Открыть оверлей записи"
+
+#: Main.qml
+msgid "Save the instant replay"
+msgstr "Сохранить мгновенный повтор"
+
+#: Main.qml
+msgid "Save the last 15 seconds"
+msgstr "Сохранить последние 15 секунд"
+
+#: Main.qml
+msgid "Turn instant replay on or off"
+msgstr "Включить или выключить мгновенный повтор"
+
+#: Main.qml
+msgid "Start or stop screen recording"
+msgstr "Начать или остановить запись экрана"
+
+#: Main.qml
+msgid "Pause the recording or go on"
+msgstr "Пауза записи и продолжение"
+
+#: Main.qml
+msgid "Record the microphone or not"
+msgstr "Включить или выключить запись микрофона"
+
+#: kvarts.toml
+msgid "Instant replay, recording and all their settings over the game."
+msgstr "Мгновенный повтор, запись и все их настройки поверх игры."
+
+#: kvarts.toml
+msgid "Kvarts recorder"
+msgstr "Запись Kvarts"
+
+#: settings.toml
+msgid "Dimming"
+msgstr "Затемнение"
+
+#: settings.toml
+msgid "Overlay look"
+msgstr "Вид оверлея"

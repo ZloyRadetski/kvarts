@@ -1,0 +1,19 @@
+[Unit]
+Description=Kvarts search (launcher: apps, files, calculator, currencies)
+PartOf=graphical-session.target
+After=kvarts-configd.service
+Wants=kvarts-configd.service
+# never given up on after a few quick crashes
+StartLimitIntervalSec=0
+
+[Service]
+# glibc keeps a heap per thread otherwise, and a long-running daemon with short-lived threads grows
+Environment=MALLOC_ARENA_MAX=2
+ExecStart=%h/.local/bin/kvarts-searchd
+# a daemon that hangs is restarted too: it reports to systemd itself (kvarts-ipc, alive.rs)
+NotifyAccess=main
+Restart=on-failure
+RestartSec=1
+RestartSteps=5
+RestartMaxDelaySec=5
+Slice=session.slice

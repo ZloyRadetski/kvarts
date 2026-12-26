@@ -1,0 +1,23 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: kvarts.toml
+msgid "The time in ones and zeros, a column for each digit."
+msgstr ""
+
+#: kvarts.toml
+msgid "Binary clock"
+msgstr ""
+
+#: options.toml
+msgid "Colour"
+msgstr ""
+
+#: options.toml
+msgid "Show seconds"
+msgstr ""
+
+#: options.toml
+msgid "Digits under the columns"
+msgstr ""

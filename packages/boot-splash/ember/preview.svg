@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180">
+  <rect width="320" height="180" fill="#1c1b19"/>
+  <g transform="translate(130 32) scale(0.1171875)">
+    <rect width="512" height="512" rx="89" fill="#1B1B1B"/>
+    <path d="M172.146 123.874L77 206.724V331L172.146 235.153V123.874Z" fill="#F0EFEF"/>
+    <path d="M295.754 239.215H181.091L316.897 119H434L295.754 239.215Z" fill="#F0EFEF"/>
+    <path d="M310.245 392.186L428 393L289.943 262H173L310.245 392.186Z" fill="#F0EFEF"/>
+  </g>
+  <rect x="96" y="112" width="8" height="8" fill="#e2342a"/><text x="166" y="121" text-anchor="middle" font-family="monospace" font-size="14" letter-spacing="6" fill="#d4cdc3">KVARTS</text>
+  <rect x="120" y="140" width="80" height="1" fill="#3d3b37"/>
+  <rect x="120" y="140" width="48" height="1" fill="#d4cdc3"/>
+</svg>

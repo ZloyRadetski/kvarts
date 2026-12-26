@@ -1,0 +1,492 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml
+msgid "Apps"
+msgstr "Приложения"
+
+#: Main.qml
+msgid "No sound"
+msgstr "Нет звука"
+
+#: Main.qml
+msgid "Needs attention"
+msgstr "Требует внимания"
+
+#: Main.qml
+msgctxt "dock parts"
+msgid "App menu"
+msgstr "Меню программ"
+
+#: Main.qml
+msgctxt "dock parts"
+msgid "Window list"
+msgstr "Список окон"
+
+#: Main.qml
+msgctxt "dock parts"
+msgid "Status"
+msgstr "Состояние"
+
+#: Main.qml
+msgctxt "dock parts"
+msgid "Keyboard layout"
+msgstr "Раскладка клавиатуры"
+
+#: Main.qml
+msgctxt "dock parts"
+msgid "Clock"
+msgstr "Часы"
+
+#: kvarts.toml
+msgid "Floating island that stretches when a window touches it. Every detail is on this page."
+msgstr "Плавающий остров, растягивается, когда окно его касается. Все детали — на этой странице."
+
+#: kvarts.toml
+msgid "Kvarts dock"
+msgstr "Док Kvarts"
+
+#: settings.toml
+msgid "Bottom"
+msgstr "Снизу"
+
+#: settings.toml
+msgid "Top"
+msgstr "Сверху"
+
+#: settings.toml
+msgctxt "screen edge"
+msgid "Left"
+msgstr "Слева"
+
+#: settings.toml
+msgid "Right"
+msgstr "Справа"
+
+#: settings.toml
+msgid "Screen edge"
+msgstr "Край экрана"
+
+#: settings.toml
+msgid "Dynamic"
+msgstr "Динамическая"
+
+#: settings.toml
+msgid "Island"
+msgstr "Остров"
+
+#: settings.toml
+msgid "Full width"
+msgstr "Во всю длину"
+
+#: settings.toml
+msgid "Attached"
+msgstr "Прикреплённая"
+
+#: settings.toml
+msgid "Dynamic: a centred island that stretches edge to edge while a window touches it. Island: always a centred island. Full: edge to edge, floating. Attached: edge to edge, flush and square."
+msgstr "Динамическая: остров по центру, растягивается на весь край, пока окно касается панели. Остров: всегда по центру. Во всю длину: плавающая. Прикреплённая: на весь край, вплотную и без скруглений."
+
+#: settings.toml
+msgid "Bar type"
+msgstr "Тип панели"
+
+#: settings.toml
+msgid "Lower to the edge"
+msgstr "Опускается"
+
+#: settings.toml
+msgid "Fill, icons stay"
+msgstr "Заливка, иконки на месте"
+
+#: settings.toml
+msgid "Fill, icons centred"
+msgstr "Заливка, иконки по центру"
+
+#: settings.toml
+msgid "Nothing"
+msgstr "Ничего"
+
+#: settings.toml
+msgid "Dynamic bar only. Lower: the bar drops onto the screen edge keeping its height and hands the gap to the windows (like Plasma). Fill: the bar keeps its place and its background fills the gap."
+msgstr "Только для динамической панели. Опускается: панель опускается к краю экрана с прежней высотой, а зазор отдаёт окнам (как в Plasma). Заливка: панель остаётся на месте, её фон заливает зазор."
+
+#: settings.toml
+msgid "When a window touches the bar"
+msgstr "Когда окно касается панели"
+
+#: settings.toml
+msgid "Stay centred"
+msgstr "Остаются по центру"
+
+#: settings.toml
+msgid "Spread to the edges"
+msgstr "Расходятся к краям"
+
+#: settings.toml
+msgid "Parts when the bar stretches"
+msgstr "Части при растягивании панели"
+
+#: settings.toml
+msgid "Off"
+msgstr "Выкл"
+
+#: settings.toml
+msgid "When a window overlaps"
+msgstr "Когда окно перекрывает"
+
+#: settings.toml
+msgid "Always"
+msgstr "Всегда"
+
+#: settings.toml
+msgid "Slides off the screen edge; touch the edge to bring it back. When hidden, windows may use the whole screen."
+msgstr "Уезжает за край экрана; коснитесь края, чтобы вернуть. В скрытом виде окна занимают весь экран."
+
+#: settings.toml
+msgid "Auto-hide"
+msgstr "Автоскрытие"
+
+#: settings.toml
+msgid "Inner corners"
+msgstr "Внутренние"
+
+#: settings.toml
+msgid "All corners"
+msgstr "Все"
+
+#: settings.toml
+msgctxt "corners"
+msgid "None"
+msgstr "Никакие"
+
+#: settings.toml
+msgid "A stretched or attached bar: round the corners facing the screen, all of them, or none."
+msgstr "Растянутая или прикреплённая панель: скруглять углы, обращённые внутрь экрана, все или никакие."
+
+#: settings.toml
+msgid "Corners when flush with the edge"
+msgstr "Закругления у края экрана"
+
+#: settings.toml
+msgid "Start"
+msgstr "Начало"
+
+#: settings.toml
+msgid "Center"
+msgstr "Центр"
+
+#: settings.toml
+msgid "End"
+msgstr "Конец"
+
+#: settings.toml
+msgid "Where an island sits along the edge."
+msgstr "Где вдоль края стоит остров."
+
+#: settings.toml
+msgid "Alignment"
+msgstr "Выравнивание"
+
+#: settings.toml
+msgid "Side margin"
+msgstr "Боковой отступ"
+
+#: settings.toml
+msgid "Distance from the edge"
+msgstr "Отступ от края экрана"
+
+#: settings.toml
+msgid "Position"
+msgstr "Положение"
+
+#: settings.toml
+msgid "Thickness"
+msgstr "Толщина"
+
+#: settings.toml
+msgid "Icon size"
+msgstr "Размер иконок"
+
+#: settings.toml
+msgid "Background opacity"
+msgstr "Прозрачность фона"
+
+#: settings.toml
+msgid "−1 follows the theme's rounding (Themes → Shape)."
+msgstr "−1 — как в теме (Темы → Форма)."
+
+#: settings.toml
+msgid "Rounding"
+msgstr "Скругление"
+
+#: settings.toml
+msgid "Look"
+msgstr "Оформление"
+
+#: settings.toml
+msgid "Right-click an icon: adds a button that stops a program that no longer answers. It asks first. Pin / unpin is done in that menu or by dropping a .desktop file on the bar."
+msgstr "ПКМ по иконке: кнопка, которая останавливает зависшую программу; перед этим спрашивает. Закреплять и откреплять — в этом же меню или перетаскиванием .desktop-файла на панель."
+
+#: settings.toml
+msgid "“Force quit” in the icon menu"
+msgstr "«Завершить принудительно» в меню иконки"
+
+#: settings.toml
+msgid "Added to the width of every icon's cell."
+msgstr "Добавляется к ширине ячейки каждой иконки."
+
+#: settings.toml
+msgid "Space between icons"
+msgstr "Расстояние между иконками"
+
+#: settings.toml
+msgid "Icon magnification"
+msgstr "Увеличение иконок при наведении"
+
+#: settings.toml
+msgid "Lines between tasks"
+msgstr "Линии между задачами"
+
+#: settings.toml
+msgid "Press squeeze, hop on open/restore, dip on minimise, auto-hide slide, stretch."
+msgstr "Нажатие, прыжок при открытии/разворачивании, наклон при сворачивании, выезд при автоскрытии, растягивание."
+
+#: settings.toml
+msgid "Animations"
+msgstr "Анимации"
+
+#: settings.toml
+msgid "0 = dividers span the whole bar height. Dividers between parts and tasks share this height."
+msgstr "0 — разделители во всю высоту панели. Разделители между частями и задачами одной высоты."
+
+#: settings.toml
+msgid "Divider inset"
+msgstr "Отступ разделителей"
+
+#: settings.toml
+msgid "Dots (one per window)"
+msgstr "Точки (по окну)"
+
+#: settings.toml
+msgid "Line"
+msgstr "Линия"
+
+#: settings.toml
+msgid "None"
+msgstr "Нет"
+
+#: settings.toml
+msgid "Window marker"
+msgstr "Маркер окон"
+
+#: settings.toml
+msgid "When an app has more than one window, copies of its icon peek out behind it, like in Windows."
+msgstr "Если у приложения несколько окон, за его иконкой видны копии — как в Windows."
+
+#: settings.toml
+msgid "Stack icons of several windows"
+msgstr "Стопка иконок для нескольких окон"
+
+#: settings.toml
+msgid "Show numbers (Meta+N)"
+msgstr "Номера задач (Meta+N)"
+
+#: settings.toml
+msgid "Horizontal bars only."
+msgstr "Только для горизонтальной панели."
+
+#: settings.toml
+msgid "Show window titles"
+msgstr "Показывать названия окон"
+
+#: settings.toml
+msgid "Title width"
+msgstr "Ширина названия"
+
+#: settings.toml
+msgid "Tasks"
+msgstr "Задачи"
+
+#: settings.toml
+msgid "Hover an icon: the app's name and what it does."
+msgstr "Наведите на значок: название приложения и что оно делает."
+
+#: settings.toml
+msgid "Hints over icons"
+msgstr "Подсказки у значков"
+
+#: settings.toml
+msgid "A running app shows its windows instead: click one to switch to it, or close it."
+msgstr "У запущенного приложения вместо этого показываются окна: щёлкните по окну, чтобы перейти к нему, или закройте его."
+
+#: settings.toml
+msgid "Window previews"
+msgstr "Миниатюры окон"
+
+#: settings.toml
+msgid "Delay before a hint"
+msgstr "Задержка перед подсказкой"
+
+#: settings.toml
+msgid "Hold a file, a picture or text over an icon and the app comes forward, so you can drop it there."
+msgstr "Задержите файл, картинку или текст над значком — программа выйдет вперёд, и их можно будет бросить в неё."
+
+#: settings.toml
+msgid "Open by dragging onto an icon"
+msgstr "Открывать перетаскиванием на значок"
+
+#: settings.toml
+msgid "How long to hold"
+msgstr "Сколько держать"
+
+#: settings.toml
+msgid "Preview width"
+msgstr "Ширина миниатюры"
+
+#: settings.toml
+msgid "Hints and previews"
+msgstr "Подсказки и миниатюры"
+
+#: settings.toml
+msgid "kvarts = the Kvarts logo, letter = a plain K, or any icon-theme name / path to an SVG or PNG."
+msgstr "kvarts — логотип Kvarts, letter — буква K, либо имя иконки из темы / путь к SVG или PNG."
+
+#: settings.toml
+msgid "Icon"
+msgstr "Иконка"
+
+#: settings.toml
+msgid "The Kvarts logo is always tinted."
+msgstr "Логотип Kvarts красится всегда."
+
+#: settings.toml
+msgid "Tint custom icons with the theme"
+msgstr "Красить свои иконки цветом темы"
+
+#: settings.toml
+msgid "Start button"
+msgstr "Кнопка пуска"
+
+#: settings.toml
+msgid "App menu"
+msgstr "Меню программ"
+
+#: settings.toml
+msgid "Window list"
+msgstr "Список окон"
+
+#: settings.toml
+msgid "Status"
+msgstr "Состояние"
+
+#: settings.toml
+msgid "Keyboard layout"
+msgstr "Раскладка клавиатуры"
+
+#: settings.toml
+msgid "Clock"
+msgstr "Часы"
+
+#: settings.toml
+msgid "Divider"
+msgstr "Разделитель"
+
+#: settings.toml
+msgid "Spacer"
+msgstr "Распорка"
+
+#: settings.toml
+msgid "What stands on the panel and in what order. A spacer pushes the rest to the far edge."
+msgstr "Что стоит на панели и в каком порядке. Распорка отодвигает остальное к дальнему краю."
+
+#: settings.toml
+msgctxt "dock parts"
+msgid "Layout"
+msgstr "Раскладка частей"
+
+#: settings.toml
+msgid "Date under the clock"
+msgstr "Дата под часами"
+
+#: settings.toml
+msgid "Qt format: dd.MM.yyyy, ddd d MMM …"
+msgstr "Формат Qt: dd.MM.yyyy, ddd d MMM …"
+
+#: settings.toml
+msgid "Date format"
+msgstr "Формат даты"
+
+#: settings.toml
+msgid "Parts & order"
+msgstr "Части и порядок"
+
+#: settings.toml
+msgid "Effect"
+msgstr "Эффект"
+
+#: settings.toml
+msgid "Duration"
+msgstr "Длительность"
+
+#: settings.toml
+msgid "Smooth stop"
+msgstr "Плавная остановка"
+
+#: settings.toml
+msgid "Quick, long stop"
+msgstr "Быстро, долгая остановка"
+
+#: settings.toml
+msgid "Overshoot (Back)"
+msgstr "С перелётом (Back)"
+
+#: settings.toml
+msgid "Spring"
+msgstr "Пружина"
+
+#: settings.toml
+msgid "Bounce"
+msgstr "Отскок"
+
+#: settings.toml
+msgid "Soft in and out"
+msgstr "Мягко туда и обратно"
+
+#: settings.toml
+msgid "Linear"
+msgstr "Равномерно"
+
+#: settings.toml
+msgid "Curve"
+msgstr "Кривая"
+
+#: settings.toml
+msgid "Menu animation"
+msgstr "Анимация меню"
+
+#: settings.toml
+msgid "Applet menu animation"
+msgstr "Анимация меню апплетов"
+
+#: settings.toml
+msgid "Hint animation"
+msgstr "Анимация подсказок"
+
+#~ msgid "Left"
+#~ msgstr "Слева"
+
+#~ msgid "Comma-separated, left to right: menu, tasks, tray, player, layout, volume, status, clock, | (divider), spacer (pushes the rest to the far edge). Remove a name to hide it."
+#~ msgstr "Через запятую, слева направо: menu, tasks, tray, player, layout, volume, status, clock, | (разделитель), spacer (прижимает остальное к дальнему краю). Уберите имя — часть скроется."
+
+#~ msgid "Media player"
+#~ msgstr "Медиаплеер"
+
+#~ msgid "Player width"
+#~ msgstr "Ширина плеера"
+
+#~ msgid "Volume percent next to the icon"
+#~ msgstr "Процент громкости рядом со значком"

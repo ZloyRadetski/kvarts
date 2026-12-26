@@ -1,0 +1,35 @@
+[[field]]
+key = "title"
+kind = "text"
+title = "What is counted"
+default = ""
+
+[[field]]
+key = "step"
+kind = "slider"
+title = "One click adds"
+default = 1
+min = 1
+max = 50
+step = 1
+
+[[field]]
+key = "goal"
+kind = "slider"
+title = "Goal (0 is none)"
+default = 0
+min = 0
+max = 100
+step = 1
+
+[[field]]
+key = "daily"
+kind = "toggle"
+title = "Start from 0 every day"
+default = false
+
+[[field]]
+key = "reset"
+kind = "action"
+title = "Start again"
+button = "Set to 0"

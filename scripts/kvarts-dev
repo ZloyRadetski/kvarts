@@ -1,0 +1,51 @@
+#!/bin/bash
+# Run a complete Kvarts session NESTED inside the current one, on its own D-Bus session.
+# Usage: kvarts-dev [window|virtual] [seconds]   (virtual = no visible window, for screenshots)
+# KVARTS_DEV_NAME=<name> gives a second session its own socket and folders, so several can run at once.
+set -u
+# never near the real session: see kvarts-sandbox
+[ -n "${KVARTS_SANDBOXED:-}" ] || exec "$(dirname "$0")/kvarts-sandbox" "$0" "$@"
+NAME=${KVARTS_DEV_NAME:-kvdev}
+MODE=${1:-window}; SECS=${2:-0}
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+export KVARTS_RUNTIME_DIR=${XDG_RUNTIME_DIR}/kvarts-dev; [ "$NAME" = kvdev ] || KVARTS_RUNTIME_DIR+="-$NAME"
+export KVARTS_WM_SCRIPT=$ROOT/kwin/scripts/kvarts-wm/contents/code/main.js
+export QML_IMPORT_PATH=$ROOT/shell/qml
+export PATH=$ROOT/target/release:$PATH   # kvarts-ctl, kvarts-settings
+# a test session must never touch the host: settings' apply commands (volume, radios, KWin…) are only logged
+export KVARTS_NO_APPLY=1
+# translations straight from the tree
+export KVARTS_I18N_DIR=$ROOT/i18n
+export KVARTS_SETTINGS_PATH=$ROOT/settings KVARTS_THEMES_PATH=$ROOT/themes KVARTS_RESTORE_PATH=$ROOT/restore
+export KVARTS_CONFIG_DIR=${KVARTS_CONFIG_DIR:-$KVARTS_RUNTIME_DIR-config}
+# ...and its state (notification history, disabled packages) is its own too
+export XDG_STATE_HOME=$KVARTS_CONFIG_DIR/state
+BIN=$ROOT/target/release
+exec setsid -w dbus-run-session -- bash -c '
+  trap "kill 0" EXIT
+  rm -rf "$KVARTS_RUNTIME_DIR"
+  ARGS=(--socket '"$NAME"' --width 1600 --height 900 --no-lockscreen --no-global-shortcuts)
+  [ "'$MODE'" = virtual ] && ARGS+=(--virtual)
+  unset DISPLAY
+  # like kvarts-kwin.service: our Qt theme asks the portal and waits, the portal waits for KWin
+  QT_QPA_PLATFORMTHEME= kwin_wayland "${ARGS[@]}" 2>/dev/null &
+  for i in $(seq 50); do [ -S "$XDG_RUNTIME_DIR/'"$NAME"'" ] && break; sleep 0.2; done
+  export WAYLAND_DISPLAY='"$NAME"' QT_QPA_PLATFORM=wayland
+  # programs this bus starts by itself (portals: file choosers) must open here, not on the host screen
+  dbus-update-activation-environment WAYLAND_DISPLAY QT_QPA_PLATFORM DISPLAY=
+  '$BIN'/kvarts-configd 2>&1 | sed "s/^/[configd] /" &
+  sleep 0.3
+  '$BIN'/kvarts-notifyd 2>&1 | sed "s/^/[notifyd] /" &
+  sleep 0.5
+  '$BIN'/kvarts-wmd 2>&1 | sed "s/^/[wmd] /" &
+  sleep 1
+  '$BIN'/kvarts-shelld 2>&1 | sed "s/^/[shelld] /" &
+  sleep 0.3
+  # (no polkit slot: this session belongs to the logind session of the host, which already has a password agent)
+  # one Quickshell process per slot, as in a real session (kvarts-slot@.service); KVARTS_SLOT=all would run them in one
+  for slot in panel launcher notifications wallpaper osd session-menu; do
+    KVARTS_SLOT=$slot quickshell -p '$ROOT'/shell/kvarts 2>&1 | grep -v "built against" | sed "s/^/[$slot] /" &
+  done
+  if [ -n "${KVARTS_DEV_HOOK:-}" ]; then sleep 4; bash "$KVARTS_DEV_HOOK"; exit 0; fi
+  if [ "'$SECS'" -gt 0 ]; then sleep '$SECS'; else wait; fi
+'

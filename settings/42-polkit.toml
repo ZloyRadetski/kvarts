@@ -1,0 +1,23 @@
+# The password window: on the Login & lock page
+extends = "boot"
+
+[[section]]
+id = "polkit-style"
+column = 2
+title = "Password window"
+
+  [[section.field]]
+  key = "slot.polkit"
+  kind = "packages"
+  source = "polkit"
+  default = "kvarts"
+  title = "Password window package"
+  desc = "A QML package in ~/.local/share/kvarts/polkit. It sees the password you type: choose only one you trust."
+
+  [[section.field]]
+  key = "polkit.english"
+  kind = "toggle"
+  default = true
+  apply = "kvarts-kwinopt Effect-kvartspassword Enabled {polkit.english} kvartspassword"
+  title = "English layout, Caps Lock off"
+  desc = "While a password is asked for. Afterwards the layout and Caps Lock are as they were."
