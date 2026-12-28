@@ -4,6 +4,8 @@
 id = "defaults"
 group = "apps"
 order = 10
+icon = "object-select"
+tint = "green"
 tag = "APP"
 title = "Default applications"
 subtitle = "Which program opens web links, mail, folders and files of each kind."

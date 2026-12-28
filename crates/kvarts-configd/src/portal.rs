@@ -48,7 +48,7 @@ fn is_dark(hex: &str) -> bool {
 
 pub fn appearance_of(core: &Core) -> Appearance {
     let st = core.store.lock().unwrap();
-    let theme = core.themes.resolve(&st);
+    let theme = core.installed().themes.resolve(&st);
     let paper = theme.color("paper");
     let accent = parse_hex_rgb(theme.color("accent")).unwrap_or((0.5, 0.5, 0.5));
     Appearance {

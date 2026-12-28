@@ -47,6 +47,6 @@ Item {
         width: pic.width; height: pic.height
         layer.enabled: pic.incoming && pic.fx === "circle"; visible: false
         readonly property real r: Math.sqrt(width * width + height * height) / 2 * pic.p
-        Rectangle { width: 2 * disc.r; height: width; radius: width / 2; x: disc.width / 2 - disc.r; y: disc.height / 2 - disc.r; color: "black" }
+        Rectangle { width: 2 * disc.r; height: width; radius: width / 2; x: disc.width / 2 - disc.r; y: disc.height / 2 - disc.r; color: "black" }   // data: a mask
     }
 }

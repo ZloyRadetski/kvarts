@@ -500,7 +500,9 @@ fn on0(ui: &MainWindow, f: impl Fn(&MainWindow, &mut State) + 'static) -> impl F
 
 fn apply_theme(ui: &MainWindow) {
     let store = Store::load();
-    kvarts_ui::apply_look!(ui, Themes::load().resolve(&store), |k: &str| store.get(k));
+    let themes = Themes::load();
+    let theme = themes.resolve(&store);
+    kvarts_ui::apply_look!(ui, theme, themes.style_with(&|k| store.get(k), &theme), |k: &str| store.get(k));
 }
 
 fn apply_strings(ui: &MainWindow) {

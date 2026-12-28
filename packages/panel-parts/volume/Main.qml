@@ -15,7 +15,7 @@ Item {
     function menuFit() {
         const on = k => part.opt(k, true)
         // header, margins, the main level; every section is its label (24 + 2 × 6 spacing) and its rows
-        let h = Theme.headH + 22 + 56
+        let h = Theme.headH + 22 + Theme.levelH
         if (on("apps") && Audio.streams.length) h += 36 + Audio.streams.length * 46
         if (on("outputs") && Audio.sinks.length > 1) h += 36 + Audio.sinks.length * (Theme.itemH + 2)
         if (on("inputs") && Audio.micAvailable) h += 36 + 46 + (Audio.sources.length > 1 ? Audio.sources.length * (Theme.itemH + 2) : 0)

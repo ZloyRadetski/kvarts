@@ -1,0 +1,11 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: kvarts.toml
+msgid "A calm title bar in the tone of the window with large round buttons."
+msgstr ""
+
+#: kvarts.toml
+msgid "Tone"
+msgstr ""

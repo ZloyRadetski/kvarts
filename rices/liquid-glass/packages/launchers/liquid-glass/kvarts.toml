@@ -1,0 +1,9 @@
+id = "liquid-glass"
+version = "1.0.0"
+api = 1
+slot = "launcher"
+name = "Liquid Glass"
+description = "A search field on a plate of glass that grows with what it finds."
+author = "Kvarts"
+settings_from = "kvarts"
+permissions = ["session", "files.home"]

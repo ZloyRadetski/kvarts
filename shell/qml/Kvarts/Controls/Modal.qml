@@ -42,11 +42,12 @@ Item {
     Component.onCompleted: if (open && safe) safe.forceActiveFocus(Qt.TabFocusReason)
     function inside(i) { for (let p = i; p; p = p.parent) if (p === card) return true; return false }
 
-    Rectangle { anchors.fill: parent; color: Theme.well; opacity: 0.72 }
+    Rectangle { anchors.fill: parent; color: Style.shade.fill }
     MouseArea { anchors.fill: parent; onClicked: root.dismissed(); onWheel: w => w.accepted = true }
 
     Surface {
         id: card
+        material: "window"
         Accessible.role: Accessible.Dialog
         Accessible.name: root.title
         function turn(forward) {
@@ -68,7 +69,7 @@ Item {
                 Text {
                     x: 16; width: parent.width - 32; anchors.verticalCenter: parent.verticalCenter
                     elide: Text.ElideRight; text: root.title; color: Theme.inkBright
-                    font.family: Theme.fontUi; font.pixelSize: Theme.fRow; font.weight: Font.Bold; font.letterSpacing: Theme.track; font.capitalization: Font.AllUppercase
+                    font.family: Theme.fontUi; font.pixelSize: Theme.fRow; font.weight: Font.Bold; font.letterSpacing: Theme.track; font.capitalization: Theme.caps
                 }
                 Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.line }
             }

@@ -12,6 +12,7 @@ pub mod check;
 pub mod desktop;
 pub mod disabled;
 pub mod exchange;
+pub mod fswatch;
 pub mod grants;
 pub mod i18n;
 pub mod icons;
@@ -21,17 +22,26 @@ pub mod mice;
 pub mod monitors;
 pub mod notify_apps;
 pub mod packages;
+pub mod parts;
+pub mod palette;
 pub mod preview;
+pub mod rice;
+pub mod rice_make;
+pub mod rice_switch;
 pub mod schema;
 pub mod slots;
 pub mod source;
 pub mod state;
 pub mod store;
+pub mod style;
 pub mod theme;
 pub mod weather;
 
+pub use rice::{Rice, Rices};
 pub use schema::{Choice, Field, Group, Kind, Page, PageDef, Registry, Scope, Section, Text};
+pub use slots::Slots;
 pub use store::Store;
+pub use style::Style;
 pub use theme::{Resolved, ThemeDef, Themes};
 
 /// UI language from the environment: `KVARTS_LANG`, `LANGUAGE` (its first entry), `LC_ALL`,

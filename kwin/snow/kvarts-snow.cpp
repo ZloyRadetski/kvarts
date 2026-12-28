@@ -768,7 +768,8 @@ private:
         const auto &stack = workspace()->stackingOrder();
         for (auto it = stack.crbegin(); it != stack.crend(); ++it) {
             const Window *w = *it;
-            if (w->hasPopupGrab()) {
+            // a closed window stays in the stack while it fades; KWin's own ones have no QWindow then, and asking crashes
+            if (!w->isDeleted() && w->hasPopupGrab()) {
                 return false; // the click closes a menu
             }
         }

@@ -108,7 +108,7 @@ Item {
             spacing: 5
             Repeater {
                 model: root.rounds
-                Rectangle {
+                Rectangle {     // own: the mark of a round
                     required property int index
                     readonly property bool done: index < root.round || (index === root.round && root.rest)
                     width: 8; height: 8

@@ -151,10 +151,10 @@ FileScroll {
             Surface {      // neighbours that are chosen share one frame: its corners lie outside of the lines between
                 y: r.above ? -20 : 0
                 width: parent.width; height: parent.height + (r.above ? 20 : 0) + (r.below ? 20 : 0)
-                radius: Theme.rCtl
-                color: r.selected || r.target ? Theme.raised : r.lit ? Theme.button : "transparent"
-                border.width: r.selected || r.target ? 2 : 0
-                border.color: Theme.accent
+                radius: Theme.radius * Style.row.radius
+                color: r.selected || r.target ? Style.row.on.fill : r.lit ? Theme.button : "transparent"
+                border.width: r.selected || r.target ? Style.tile.on.line_width : 0
+                border.color: Style.tile.on.line
             }
 
             Icon {

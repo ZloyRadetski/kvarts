@@ -1,0 +1,14 @@
+# What the settings are until somebody changes them. The packages are chosen in kvarts.toml, the parts in style.toml.
+
+[look]
+qt_style = "KvartsUI"
+icons = "breeze-dark"
+cursor = "kvarts"
+color_scheme = "kvarts"
+
+[anim]
+menu = "cascade"
+launcher = "rise"
+notify = "slide"
+kwin_open = "scale"
+kwin_minimize = "squash"

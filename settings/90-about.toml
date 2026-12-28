@@ -2,6 +2,8 @@
 id = "about"
 group = "system"
 order = 90
+icon = "document-properties"
+tint = "grey"
 tag = "SYS"
 title = "About system"
 subtitle = "What this computer and its software are."

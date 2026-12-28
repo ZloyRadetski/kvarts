@@ -4,204 +4,6 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: Main.qml
-msgid "Shutdown timer"
-msgstr "Таймер выключения"
-
-#: Main.qml
-msgid "Fortnite"
-msgstr "Fortnite"
-
-#: Main.qml
-msgid "Shut down at {time}"
-msgstr "Выключить в {time}"
-
-#: Main.qml
-msgid "Your time: 45, 1:30, 2h 10m or at 23:00"
-msgstr "Своё время: 45, 1:30, 2ч 10м или в 23:00"
-
-#: Main.qml
-msgid "Cancel the timer"
-msgstr "Отменить таймер"
-
-#: Main.qml
-msgid "{m} min"
-msgstr "{m} мин"
-
-#: Main.qml
-msgid "{h} h"
-msgstr "{h} ч"
-
-#: Main.qml
-msgid "{h} h {m} min"
-msgstr "{h} ч {m} мин"
-
-#: Main.qml
-msgid "Good morning"
-msgstr "Доброе утро"
-
-#: Main.qml
-msgid "Good afternoon"
-msgstr "Добрый день"
-
-#: Main.qml
-msgid "Good evening"
-msgstr "Добрый вечер"
-
-#: Main.qml
-msgid "Good night"
-msgstr "Доброй ночи"
-
-#: Main.qml
-msgid "Next picture"
-msgstr "Следующая картинка"
-
-#: Main.qml
-msgid "Type a time"
-msgstr "Введите время"
-
-#: Main.qml
-msgid "Power"
-msgstr "Питание"
-
-#: Main.qml
-msgid "Type to search"
-msgstr "Начните вводить"
-
-#: Main.qml
-msgid "← BACK"
-msgstr "← НАЗАД"
-
-#: Main.qml
-msgid "↑↓←→ choose · Enter open · Tab filter · Esc back"
-msgstr "↑↓←→ — выбрать · Enter — открыть · Tab — фильтр · Esc — назад"
-
-#: Main.qml
-msgid "↑↓←→ choose · Enter confirm · Esc back"
-msgstr "↑↓←→ — выбрать · Enter — подтвердить · Esc — назад"
-
-#: Main.qml
-msgid "COPY"
-msgstr "КОПИРОВАТЬ"
-
-#: Main.qml
-msgid "LAUNCH"
-msgstr "ЗАПУСТИТЬ"
-
-#: Main.qml
-msgid "OPEN"
-msgstr "ОТКРЫТЬ"
-
-#: Main.qml
-msgid "CTRL+P UNPIN"
-msgstr "CTRL+P ОТКРЕПИТЬ"
-
-#: Main.qml
-msgid "CTRL+P PIN"
-msgstr "CTRL+P ЗАКРЕПИТЬ"
-
-#: Main.qml
-msgid "Nothing found"
-msgstr "Ничего не найдено"
-
-#: Main.qml
-msgid "The search service is not running"
-msgstr "Служба поиска не запущена"
-
-#: Main.qml
-msgid "Show everything"
-msgstr "Показать всё"
-
-#: Main.qml
-msgid "The computer reboots into the Easy Anti-Cheat mode at once. Unsaved work is lost."
-msgstr "Компьютер сразу перезагрузится в режим EAC. Несохранённое будет потеряно."
-
-#: Main.qml
-msgid "Reboot into Fortnite"
-msgstr "Перезагрузить в Fortnite"
-
-#: Main.qml
-msgid "Cancel"
-msgstr "Отмена"
-
-#: Main.qml
-msgid "PINNED"
-msgstr "ЗАКРЕПЛЕНО"
-
-#: Main.qml
-msgid "PIN"
-msgstr "ЗАКРЕПИТЬ"
-
-#: Main.qml
-msgctxt "search filter"
-msgid "ALL"
-msgstr "ВСЁ"
-
-#: Main.qml
-msgctxt "search filter"
-msgid "APPS"
-msgstr "ПРОГРАММЫ"
-
-#: Main.qml
-msgctxt "search filter"
-msgid "IMAGES"
-msgstr "ИЗОБРАЖЕНИЯ"
-
-#: Main.qml
-msgctxt "search filter"
-msgid "FILES"
-msgstr "ФАЙЛЫ"
-
-#: Main.qml
-msgctxt "search filter"
-msgid "RECENT"
-msgstr "НЕДАВНИЕ"
-
-#: Main.qml
-msgctxt "session menu"
-msgid "Sleep"
-msgstr "Сон"
-
-#: Main.qml
-msgctxt "session menu"
-msgid "Restart"
-msgstr "Перезагрузка"
-
-#: Main.qml
-msgctxt "session menu"
-msgid "Shut down"
-msgstr "Выключение"
-
-#: Main.qml
-msgctxt "search kind"
-msgid "APP"
-msgstr "ПРОГРАММА"
-
-#: Main.qml
-msgctxt "search kind"
-msgid "IMAGE"
-msgstr "ИЗОБРАЖЕНИЕ"
-
-#: Main.qml
-msgctxt "search kind"
-msgid "FILE"
-msgstr "ФАЙЛ"
-
-#: Main.qml
-msgctxt "search kind"
-msgid "SETTING"
-msgstr "НАСТРОЙКА"
-
-#: Main.qml
-msgctxt "search kind"
-msgid "ACTION"
-msgstr "ДЕЙСТВИЕ"
-
-#: Main.qml
-msgctxt "session menu"
-msgid "Log out"
-msgstr "Выход"
-
 #: kvarts.toml
 msgid "Search box with results and power buttons over a dimmed desktop."
 msgstr "Поиск с результатами и кнопками питания поверх затемнённого стола."
@@ -357,6 +159,158 @@ msgstr "Кривая"
 #: settings.toml
 msgid "Opening animation"
 msgstr "Анимация открытия"
+
+#~ msgid "Shutdown timer"
+#~ msgstr "Таймер выключения"
+
+#~ msgid "Fortnite"
+#~ msgstr "Fortnite"
+
+#~ msgid "Shut down at {time}"
+#~ msgstr "Выключить в {time}"
+
+#~ msgid "Your time: 45, 1:30, 2h 10m or at 23:00"
+#~ msgstr "Своё время: 45, 1:30, 2ч 10м или в 23:00"
+
+#~ msgid "Cancel the timer"
+#~ msgstr "Отменить таймер"
+
+#~ msgid "{m} min"
+#~ msgstr "{m} мин"
+
+#~ msgid "{h} h"
+#~ msgstr "{h} ч"
+
+#~ msgid "{h} h {m} min"
+#~ msgstr "{h} ч {m} мин"
+
+#~ msgid "Good morning"
+#~ msgstr "Доброе утро"
+
+#~ msgid "Good afternoon"
+#~ msgstr "Добрый день"
+
+#~ msgid "Good evening"
+#~ msgstr "Добрый вечер"
+
+#~ msgid "Good night"
+#~ msgstr "Доброй ночи"
+
+#~ msgid "Next picture"
+#~ msgstr "Следующая картинка"
+
+#~ msgid "Type a time"
+#~ msgstr "Введите время"
+
+#~ msgid "Power"
+#~ msgstr "Питание"
+
+#~ msgid "Type to search"
+#~ msgstr "Начните вводить"
+
+#~ msgid "← BACK"
+#~ msgstr "← НАЗАД"
+
+#~ msgid "↑↓←→ choose · Enter open · Tab filter · Esc back"
+#~ msgstr "↑↓←→ — выбрать · Enter — открыть · Tab — фильтр · Esc — назад"
+
+#~ msgid "↑↓←→ choose · Enter confirm · Esc back"
+#~ msgstr "↑↓←→ — выбрать · Enter — подтвердить · Esc — назад"
+
+#~ msgid "COPY"
+#~ msgstr "КОПИРОВАТЬ"
+
+#~ msgid "LAUNCH"
+#~ msgstr "ЗАПУСТИТЬ"
+
+#~ msgid "OPEN"
+#~ msgstr "ОТКРЫТЬ"
+
+#~ msgid "CTRL+P UNPIN"
+#~ msgstr "CTRL+P ОТКРЕПИТЬ"
+
+#~ msgid "CTRL+P PIN"
+#~ msgstr "CTRL+P ЗАКРЕПИТЬ"
+
+#~ msgid "Nothing found"
+#~ msgstr "Ничего не найдено"
+
+#~ msgid "The search service is not running"
+#~ msgstr "Служба поиска не запущена"
+
+#~ msgid "Show everything"
+#~ msgstr "Показать всё"
+
+#~ msgid "The computer reboots into the Easy Anti-Cheat mode at once. Unsaved work is lost."
+#~ msgstr "Компьютер сразу перезагрузится в режим EAC. Несохранённое будет потеряно."
+
+#~ msgid "Reboot into Fortnite"
+#~ msgstr "Перезагрузить в Fortnite"
+
+#~ msgid "Cancel"
+#~ msgstr "Отмена"
+
+#~ msgid "PINNED"
+#~ msgstr "ЗАКРЕПЛЕНО"
+
+#~ msgid "PIN"
+#~ msgstr "ЗАКРЕПИТЬ"
+
+#~ msgctxt "search filter"
+#~ msgid "ALL"
+#~ msgstr "ВСЁ"
+
+#~ msgctxt "search filter"
+#~ msgid "APPS"
+#~ msgstr "ПРОГРАММЫ"
+
+#~ msgctxt "search filter"
+#~ msgid "IMAGES"
+#~ msgstr "ИЗОБРАЖЕНИЯ"
+
+#~ msgctxt "search filter"
+#~ msgid "FILES"
+#~ msgstr "ФАЙЛЫ"
+
+#~ msgctxt "search filter"
+#~ msgid "RECENT"
+#~ msgstr "НЕДАВНИЕ"
+
+#~ msgctxt "session menu"
+#~ msgid "Sleep"
+#~ msgstr "Сон"
+
+#~ msgctxt "session menu"
+#~ msgid "Restart"
+#~ msgstr "Перезагрузка"
+
+#~ msgctxt "session menu"
+#~ msgid "Shut down"
+#~ msgstr "Выключение"
+
+#~ msgctxt "search kind"
+#~ msgid "APP"
+#~ msgstr "ПРОГРАММА"
+
+#~ msgctxt "search kind"
+#~ msgid "IMAGE"
+#~ msgstr "ИЗОБРАЖЕНИЕ"
+
+#~ msgctxt "search kind"
+#~ msgid "FILE"
+#~ msgstr "ФАЙЛ"
+
+#~ msgctxt "search kind"
+#~ msgid "SETTING"
+#~ msgstr "НАСТРОЙКА"
+
+#~ msgctxt "search kind"
+#~ msgid "ACTION"
+#~ msgstr "ДЕЙСТВИЕ"
+
+#~ msgctxt "session menu"
+#~ msgid "Log out"
+#~ msgstr "Выход"
 
 #~ msgid "Dim the screen behind the launcher"
 #~ msgstr "Затемнять экран за лаунчером"

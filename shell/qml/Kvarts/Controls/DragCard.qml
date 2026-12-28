@@ -18,7 +18,8 @@ Surface {
 
     width: row.implicitWidth + 20
     height: Math.max(Theme.rowH, row.implicitHeight + 12)
-    border.color: target ? Theme.accent : Theme.line
+    material: "menu"
+    border.color: target ? Theme.accent : Style.matter.menu.line
 
     Row {
         id: row

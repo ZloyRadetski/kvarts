@@ -1,0 +1,11 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: kvarts.toml
+msgid "A solid bar with a large clock. It does all that the Kvarts taskbar does and keeps its settings."
+msgstr ""
+
+#: kvarts.toml
+msgid "Tone"
+msgstr ""

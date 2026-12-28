@@ -6,7 +6,7 @@
 //!
 //! 1. `~/.local/share/kvarts/i18n/<lang>.po` — the user's own fixes and additions;
 //! 2. Kvarts' catalogs: `$KVARTS_I18N_DIR`, `~/.local/share/kvarts/i18n.d`, `<data dir>/kvarts/i18n.d`;
-//! 3. every package's `i18n/<lang>.po` (a package translates its own strings).
+//! 3. every package's and every rice's `i18n/<lang>.po` (a package translates its own strings).
 //!
 //! `pt_BR` falls back to `pt`, then to the English text itself. Placeholders are `{name}`
 //! (see [`fill`]); plurals use the language's forms in the usual gettext order (see [`plural_index`]).
@@ -431,7 +431,8 @@ pub fn dirs() -> Vec<PathBuf> {
     for d in std::env::var("XDG_DATA_DIRS").unwrap_or_else(|_| "/usr/local/share:/usr/share".into()).split(':').filter(|d| !d.is_empty()) {
         v.push(Path::new(d).join("kvarts/i18n.d"));
     }
-    for kind in crate::packages::SHELL_KINDS {
+    // a rice names and describes itself and its theme; the packages inside it come with their kinds
+    for kind in crate::packages::SHELL_KINDS.into_iter().chain(["rices"]) {
         for (root, _) in crate::packages::roots(kind) {
             let Ok(rd) = std::fs::read_dir(&root) else { continue };
             let mut pkgs: Vec<_> = rd.flatten().map(|e| e.path().join("i18n")).filter(|p| p.is_dir()).collect();

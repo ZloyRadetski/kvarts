@@ -96,7 +96,7 @@ Scope {
     readonly property var profileCards: Config.profileCards.map(p => ({
         id: p.name, title: p.name, subtitle: p.theme,
         picture: url(p.picture || (screen && p.screens[screen.name]) || p.wallpaper), widgets: [],
-        colors: { paper: ColorPick.qml(p.colors.paper) || "#202020", ink: ColorPick.qml(p.colors.ink) || "#d0d0d0", accent: ColorPick.qml(p.colors.accent) || "#ffffff" },
+        colors: { paper: ColorPick.qml(p.colors.paper) || "#202020", ink: ColorPick.qml(p.colors.ink) || "#d0d0d0", accent: ColorPick.qml(p.colors.accent) || "#ffffff" },   // data: for a preset that names no colours
         current: p.name === Config.profile
     }))
 }

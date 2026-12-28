@@ -4,14 +4,14 @@ use kvarts_config::manifest;
 use kvarts_config::packages::NeedsConsent;
 use std::path::Path;
 
-fn print_consent(err: &anyhow::Error) -> bool {
+pub fn print_consent(err: &anyhow::Error) -> bool {
     let Some(c) = err.downcast_ref::<NeedsConsent>() else {
         return false;
     };
     let lang = kvarts_config::lang();
     eprintln!("Permission approval required (re-run with --yes to accept):");
-    for (name, perms) in &c.0 {
-        eprintln!("  {name}: {}", manifest::permission_list(perms, &lang));
+    for line in manifest::consent_text(&c.0, &lang).lines() {
+        eprintln!("  {line}");
     }
     true
 }
@@ -20,6 +20,14 @@ pub fn pkg(args: &[&str]) -> i32 {
     let yes = args.contains(&"--yes") || args.contains(&"-y");
     let pos: Vec<&str> = args.iter().copied().filter(|a| *a != "--yes" && *a != "-y").collect();
     match pos.as_slice() {
+        // the folder of a package that can run, also one that a rice brought: what the scripts ask instead of looking themselves
+        ["where", kind, id] => match kvarts_config::packages::find(kind, id) {
+            Some(dir) => {
+                println!("{}", dir.display());
+                0
+            }
+            None => 1,
+        },
         ["list"] => {
             let lock = Lockfile::load();
             if lock.packages.is_empty() {

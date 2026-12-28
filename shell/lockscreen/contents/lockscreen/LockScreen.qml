@@ -162,15 +162,17 @@ Item {
         readonly property bool canHibernate: root.suspendToDiskSupported
 
         readonly property var theme: ({
-            well:   root._colors.well   || "#151517",
-            sheet:  root._colors.sheet  || "#1a1a1c",
-            paper:  root._colors.paper  || "#1f1f21",
-            line:   root._colors.line   || "#2a2a2a",
-            ink:    root._colors.ink    || "#ffffff",
-            dim:    root._colors.faint  || "#8a8a8a",
-            accent: root._colors.accent || "#ffffff",
-            red:    root._colors.red    || "#e05a5a",
-            redBright: root._colors["red-bright"] || "#f0574d",
+            well:   root._colors.well   || "#151517",     // data: fallback, the locker has no Theme
+            sheet:  root._colors.sheet  || "#1a1a1c",     // data: fallback, the locker has no Theme
+            paper:  root._colors.paper  || "#1f1f21",     // data: fallback, the locker has no Theme
+            line:   root._colors.line   || "#2a2a2a",     // data: fallback, the locker has no Theme
+            ink:    root._colors.ink    || "#ffffff",     // data: fallback, the locker has no Theme
+            inkBright: root._colors["ink-bright"] || "#ffffff",     // data: fallback, the locker has no Theme
+            button: root._colors.button || "#262628",     // data: fallback, the locker has no Theme
+            dim:    root._colors.faint  || "#8a8a8a",     // data: fallback, the locker has no Theme
+            accent: root._colors.accent || "#ffffff",     // data: fallback, the locker has no Theme
+            red:    root._colors.red    || "#e05a5a",     // data: fallback, the locker has no Theme
+            redBright: root._colors["red-bright"] || "#f0574d",     // data: fallback, the locker has no Theme
             fontUi:   root._fonts.ui   || "Onest",
             fontMono: root._fonts.mono || "IBM Plex Mono",
             radius: root._shape.radius !== undefined ? root._shape.radius : 6,
@@ -288,7 +290,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: "#000000"
+        color: "#000000"     // data: emergency screen, no theme can be counted on
     }
 
     Loader {
@@ -312,7 +314,7 @@ Item {
     // Built-in emergency unlock UI: shown only if both the chosen package and built-in fallback fail.
     Rectangle {
         anchors.fill: parent
-        color: "#000000"
+        color: "#000000"     // data: emergency screen, no theme can be counted on
         visible: root._emergency
 
         Column {
@@ -323,14 +325,14 @@ Item {
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: Qt.formatTime(lock.now, "HH:mm")
-                color: "#ffffff"
+                color: "#ffffff"     // data: emergency screen, no theme can be counted on
                 font.family: "monospace"
                 font.pixelSize: 64
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: lock.user
-                color: "#cccccc"
+                color: "#cccccc"     // data: emergency screen, no theme can be counted on
                 font.pixelSize: 18
                 visible: text !== ""
             }
@@ -340,14 +342,14 @@ Item {
                 radius: 6
                 color: "transparent"
                 border.width: 1
-                border.color: lock.failed ? "#e05a5a" : "#ffffff"
+                border.color: lock.failed ? "#e05a5a" : "#ffffff"     // data: emergency screen, no theme can be counted on
 
                 TextInput {
                     id: emergencyInput
                     anchors { fill: parent; margins: 10 }
                     verticalAlignment: TextInput.AlignVCenter
                     echoMode: TextInput.Password
-                    color: "#ffffff"
+                    color: "#ffffff"     // data: emergency screen, no theme can be counted on
                     font.pixelSize: 15
                     readOnly: lock.waiting
                     focus: root._emergency
@@ -362,7 +364,7 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
                 text: lock.info || (lock.failed ? lock.tr("Wrong password") : "")
-                color: lock.failed ? "#e05a5a" : "#8a8a8a"
+                color: lock.failed ? "#e05a5a" : "#8a8a8a"     // data: emergency screen, no theme can be counted on
                 font.pixelSize: 13
             }
         }

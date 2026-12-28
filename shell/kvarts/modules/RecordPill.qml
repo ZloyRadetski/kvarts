@@ -57,6 +57,7 @@ Scope {
         onPlaced: (edge, at) => { Config.set("record.pill_edge", edge); Config.set("record.pill_at", at) }
         room: Qt.size(340, 40)
         delegate: Surface {
+            material: "panel"
             id: pill
             width: Math.round(lead.width + acts.width + 2 * Theme.s3 + 6); height: 40
             Item {
@@ -65,7 +66,7 @@ Scope {
                 Row {
                     id: lead
                     x: Theme.s3 - 1; height: parent.height; spacing: 10
-                    Rectangle {
+                    Rectangle {     // own: the sign of recording
                         anchors.verticalCenter: parent.verticalCenter
                         width: 10; height: 10
                         color: root.paused ? "transparent" : Theme.red

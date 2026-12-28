@@ -14,6 +14,8 @@ title = "Position"
   choices = [
     { value = "bottom", label = "Bottom" },
     { value = "top", label = "Top" },
+    { value = "left", label = "Left, upright" },
+    { value = "right", label = "Right, upright" },
   ]
 
   [[section.field]]

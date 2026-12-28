@@ -40,19 +40,19 @@ Item {
     Rectangle {
         anchors.fill: parent; visible: root.channel === "hue"
         gradient: Gradient { orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: "#ff0000" } GradientStop { position: 0.1667; color: "#ffff00" }
-            GradientStop { position: 0.3333; color: "#00ff00" } GradientStop { position: 0.5; color: "#00ffff" }
-            GradientStop { position: 0.6667; color: "#0000ff" } GradientStop { position: 0.8333; color: "#ff00ff" }
-            GradientStop { position: 1; color: "#ff0000" } }
+            GradientStop { position: 0; color: "#ff0000" } GradientStop { position: 0.1667; color: "#ffff00" }   // data: the hues
+            GradientStop { position: 0.3333; color: "#00ff00" } GradientStop { position: 0.5; color: "#00ffff" }   // data: the hues
+            GradientStop { position: 0.6667; color: "#0000ff" } GradientStop { position: 0.8333; color: "#ff00ff" }   // data: the hues
+            GradientStop { position: 1; color: "#ff0000" } }   // data: the hues
     }
     Rectangle {
         anchors.fill: parent; visible: root.channel !== "hue"
         gradient: Gradient { orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: root.channel === "value" ? "#000000" : Qt.hsva(root.picker.hue / 360, root.picker.saturation, root.picker.value, 0) }
+            GradientStop { position: 0; color: root.channel === "value" ? "#000000" : Qt.hsva(root.picker.hue / 360, root.picker.saturation, root.picker.value, 0) }   // data: no brightness is black
             GradientStop { position: 1; color: Qt.hsva(root.picker.hue / 360, root.picker.saturation, root.channel === "value" ? 1 : root.picker.value, 1) } }
     }
-    Rectangle { x: root.at * (parent.width - 6); y: -2; width: 6; height: parent.height + 4; color: "transparent"; border.width: 2; border.color: "white"
-                Rectangle { anchors.fill: parent; anchors.margins: 2; color: "transparent"; border.color: "black" } }
+    Rectangle { x: root.at * (parent.width - 6); y: -2; width: 6; height: parent.height + 4; color: "transparent"; border.width: 2; border.color: "white"   // data: the mark is seen on any colour
+                Rectangle { anchors.fill: parent; anchors.margins: 2; color: "transparent"; border.color: "black" } }   // data: as above
     Corners { shown: root.activeFocus }
     MouseArea {
         anchors.fill: parent; anchors.topMargin: -3; anchors.bottomMargin: -3; preventStealing: true

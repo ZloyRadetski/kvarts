@@ -229,6 +229,27 @@ pub fn expanded_permissions(old_perms: &[String], new_perms: &[String]) -> Vec<S
     new_perms.iter().filter(|p| !old_perms.contains(p)).cloned().collect()
 }
 
+/// what has to be agreed to before a downloaded package is installed; a rice also gets its whole check here
+fn asks(dir: &Path, kind: &str, m: &Manifest) -> Result<Vec<crate::rice::Ask>> {
+    if kind == "rices" {
+        crate::rice::incoming(dir)?;
+        return Ok(crate::rice::asks(dir));
+    }
+    if m.permissions.is_empty() {
+        return Ok(vec![]);
+    }
+    Ok(vec![crate::rice::Ask { id: m.id.clone(), name: m.name.get(&crate::i18n::current().lang), permissions: m.permissions.clone() }])
+}
+
+/// a copy of the installed package at `commit`, checked; it takes the package's place in one step
+fn at_commit(dir: &Path, commit: &str) -> Result<PathBuf> {
+    let tmp = packages::secure_tmp()?.join("p");
+    packages::copy_dir(dir, &tmp)?;
+    git_out(&["reset", "--hard", "--quiet", commit], Some(&tmp))?;
+    packages::sanitize(&tmp, 0, &mut 0, &mut 0)?;
+    Ok(tmp)
+}
+
 /// Clone a package from git, validate its `kvarts.toml`, check permissions, install it under
 /// `~/.local/share/kvarts/<kind>/<id>`, and record it in `packages.lock`.
 pub fn install_git(source: &str, kind_hint: Option<&str>, accept: bool) -> Result<InstallReport> {
@@ -244,27 +265,23 @@ pub fn install_git_in(dirs: &Dirs, source: &str, kind_hint: Option<&str>, accept
     ));
     let res = (|| -> Result<InstallReport> {
         git_out(&["clone", "--quiet", "--", source, &tmp.to_string_lossy()], None)?;
+        packages::sanitize(&tmp, 0, &mut 0, &mut 0)?;
         let m = Manifest::read(&tmp).ok_or_else(|| anyhow::anyhow!("missing or unreadable kvarts.toml in {source}"))?;
         let kind = match kind_hint {
             Some(k) if !k.is_empty() => k.to_string(),
+            _ if crate::rice::is_rice(&tmp) => "rices".to_string(),
             _ => kind_for_slot(&m.slot).ok_or_else(|| anyhow::anyhow!("unknown slot {:?} in kvarts.toml", m.slot))?,
         };
         if let Some(prob) = m.problem(&kind) {
             bail!("{}: {prob}", m.id);
         }
         validate_id(&m.id)?;
-        if !accept && !m.permissions.is_empty() {
-            let name = m.name.get(&crate::i18n::current().lang);
-            return Err(NeedsConsent(vec![(name, m.permissions.clone())]).into());
+        let asking = asks(&tmp, &kind, &m)?;
+        if !accept && !asking.is_empty() {
+            return Err(NeedsConsent(asking.into_iter().map(|a| (a.name, a.permissions)).collect()).into());
         }
         let commit = git_out(&["rev-parse", "HEAD"], Some(&tmp))?;
-        let base = dirs.user_pkg_dir(&kind);
-        std::fs::create_dir_all(&base)?;
-        let dest = base.join(&m.id);
-        if dest.exists() {
-            std::fs::remove_dir_all(&dest)?;
-        }
-        copy_tree(&tmp, &dest)?;
+        packages::copy_dir_keeping(&tmp, &dirs.user_pkg_dir(&kind).join(&m.id), kind == "rices")?;
 
         let mut lock = Lockfile::load_from(&dirs.lockfile());
         lock.upsert(LockEntry {
@@ -303,30 +320,27 @@ pub fn update_git_in(dirs: &Dirs, kind: &str, id: &str, accept: bool) -> Result<
         return Ok(UpdateReport { kind: kind.into(), id: id.into(), old_commit, new_commit, changed: false });
     }
 
-    // Inspect the incoming manifest BEFORE modifying the working tree
-    let incoming_toml = git_out(&["show", "FETCH_HEAD:kvarts.toml"], Some(&dir))
-        .context("incoming update has no kvarts.toml")?;
-    let tmp_m = std::env::temp_dir().join(format!(
-        "kvarts-upd-{}-{}",
-        std::process::id(),
-        std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos()
-    ));
-    let _ = std::fs::create_dir_all(&tmp_m);
-    std::fs::write(tmp_m.join("kvarts.toml"), &incoming_toml)?;
-    let incoming = Manifest::read(&tmp_m).ok_or_else(|| anyhow::anyhow!("incoming kvarts.toml is invalid"))?;
-    let _ = std::fs::remove_dir_all(&tmp_m);
-
-    if let Some(prob) = incoming.problem(kind) {
-        bail!("{kind}/{id}: incoming update cannot run ({prob})");
-    }
-    let old_perms = Manifest::read(&dir).map(|m| m.permissions).unwrap_or_default();
-    let added = expanded_permissions(&old_perms, &incoming.permissions);
-    if !accept && !added.is_empty() {
-        let name = incoming.name.get(&crate::i18n::current().lang);
-        return Err(NeedsConsent(vec![(name, added)]).into());
-    }
-
-    git_out(&["reset", "--hard", "--quiet", &new_commit], Some(&dir))?;
+    // the new version is built and checked aside; the installed one is touched only by the last step
+    let tmp = at_commit(&dir, &new_commit)?;
+    let res = (|| -> Result<Manifest> {
+        let incoming = Manifest::read(&tmp).ok_or_else(|| anyhow::anyhow!("incoming update has no kvarts.toml"))?;
+        if let Some(prob) = incoming.problem(kind) {
+            bail!("{kind}/{id}: incoming update cannot run ({prob})");
+        }
+        if incoming.id != id {
+            bail!("{kind}/{id}: incoming update calls itself {:?}", incoming.id);
+        }
+        let old = Manifest::read(&dir).unwrap_or_default();
+        let old = if kind == "rices" { crate::rice::asks(&dir) } else { vec![crate::rice::Ask { id: incoming.id.clone(), name: String::new(), permissions: old.permissions }] };
+        let added = crate::rice::asks_more(&old, &asks(&tmp, kind, &incoming)?);
+        if !accept && !added.is_empty() {
+            return Err(NeedsConsent(added.into_iter().map(|a| (a.name, a.permissions)).collect()).into());
+        }
+        packages::copy_dir_keeping(&tmp, &dir, kind == "rices")?;
+        Ok(incoming)
+    })();
+    let _ = tmp.parent().map(packages::remove_path);
+    let incoming = res?;
     let mut lock = Lockfile::load_from(&dirs.lockfile());
     let source = lock
         .find(kind, id)
@@ -363,7 +377,10 @@ pub fn rollback_git_in(dirs: &Dirs, kind: &str, id: &str) -> Result<UpdateReport
         .and_then(|e| e.prev_commit.clone())
         .ok_or_else(|| anyhow::anyhow!("no previous commit recorded for {kind}/{id}"))?;
     let cur = git_out(&["rev-parse", "HEAD"], Some(&dir))?;
-    git_out(&["reset", "--hard", "--quiet", &prev], Some(&dir))?;
+    let tmp = at_commit(&dir, &prev)?;
+    let res = packages::copy_dir_keeping(&tmp, &dir, kind == "rices");
+    let _ = tmp.parent().map(packages::remove_path);
+    res?;
     let m = Manifest::read(&dir).unwrap_or_default();
     let source = lock.find(kind, id).map(|e| e.source.clone()).unwrap_or_default();
     lock.upsert(LockEntry {
@@ -580,6 +597,24 @@ mod tests {
         .unwrap();
         assert_eq!(cat.catalog.name, "Community");
         assert_eq!(cat.packages[0].id, "demo-w");
+
+        // 8. A rice is listed in the same index, and installs the same way: its code is asked about first
+        let id = format!("shared-rice-{}", std::process::id());
+        let rice = root.join("remote-rice");
+        let panel = rice.join("packages/panels").join(&id);
+        std::fs::create_dir_all(&panel).unwrap();
+        std::fs::write(panel.join("kvarts.toml"), format!("id = \"{id}\"\nslot = \"panel\"\napi = 1\nname = \"Bar\"\n")).unwrap();
+        std::fs::write(panel.join("Main.qml"), "import QtQuick\nItem {}\n").unwrap();
+        std::fs::write(rice.join("kvarts.toml"), format!("id = \"{id}\"\napi = 1\nkind = \"rice\"\n")).unwrap();
+        for args in [&["init", "-q"][..], &["config", "user.email", "test@kvarts.local"], &["config", "user.name", "Kvarts Test"], &["add", "."], &["commit", "-q", "-m", "1"]] {
+            git_out(args, Some(&rice)).unwrap();
+        }
+        let listed = CatalogIndex::parse(&format!("[[package]]\nid = \"{id}\"\nslot = \"rice\"\nsource = {:?}\n", rice.to_str().unwrap())).unwrap();
+        let err = install_git_in(&dirs, &listed.packages[0].source, None, false).unwrap_err();
+        assert!(err.downcast_ref::<NeedsConsent>().is_some(), "{err:#}");
+        let r = install_git_in(&dirs, &listed.packages[0].source, None, true).unwrap();
+        assert_eq!((r.kind.as_str(), r.id.as_str()), ("rices", id.as_str()));
+        assert!(dirs.user_pkg_dir("rices").join(&id).join("packages/panels").is_dir());
 
         let _ = std::fs::remove_dir_all(&root);
     }

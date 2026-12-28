@@ -576,7 +576,7 @@ fn effective_is_stored_then_theme_then_schema() {
     // default theme has nothing to say: schema
     assert_eq!(st.effective(&reg, &th, "bar.size"), Some(json!(40)));
     st.set("theme.name", &json!("t1"));
-    assert_eq!(st.theme_id(), "t1");
+    assert_eq!(th.chosen(&|k| st.get(k)), "t1");
     assert_eq!(st.effective(&reg, &th, "bar.size"), Some(json!(60)), "theme beats schema");
     assert_eq!(st.effective(&reg, &th, "general.name"), Some(json!("themed")));
     assert_eq!(st.effective(&reg, &th, "general.clock"), Some(json!(false)), "untouched: schema");
@@ -589,10 +589,47 @@ fn effective_is_stored_then_theme_then_schema() {
 #[test]
 fn theme_id_defaults_and_survives_a_non_string() {
     let t = Tmp::new("l-themeid");
+    let th = themes(&t, &[]);
     let mut st = Store::load_in(t.path());
-    assert_eq!(st.theme_id(), "kvarts");
+    assert_eq!(th.chosen(&|k| st.get(k)), "kvarts");
     st.set("theme.name", &json!(5));
-    assert_eq!(st.theme_id(), "kvarts");
+    assert_eq!(th.chosen(&|k| st.get(k)), "kvarts");
+}
+
+/// schema → rice `kvarts` → theme → chosen rice → the user
+#[test]
+fn a_rice_lies_between_the_theme_and_the_user() {
+    let t = Tmp::new("l-rice");
+    let reg = registry(&t);
+    let rice = |id: &str, more: &str| {
+        let d = t.join("rices").join(id);
+        std::fs::create_dir_all(&d).unwrap();
+        std::fs::write(d.join("kvarts.toml"), "kind = \"rice\"\n").unwrap();
+        std::fs::write(d.join("settings.toml"), more).unwrap();
+        d
+    };
+    rice("kvarts", "[bar]\nsize = 10\n[look]\nicons = \"base\"\ncursor = \"base\"");
+    let glass = rice("glass", "[look]\nicons = \"glass\"");
+    std::fs::write(glass.join("theme.toml"), "[theme]\nextends = \"night\"\n[colors]\naccent = \"#00aaff\"").unwrap();
+    themes(&t, &[("night.toml", "[theme]\nid = \"night\"\n[colors]\naccent = \"#ff0000\"\npaper = \"#000011\"\n[settings.look]\nicons = \"night\"\ncursor = \"night\"")]);
+    let rices = kvarts_config::Rices::load_from(&[(t.join("rices"), true)], &kvarts_config::Slots::builtin());
+    let th = Themes::load_with(&[t.join("themes")], rices);
+    let mut st = Store::load_in(t.path());
+    let shown = |st: &Store, k: &str| st.effective(&reg, &th, k).unwrap_or_default();
+    assert_eq!((shown(&st, "bar.size"), shown(&st, "look.icons")), (json!(10), json!("base")), "nothing chosen: the rice kvarts");
+    st.set("theme.name", &json!("night"));
+    assert_eq!((shown(&st, "bar.size"), shown(&st, "look.icons")), (json!(10), json!("night")), "a theme alone lies above the rice kvarts");
+    st.set("rice.name", &json!("glass"));
+    assert_eq!((shown(&st, "look.icons"), shown(&st, "look.cursor")), (json!("glass"), json!("night")));
+    assert_eq!(th.resolve(&st).color("accent"), "#ff0000", "a theme chosen by itself gives the colours");
+    st.remove("theme.name");
+    let r = th.resolve(&st);
+    assert_eq!((r.color("accent"), r.color("paper")), ("#00aaff", "#000011"), "else they come from the rice");
+    assert_eq!(st.merged_json_with(&reg, Some(&th))["look"]["icons"], "glass");
+    st.set("look.icons", &json!("mine"));
+    assert_eq!(shown(&st, "look.icons"), json!("mine"));
+    st.set("rice.name", &json!("gone"));
+    assert_eq!(shown(&st, "look.cursor"), json!("base"), "a rice that is not installed: kvarts");
 }
 
 #[test]

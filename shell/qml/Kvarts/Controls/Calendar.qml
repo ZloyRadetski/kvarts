@@ -22,7 +22,7 @@ Column {
                 horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
                 text: root.loc.dayName((root.first + index) % 7, Locale.ShortFormat)
                 color: Theme.faint; font.family: Theme.fontMono; font.pixelSize: Theme.fMicro
-                font.capitalization: Font.AllUppercase; font.letterSpacing: Theme.track
+                font.capitalization: Theme.caps; font.letterSpacing: Theme.track
             }
         }
     }
@@ -45,11 +45,11 @@ Column {
                     width: root.cell; height: Theme.itemH
                     Cut {
                         anchors.centerIn: parent; width: Theme.ctlH; height: Theme.ctlH; size: Theme.rCtl
-                        fill: day.isToday ? Theme.accent : "transparent"
+                        fill: day.isToday ? Style.button.on.fill : Style.quiet.fill
                     }
                     Text {
                         anchors.centerIn: parent; text: day.date.getDate()
-                        color: day.isToday ? Theme.paper : !day.inMonth ? Theme.faint : day.weekend ? Theme.dim : Theme.inkBright
+                        color: day.isToday ? Style.button.on.text : !day.inMonth ? Theme.faint : day.weekend ? Theme.dim : Theme.inkBright
                         opacity: day.inMonth || day.isToday ? 1 : 0.5
                         font.family: Theme.fontMono; font.pixelSize: Theme.fBody
                     }

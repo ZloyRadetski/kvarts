@@ -7,16 +7,30 @@ use anyhow::Result;
 use kvarts_config::{monitors::Monitor, Registry, Store, Themes};
 use kvarts_proto::{ConfigCommand, ConfigEvent, ConfigPreview};
 use std::{
-    sync::{Arc, Mutex},
+    sync::{Arc, Mutex, RwLock},
     time::{Duration, SystemTime},
 };
 use tokio::sync::broadcast;
 
 mod portal;
 
-struct Core {
+/// what is installed: the descriptions of the settings, the themes and the rices
+struct Installed {
     reg: Registry,
     themes: Themes,
+}
+
+impl Installed {
+    fn load() -> Installed {
+        let mut themes = Themes::load();
+        themes.pictures = Some(kvarts_ipc::runtime_dir().join("parts"));
+        Installed { reg: Registry::load(), themes }
+    }
+}
+
+struct Core {
+    /// read again when something is installed, removed or edited
+    installed: RwLock<Arc<Installed>>,
     store: Mutex<Store>,
     monitors: Mutex<Vec<Monitor>>,
     events: broadcast::Sender<ConfigEvent>,
@@ -37,23 +51,28 @@ struct Previewing {
 }
 
 impl Core {
+    fn installed(&self) -> Arc<Installed> {
+        self.installed.read().unwrap().clone()
+    }
     fn snapshot_with(&self, p: &Previewing) -> ConfigEvent {
+        let i = self.installed();
         let mons = self.monitors.lock().unwrap().clone();
         let st = self.store.lock().unwrap();
-        ConfigEvent::Snapshot { values: st.effective_json(&self.reg, &self.themes, &mons), preview: shown(&st, &self.themes, &p.edits) }
+        ConfigEvent::Snapshot { values: st.effective_json(&i.reg, &i.themes, &mons), preview: shown(&st, &i.themes, &p.edits) }
     }
     fn snapshot(&self) -> ConfigEvent {
         self.snapshot_with(&self.preview.lock().unwrap())
     }
     fn send_preview(&self, p: &Previewing) {
-        let shown = shown(&self.store.lock().unwrap(), &self.themes, &p.edits);
+        let shown = shown(&self.store.lock().unwrap(), &self.installed().themes, &p.edits);
         let _ = self.events.send(ConfigEvent::Preview(shown));
     }
     /// `owner`'s preview is now `edits`; true = it is dropped only after the store is read again
     fn set_preview(&self, owner: u64, mut edits: ConfigPreview) -> bool {
-        edits.values.retain(|k, _| kvarts_config::preview::allowed(&self.reg, k));
+        let i = self.installed();
+        edits.values.retain(|k, _| kvarts_config::preview::allowed(&i.reg, k));
         for m in edits.monitors.values_mut() {
-            m.retain(|k, _| kvarts_config::preview::allowed(&self.reg, k) && self.reg.field(k).is_some_and(|f| f.per_monitor()));
+            m.retain(|k, _| kvarts_config::preview::allowed(&i.reg, k) && i.reg.field(k).is_some_and(|f| f.per_monitor()));
         }
         edits.monitors.retain(|_, m| !m.is_empty());
         let mut p = self.preview.lock().unwrap();
@@ -75,8 +94,12 @@ impl Core {
     /// run every `apply` command whose rendered text changed (its own value, another setting it names,
     /// or a theme colour `{palette.x}`); identical commands of several fields run once
     fn apply_changes(&self, old: &Store) {
-        let new = self.store.lock().unwrap();
-        for (key, cmd) in changes(old, &new, &self.reg, &self.themes) {
+        self.apply_changes_from(old, &self.installed().themes);
+    }
+    /// `themes`: those `old` was shown with
+    fn apply_changes_from(&self, old: &Store, themes: &Themes) {
+        let (now, new) = (self.installed(), self.store.lock().unwrap());
+        for (key, cmd) in changes((old, themes), (&new, &now.themes), &now.reg) {
             kvarts_config::apply::run_cmd(&cmd);
             eprintln!("kvarts-configd: apply {key}: {cmd}");
         }
@@ -120,7 +143,7 @@ impl Core {
         if st.mtime() == *loaded {
             return false;
         }
-        *st = Store::load_in(&st.dir);
+        *st = st.reload();
         *loaded = st.mtime();
         true
     }
@@ -141,6 +164,7 @@ impl Core {
             write_grants(&snapshot);
             write_lockscreen_state(&snapshot);
             write_kwin_look(&snapshot);
+            write_glass(&snapshot);
         }
         let _ = self.events.send(snapshot);
     }
@@ -149,11 +173,23 @@ impl Core {
 /// the preview as the clients get it: theme edits go out resolved, so that "" (back to the theme's own) is its colour
 fn shown(st: &Store, themes: &Themes, edits: &ConfigPreview) -> ConfigPreview {
     let mut out = edits.clone();
-    let themed: Vec<String> = out.values.keys().filter(|k| kvarts_config::preview::theme_override(k)).cloned().collect();
-    if themed.is_empty() {
+    let edited = |k: &str| edits.values.get(k).cloned().or_else(|| st.look(k));
+    // the colours of the parts are those of the theme, so they change with it
+    if out.values.keys().any(|k| k.starts_with("theme.") || k.starts_with("style.") || k == kvarts_config::style::LESS_TRANSPARENCY) {
+        out.values.retain(|k, _| !k.starts_with("style."));
+        out.values.insert("style".into(), themes.style_for_shell(&edited, &themes.resolve_with(&edited)).to_json());
+    }
+    let mut themed: Vec<String> = out.values.keys().filter(|k| kvarts_config::preview::theme_override(k)).cloned().collect();
+    // the colours of the wallpaper change all the others
+    let repaint = out.values.keys().any(|k| k.starts_with("theme.wallpaper"));
+    if themed.is_empty() && !repaint {
         return out;
     }
-    let resolved = themes.resolve_with(&|k| edits.values.get(k).cloned().or_else(|| st.get(k))).to_json();
+    let resolved = themes.resolve_with(&edited);
+    if repaint {
+        themed.extend(resolved.colors.keys().map(|c| format!("theme.colors.{c}")));
+    }
+    let resolved = resolved.to_json();
     for key in themed {
         // `theme.colors.accent` → /colors/accent of the resolved theme
         let path = key["theme".len()..].replace('.', "/");
@@ -163,6 +199,15 @@ fn shown(st: &Store, themes: &Themes, edits: &ConfigPreview) -> ConfigPreview {
         };
     }
     out
+}
+
+/// what is wrong in the rice in use, for the journal: its author edits it while it is on the screen
+fn report_rice(i: &Installed, store: &Store) {
+    if let Some(r) = i.themes.rices.chosen(&|k| store.look(k)).filter(|r| !r.builtin) {
+        for said in kvarts_config::check::rice_said(&r.dir, &i.reg) {
+            eprintln!("kvarts-configd: rice {}: {said}", r.id);
+        }
+    }
 }
 
 /// KWin rewrites this file on every change of the screen setup (rotation included)
@@ -233,6 +278,19 @@ fn lockscreen_state_file() -> std::path::PathBuf {
     kvarts_config::packages::data_home().join("plasma/shells/org.kvarts.lockscreen/contents/lockscreen/state.js")
 }
 
+/// The style for the lock screen, which draws every part itself: whatever a rice says, no code of its own goes there.
+fn parts_of_lockscreen(style: Option<&serde_json::Value>) -> serde_json::Value {
+    fn drop_code(v: &mut serde_json::Value) {
+        if let Some(o) = v.as_object_mut() {
+            o.remove("code");
+            o.values_mut().for_each(drop_code);
+        }
+    }
+    let mut style = style.cloned().unwrap_or_else(|| serde_json::json!({}));
+    drop_code(&mut style);
+    style
+}
+
 /// Public-only JS state for the pure-QtQuick lockscreen host (`org.kvarts.lockscreen`).
 /// Never writes proxy/Wi-Fi secrets or unrelated settings.
 fn lockscreen_state_js(values: &serde_json::Value, fallback_url: &str, i18n_messages: &serde_json::Value) -> String {
@@ -245,6 +303,7 @@ fn lockscreen_state_js(values: &serde_json::Value, fallback_url: &str, i18n_mess
         "fallbackUrl": fallback_url,
         "layoutFile": layout_file,
         "theme": values.get("theme").cloned().unwrap_or_else(|| serde_json::json!({})),
+        "style": parts_of_lockscreen(values.get("style")),
         "lockscreen": values.get("lockscreen").cloned().unwrap_or_else(|| serde_json::json!({})),
         "greeter": values.get("greeter").cloned().unwrap_or_else(|| serde_json::json!({})),
         "anim": { "enabled": values.pointer("/anim/enabled"), "scale": values.pointer("/anim/scale") },
@@ -283,7 +342,7 @@ fn write_lockscreen_state(e: &ConfigEvent) {
 /// Only what a picture needs: no other settings.
 fn kwin_look_ini(values: &serde_json::Value, i18n: &serde_json::Value) -> String {
     let look: serde_json::Map<_, _> =
-        ["theme", "anim", "wm"].iter().filter_map(|k| Some((k.to_string(), values.get(k)?.clone()))).collect();
+        ["theme", "style", "anim", "wm"].iter().filter_map(|k| Some((k.to_string(), values.get(k)?.clone()))).collect();
     let quote = |v: String| format!("\"{}\"", v.replace('\\', "\\\\").replace('"', "\\\""));
     format!("[General]\nlook={}\nwords={}\n", quote(serde_json::Value::Object(look).to_string()), quote(i18n.to_string()))
 }
@@ -301,13 +360,67 @@ fn write_kwin_look(e: &ConfigEvent) {
     }
 }
 
+/// What the KWin effect `kwin/glass` draws behind our own windows; the format is in the head of its source. Our windows say
+/// where their plates are by themselves (the blur region of each), so here is only what the plates are made of.
+/// The tint is left out: the shell paints it over the glass itself.
+fn glass_json(values: &serde_json::Value) -> serde_json::Value {
+    let num = |p: &str, or: f64| values.pointer(p).and_then(|v| v.as_f64()).unwrap_or(or);
+    let is = |p: &str| values.pointer(p).and_then(|v| v.as_bool()).unwrap_or(false);
+    // the panel says in its manifest that it turns its colours; every monitor may have one of its own
+    let turns_light = |v: &serde_json::Value| v.pointer("/slots/panel/turns_light").and_then(|v| v.as_bool()).unwrap_or(false);
+    let screens = values.get("screens").and_then(|v| v.as_object()).into_iter().flat_map(|o| o.values());
+    let turns = turns_light(values) && screens.filter_map(|s| s.get("values")).all(turns_light) && !is("/theme/light") && !is("/general/less_transparency");
+    let mut materials = serde_json::Map::new();
+    for name in kvarts_config::style::MATERIALS {
+        let Some(m) = values.pointer(&format!("/style/material/{name}")) else { continue };
+        let of_glass = ["kind", "blur", "refraction", "edge", "dim", "saturation", "rim", "shadow", "spill", "depth"];
+        let mut out: serde_json::Map<String, serde_json::Value> = of_glass.iter().filter_map(|k| Some((k.to_string(), m.get(k)?.clone()))).collect();
+        // light glass needs a panel that turns its colours with it, and a light theme has nothing to turn
+        if name == "panel" && turns {
+            out.extend(m.get("flip").map(|v| ("flip".to_string(), v.clone())));
+        }
+        materials.insert(name.into(), out.into());
+    }
+    // the names of our layers (`WlrLayershell.namespace`) and what most of each is made of
+    let surfaces: serde_json::Map<_, _> = [
+        ("kvarts-dock", "panel"), ("kvarts-launcher", "menu"), ("kvarts-overview", "popup"), ("kvarts-polkit", "window"),
+        ("kvarts-recorder", "menu"), ("kvarts-session-menu", "menu"), ("kvarts-shortcuts", "popup"), ("kvarts-looks", "menu"),
+        ("kvarts-screen-pick", "menu"), ("kvarts-shot-editor", "menu"), ("utility", "notice"), ("on-screen-display", "notice"),
+        ("tooltip", "menu"), ("splash", "panel"),
+    ].iter().map(|(scope, m)| (scope.to_string(), serde_json::json!({ "material": m }))).collect();
+    let moving = values.pointer("/anim/enabled").and_then(|v| v.as_bool()).unwrap_or(true);
+    serde_json::json!({
+        "off": values.pointer("/general/less_transparency") == Some(&serde_json::json!(true)),
+        "cut": num("/theme/shape/cut", 0.0) != 0.0,
+        "continuous": num("/theme/shape/continuous", 0.0) != 0.0,
+        "fade": if moving { (260.0 * num("/anim/scale", 1.0)).round() } else { 0.0 },
+        "materials": materials,
+        "popups": { "material": "menu" },
+        "windows": { "material": "window" },
+        "surfaces": surfaces,
+    })
+}
+
+fn write_glass(e: &ConfigEvent) {
+    let ConfigEvent::Snapshot { values, .. } = e else { return };
+    let path = kvarts_ipc::runtime_dir().join("glass.json");
+    let text = glass_json(values).to_string();
+    if std::fs::read_to_string(&path).is_ok_and(|old| old == text) {
+        return;
+    }
+    let tmp = path.with_extension("json.part");
+    if let Err(e) = std::fs::write(&tmp, text).and_then(|_| std::fs::rename(&tmp, &path)) {
+        eprintln!("kvarts-configd: cannot write {}: {e}", path.display());
+    }
+}
+
 fn i18n_file() -> std::path::PathBuf {
     kvarts_ipc::runtime_dir().join("i18n.json")
 }
 
 /// what has to run after `old` became `new`: (the key, the command), each command once
-fn changes(old: &Store, new: &Store, reg: &Registry, themes: &Themes) -> Vec<(String, String)> {
-    let (lo, ln) = (lookup(old, reg, themes), lookup(new, reg, themes));
+fn changes((old, old_themes): (&Store, &Themes), (new, themes): (&Store, &Themes), reg: &Registry) -> Vec<(String, String)> {
+    let (lo, ln) = (lookup(old, reg, old_themes), lookup(new, reg, themes));
     let mut ran = std::collections::HashSet::new();
     let mut out = Vec::new();
     for f in reg.fields() {
@@ -316,7 +429,7 @@ fn changes(old: &Store, new: &Store, reg: &Registry, themes: &Themes) -> Vec<(St
             continue;
         }
         // another profile that says nothing about the volume or a radio does not ask for the default one
-        if f.device && old.profile != new.profile && new.get(&f.key).is_none() && themes.setting(&new.theme_id(), &f.key).is_none() {
+        if f.device && old.profile != new.profile && new.get(&f.key).is_none() && themes.default_of(&|k| new.get(k), &f.key).is_none() {
             continue;
         }
         let (Some(a), Some(b)) = (lo(&f.key).or(Some(serde_json::Value::Null)), ln(&f.key)) else { continue };
@@ -328,7 +441,8 @@ fn changes(old: &Store, new: &Store, reg: &Registry, themes: &Themes) -> Vec<(St
     out
 }
 
-/// effective values, plus `palette.<token>` / `shape.<x>` / `font.<x>` = the resolved theme colour, shape, font
+/// effective values, plus `palette.<token>` / `shape.<x>` / `font.<x>` = the resolved theme colour, shape, font, and
+/// `style.<key>` = a value of the style of the parts (colours as `#rrggbbaa`), `style` = all of them in one word
 fn lookup<'a>(st: &'a Store, reg: &'a Registry, themes: &'a Themes) -> impl Fn(&str) -> Option<serde_json::Value> + 'a {
     move |k: &str| {
         if let Some(tok) = k.strip_prefix("palette.") {
@@ -339,6 +453,12 @@ fn lookup<'a>(st: &'a Store, reg: &'a Registry, themes: &'a Themes) -> impl Fn(&
         }
         if let Some(tok) = k.strip_prefix("font.") {
             return themes.resolve(st).fonts.get(tok).map(|v| serde_json::json!(v));
+        }
+        if k == "style" {
+            return Some(serde_json::json!(themes.style_with(&|k| st.look(k), &themes.resolve(st)).to_line()));
+        }
+        if let Some(key) = k.strip_prefix("style.") {
+            return themes.style_with(&|k| st.look(k), &themes.resolve(st)).get(key).cloned();
         }
         st.effective(reg, themes, k)
     }
@@ -351,8 +471,7 @@ async fn main() -> Result<()> {
     // before the first snapshot: the shell reads the profile's own files once it has one
     kvarts_config::store::migrate_layout(&kvarts_config::store::config_dir(), &kvarts_config::packages::data_home());
     let core = Arc::new(Core {
-        reg: Registry::load(),
-        themes: Themes::load(),
+        installed: RwLock::new(Arc::new(Installed::load())),
         store: Mutex::new(Store::load()),
         monitors: Mutex::new(kvarts_config::monitors::connected()),
         events: events.clone(),
@@ -360,17 +479,21 @@ async fn main() -> Result<()> {
         loaded: Default::default(),
     });
     *core.loaded.lock().unwrap() = core.store.lock().unwrap().mtime();
+    let mut look = kvarts_config::rice::stamp();
     {
+        let i = core.installed();
         let st = core.store.lock().unwrap();
         let mons: Vec<String> = core.monitors.lock().unwrap().iter().map(|m| format!("{}={}", m.connector, m.id)).collect();
-        eprintln!("kvarts-configd: {} pages, {} themes, profile \"{}\" ({}), monitors {}", core.reg.pages.len(), core.themes.list.len(), st.profile, st.path.display(), mons.join(" "));
+        eprintln!("kvarts-configd: {} pages, {} themes, {} rices, profile \"{}\" ({}), monitors {}", i.reg.pages.len(), i.themes.list.len(), i.themes.rices.list.len(), st.profile, st.path.display(), mons.join(" "));
     }
 
+    report_rice(&core.installed(), &core.store.lock().unwrap());
     let initial = core.snapshot();
     write_grants(&initial);
     core.sync_i18n(false);
     write_lockscreen_state(&initial);
     write_kwin_look(&initial);
+    write_glass(&initial);
     portal::spawn(core.clone());
     // a file left by the daemon before an update may miss the new strings, though the language is the same
     if let Err(e) = kvarts_config::i18n::write_json(&i18n_file()) {
@@ -381,9 +504,10 @@ async fn main() -> Result<()> {
     // session start: re-apply every stored setting that has an `apply` command
     {
         let st = core.store.lock().unwrap();
-        let theme = core.themes.get(&st.theme_id()).settings.clone();
-        let stored = |k: &str| st.get(k).is_some() || theme.contains_key(k);
-        kvarts_config::apply::run_all(&core.reg, &stored, &lookup(&st, &core.reg, &core.themes));
+        let i = core.installed();
+        let look = i.themes.defaults(&|k| st.get(k));
+        let stored = |k: &str| st.get(k).is_some() || look.contains_key(k);
+        kvarts_config::apply::run_all(&i.reg, &stored, &lookup(&st, &i.reg, &i.themes));
     }
 
     // file watcher: inotify on the folders that hold what the store reads wakes the loop at once (debounced);
@@ -407,6 +531,8 @@ async fn main() -> Result<()> {
                 if let Some(h) = screens_dir() {
                     w.push(h);
                 }
+                w.push(kvarts_config::palette::shown_dir());
+                w.extend(look.iter().filter(|(p, _)| p.is_dir()).map(|(p, _)| p.clone()));
                 *watched.lock().unwrap() = w;
             }
             tokio::select! {
@@ -415,6 +541,14 @@ async fn main() -> Result<()> {
             }
             let mut changed = false;
             let mut reread = None;
+            // a new wallpaper may have to be decoded for the theme's colours: here, while nobody waits for the store
+            let ahead = {
+                let st = c.store.lock().unwrap();
+                (st.mtime() != *c.loaded.lock().unwrap()).then(|| st.clone())
+            };
+            if let Some(st) = ahead {
+                c.installed().themes.resolve(&st.reload());
+            }
             let old = {
                 // read under the lock: a value set meanwhile would be lost
                 let mut st = c.store.lock().unwrap();
@@ -429,6 +563,17 @@ async fn main() -> Result<()> {
                 c.sync_i18n(false);
                 // the new profile's files have other mtimes
                 reread = Some(c.store.lock().unwrap().mtime());
+                changed = true;
+            }
+            // a rice, a theme or a package was installed, removed or edited
+            let now = kvarts_config::rice::stamp();
+            if now != look {
+                look = now;
+                let new = Arc::new(Installed::load());
+                let old = std::mem::replace(&mut *c.installed.write().unwrap(), new);
+                let st = c.store.lock().unwrap().clone();
+                c.apply_changes_from(&st, &old.themes);
+                report_rice(&c.installed(), &st);
                 changed = true;
             }
             // a package was switched off (kvarts-shelld) or enabled again (Settings, the notification): the slot's
@@ -452,6 +597,13 @@ async fn main() -> Result<()> {
                 let mut cur = c.monitors.lock().unwrap();
                 if *cur != mons {
                     *cur = mons;
+                    let old = {
+                        let mut st = c.store.lock().unwrap();
+                        let old = st.clone();
+                        st.set_connected(&cur);
+                        old
+                    };
+                    c.apply_changes(&old);
                     changed = true;
                 }
             }
@@ -481,7 +633,7 @@ async fn main() -> Result<()> {
             let monitor = |screen: &str| kvarts_config::monitors::id_of(screen, &c.monitors.lock().unwrap());
             let res = match &cmd {
                 ConfigCommand::Set { key, value, screen: None } => Ok(st.set(key, value)),
-                ConfigCommand::Set { key, value, screen: Some(s) } => st.set_monitor(&c.reg, &monitor(s), key, value),
+                ConfigCommand::Set { key, value, screen: Some(s) } => st.set_monitor(&c.installed().reg, &monitor(s), key, value),
                 ConfigCommand::Reset { key, screen: None } => Ok(st.remove(key)),
                 ConfigCommand::Reset { key, screen: Some(s) } => Ok(st.remove_monitor(&monitor(s), key)),
                 ConfigCommand::Preview(_) => return,
@@ -549,6 +701,28 @@ mod tests {
     }
 
     #[test]
+    fn no_code_of_a_rice_reaches_the_screens_without_a_loader() {
+        let style = serde_json::json!({ "slider": { "code": "/r/Slider.qml", "track": 4 }, "button": { "code": "/r/B.qml" } });
+        assert_eq!(parts_of_lockscreen(Some(&style)), serde_json::json!({ "slider": { "track": 4 }, "button": {} }));
+        // nothing that draws those screens can load a part: they use none of the controls
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        for dir in ["packages/lockscreen", "packages/greeter"] {
+            let mut todo = vec![root.join(dir)];
+            while let Some(p) = todo.pop() {
+                if p.is_dir() {
+                    todo.extend(std::fs::read_dir(&p).unwrap().flatten().map(|e| e.path()));
+                } else if p.extension().is_some_and(|x| x == "qml") {
+                    let text = std::fs::read_to_string(&p).unwrap();
+                    assert!(!text.contains("import Kvarts.Controls") && !text.contains("PartCode"), "{}", p.display());
+                }
+            }
+        }
+        // and the password window's process never says its parts may be drawn by others
+        let shell = std::fs::read_to_string(root.join("shell/kvarts/shell.qml")).unwrap();
+        assert!(shell.contains("property: \"allowed\"; value: !root.on(\"polkit\")"));
+    }
+
+    #[test]
     fn a_profile_that_says_nothing_leaves_the_devices_alone() {
         let dir = tmp("devices");
         let reg = Registry::load_from(&[root().join("settings")]);
@@ -559,7 +733,7 @@ mod tests {
         old.save().unwrap();
         kvarts_config::store::switch_profile(&dir, "Work", None).unwrap();
         let mut new = Store::load_in(&dir);
-        let keys = |a: &Store, b: &Store| changes(a, b, &reg, &themes).into_iter().map(|c| c.0).collect::<Vec<_>>();
+        let keys = |a: &Store, b: &Store| changes((a, &themes), (b, &themes), &reg).into_iter().map(|c| c.0).collect::<Vec<_>>();
         assert!(!keys(&old, &new).iter().any(|k| k == "sound.volume" || k == "bluetooth.enabled"), "{:?}", keys(&old, &new));
         new.set("sound.volume", &serde_json::json!(80));
         assert!(keys(&old, &new).iter().any(|k| k == "sound.volume"));
@@ -567,6 +741,29 @@ mod tests {
         let reset = Store::load_in(&tmp("devices-reset"));
         assert!(keys(&old, &reset).iter().any(|k| k == "sound.volume"));
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    const BLUE_PNG: &[u8] = &[137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2, 0, 0, 0, 144, 119, 83, 222, 0, 0, 0, 12, 73, 68, 65, 84, 120, 156, 99, 144, 179, 57, 1, 0, 1, 158, 1, 35, 17, 33, 223, 23, 0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130];
+
+    #[test]
+    fn the_wallpapers_colours_are_previewed_and_reach_the_apply_commands() {
+        use serde_json::json;
+        let (c, mut rx) = core("wallpaper-colours");
+        let picture = tmp("wallpaper-colours-picture").join("blue.png");
+        std::fs::create_dir_all(picture.parent().unwrap()).unwrap();
+        // the smallest PNG there is: one blue pixel
+        std::fs::write(&picture, BLUE_PNG).unwrap();
+        c.store.lock().unwrap().set("wallpaper.path", &json!(picture));
+        let own = c.installed().themes.get("kvarts").colors["accent"].clone();
+        c.set_preview(1, edits(&[("theme.wallpaper", json!("accent"))]));
+        let accent = sent(&mut rx).values["theme.colors.accent"].clone();
+        assert_ne!(accent, json!(own));
+        let old = c.store.lock().unwrap().clone();
+        let mut new = old.clone();
+        new.set("theme.wallpaper", &json!("accent"));
+        let i = c.installed();
+        let run = changes((&old, &i.themes), (&new, &i.themes), &i.reg);
+        assert!(run.iter().any(|(_, cmd)| cmd.contains(accent.as_str().unwrap())), "programs get the colour too: {run:?}");
     }
 
     #[test]
@@ -594,6 +791,41 @@ mod tests {
         // everything else is the effective setting; the prefix must be exact
         assert!(get("no.such.key").is_none());
         assert!(get("palettes.accent").is_none() || get("palettes.accent") == st.effective(&reg, &themes, "palettes.accent"));
+    }
+
+    #[test]
+    fn the_glass_file_says_what_plates_are_made_of() {
+        use serde_json::json;
+        let mut values = json!({
+            "style": { "material": { "panel": { "kind": "glass", "tint": "#80ffffff", "opacity": 0.5, "blur": 0.7, "radius": 1 } } },
+            "theme": { "shape": { "cut": 1.0 } }, "anim": { "enabled": true, "scale": 0.5 }, "proxy": { "password": "secret" },
+        });
+        let g = glass_json(&values);
+        assert_eq!(g["materials"], json!({ "panel": { "kind": "glass", "blur": 0.7 } }), "the tint is the shell's own");
+        assert_eq!((&g["off"], &g["cut"], &g["fade"]), (&json!(false), &json!(true), &json!(130.0)));
+        assert_eq!(g["continuous"], json!(false));
+        values["theme"]["shape"]["continuous"] = json!(1.0);
+        assert_eq!(glass_json(&values)["continuous"], json!(true));
+        assert_eq!(g["surfaces"]["kvarts-dock"]["material"], "panel");
+        assert!(!g.to_string().contains("secret"));
+        // only over a dark theme, and only for the taskbar that turns its colours
+        values["style"]["material"]["panel"]["flip"] = json!(0.5);
+        let flip = |v: &serde_json::Value| glass_json(v)["materials"]["panel"].get("flip").cloned();
+        assert_eq!(flip(&values), None);
+        values["slots"] = json!({ "panel": { "turns_light": false } });
+        assert_eq!(flip(&values), None);
+        values["slots"]["panel"]["turns_light"] = json!(true);
+        assert_eq!(flip(&values), Some(json!(0.5)));
+        values["screens"] = json!({ "DP-2": { "values": { "slots": { "panel": { "turns_light": false } } } } });
+        assert_eq!(flip(&values), None, "another monitor has a panel that does not turn");
+        values["screens"]["DP-2"]["values"]["slots"]["panel"]["turns_light"] = json!(true);
+        assert_eq!(flip(&values), Some(json!(0.5)));
+        values["theme"]["light"] = json!(true);
+        assert_eq!(flip(&values), None);
+        values["general"] = json!({ "less_transparency": true });
+        values["anim"]["enabled"] = json!(false);
+        let g = glass_json(&values);
+        assert_eq!((&g["off"], &g["fade"]), (&json!(true), &json!(0.0)));
     }
 
     #[test]
@@ -656,8 +888,7 @@ mod tests {
         let store = Store::load_in(&dir);
         let (events, rx) = broadcast::channel(16);
         let core = Core {
-            reg: Registry::load_from(&[root().join("settings")]),
-            themes: Themes::load_from(&[root().join("themes")]),
+            installed: RwLock::new(Arc::new(Installed { reg: Registry::load_from(&[root().join("settings")]), themes: Themes::load_from(&[root().join("themes")]) })),
             loaded: Mutex::new(store.mtime()),
             store: Mutex::new(store),
             monitors: Mutex::new(vec![]),
@@ -684,7 +915,9 @@ mod tests {
         let (c, mut rx) = core("preview");
         assert!(!c.set_preview(1, edits(&[("theme.colors.accent", json!("#123456")), ("general.clock24", json!(false)), ("sound.volume", json!(10)), ("slot.panel", json!("x"))])));
         let p = sent(&mut rx);
-        assert_eq!(p.values.keys().collect::<Vec<_>>(), ["general.clock24", "theme.colors.accent"]);
+        assert_eq!(p.values.keys().collect::<Vec<_>>(), ["general.clock24", "style", "theme.colors.accent"]);
+        // the parts are drawn in the new colour too
+        assert_eq!(p.values["style"]["slider"]["fill"], json!("#ff123456"));
         assert_eq!(p.values["theme.colors.accent"], json!("#123456"));
         // nothing on disk, the stored values as they were
         let st = c.store.lock().unwrap();
@@ -703,7 +936,7 @@ mod tests {
     fn a_cleared_theme_colour_is_previewed_as_the_themes_own() {
         use serde_json::json;
         let (c, mut rx) = core("preview-theme");
-        let own = c.themes.resolve(&c.store.lock().unwrap()).color("accent").to_string();
+        let own = c.installed().themes.resolve(&c.store.lock().unwrap()).color("accent").to_string();
         c.store.lock().unwrap().set("theme.colors.accent", &json!("#000001"));
         c.set_preview(1, edits(&[("theme.colors.accent", json!(""))]));
         assert_eq!(sent(&mut rx).values["theme.colors.accent"], json!(own));
@@ -768,7 +1001,8 @@ mod tests {
     fn a_monitor_preview_keeps_only_what_may_differ_per_monitor() {
         use serde_json::json;
         let (c, mut rx) = core("preview-monitor");
-        let Some(key) = c.reg.fields().find(|f| f.per_monitor() && kvarts_config::preview::allowed(&c.reg, &f.key)).map(|f| f.key.clone()) else { return };
+        let i = c.installed();
+        let Some(key) = i.reg.fields().find(|f| f.per_monitor() && kvarts_config::preview::allowed(&i.reg, &f.key)).map(|f| f.key.clone()) else { return };
         let own = [(key.clone(), serde_json::Value::Null), ("general.clock24".to_string(), json!(false))];
         c.set_preview(1, ConfigPreview { values: Default::default(), monitors: [("MON".to_string(), own.into_iter().collect())].into() });
         let p = sent(&mut rx);

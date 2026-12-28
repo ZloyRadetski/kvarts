@@ -2799,6 +2799,8 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "image",
+ "libc",
+ "roxmltree",
  "serde",
  "serde_json",
  "toml 0.9.12+spec-1.1.0",
@@ -2837,6 +2839,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "image",
+ "kvarts-config",
  "ort",
  "serde_json",
 ]

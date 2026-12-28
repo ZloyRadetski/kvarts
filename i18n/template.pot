@@ -98,8 +98,20 @@ msgstr ""
 msgid "use the internet"
 msgstr ""
 
+#: crates/kvarts-config/src/manifest.rs
+msgid "runs its own code, asks for nothing more"
+msgstr ""
+
+#: crates/kvarts-config/src/packages.rs
+msgid "From the rice “{name}”."
+msgstr ""
+
 #: crates/kvarts-config/src/packages.rs
 msgid "⚠ Won't run: {problem}"
+msgstr ""
+
+#: crates/kvarts-config/src/packages.rs
+msgid "⚠ Not everything works: {problem}"
 msgstr ""
 
 #: crates/kvarts-config/src/packages.rs
@@ -144,6 +156,34 @@ msgstr ""
 
 #: crates/kvarts-config/src/packages.rs
 msgid "only packages you installed can be removed"
+msgstr ""
+
+#: crates/kvarts-config/src/rice.rs
+msgid "Own drawing of parts"
+msgstr ""
+
+#: crates/kvarts-config/src/rice.rs
+msgid "{kind}/{id} is already installed and does not belong to this rice"
+msgstr ""
+
+#: crates/kvarts-config/src/rice_make.rs
+msgid "\"{id}\" cannot be the name of a rice: small letters, digits, - and _"
+msgstr ""
+
+#: crates/kvarts-config/src/rice_make.rs
+msgid "there is already a rice \"{id}\""
+msgstr ""
+
+#: crates/kvarts-config/src/rice_make.rs
+msgid "there is no rice \"{id}\""
+msgstr ""
+
+#: crates/kvarts-config/src/rice_make.rs
+msgid "{kind}/{id}: a rice cannot bring a package of this kind"
+msgstr ""
+
+#: crates/kvarts-config/src/rice_make.rs
+msgid "the wallpaper: there is no picture file to take"
 msgstr ""
 
 #: crates/kvarts-config/src/slots.rs
@@ -334,7 +374,7 @@ msgstr ""
 msgid "Move"
 msgstr ""
 
-#: crates/kvarts-filed/src/ops.rs shell/kvarts/modules/FileBrowserModel.qml shell/kvarts/modules/ShotEditorWindow.qml shell/qml/Kvarts/Controls/PickerValue.qml shell/qml/Kvarts/Notifications.qml
+#: crates/kvarts-filed/src/ops.rs shell/kvarts/modules/FileBrowserModel.qml shell/kvarts/modules/ShotEditorWindow.qml shell/qml/Kvarts/Controls/PickerValue.qml shell/qml/Kvarts/Notifications.qml shell/showcase/shell.qml
 msgid "Copy"
 msgstr ""
 
@@ -394,7 +434,7 @@ msgstr ""
 msgid "Select folder"
 msgstr ""
 
-#: crates/kvarts-filed/src/queue.rs crates/kvarts-settings/src/main.rs crates/kvarts-settings/src/net.rs crates/kvarts-wmd/src/reopen.rs shell/kvarts/modules/FileManagerWindow.qml shell/kvarts/modules/FileWindow.qml shell/qml/Kvarts/Controls/TrayItem.qml shell/qml/Kvarts/Notifications.qml
+#: crates/kvarts-filed/src/queue.rs crates/kvarts-settings/src/main.rs crates/kvarts-settings/src/net.rs crates/kvarts-wmd/src/reopen.rs settings/15-rices.toml shell/kvarts/modules/FileManagerWindow.qml shell/kvarts/modules/FileWindow.qml shell/qml/Kvarts/Controls/TrayItem.qml shell/qml/Kvarts/Notifications.qml shell/showcase/shell.qml
 msgid "Open"
 msgstr ""
 
@@ -402,7 +442,7 @@ msgstr ""
 msgid "All files"
 msgstr ""
 
-#: crates/kvarts-filed/src/queue.rs
+#: crates/kvarts-filed/src/queue.rs shell/showcase/shell.qml
 msgid "Images"
 msgstr ""
 
@@ -454,7 +494,7 @@ msgstr ""
 msgid "Pair"
 msgstr ""
 
-#: crates/kvarts-netd/src/bt.rs crates/kvarts-settings/src/main.rs crates/kvarts-taskmgr/src/main.rs crates/kvarts-wmd/src/reopen.rs shell/kvarts/modules/ColorWindow.qml shell/kvarts/modules/EditorDepth.qml shell/kvarts/modules/FileManagerWindow.qml shell/kvarts/modules/FileWindow.qml shell/kvarts/modules/PickWindow.qml shell/kvarts/modules/ShotEditorWindow.qml shell/kvarts/modules/TransferPopover.qml shell/qml/Kvarts/Controls/TaskMenu.qml
+#: crates/kvarts-netd/src/bt.rs crates/kvarts-settings/src/main.rs crates/kvarts-taskmgr/src/main.rs crates/kvarts-wmd/src/reopen.rs shell/kvarts/modules/ColorWindow.qml shell/kvarts/modules/EditorDepth.qml shell/kvarts/modules/FileManagerWindow.qml shell/kvarts/modules/FileWindow.qml shell/kvarts/modules/PickWindow.qml shell/kvarts/modules/ShotEditorWindow.qml shell/kvarts/modules/TransferPopover.qml shell/qml/Kvarts/Controls/Launcher.qml shell/qml/Kvarts/Controls/TaskMenu.qml shell/showcase/Preview.qml
 msgid "Cancel"
 msgstr ""
 
@@ -542,11 +582,11 @@ msgstr ""
 msgid "archive zip"
 msgstr ""
 
-#: crates/kvarts-searchd/src/index.rs crates/kvarts-settings/src/main.rs shell/kvarts/modules/WidgetEditor.qml shell/kvarts/modules/Widgets.qml
+#: crates/kvarts-searchd/src/index.rs crates/kvarts-settings/src/main.rs shell/kvarts/modules/WidgetEditor.qml shell/kvarts/modules/Widgets.qml shell/showcase/Preview.qml
 msgid "Settings"
 msgstr ""
 
-#: crates/kvarts-searchd/src/index.rs settings/74-power.toml
+#: crates/kvarts-searchd/src/index.rs settings/74-power.toml shell/qml/Kvarts/Controls/Launcher.qml
 msgid "Power"
 msgstr ""
 
@@ -578,7 +618,7 @@ msgstr ""
 msgid "shut down power off"
 msgstr ""
 
-#: crates/kvarts-searchd/src/index.rs
+#: crates/kvarts-searchd/src/index.rs shell/qml/Kvarts/Controls/Launcher.qml
 msgid "Shutdown timer"
 msgstr ""
 
@@ -586,7 +626,7 @@ msgstr ""
 msgid "timer shut down later"
 msgstr ""
 
-#: crates/kvarts-searchd/src/index.rs
+#: crates/kvarts-searchd/src/index.rs shell/qml/Kvarts/Controls/Launcher.qml
 msgid "Fortnite"
 msgstr ""
 
@@ -618,7 +658,7 @@ msgstr ""
 msgid "picture wallpaper image change"
 msgstr ""
 
-#: crates/kvarts-searchd/src/index.rs settings/00-groups.toml
+#: crates/kvarts-searchd/src/index.rs settings/00-groups.toml shell/showcase/shell.qml
 msgid "System"
 msgstr ""
 
@@ -638,15 +678,15 @@ msgstr ""
 msgid "This system has no eac-setup: the Easy Anti-Cheat mode is set up on CachyOS."
 msgstr ""
 
-#: crates/kvarts-sessiond/src/main.rs
+#: crates/kvarts-sessiond/src/main.rs shell/qml/Kvarts/Controls/Launcher.qml
 msgid "Cancel the timer"
 msgstr ""
 
-#: crates/kvarts-sessiond/src/main.rs crates/kvarts-settings/src/about.rs shell/qml/Kvarts/Controls/SystemStatus.qml
+#: crates/kvarts-sessiond/src/main.rs crates/kvarts-settings/src/about.rs shell/qml/Kvarts/Controls/Launcher.qml shell/qml/Kvarts/Controls/SystemStatus.qml
 msgid "{h} h {m} min"
 msgstr ""
 
-#: crates/kvarts-sessiond/src/main.rs
+#: crates/kvarts-sessiond/src/main.rs shell/qml/Kvarts/Controls/Launcher.qml
 msgid "{m} min"
 msgstr ""
 
@@ -770,7 +810,7 @@ msgstr ""
 msgid "Never"
 msgstr ""
 
-#: crates/kvarts-settings/src/main.rs settings/77-recording.toml
+#: crates/kvarts-settings/src/main.rs settings/16-colors.toml settings/77-recording.toml
 msgid "Automatic"
 msgstr ""
 
@@ -875,6 +915,46 @@ msgid "Profile deleted"
 msgstr ""
 
 #: crates/kvarts-settings/src/main.rs
+msgid "the whole rice"
+msgstr ""
+
+#: crates/kvarts-settings/src/main.rs
+msgid "In use: {list}."
+msgstr ""
+
+#: crates/kvarts-settings/src/main.rs
+msgid "The standard look takes its place."
+msgstr ""
+
+#: crates/kvarts-settings/src/main.rs
+msgid "Remove the rice “{name}”?"
+msgstr ""
+
+#: crates/kvarts-settings/src/main.rs shell/qml/Kvarts/Controls/BarEditor.qml shell/qml/Kvarts/Controls/ListField.qml
+msgid "Remove"
+msgstr ""
+
+#: crates/kvarts-settings/src/main.rs
+msgid "as in the theme"
+msgstr ""
+
+#: crates/kvarts-settings/src/main.rs
+msgid "as in the rice"
+msgstr ""
+
+#: crates/kvarts-settings/src/main.rs
+msgid "your own"
+msgstr ""
+
+#: crates/kvarts-settings/src/main.rs
+msgid "changed by hand: {n}"
+msgstr ""
+
+#: crates/kvarts-settings/src/main.rs
+msgid "Colours, shape and fonts"
+msgstr ""
+
+#: crates/kvarts-settings/src/main.rs
 msgid "Save your changes?"
 msgstr ""
 
@@ -903,6 +983,10 @@ msgid "Unsaved changes"
 msgstr ""
 
 #: crates/kvarts-settings/src/main.rs
+msgid "All saved"
+msgstr ""
+
+#: crates/kvarts-settings/src/main.rs
 msgid "Search settings…"
 msgstr ""
 
@@ -910,7 +994,7 @@ msgstr ""
 msgid "Revert"
 msgstr ""
 
-#: crates/kvarts-settings/src/main.rs settings/77-recording.toml shell/kvarts/modules/FileManagerWindow.qml
+#: crates/kvarts-settings/src/main.rs settings/77-recording.toml shell/kvarts/modules/FileManagerWindow.qml shell/showcase/shell.qml
 msgid "Files"
 msgstr ""
 
@@ -946,10 +1030,6 @@ msgstr ""
 msgid "Back to the default"
 msgstr ""
 
-#: crates/kvarts-settings/src/main.rs shell/qml/Kvarts/Controls/BarEditor.qml shell/qml/Kvarts/Controls/ListField.qml
-msgid "Remove"
-msgstr ""
-
 #: crates/kvarts-settings/src/main.rs
 msgid "Dismiss"
 msgstr ""
@@ -978,11 +1058,11 @@ msgstr ""
 msgid "Changes here work at once; there is nothing to save."
 msgstr ""
 
-#: crates/kvarts-settings/src/main.rs shell/kvarts/modules/PickWindow.qml
+#: crates/kvarts-settings/src/main.rs shell/kvarts/modules/PickWindow.qml shell/qml/Kvarts/Controls/Launcher.qml
 msgid "Nothing found"
 msgstr ""
 
-#: crates/kvarts-settings/src/main.rs settings/15-themes.toml
+#: crates/kvarts-settings/src/main.rs settings/16-colors.toml
 msgid "Open folder"
 msgstr ""
 
@@ -998,7 +1078,7 @@ msgstr ""
 msgid "Play"
 msgstr ""
 
-#: crates/kvarts-settings/src/main.rs crates/kvarts-shelld/src/main.rs shell/kvarts/modules/FileManagerWindow.qml
+#: crates/kvarts-settings/src/main.rs crates/kvarts-shelld/src/main.rs shell/kvarts/modules/FileManagerWindow.qml shell/qml/Kvarts/Controls/SwitchTile.qml
 msgid "Details"
 msgstr ""
 
@@ -1012,6 +1092,22 @@ msgstr ""
 
 #: crates/kvarts-settings/src/main.rs
 msgid "Allow and install"
+msgstr ""
+
+#: crates/kvarts-settings/src/main.rs
+msgid "Some settings are your own"
+msgstr ""
+
+#: crates/kvarts-settings/src/main.rs
+msgid "They cover what the rice brings. What you take from the rice is put away and comes back with the rice you leave now."
+msgstr ""
+
+#: crates/kvarts-settings/src/main.rs
+msgid "Keep mine"
+msgstr ""
+
+#: crates/kvarts-settings/src/main.rs
+msgid "Take from the rice"
 msgstr ""
 
 #: crates/kvarts-settings/src/main.rs
@@ -1046,7 +1142,7 @@ msgstr ""
 msgid "How bright ordinary content is while HDR is on."
 msgstr ""
 
-#: crates/kvarts-settings/src/main.rs shell/qml/Kvarts/Controls/PickerStrip.qml shell/qml/Kvarts/Osd.qml
+#: crates/kvarts-settings/src/main.rs shell/qml/Kvarts/Controls/OsdPopup.qml shell/qml/Kvarts/Controls/PickerStrip.qml shell/qml/Kvarts/Osd.qml
 msgid "Brightness"
 msgstr ""
 
@@ -1066,7 +1162,7 @@ msgstr ""
 msgid "Orientation"
 msgstr ""
 
-#: crates/kvarts-settings/src/main.rs crates/kvarts-taskmgr/src/main.rs shell/kvarts/modules/EditorPresets.qml
+#: crates/kvarts-settings/src/main.rs crates/kvarts-taskmgr/src/main.rs shell/kvarts/modules/EditorPresets.qml shell/showcase/Preview.qml shell/showcase/shell.qml
 msgid "Apply"
 msgstr ""
 
@@ -1114,7 +1210,7 @@ msgstr ""
 msgid "Hidden network"
 msgstr ""
 
-#: crates/kvarts-settings/src/main.rs crates/kvarts-settings/src/net.rs
+#: crates/kvarts-settings/src/main.rs crates/kvarts-settings/src/net.rs shell/showcase/shell.qml
 msgid "Connected"
 msgstr ""
 
@@ -1134,11 +1230,11 @@ msgstr ""
 msgid "Looking for networks…"
 msgstr ""
 
-#: crates/kvarts-settings/src/main.rs
+#: crates/kvarts-settings/src/main.rs shell/showcase/shell.qml
 msgid "Connect"
 msgstr ""
 
-#: crates/kvarts-settings/src/main.rs
+#: crates/kvarts-settings/src/main.rs shell/showcase/shell.qml
 msgid "Disconnect"
 msgstr ""
 
@@ -1166,7 +1262,7 @@ msgstr ""
 msgid "Hide"
 msgstr ""
 
-#: crates/kvarts-settings/src/main.rs shell/kvarts/modules/FileManagerWindow.qml shell/kvarts/modules/ShotEditorWindow.qml shell/qml/Kvarts/Controls/Notice.qml shell/qml/Kvarts/Controls/TaskMenu.qml
+#: crates/kvarts-settings/src/main.rs shell/kvarts/modules/FileManagerWindow.qml shell/kvarts/modules/ShotEditorWindow.qml shell/qml/Kvarts/Controls/Notice.qml shell/qml/Kvarts/Controls/NotificationPopups.qml shell/qml/Kvarts/Controls/TaskMenu.qml
 msgid "Close"
 msgstr ""
 
@@ -1243,10 +1339,6 @@ msgid "Press Search to find nearby devices."
 msgstr ""
 
 #: crates/kvarts-settings/src/main.rs
-msgid "All saved"
-msgstr ""
-
-#: crates/kvarts-settings/src/main.rs
 msgid "Mouse settings not applied"
 msgstr ""
 
@@ -1275,11 +1367,27 @@ msgid "Sync failed"
 msgstr ""
 
 #: crates/kvarts-settings/src/main.rs
+msgid "This rice has no previous version"
+msgstr ""
+
+#: crates/kvarts-settings/src/main.rs
+msgid "The previous version is back"
+msgstr ""
+
+#: crates/kvarts-settings/src/main.rs
 msgid "Name your theme first"
 msgstr ""
 
 #: crates/kvarts-settings/src/main.rs
 msgid "Theme saved"
+msgstr ""
+
+#: crates/kvarts-settings/src/main.rs
+msgid "Name your rice first"
+msgstr ""
+
+#: crates/kvarts-settings/src/main.rs
+msgid "Rice saved"
 msgstr ""
 
 #: crates/kvarts-settings/src/main.rs
@@ -1660,7 +1768,7 @@ msgstr ""
 msgid "The program folder of this process cannot be opened"
 msgstr ""
 
-#: crates/kvarts-taskmgr/src/act.rs crates/kvarts-taskmgr/src/main.rs settings/15-themes.toml settings/18-file-picker.toml shell/kvarts/modules/FileWindow.qml
+#: crates/kvarts-taskmgr/src/act.rs crates/kvarts-taskmgr/src/main.rs settings/15-rices.toml settings/16-colors.toml settings/18-file-picker.toml shell/kvarts/modules/FileWindow.qml shell/showcase/shell.qml
 msgid "Name"
 msgstr ""
 
@@ -1877,7 +1985,7 @@ msgstr ""
 msgid "High"
 msgstr ""
 
-#: crates/kvarts-taskmgr/src/main.rs
+#: crates/kvarts-taskmgr/src/main.rs shell/qml/Kvarts/Controls/Taskbar.qml
 msgid "Apps"
 msgstr ""
 
@@ -2352,52 +2460,68 @@ msgstr ""
 msgid "System language"
 msgstr ""
 
-#: settings/15-themes.toml
-msgid "A theme sets everything at once: colours, fonts, window frame, panel, notifications, icons, cursors, sounds, animations. Anything you change on the other pages overrides it."
+#: settings/15-rices.toml
+msgid "A rice is a whole look in one folder: the taskbar, menus, notifications, controls, colours, sounds and wallpaper. Anything you change on the other pages stays yours."
 msgstr ""
 
-#: settings/15-themes.toml
-msgid "Global theme"
+#: settings/15-rices.toml
+msgid "Rices"
 msgstr ""
 
-#: settings/15-themes.toml
-msgid "A theme is one .toml: colours, fonts, shape and [settings] for anything else (window frame, panel, icons, animations…). Install one or save your current look below."
+#: settings/15-rices.toml
+msgid "Pick one to put on all of it at once."
 msgstr ""
 
-#: settings/15-themes.toml settings/67-icons.toml settings/68-cursors.toml settings/69-sounds.toml
-msgid "Installed themes"
+#: settings/15-rices.toml
+msgid "Installed rices"
 msgstr ""
 
-#: settings/15-themes.toml shell/kvarts/modules/WidgetOptions.qml
-msgid "Theme"
+#: settings/15-rices.toml
+msgid "Rice"
 msgstr ""
 
-#: settings/15-themes.toml
-msgid "Save the current look (theme + your changes) as a new theme."
+#: settings/15-rices.toml
+msgid "Buttons, sliders, menus and lists in every state, as the look in use draws them."
 msgstr ""
 
-#: settings/15-themes.toml
-msgid "Save as theme"
+#: settings/15-rices.toml shell/showcase/shell.qml
+msgid "Every part"
 msgstr ""
 
-#: settings/15-themes.toml
-msgid "Reset my changes"
+#: settings/15-rices.toml
+msgid "Bring back"
 msgstr ""
 
-#: settings/15-themes.toml
-msgid "Clears every colour, font and shape override below."
+#: settings/15-rices.toml
+msgid "The version of the chosen rice from before its last update."
 msgstr ""
 
-#: settings/15-themes.toml
-msgid "Back to the theme as designed"
+#: settings/15-rices.toml
+msgid "Previous version"
 msgstr ""
 
-#: settings/15-themes.toml
-msgid "Themes folder"
+#: settings/15-rices.toml
+msgid "Keep the look you have now as a rice of your own. Your files, programs and screens do not go into it."
 msgstr ""
 
-#: settings/15-themes.toml
-msgid "Your theme"
+#: settings/15-rices.toml
+msgid "A copy of the picture goes into the rice, for everyone you give it to."
+msgstr ""
+
+#: settings/15-rices.toml
+msgid "With the wallpaper"
+msgstr ""
+
+#: settings/15-rices.toml
+msgid "Save as a rice"
+msgstr ""
+
+#: settings/15-rices.toml
+msgid "Save my look"
+msgstr ""
+
+#: settings/15-rices.toml
+msgid "Your rices"
 msgstr ""
 
 #: settings/16-colors.toml
@@ -2406,6 +2530,74 @@ msgstr ""
 
 #: settings/16-colors.toml
 msgid "Colours & fonts"
+msgstr ""
+
+#: settings/16-colors.toml
+msgid "Colours, fonts and shape in one file. A rice brings its own; one picked here stays when the rice changes."
+msgstr ""
+
+#: settings/16-colors.toml settings/67-icons.toml settings/68-cursors.toml settings/69-sounds.toml
+msgid "Installed themes"
+msgstr ""
+
+#: settings/16-colors.toml settings/20-appearance.toml shell/kvarts/modules/WidgetOptions.qml shell/showcase/shell.qml
+msgid "Dark"
+msgstr ""
+
+#: settings/16-colors.toml settings/20-appearance.toml shell/kvarts/modules/WidgetOptions.qml shell/showcase/shell.qml
+msgid "Light"
+msgstr ""
+
+#: settings/16-colors.toml
+msgid "The theme in use has a light half. Applications are told to be light too."
+msgstr ""
+
+#: settings/16-colors.toml
+msgid "Appearance"
+msgstr ""
+
+#: settings/16-colors.toml shell/kvarts/modules/WidgetOptions.qml
+msgid "Theme"
+msgstr ""
+
+#: settings/16-colors.toml settings/72-proxy.toml shell/qml/Kvarts/Controls/SwitchTile.qml shell/showcase/shell.qml
+msgid "Off"
+msgstr ""
+
+#: settings/16-colors.toml
+msgid "Accent only"
+msgstr ""
+
+#: settings/16-colors.toml
+msgid "All colours"
+msgstr ""
+
+#: settings/16-colors.toml
+msgid "The theme follows the picture and changes with it. Danger and attention keep their colours, and so does anything you set yourself below. A grey picture changes nothing."
+msgstr ""
+
+#: settings/16-colors.toml
+msgid "Take colours from the wallpaper"
+msgstr ""
+
+#: settings/16-colors.toml
+msgid "Brightness stays as in the theme, so text is as readable as before"
+msgstr ""
+
+#: settings/16-colors.toml
+msgid "Strength on surfaces and text"
+msgstr ""
+
+#: settings/16-colors.toml
+msgid "Whose wallpaper gives the colours. Automatic: the first monitor with a picture."
+msgstr ""
+
+#: settings/16-colors.toml settings/41-osd.toml settings/77-recording.toml
+msgid "Monitor"
+msgstr ""
+
+#: settings/16-colors.toml
+msgid "From the wallpaper"
 msgstr ""
 
 #: settings/16-colors.toml
@@ -2452,7 +2644,7 @@ msgstr ""
 msgid "Panels"
 msgstr ""
 
-#: settings/16-colors.toml
+#: settings/16-colors.toml shell/showcase/shell.qml
 msgid "Buttons"
 msgstr ""
 
@@ -2472,11 +2664,31 @@ msgstr ""
 msgid "Surfaces"
 msgstr ""
 
+#: settings/16-colors.toml
+msgid "For looks with glass, such as Liquid Glass. 50 is how the look was made. More shows the picture behind almost untouched, but text over a bright one gets harder to read."
+msgstr ""
+
+#: settings/16-colors.toml
+msgid "Transparency of glass"
+msgstr ""
+
+#: settings/16-colors.toml
+msgid "Panels, menus and cards become solid, whatever the rice says. Text is easier to read, and the graphics card has less to do."
+msgstr ""
+
+#: settings/16-colors.toml
+msgid "Less transparency"
+msgstr ""
+
+#: settings/16-colors.toml
+msgid "Transparency"
+msgstr ""
+
 #: settings/16-colors.toml shell/kvarts/modules/WidgetOptions.qml
 msgid "Bright text"
 msgstr ""
 
-#: settings/16-colors.toml settings/51-defaults.toml settings/70-appstyle.toml shell/kvarts/modules/WidgetOptions.qml
+#: settings/16-colors.toml settings/51-defaults.toml settings/70-appstyle.toml shell/kvarts/modules/WidgetOptions.qml shell/showcase/shell.qml
 msgid "Text"
 msgstr ""
 
@@ -2540,8 +2752,36 @@ msgstr ""
 msgid "Text size"
 msgstr ""
 
-#: settings/16-colors.toml
+#: settings/16-colors.toml shell/showcase/shell.qml
 msgid "Fonts"
+msgstr ""
+
+#: settings/16-colors.toml
+msgid "Save the current look (theme + your changes) as a new theme."
+msgstr ""
+
+#: settings/16-colors.toml
+msgid "Save as theme"
+msgstr ""
+
+#: settings/16-colors.toml
+msgid "Reset my changes"
+msgstr ""
+
+#: settings/16-colors.toml
+msgid "Clears every colour, font and shape override below."
+msgstr ""
+
+#: settings/16-colors.toml
+msgid "Back to the theme as designed"
+msgstr ""
+
+#: settings/16-colors.toml
+msgid "Themes folder"
+msgstr ""
+
+#: settings/16-colors.toml
+msgid "Your theme"
 msgstr ""
 
 #: settings/17-picker.toml
@@ -2680,7 +2920,7 @@ msgstr ""
 msgid "List"
 msgstr ""
 
-#: settings/18-file-picker.toml
+#: settings/18-file-picker.toml shell/showcase/shell.qml
 msgid "Tiles"
 msgstr ""
 
@@ -2708,7 +2948,7 @@ msgstr ""
 msgid "Modified"
 msgstr ""
 
-#: settings/18-file-picker.toml settings/77-recording.toml shell/kvarts/modules/FileManagerWindow.qml
+#: settings/18-file-picker.toml settings/77-recording.toml shell/kvarts/modules/FileManagerWindow.qml shell/showcase/shell.qml
 msgid "Size"
 msgstr ""
 
@@ -2864,14 +3104,6 @@ msgstr ""
 msgid "By the wallpaper"
 msgstr ""
 
-#: settings/20-appearance.toml shell/kvarts/modules/WidgetOptions.qml
-msgid "Light"
-msgstr ""
-
-#: settings/20-appearance.toml shell/kvarts/modules/WidgetOptions.qml
-msgid "Dark"
-msgstr ""
-
 #: settings/20-appearance.toml
 msgid "A clock or a date with nothing under it is light or dark by how bright the wallpaper is in that place. A colour set for one widget stays."
 msgstr ""
@@ -2952,7 +3184,7 @@ msgstr ""
 msgid "Empty: the folder of the chosen wallpaper."
 msgstr ""
 
-#: settings/20-appearance.toml settings/77-recording.toml
+#: settings/20-appearance.toml settings/77-recording.toml shell/showcase/shell.qml
 msgid "Folder"
 msgstr ""
 
@@ -2972,7 +3204,7 @@ msgstr ""
 msgid "Where it sits, how it looks and which parts it has — in what order."
 msgstr ""
 
-#: settings/30-dock.toml shell/kvarts/modules/Widgets.qml
+#: settings/30-dock.toml shell/kvarts/modules/Widgets.qml shell/showcase/shell.qml
 msgid "Taskbar"
 msgstr ""
 
@@ -3106,10 +3338,6 @@ msgstr ""
 
 #: settings/41-osd.toml
 msgid "Monitors"
-msgstr ""
-
-#: settings/41-osd.toml settings/77-recording.toml
-msgid "Monitor"
 msgstr ""
 
 #: settings/41-osd.toml
@@ -3532,7 +3760,7 @@ msgstr ""
 msgid "Pictures"
 msgstr ""
 
-#: settings/51-defaults.toml
+#: settings/51-defaults.toml shell/showcase/shell.qml
 msgid "Video"
 msgstr ""
 
@@ -3556,7 +3784,7 @@ msgstr ""
 msgid "Switched off entries stay in the list. Those that came with the system can be switched off, not deleted."
 msgstr ""
 
-#: settings/52-autostart.toml settings/72-proxy.toml shell/qml/Kvarts/Controls/BarEditor.qml
+#: settings/52-autostart.toml settings/72-proxy.toml shell/qml/Kvarts/Controls/BarEditor.qml shell/showcase/shell.qml
 msgid "Programs"
 msgstr ""
 
@@ -3704,7 +3932,7 @@ msgstr ""
 msgid "Output and input devices, volume and the sounds of the system. Needs PipeWire."
 msgstr ""
 
-#: settings/62-sound.toml settings/77-recording.toml
+#: settings/62-sound.toml settings/77-recording.toml shell/showcase/Preview.qml shell/showcase/shell.qml
 msgid "Sound"
 msgstr ""
 
@@ -3712,7 +3940,7 @@ msgstr ""
 msgid "Output device"
 msgstr ""
 
-#: settings/62-sound.toml
+#: settings/62-sound.toml shell/qml/Kvarts/Controls/OsdPopup.qml shell/showcase/shell.qml
 msgid "Volume"
 msgstr ""
 
@@ -3724,11 +3952,11 @@ msgstr ""
 msgid "Mute"
 msgstr ""
 
-#: settings/62-sound.toml
+#: settings/62-sound.toml shell/showcase/shell.qml
 msgid "Output"
 msgstr ""
 
-#: settings/62-sound.toml settings/77-recording.toml shell/kvarts/modules/ScreenPickOverlay.qml
+#: settings/62-sound.toml settings/77-recording.toml shell/kvarts/modules/ScreenPickOverlay.qml shell/showcase/shell.qml
 msgid "Microphone"
 msgstr ""
 
@@ -3760,7 +3988,7 @@ msgstr ""
 msgid "Warmer colors, easier on the eyes in the dark."
 msgstr ""
 
-#: settings/63-displays.toml
+#: settings/63-displays.toml shell/showcase/Preview.qml shell/showcase/shell.qml
 msgid "Night light"
 msgstr ""
 
@@ -4177,6 +4405,14 @@ msgid "Duration multiplier"
 msgstr ""
 
 #: settings/71-animations.toml
+msgid "Menus, panels and windows fade instead of flying, springing and growing, whatever the rice says."
+msgstr ""
+
+#: settings/71-animations.toml
+msgid "Less motion"
+msgstr ""
+
+#: settings/71-animations.toml
 msgid "Smoothly reveal the login screen, lock screen, wallpaper, panel and widgets on startup."
 msgstr ""
 
@@ -4400,8 +4636,40 @@ msgstr ""
 msgid "0: it settles without swinging. 100: it swings for a long time."
 msgstr ""
 
-#: settings/72-proxy.toml
-msgid "Off"
+#: settings/71-animations.toml
+msgid "The background of a window turns into liquid glass while you drag it. Text, icons and pictures stay as they are."
+msgstr ""
+
+#: settings/71-animations.toml
+msgid "Glass while dragging"
+msgstr ""
+
+#: settings/71-animations.toml
+msgid "The same while you change the size of a window."
+msgstr ""
+
+#: settings/71-animations.toml
+msgid "Glass while resizing"
+msgstr ""
+
+#: settings/71-animations.toml
+msgid "0: clear glass. 100: only soft spots of colour show through."
+msgstr ""
+
+#: settings/71-animations.toml
+msgid "Blur"
+msgstr ""
+
+#: settings/71-animations.toml
+msgid "How much of its own background colour the window keeps. More makes its text easier to read."
+msgstr ""
+
+#: settings/71-animations.toml
+msgid "Colour of the window"
+msgstr ""
+
+#: settings/71-animations.toml
+msgid "Glass windows"
 msgstr ""
 
 #: settings/72-proxy.toml
@@ -5438,7 +5706,7 @@ msgstr ""
 msgid "November"
 msgstr ""
 
-#: settings/78-weather.toml
+#: settings/78-weather.toml shell/showcase/shell.qml
 msgid "December"
 msgstr ""
 
@@ -5658,7 +5926,7 @@ msgstr ""
 msgid "Application"
 msgstr ""
 
-#: shell/kvarts/modules/ColorWindow.qml
+#: shell/kvarts/modules/ColorWindow.qml shell/showcase/shell.qml
 msgid "Colour"
 msgstr ""
 
@@ -5750,7 +6018,7 @@ msgstr ""
 msgid "Preset saved over"
 msgstr ""
 
-#: shell/kvarts/modules/EditorPresets.qml shell/kvarts/modules/FileManagerWindow.qml shell/kvarts/modules/ShotEditorWindow.qml shell/kvarts/modules/WidgetEditor.qml shell/kvarts/modules/Widgets.qml shell/qml/Kvarts/Controls/BarEditor.qml shell/qml/Kvarts/Controls/ListField.qml
+#: shell/kvarts/modules/EditorPresets.qml shell/kvarts/modules/FileManagerWindow.qml shell/kvarts/modules/ShotEditorWindow.qml shell/kvarts/modules/WidgetEditor.qml shell/kvarts/modules/Widgets.qml shell/qml/Kvarts/Controls/BarEditor.qml shell/qml/Kvarts/Controls/ListField.qml shell/showcase/shell.qml
 msgid "Undo"
 msgstr ""
 
@@ -6188,11 +6456,11 @@ msgstr ""
 msgid "Showing {n} of {total}"
 msgstr ""
 
-#: shell/kvarts/modules/FontWindow.qml
+#: shell/kvarts/modules/FontWindow.qml shell/showcase/shell.qml
 msgid "Font"
 msgstr ""
 
-#: shell/kvarts/modules/IconWindow.qml
+#: shell/kvarts/modules/IconWindow.qml shell/showcase/shell.qml
 msgid "Icon"
 msgstr ""
 
@@ -6620,7 +6888,7 @@ msgstr ""
 msgid "Vivid"
 msgstr ""
 
-#: shell/kvarts/modules/WidgetOptions.qml
+#: shell/kvarts/modules/WidgetOptions.qml shell/showcase/shell.qml
 msgid "Main"
 msgstr ""
 
@@ -6692,7 +6960,7 @@ msgstr ""
 msgid "The password check is not answering. Try again."
 msgstr ""
 
-#: shell/qml/Kvarts/Controls/AppButton.qml shell/qml/Kvarts/Controls/FileButton.qml shell/qml/Kvarts/Controls/FontButton.qml shell/qml/Kvarts/Controls/ZoneButton.qml
+#: shell/qml/Kvarts/Controls/AppButton.qml shell/qml/Kvarts/Controls/FileButton.qml shell/qml/Kvarts/Controls/FontButton.qml shell/qml/Kvarts/Controls/ZoneButton.qml shell/showcase/shell.qml
 msgid "Choose…"
 msgstr ""
 
@@ -6928,6 +7196,172 @@ msgctxt "key"
 msgid "Brightness −"
 msgstr ""
 
+#: shell/qml/Kvarts/Controls/Launcher.qml
+msgid "Shut down at {time}"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Launcher.qml
+msgid "Your time: 45, 1:30, 2h 10m or at 23:00"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Launcher.qml
+msgid "{h} h"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Launcher.qml
+msgid "Good morning"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Launcher.qml
+msgid "Good afternoon"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Launcher.qml
+msgid "Good evening"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Launcher.qml
+msgid "Good night"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Launcher.qml
+msgid "Next picture"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Launcher.qml
+msgid "Type a time"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Launcher.qml
+msgid "Type to search"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Launcher.qml
+msgid "← BACK"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Launcher.qml
+msgid "↑↓←→ choose · Enter open · Tab filter · Esc back"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Launcher.qml
+msgid "↑↓←→ choose · Enter confirm · Esc back"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Launcher.qml
+msgid "COPY"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Launcher.qml
+msgid "LAUNCH"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Launcher.qml
+msgid "OPEN"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Launcher.qml
+msgid "CTRL+P UNPIN"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Launcher.qml
+msgid "CTRL+P PIN"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Launcher.qml
+msgid "The search service is not running"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Launcher.qml
+msgid "Show everything"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Launcher.qml
+msgid "The computer reboots into the Easy Anti-Cheat mode at once. Unsaved work is lost."
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Launcher.qml
+msgid "Reboot into Fortnite"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Launcher.qml
+msgid "PINNED"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Launcher.qml
+msgid "PIN"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Launcher.qml
+msgctxt "search filter"
+msgid "ALL"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Launcher.qml
+msgctxt "search filter"
+msgid "APPS"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Launcher.qml
+msgctxt "search filter"
+msgid "IMAGES"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Launcher.qml
+msgctxt "search filter"
+msgid "FILES"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Launcher.qml
+msgctxt "search filter"
+msgid "RECENT"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Launcher.qml
+msgctxt "session menu"
+msgid "Sleep"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Launcher.qml
+msgctxt "session menu"
+msgid "Restart"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Launcher.qml
+msgctxt "session menu"
+msgid "Shut down"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Launcher.qml
+msgctxt "search kind"
+msgid "APP"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Launcher.qml
+msgctxt "search kind"
+msgid "IMAGE"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Launcher.qml
+msgctxt "search kind"
+msgid "FILE"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Launcher.qml
+msgctxt "search kind"
+msgid "SETTING"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Launcher.qml
+msgctxt "search kind"
+msgid "ACTION"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Launcher.qml
+msgctxt "session menu"
+msgid "Log out"
+msgstr ""
+
 #: shell/qml/Kvarts/Controls/ListField.qml
 msgid "Removed: %1"
 msgstr ""
@@ -6956,6 +7390,30 @@ msgstr ""
 msgid "Position"
 msgstr ""
 
+#: shell/qml/Kvarts/Controls/MenuPane.qml
+msgid "Back"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/NotificationPopups.qml
+msgid "Urgent"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/NotificationPopups.qml
+msgid "Show less"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/NotificationPopups.qml
+msgid "Show all"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/NotificationPopups.qml
+msgid "Fold"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/NotificationPopups.qml
+msgid "%1 more"
+msgstr ""
+
 #: shell/qml/Kvarts/Controls/PickerStrip.qml
 msgid "Hue"
 msgstr ""
@@ -6972,8 +7430,12 @@ msgstr ""
 msgid "The wheel changes the track"
 msgstr ""
 
-#: shell/qml/Kvarts/Controls/Player.qml
+#: shell/qml/Kvarts/Controls/Player.qml shell/showcase/shell.qml
 msgid "Player"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/SwitchTile.qml shell/showcase/Preview.qml shell/showcase/shell.qml
+msgid "On"
 msgstr ""
 
 #: shell/qml/Kvarts/Controls/SystemStatus.qml
@@ -7081,8 +7543,37 @@ msgstr ""
 msgid "Close all windows"
 msgstr ""
 
-#: shell/qml/Kvarts/Controls/TrayItem.qml
+#: shell/qml/Kvarts/Controls/Taskbar.qml
+msgid "No sound"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Taskbar.qml shell/qml/Kvarts/Controls/TrayItem.qml
 msgid "Needs attention"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Taskbar.qml
+msgctxt "dock parts"
+msgid "App menu"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Taskbar.qml
+msgctxt "dock parts"
+msgid "Window list"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Taskbar.qml
+msgctxt "dock parts"
+msgid "Status"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Taskbar.qml
+msgctxt "dock parts"
+msgid "Keyboard layout"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/Taskbar.qml
+msgctxt "dock parts"
+msgid "Clock"
 msgstr ""
 
 #: shell/qml/Kvarts/Notifications.qml
@@ -7097,7 +7588,7 @@ msgstr ""
 msgid "No output device"
 msgstr ""
 
-#: shell/qml/Kvarts/Osd.qml
+#: shell/qml/Kvarts/Osd.qml shell/showcase/shell.qml
 msgid "Muted"
 msgstr ""
 
@@ -7147,6 +7638,398 @@ msgstr ""
 
 #: shell/qml/Kvarts/Windows.qml
 msgid "nothing in its place"
+msgstr ""
+
+#: shell/showcase/Preview.qml shell/showcase/shell.qml
+msgid "New"
+msgstr ""
+
+#: shell/showcase/Preview.qml shell/showcase/shell.qml
+msgid "Saving"
+msgstr ""
+
+#: shell/showcase/Preview.qml shell/showcase/shell.qml
+msgid "Balance"
+msgstr ""
+
+#: shell/showcase/Preview.qml shell/showcase/shell.qml
+msgid "Full power"
+msgstr ""
+
+#: shell/showcase/Preview.qml shell/showcase/shell.qml
+msgid "Do not disturb"
+msgstr ""
+
+#: shell/showcase/Preview.qml shell/showcase/shell.qml
+msgid "Notifications gather quietly"
+msgstr ""
+
+#: shell/showcase/Preview.qml shell/showcase/shell.qml
+msgid "From 21:00 to 7:00"
+msgstr ""
+
+#: shell/showcase/Preview.qml shell/showcase/shell.qml
+msgid "Headphones"
+msgstr ""
+
+#: shell/showcase/Preview.qml shell/showcase/shell.qml
+msgid "Speakers"
+msgstr ""
+
+#: shell/showcase/Preview.qml
+msgid "See you at seven"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Kvarts: every part"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Parts"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Buttons and fields"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Rows and lists"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Tiles and ornaments"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Menus"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Corners "
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Scale "
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "At rest"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Change"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Hovered"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Pressed"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Focus"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Disabled"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Long"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Choose a folder…"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Quiet, with a sign"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Empty"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Tag"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Error"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Cells (Tab, arrows)"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Days"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Switches"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Disabled, on"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Framed"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "One of several"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Fields"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Search settings"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Typing"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Levels"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Progress"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Rows of a menu"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "48 kHz"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "HDMI (hovered)"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Screen switched off"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Remove the device…"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Show hidden"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Do not show"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Reset"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Moscow"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Kazan"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Built in"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Headset"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Networks"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "IP 192.168.0.14, gateway 192.168.0.1"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Protected, WPA3"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Graphite"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Paper"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Copper"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Ice"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Not available"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Shapes"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Panel"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Tile"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Chosen"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Two corners"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Hole"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Corner marks"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Ornaments"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Fig. 1"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Ruler"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Colours"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "# Plan"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "- boxes"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "- keys"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Archive"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "What takes the space"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "71 MB"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "24 MB"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "1 MB"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Tip of a button"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Message with undo"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "3 files moved"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Heads of a table"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Changed"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Panel menu: sound"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Sound settings…"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Context menu"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "File"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Open with"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Text editor"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Paste"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Hidden files"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Delete for ever…"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Variant A"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Russian letters: Onest and IBM Plex Mono"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Variant B"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "One font for both alphabets"
 msgstr ""
 
 #: themes/charcoal.toml

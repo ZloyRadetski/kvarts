@@ -11,20 +11,30 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 export KVARTS_RUNTIME_DIR=${XDG_RUNTIME_DIR}/kvarts-dev; [ "$NAME" = kvdev ] || KVARTS_RUNTIME_DIR+="-$NAME"
 export KVARTS_WM_SCRIPT=$ROOT/kwin/scripts/kvarts-wm/contents/code/main.js
 export QML_IMPORT_PATH=$ROOT/shell/qml
-export PATH=$ROOT/target/release:$PATH   # kvarts-ctl, kvarts-settings
+# KVARTS_DEV_BIN=target/debug tries a quick build
+BIN=$(realpath "${KVARTS_DEV_BIN:-$ROOT/target/release}")
+export KVARTS_DEV_SIZE=${KVARTS_DEV_SIZE:-1600x900}
+export PATH=$BIN:$PATH   # kvarts-ctl, kvarts-settings
 # a test session must never touch the host: settings' apply commands (volume, radios, KWin…) are only logged
 export KVARTS_NO_APPLY=1
 # translations straight from the tree
 export KVARTS_I18N_DIR=$ROOT/i18n
 export KVARTS_SETTINGS_PATH=$ROOT/settings KVARTS_THEMES_PATH=$ROOT/themes KVARTS_RESTORE_PATH=$ROOT/restore
+# the shell loads packages only from the data folder: put the tree's own ones there (the sandbox forgets what is written to it)
+D=$HOME/.local/share/kvarts
+if [ "$(stat -f -c %T "$HOME/.local/share")" = overlayfs ]; then
+  mkdir -p "$D/rices"; rm -rf "$D/builtin"; cp -a "$ROOT/packages" "$D/builtin"; cp -a "$ROOT/rices" "$D/builtin/rices"
+  cp "$ROOT/slots.toml" "$D/slots.toml"
+  cp -a "$ROOT"/tests/rices/* "$D/rices/"
+fi
 export KVARTS_CONFIG_DIR=${KVARTS_CONFIG_DIR:-$KVARTS_RUNTIME_DIR-config}
 # ...and its state (notification history, disabled packages) is its own too
 export XDG_STATE_HOME=$KVARTS_CONFIG_DIR/state
-BIN=$ROOT/target/release
+
 exec setsid -w dbus-run-session -- bash -c '
   trap "kill 0" EXIT
   rm -rf "$KVARTS_RUNTIME_DIR"
-  ARGS=(--socket '"$NAME"' --width 1600 --height 900 --no-lockscreen --no-global-shortcuts)
+  ARGS=(--socket '"$NAME"' --width ${KVARTS_DEV_SIZE%x*} --height ${KVARTS_DEV_SIZE#*x} --no-lockscreen --no-global-shortcuts)
   [ "'$MODE'" = virtual ] && ARGS+=(--virtual)
   unset DISPLAY
   # like kvarts-kwin.service: our Qt theme asks the portal and waits, the portal waits for KWin

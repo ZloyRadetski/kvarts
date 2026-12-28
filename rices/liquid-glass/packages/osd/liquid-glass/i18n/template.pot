@@ -1,0 +1,11 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: kvarts.toml
+msgid "One line in a round plate of glass: a picture, a thick bar and a number."
+msgstr ""
+
+#: kvarts.toml
+msgid "Liquid Glass"
+msgstr ""

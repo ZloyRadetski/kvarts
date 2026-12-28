@@ -2,6 +2,8 @@
 id = "keyboard"
 group = "hardware"
 order = 30
+icon = "input-keyboard"
+tint = "grey"
 tag = "KEY"
 title = "Keyboard"
 subtitle = "Layouts and key repeat. Switching layouts: Alt+Shift."

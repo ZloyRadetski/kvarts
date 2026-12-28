@@ -44,7 +44,7 @@ PopupWindow {
     Fx { id: fx; target: pane; shown: root.open; event: "tooltip"; edge: root.pos }
     Surface {
         id: pane
-        radius: Theme.rCtl
+        material: "tip"
         // measured apart: a Text's own width depends on the width we give it
         width: Math.min(320, Math.ceil(Math.max(m1.advanceWidth, m2.advanceWidth)) + 2) + 28
         height: col.implicitHeight + 16

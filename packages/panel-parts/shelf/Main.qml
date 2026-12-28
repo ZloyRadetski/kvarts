@@ -23,7 +23,7 @@ Item {
                       { text: I18n.tr("Shelf settings…"), run: () => Shell.openSettings("shelf") }]
         onClicked: Shelf.show()
     }
-    Cut { anchors.fill: parent; anchors.margins: 6; visible: into.containsDrag; size: Theme.rCtl; fill: "transparent"; line: Theme.accent; lineWidth: 2 }
+    Cut { anchors.fill: parent; anchors.margins: 6; visible: into.containsDrag; size: Theme.rCtl; fill: "transparent"; line: Glass.ink(part.bar, Theme.accent); lineWidth: 2 }
     DropArea {
         id: into
         anchors.fill: parent

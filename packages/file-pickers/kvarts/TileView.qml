@@ -118,11 +118,11 @@ FileScroll {
                 visible: !!cell
                 x: cell ? cell.x : 0
                 width: cell ? cell.w : 0; height: line.row ? line.row.h - Theme.s1 : 0
-                radius: Theme.rTile
+                radius: Theme.radius * Style.tile.radius
                 opacity: e && root.picker.isManager && root.picker.isCut(e.path) ? 0.5 : 1
-                color: selected || target ? Theme.raised : lit ? Theme.button : "transparent"
-                border.width: selected || target ? 2 : 0
-                border.color: Theme.accent
+                color: selected || target ? Style.tile.on.fill : lit ? Theme.button : "transparent"
+                border.width: selected || target ? Style.tile.on.line_width : 0
+                border.color: Style.tile.on.line
                 Accessible.role: Accessible.ListItem
                 Accessible.name: e ? e.name + ", " + root.say.kind(e) : ""
                 Accessible.selectable: true

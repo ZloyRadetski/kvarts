@@ -25,14 +25,14 @@ Column {
         height: root.picker.size === "small" ? 140 : root.picker.size === "large" ? 250 : 190
         color: Qt.hsva(root.picker.hue / 360, 1, 1, 1)
         Rectangle { anchors.fill: parent; gradient: Gradient { orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: "#ffffffff" } GradientStop { position: 1; color: "#00ffffff" } } }
+            GradientStop { position: 0; color: "#ffffffff" } GradientStop { position: 1; color: "#00ffffff" } } }     // data: the square of colours
         Rectangle { anchors.fill: parent; gradient: Gradient {
-            GradientStop { position: 0; color: "#00000000" } GradientStop { position: 1; color: "#ff000000" } } }
+            GradientStop { position: 0; color: "#00000000" } GradientStop { position: 1; color: "#ff000000" } } }     // data: the square of colours
         // the window behind is paper: the corners of the square are cut into it
         Cut { anchors.fill: parent; hole: true; size: Theme.rTile; fill: Theme.paper; line: Theme.plate }
         Rectangle { x: root.picker.saturation * parent.width - 6; y: (1 - root.picker.value) * parent.height - 6; width: 12; height: 12
-                    color: "transparent"; border.width: 2; border.color: "white"
-                    Rectangle { anchors.fill: parent; anchors.margins: 2; color: "transparent"; border.color: "black" } }
+                    color: "transparent"; border.width: 2; border.color: "white"     // data: the mark, seen over any colour
+                    Rectangle { anchors.fill: parent; anchors.margins: 2; color: "transparent"; border.color: "black" } }     // data: the mark, seen over any colour
         MouseArea {
             anchors.fill: parent; cursorShape: Qt.CrossCursor; preventStealing: true
             function put(m) { root.picker.setSaturationValue(m.x / width, 1 - m.y / height) }

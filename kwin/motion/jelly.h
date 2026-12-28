@@ -86,6 +86,15 @@ public:
         m_shown = shownPart();
     }
 
+    /// flat at once: nothing is left of how it was pulled
+    void rest()
+    {
+        for (Point &p : m_points) {
+            p.at = p.speed = p.due = {};
+        }
+        m_shown = 1;
+    }
+
     /// settle at once, without swinging (a move that must not wobble starts after a resize that did)
     void calm(bool on)
     {

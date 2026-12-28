@@ -18,9 +18,10 @@ Item {
         id: t; anchors.verticalCenter: parent.verticalCenter; text: root.text; color: root.big ? Theme.inkBright : Theme.dim
         width: Math.min(implicitWidth, root.width - (root.note ? n.width + 10 : 0) - (root.action ? a.width + 10 : 0)); elide: Text.ElideRight
         font.family: root.big ? Theme.fontUi : Theme.fontMono; font.pixelSize: root.big ? Theme.fTitle : Theme.fLabel; font.weight: root.big ? Font.Bold : Font.Medium
-        font.letterSpacing: root.big ? 0 : Theme.track; font.capitalization: root.big ? Font.MixedCase : Font.AllUppercase
+        font.letterSpacing: root.big ? 0 : Theme.track; font.capitalization: root.big ? Font.MixedCase : Theme.caps
     }
     Rectangle {
+        visible: Style.label.rule
         anchors { left: t.right; leftMargin: 10; right: n.left; rightMargin: root.note ? 10 : 0; verticalCenter: parent.verticalCenter }
         height: 1; color: Theme.line
     }
@@ -34,12 +35,12 @@ Item {
         visible: root.action !== ""
         anchors { right: parent.right; verticalCenter: parent.verticalCenter }
         width: visible ? at.implicitWidth + 16 : 0; height: 24; size: Theme.rCtl
-        fill: am.pressed ? Theme.plate : am.hovered ? Theme.raised : "transparent"
+        fill: am.pressed ? Style.quiet.press.fill : am.hovered ? Style.quiet.hover.fill : Style.quiet.fill
         Behavior on fill { ColorAnimation { duration: Anim.fast } }
         Text {
             id: at; anchors.centerIn: parent; text: root.action
             color: root.actionOn || am.hovered ? Theme.inkBright : Theme.ink
-            font.family: Theme.fontMono; font.pixelSize: Theme.fLabel; font.weight: Font.Medium; font.letterSpacing: Theme.track; font.capitalization: Font.AllUppercase
+            font.family: Theme.fontMono; font.pixelSize: Theme.fLabel; font.weight: Font.Medium; font.letterSpacing: Theme.track; font.capitalization: Theme.caps
             SequentialAnimation on opacity {
                 running: root.actionOn && Anim.on; loops: Animation.Infinite
                 onRunningChanged: if (!running) at.opacity = 1

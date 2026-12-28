@@ -1,0 +1,5 @@
+# scene  x y width height   # why it cannot be frozen
+launcher          589 247    6  24   # blinking text cursor of the search field: the shell has no setting for it
+showcase-buttons  737 546    6  22   # blinking text cursor of the sample field
+taskmgr           195 160 1235 665   # live data: processes, memory, processor, their graph
+files             210 180  230 220   # free space of the real disks and the number of files in their trash

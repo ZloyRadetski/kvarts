@@ -15,7 +15,7 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "kvarts-overview"
     WlrLayershell.keyboardFocus: Shell.isOpen("overview") ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-    color: Qt.rgba(0, 0, 0, Config.get("overview.kvarts.dim", 60) / 100 * fx.p)
+    color: Theme.scrim(Config.get("overview.kvarts.dim", 60) / 100 * fx.p)
 
     property string query: ""
     property int current: 0
@@ -85,13 +85,13 @@ PanelWindow {
 
         // Search bar at top center
         Surface {
+            material: "popup"
             id: searchBox
             anchors.top: parent.top
             anchors.horizontalCenter: parent.horizontalCenter
             width: Math.min(420, parent.width)
             height: 42
             radius: Theme.rCtl
-            color: Theme.sheet
             border.width: Theme.border
             border.color: searchField.activeFocus ? Theme.accent : Theme.line
 
@@ -146,10 +146,10 @@ PanelWindow {
 
         // Empty state, on a plane of its own: the dimmed screen under it can be of any colour
         Surface {
+            material: "popup"
             anchors.centerIn: parent
             visible: win.items.length === 0
             width: Math.min(parent.width, empty.implicitWidth + 2 * Theme.s4); height: empty.implicitHeight + 2 * Theme.s3
-            color: Theme.sheet
             Text {
                 id: empty
                 anchors.centerIn: parent
@@ -162,11 +162,10 @@ PanelWindow {
 
         // the keys, quietly, at the foot
         Surface {
+            material: "tip"
             id: keysLine
             anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter }
             width: Math.min(parent.width, keysText.implicitWidth + 2 * Theme.s3); height: keysText.implicitHeight + Theme.s2 * 2
-            radius: Theme.rCtl
-            color: Theme.sheet
             MouseArea { anchors.fill: parent }
             Text {
                 id: keysText
@@ -219,8 +218,8 @@ PanelWindow {
                     Accessible.selectable: true
                     Accessible.selected: cell.selected
                     Accessible.onPressAction: win.activate(cell.modelData.id)
-                    border.width: cell.selected ? 2 : Theme.border
-                    border.color: cell.selected ? Theme.accent : (cell.isActive ? Theme.ink : Theme.line)
+                    border.width: cell.selected ? Style.tile.on.line_width : Theme.border
+                    border.color: cell.selected ? Style.tile.on.line : (cell.isActive ? Theme.ink : Theme.line)
 
                     MouseArea {
                         anchors.fill: parent

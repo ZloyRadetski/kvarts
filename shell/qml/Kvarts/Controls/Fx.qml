@@ -18,7 +18,9 @@ Item {
     property real originY: -1               // optional explicit transform origin Y (>= 0 overrides edge)
     property real p: 0                      // progress; set once at start, then only animated
     readonly property bool active: shown || p > 0.001 || run.running
-    readonly property bool stagger: !!(eff && eff.stagger === true)
+    // with "less motion" every effect is a plain fade
+    readonly property bool still: Anim.less
+    readonly property bool stagger: !still && !!(eff && eff.stagger === true)
     readonly property bool reverseStagger: edge.indexOf("bottom") >= 0
     // Fraction of card height revealed while staggering, in and out alike (closing plays the opening backwards)
     readonly property real revealFrac: stagger ? Math.min(1, 0.12 + 0.88 * Math.pow(Math.max(0, p), 0.78)) : 1
@@ -83,7 +85,7 @@ Item {
     Component.onCompleted: { p = shown ? 1 : 0; load(); target.transform = [sc, rot, tr] }
     onShownChanged: {
         run.stop()
-        const d = Anim.dur(event) * (eff && eff.stretch !== undefined ? eff.stretch : 1)
+        const d = Anim.dur(event) * (eff && eff.stretch !== undefined && !still ? eff.stretch : 1)
         if (d <= 0 || !eff || eff.instant === true) { p = shown ? 1 : 0; return }
         run.from = p; run.to = shown ? 1 : 0
         run.duration = Math.max(1, d * Math.abs(run.to - p))
@@ -103,10 +105,10 @@ Item {
     Binding { target: fx.eff; when: !!fx.eff; property: "dirY"; value: fx.dirY }
     Binding { target: fx.eff; when: !!fx.eff; property: "w"; value: fx.target.width }
     Binding { target: fx.eff; when: !!fx.eff; property: "h"; value: fx.target.height }
-    Binding { target: fx.target; property: "opacity"; value: fx.swShaderFallback ? fx.p : (fx.eff ? fx.eff.opacity : 1) }
+    Binding { target: fx.target; property: "opacity"; value: fx.still || fx.swShaderFallback ? fx.p : (fx.eff ? fx.eff.opacity : 1) }
 
     // an effect with a `shader` draws the item itself while it moves (packages/animations/README.md)
-    readonly property bool shading: !fx.sw && !!eff && eff.shader !== undefined && (run.running || (p > 0.001 && p < 0.999))
+    readonly property bool shading: !fx.still && !fx.sw && !!eff && eff.shader !== undefined && (run.running || (p > 0.001 && p < 0.999))
     Component {
         id: shaded
         ShaderEffect {
@@ -125,12 +127,12 @@ Item {
     readonly property real ox: originX >= 0 ? originX : (edge.indexOf("left") >= 0 ? 0 : (edge.indexOf("right") >= 0 ? target.width : target.width / 2))
     readonly property real oy: originY >= 0 ? originY : (edge.indexOf("top") >= 0 ? 0 : (edge.indexOf("bottom") >= 0 ? target.height : target.height / 2))
     Scale { id: sc; origin.x: fx.ox; origin.y: fx.oy
-            xScale: fx.swShaderFallback ? (0.94 + 0.06 * fx.p) : (fx.eff ? (fx.eff.xScale !== undefined ? fx.eff.xScale : fx.eff.scale) : 1)
-            yScale: fx.swShaderFallback ? (0.94 + 0.06 * fx.p) : (fx.eff ? (fx.eff.yScale !== undefined ? fx.eff.yScale : fx.eff.scale) : 1) }
+            xScale: fx.still ? 1 : fx.swShaderFallback ? (0.94 + 0.06 * fx.p) : (fx.eff ? (fx.eff.xScale !== undefined ? fx.eff.xScale : fx.eff.scale) : 1)
+            yScale: fx.still ? 1 : fx.swShaderFallback ? (0.94 + 0.06 * fx.p) : (fx.eff ? (fx.eff.yScale !== undefined ? fx.eff.yScale : fx.eff.scale) : 1) }
     Rotation { id: rot; origin.x: fx.ox; origin.y: fx.oy
                axis: fx.eff && fx.eff.axis !== undefined ? fx.eff.axis : Qt.vector3d(0, 0, 1)
-               angle: fx.swShaderFallback ? 0 : (fx.eff && fx.eff.angle !== undefined ? fx.eff.angle : 0) }
+               angle: fx.still || fx.swShaderFallback ? 0 : (fx.eff && fx.eff.angle !== undefined ? fx.eff.angle : 0) }
     Translate { id: tr
-                x: fx.swShaderFallback ? ((1 - fx.p) * 18 * fx.dirX) : (fx.eff ? fx.eff.dx : 0)
-                y: fx.swShaderFallback ? ((1 - fx.p) * 18 * fx.dirY) : (fx.eff ? fx.eff.dy : 0) }
+                x: fx.still ? 0 : fx.swShaderFallback ? ((1 - fx.p) * 18 * fx.dirX) : (fx.eff ? fx.eff.dx : 0)
+                y: fx.still ? 0 : fx.swShaderFallback ? ((1 - fx.p) * 18 * fx.dirY) : (fx.eff ? fx.eff.dy : 0) }
 }

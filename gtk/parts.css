@@ -1,0 +1,121 @@
+/* The parts as the style of the rice in use says (rices/kvarts/style.toml), laid over common.css. scripts/kvarts-look puts
+   the values in and says there how to write them. GTK cannot be told a scale's steps, so it gets no ticks. */
+
+/* sliders */
+scale trough, scale trough highlight { border-radius: /*if slider.round*/99px/*else*/0/*end*/; }
+scale trough { background-color: $slider.line$; background-image: none; }
+scale trough highlight { background-color: $slider.fill$; background-image: none; }
+scale:disabled trough { background-color: $slider.off.line$; }
+scale:disabled trough highlight { background-color: $slider.off.fill$; }
+scale:disabled { opacity: 1; }
+scale trough slider { background-color: $slider.thumb_color$; border: none; border-radius: /*if slider.thumb=round*/99px/*else*/0/*end*/; }
+scale:disabled trough slider { background-color: $slider.off.thumb_color$; }
+/* the gap at the thumb is painted in the colour of the window */
+scale trough slider { box-shadow: 0 0 0 $slider.split$px @theme_bg_color; }
+/*if slider.thumb=none*/
+scale trough slider { background-color: transparent; box-shadow: none; }
+/*end*/
+scale.horizontal trough { min-height: $slider.track$px; }
+scale.horizontal trough highlight { min-height: $slider.track$px; }
+scale.horizontal trough slider { min-height: $slider.thumb_size$px; min-width: /*if slider.thumb=bar*/$slider.thumb_width$/*else*/$slider.thumb_size$/*end*/px; margin: $(slider.track - slider.thumb_size) / 2$px 0; }
+scale.horizontal:hover trough slider { min-height: $slider.hover.thumb_size$px; margin: $(slider.track - slider.hover.thumb_size) / 2$px 0; }
+scale.vertical trough { min-width: $slider.track$px; }
+scale.vertical trough highlight { min-width: $slider.track$px; }
+scale.vertical trough slider { min-width: $slider.thumb_size$px; min-height: /*if slider.thumb=bar*/$slider.thumb_width$/*else*/$slider.thumb_size$/*end*/px; margin: 0 $(slider.track - slider.thumb_size) / 2$px; }
+scale.vertical:hover trough slider { min-width: $slider.hover.thumb_size$px; margin: 0 $(slider.track - slider.hover.thumb_size) / 2$px; }
+/*if slider.ticks*/
+/* the solid track of a style with ticks is half as thick as they are long */
+scale.horizontal trough, scale.horizontal trough highlight { min-height: $slider.track / 2$px; }
+scale.horizontal trough slider { margin: $(slider.track / 2 - slider.thumb_size) / 2$px 0; }
+scale.horizontal:hover trough slider { margin: $(slider.track / 2 - slider.hover.thumb_size) / 2$px 0; }
+scale.vertical trough, scale.vertical trough highlight { min-width: $slider.track / 2$px; }
+scale.vertical trough slider { margin: 0 $(slider.track / 2 - slider.thumb_size) / 2$px; }
+scale.vertical:hover trough slider { margin: 0 $(slider.track / 2 - slider.hover.thumb_size) / 2$px; }
+/*end*/
+/*if slider.thumb=pill*/
+scale trough slider { border-radius: 99px; }
+scale.horizontal trough slider { min-width: $slider.thumb_width$px; }
+scale.vertical trough slider { min-height: $slider.thumb_width$px; }
+/*end*/
+
+/* progress */
+progressbar trough, progressbar trough progress { border-radius: /*if progress.round*/99px/*else*/0/*end*/; }
+progressbar trough { background-color: $progress.line$; }
+progressbar trough progress { background-color: $progress.fill$; }
+progressbar.horizontal trough, progressbar.horizontal trough progress { min-height: $progress.track$px; }
+progressbar.vertical trough, progressbar.vertical trough progress { min-width: $progress.track$px; }
+
+/* corners are a share of the theme's radius; a cut theme, which CSS cannot draw, hands over a small one */
+button, .linked:not(.vertical) > button:only-child { border-radius: $button.radius * shape.radius$px; }
+.linked:not(.vertical) > button:first-child:not(:last-child) { border-radius: $button.radius * shape.radius$px 0 0 $button.radius * shape.radius$px; }
+.linked:not(.vertical) > button:last-child:not(:first-child) { border-radius: 0 $button.radius * shape.radius$px $button.radius * shape.radius$px 0; }
+button:not(.flat) { background-color: $button.fill$; border-color: $button.line$; color: $button.text$; opacity: $button.opacity$; }
+button:not(.flat):hover { background-color: $button.hover.fill$; border-color: $button.hover.line$; color: $button.hover.text$; }
+button:not(.flat):active, button:not(.flat):checked { background-color: $button.press.fill$; border-color: $button.press.line$; color: $button.press.text$; }
+button:not(.flat):disabled { opacity: $button.off.opacity$; }
+button:not(.flat):focus { outline: $button.mark_width$px solid $button.mark$; outline-offset: -$button.mark_width$px; }
+button.suggested-action, button.default:not(.flat) { background-color: $button.on.fill$; border-color: $button.on.line$; color: $button.on.text$; }
+button.suggested-action:hover, button.default:not(.flat):hover { background-color: mix($button.on.fill$, @theme_bg_color, 0.1); color: $button.on.text$; }
+button.suggested-action:active, button.default:not(.flat):active { background-color: mix($button.on.fill$, @theme_bg_color, 0.2); color: $button.on.text$; }
+button.destructive-action, button.destructive-action:hover, button.destructive-action:active { border-color: @error_color; color: #ffffff; }
+button.destructive-action { background-color: @error_color; }
+button.destructive-action:hover { background-color: mix(@error_color, #ffffff, 0.1); }
+button.destructive-action:active { background-color: mix(@error_color, #000000, 0.15); }
+/* without a body until pointed at */
+button.flat { background-color: $quiet.fill$; border-color: $quiet.line$; color: $quiet.text$; }
+button.flat:hover { background-color: $quiet.hover.fill$; border-color: $quiet.hover.line$; color: $quiet.hover.text$; }
+button.flat:active, button.flat:checked { background-color: $quiet.press.fill$; color: $quiet.press.text$; }
+
+/* fields */
+@define-color placeholder_text_color $field.hint$;
+entry, spinbutton:not(.vertical) {
+  background-color: $field.fill$; color: $field.text$; border-color: $field.line$; border-radius: $field.radius * shape.radius$px;
+}
+entry:hover, spinbutton:not(.vertical):hover { border-color: $field.hover.line$; }
+entry:focus, spinbutton:not(.vertical):focus { background-color: $field.focus.fill$; border-color: $field.focus.line$; }
+entry.error { border-color: @error_color; }
+spinbutton:not(.vertical) > button { background-color: transparent; border-radius: 0; }
+spinbutton:not(.vertical) > button:last-child { border-radius: 0 $field.radius * shape.radius$px $field.radius * shape.radius$px 0; }
+
+/* checks and switches */
+check, radio { background-color: $check.fill$; border-color: $check.line$; color: $check.mark$; min-width: $check.size$px; min-height: $check.size$px; }
+check { border-radius: $check.radius * shape.radius$px; }
+check:hover, radio:hover { background-color: $check.hover.fill$; border-color: $check.hover.line$; }
+check:checked, check:indeterminate, radio:checked, radio:indeterminate { background-color: $check.on.fill$; border-color: $check.on.line$; color: $check.on.mark$; }
+switch { background-color: $toggle.fill$; border-color: $toggle.line$; border-radius: $toggle.radius * shape.radius$px; min-width: $toggle.width$px; min-height: $toggle.height$px; }
+switch:checked { background-color: $toggle.on.fill$; border-color: $toggle.on.line$; }
+switch > slider, switch slider {
+  background-color: $toggle.knob_color$; border-radius: $toggle.knob_radius * shape.radius$px;
+  min-width: $toggle.knob$px; min-height: $toggle.knob$px; margin: $(toggle.height - toggle.knob) / 2$px;
+}
+/*if toggle.knob_width*/
+/* a knob wider than it is tall. A switch of GTK is at least two knobs with their margins wide: what is too much is taken from
+   the margins at the sides and given back as padding, so the switch keeps its width and the knob its distance from the ends.
+   The two pictures in it (not seen) are not to hold it open */
+switch { min-width: $toggle.width + 2 * min(0, toggle.width / 2 - toggle.height + toggle.knob - toggle.knob_width)$px; padding: 0 $-min(0, toggle.width / 2 - toggle.height + toggle.knob - toggle.knob_width)$px; }
+switch > slider, switch slider { min-width: $toggle.knob_width$px; margin-left: $(toggle.height - toggle.knob) / 2 + min(0, toggle.width / 2 - toggle.height + toggle.knob - toggle.knob_width)$px; margin-right: $(toggle.height - toggle.knob) / 2 + min(0, toggle.width / 2 - toggle.height + toggle.knob - toggle.knob_width)$px; }
+switch > image, switch image { margin: 0 $min(0, toggle.width / 2 - toggle.height + toggle.knob - toggle.knob_width)$px; }
+/*end*/
+switch:checked > slider, switch:checked slider { background-color: $toggle.on.knob_color$; }
+
+/* tabs */
+notebook > header { background-color: $tabs.fill$; border-color: $tabs.line$; border-radius: $tabs.radius * shape.radius$px; }
+notebook > header tab { background-color: $tabs.plate$; border-color: $tabs.plate_line$; border-radius: $tabs.plate_radius * shape.radius$px; color: $tabs.text$; }
+notebook > header tab:hover { background-color: $tabs.hover.plate$; color: $tabs.hover.text$; }
+notebook > header tab:checked, notebook > header.top tab:checked, notebook > header.bottom tab:checked,
+notebook > header.left tab:checked, notebook > header.right tab:checked {
+  background-color: $tabs.on.plate$; color: $tabs.on.text$; box-shadow: inset 0 0 0 $tabs.on.plate_width$px $tabs.on.plate_line$;
+}
+
+/* menus and rows */
+menu, .menu, .context-menu, popover > contents { background-color: $material.menu.tint$; border-color: $material.menu.line$; border-radius: $material.menu.radius * shape.radius$px; }
+menuitem, popover modelbutton { background-color: $row.fill$; border-radius: $row.radius * shape.radius$px; color: $row.text$; }
+menuitem:hover, popover modelbutton:hover { background-color: $row.hover.fill$; color: $row.hover.text$; }
+tooltip, tooltip.background { background-color: $material.tip.tint$; border-color: $material.tip.line$; border-radius: $material.tip.radius * shape.radius$px; }
+
+/* scrollbars */
+scrollbar slider { background-color: $scroll.fill$; opacity: 0.35; border-radius: /*if scroll.round*/99px/*else*/0/*end*/; }
+scrollbar slider:hover { background-color: $scroll.fill$; opacity: 0.6; }
+scrollbar slider:active { background-color: $scroll.fill$; opacity: 0.85; }
+scrollbar.vertical slider { min-width: $scroll.track + 2$px; }
+scrollbar.horizontal slider { min-height: $scroll.track + 2$px; }

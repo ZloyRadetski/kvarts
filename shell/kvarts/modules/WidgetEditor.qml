@@ -36,7 +36,7 @@ Item {
     component Note: Text { color: Theme.dim; wrapMode: Text.Wrap; font.family: Theme.fontUi; font.pixelSize: Theme.fNote }
 
     // ---- the edge of the small desktop
-    Rectangle {
+    Rectangle {     // own: an outline, not a plate
         id: frame
         x: editor.host.viewX - 1; y: editor.host.viewY - 1
         width: editor.host.width * editor.host.viewK + 2; height: editor.host.height * editor.host.viewK + 2
@@ -127,8 +127,9 @@ Item {
                         required property int index
                         readonly property bool picked: editor.host.selected === modelData.uid
                         width: Math.min(chipName.implicitWidth + 20, flow.width); height: Theme.ctlH; size: Theme.rCtl
-                        fill: chipArea.containsMouse || picked ? Theme.raised : Theme.button
-                        line: picked ? Theme.accent : Theme.line; lineWidth: picked ? 2 : 1
+                        readonly property var look: picked ? Style.tile.on : chipArea.containsMouse ? Style.tile.hover : Style.tile
+                        fill: look.fill
+                        line: look.line; lineWidth: look.line_width
                         opacity: editor.host.hand && editor.host.hand.uid === modelData.uid ? 0.4 : 1
                         Label { id: chipName; anchors.centerIn: parent; width: Math.min(implicitWidth, parent.width - 16); text: editor.host.nameOf(chip.modelData.kind) }
                         // where the one in the hand comes in
@@ -186,6 +187,7 @@ Item {
 
     // ---- the panel
     Surface {
+        material: "menu"
         id: side
         readonly property bool removing: editor.host.landing !== null && editor.host.landing.layer === "remove"
         x: editor.host.areaRight - Theme.s3 - width + (1 - editor.host.shrink) * Theme.s5
@@ -245,8 +247,9 @@ Item {
                         required property var modelData
                         readonly property bool picked: editor.host.selected === modelData.uid
                         width: list.width; height: Theme.rowH; size: Theme.rCtl
-                        fill: rowArea.hovered || picked ? Theme.raised : Theme.button
-                        line: picked ? Theme.accent : Theme.line; lineWidth: picked ? 2 : 1
+                        readonly property var look: picked ? Style.tile.on : rowArea.hovered ? Style.tile.hover : Style.tile
+                        fill: look.fill
+                        line: look.line; lineWidth: look.line_width
                         HitArea {
                             id: rowArea
                             anchors.fill: parent
@@ -284,10 +287,10 @@ Item {
                             readonly property string name: editor.host.nameOf(modelData)
                             visible: list.wanted === "" || name.toLowerCase().includes(list.wanted) || modelData.toLowerCase().includes(list.wanted)
                             width: (list.width - tiles.spacing) / 2; height: 124
-                            size: Theme.rTile
-                            fill: ma.pressed ? Theme.plate : ma.containsMouse ? Theme.raised : Theme.well
-                            line: activeFocus ? Theme.accent : ma.containsMouse ? Theme.faint : Theme.line
-                            lineWidth: activeFocus ? 2 : 1
+                            size: Theme.radius * Style.tile.radius
+                            fill: ma.pressed ? Style.tile.press.fill : ma.containsMouse ? Style.tile.hover.fill : Theme.well
+                            line: activeFocus ? Style.tile.on.line : ma.containsMouse ? Theme.faint : Style.tile.line
+                            lineWidth: activeFocus ? Style.tile.on.line_width : Style.tile.line_width
                             Item {
                                 id: shown
                                 anchors { left: parent.left; right: parent.right; top: parent.top; bottom: title.top; margins: 8 }
@@ -359,7 +362,7 @@ Item {
         visible: hand !== null
         x: hand ? hand.x + 12 : 0; y: hand ? hand.y + 12 : 0; z: 20
         width: handName.implicitWidth + 24; height: Theme.ctlH + 4; size: Theme.rCtl
-        fill: Theme.raised; line: Theme.accent; lineWidth: 2
+        fill: Style.tile.on.fill; line: Style.tile.on.line; lineWidth: Style.tile.on.line_width
         Label { id: handName; anchors.centerIn: parent; text: parent.hand ? editor.host.nameOf(parent.hand.kind) : "" }
     }
 }

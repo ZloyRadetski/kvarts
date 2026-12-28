@@ -138,9 +138,9 @@ Item {
         Surface {
             y: l.above ? -20 : 0
             width: parent.width; height: parent.height + (l.above ? 20 : 0) + (l.below ? 20 : 0)
-            radius: Theme.rCtl
-            color: l.chosen ? Theme.raised : l.lit ? Theme.button : "transparent"
-            border.width: l.framed ? 2 : 0; border.color: Theme.accent
+            radius: Theme.radius * Style.row.radius
+            color: l.chosen ? Style.row.on.fill : l.lit ? Theme.button : "transparent"
+            border.width: l.framed ? Style.tile.on.line_width : 0; border.color: Style.tile.on.line
         }
         Icon {
             id: ico

@@ -15,7 +15,7 @@ Item {
 
     readonly property bool attention: Tray.needsAttention(item)
 
-    Cut { anchors.centerIn: parent; width: 28; height: 28; size: Theme.rCtl; fill: ma.pressed ? Theme.plate : ma.hovered ? Theme.raised : "transparent" }
+    Cut { anchors.centerIn: parent; width: 28; height: 28; size: Theme.rCtl; fill: Glass.ink(root.window, ma.pressed ? Style.quiet.press.fill : ma.hovered ? Style.quiet.hover.fill : Style.quiet.fill) }
     Image {
         anchors.centerIn: parent
         width: 18; height: 18

@@ -3,7 +3,8 @@ import QtQuick.Shapes
 import Kvarts 1.0
 
 // The shape of the style: a box with its corners cut at 45 degrees, a fill and a line whose slope is as thick
-// as its sides. With theme.shape.cut = 0 it is a plain round rectangle.
+// as its sides. With theme.shape.cut = 0 it is a plain round rectangle, or with theme.shape.continuous = 1 one whose
+// corners curve in gently (`cornered` in cut.frag); the CPU renderer draws those as arcs.
 //
 // On the GPU a small shader draws it: one quad, no geometry to rebuild when the size or a colour moves, and the
 // sides land on whole pixels at any scale. The CPU renderer has no shaders, there it is a painted path.
@@ -28,19 +29,22 @@ Item {
     property bool hole: false
     property real lineFrom: 0
     property real lineTo: 1
-    // the size as drawn: a cut never takes more than a third of the shorter side
-    readonly property real drawn: Math.max(0, Math.min(size, Math.min(width, height) / 3))
+    // the size as drawn: a cut never takes more than a third of the shorter side, a round corner ends as a half circle
+    readonly property real most: Math.min(width, height) / (Theme.cutCorners ? 3 : 2)
+    readonly property real drawn: Math.max(0, Math.min(size, most))
 
     readonly property bool lined: lineWidth > 0 && line.a > 0
     readonly property bool part: lined && (lineFrom > 0 || lineTo < 1)
     readonly property bool software: GraphicsInfo.api === GraphicsInfo.Software
-    readonly property real othersDrawn: Math.max(0, Math.min(others, Math.min(width, height) / 3))
+    readonly property real othersDrawn: Math.max(0, Math.min(others, most))
     function cornerAt(corner) { return corners & corner ? drawn : othersDrawn }
 
     Loader {
         anchors.fill: parent
         active: (cut.fill.a > 0 || cut.lined && cut.lineTo > cut.lineFrom) && cut.width > 0 && cut.height > 0
-        sourceComponent: !cut.hole && (!cut.part || cut.software) && (!Theme.cutCorners || (cut.size <= 0 || !cut.corners) && cut.others <= 0) ? round
+        // a Rectangle knows only arcs
+        readonly property bool arcs: !Theme.cutCorners && (!Theme.continuousCorners || cut.software)
+        sourceComponent: !cut.hole && (!cut.part || cut.software) && (arcs || (cut.size <= 0 || !cut.corners) && cut.others <= 0) ? round
             : GraphicsInfo.api === GraphicsInfo.Unknown ? null : !cut.software ? shader : cut.hole ? frame : path
     }
 
@@ -80,6 +84,7 @@ Item {
                 readonly property real lineWidth: cut.lined ? cut.lineWidth : 0
                 readonly property real hole: cut.hole ? 1 : 0
                 readonly property real bow: Theme.cutCorners ? 0 : 1
+                readonly property real ramp: Theme.continuousCorners ? 1 : 0
                 readonly property real lineFrom: cut.lineFrom
                 readonly property real lineTo: cut.lineTo
                 fragmentShader: "cut.frag.qsb"

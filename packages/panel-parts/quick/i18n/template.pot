@@ -1,0 +1,151 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml kvarts.toml settings.toml
+msgid "Quick settings"
+msgstr ""
+
+#: Main.qml Popup.qml
+msgid "Sound"
+msgstr ""
+
+#: Main.qml
+msgid "Battery"
+msgstr ""
+
+#: Main.qml
+msgid "Unmute"
+msgstr ""
+
+#: Main.qml
+msgid "Mute"
+msgstr ""
+
+#: Main.qml
+msgid "Settings…"
+msgstr ""
+
+#: Main.qml
+msgid "Networks"
+msgstr ""
+
+#: Main.qml
+msgid "Lock"
+msgstr ""
+
+#: Main.qml
+msgid "Power"
+msgstr ""
+
+#: Popup.qml
+msgid "On"
+msgstr ""
+
+#: Popup.qml
+msgid "Off"
+msgstr ""
+
+#: Popup.qml
+msgid "Performance"
+msgstr ""
+
+#: Popup.qml
+msgid "Balanced"
+msgstr ""
+
+#: Popup.qml
+msgid "Power saver"
+msgstr ""
+
+#: Popup.qml
+msgid "Network"
+msgstr ""
+
+#: Popup.qml
+msgid "Do not disturb"
+msgstr ""
+
+#: Popup.qml
+msgid "Night light"
+msgstr ""
+
+#: Popup.qml
+msgid "Dark look"
+msgstr ""
+
+#: Popup.qml
+msgid "Keep awake"
+msgstr ""
+
+#: Popup.qml
+msgid "Power profile"
+msgstr ""
+
+#: Popup.qml
+msgid "Airplane mode"
+msgstr ""
+
+#: Popup.qml
+msgid "Microphone"
+msgstr ""
+
+#: Popup.qml
+msgid "Not connected"
+msgstr ""
+
+#: Popup.qml
+msgid "Built-in screen"
+msgstr ""
+
+#: kvarts.toml
+msgid "Network, sound and battery in one button. Click for tiles that switch things on and off, the volume and the brightness."
+msgstr ""
+
+#: settings.toml
+msgid "Menu width"
+msgstr ""
+
+#: settings.toml
+msgid "The button has a plate"
+msgstr ""
+
+#: settings.toml
+msgid "Tile: network"
+msgstr ""
+
+#: settings.toml
+msgid "Tile: Bluetooth"
+msgstr ""
+
+#: settings.toml
+msgid "Tile: do not disturb"
+msgstr ""
+
+#: settings.toml
+msgid "Shown when the theme has a light half too"
+msgstr ""
+
+#: settings.toml
+msgid "Tile: dark look"
+msgstr ""
+
+#: settings.toml
+msgid "Tile: night light"
+msgstr ""
+
+#: settings.toml
+msgid "Tile: keep awake"
+msgstr ""
+
+#: settings.toml
+msgid "Tile: power profile"
+msgstr ""
+
+#: settings.toml
+msgid "Tile: airplane mode"
+msgstr ""
+
+#: settings.toml
+msgid "Tile: microphone"
+msgstr ""

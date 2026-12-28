@@ -1,0 +1,32 @@
+# The standard look. Every rice starts from it: what a rice does not bring comes from here.
+id = "kvarts"
+version = "1.0.0"
+api = 1
+kind = "rice"
+name = "Kvarts"
+description = "The standard look: sheets with cut corners, thin lines, one accent."
+author = "Kvarts"
+order = 10
+
+# Every place a package can stand in. The greeter and the boot splash are not here: changing them takes the password.
+# These packages live in packages/ and not in this folder, so that there is something to fall back to whatever happens to a rice.
+[slots]
+panel = "kvarts"
+launcher = "kvarts"
+notifications = "kvarts"
+osd = "kvarts"
+session-menu = "kvarts"
+clipboard = "kvarts"
+shelf = "kvarts"
+color-picker = "kvarts"
+file-picker = "kvarts"
+looks = "kvarts"
+switcher = "kvarts"
+snap = "kvarts"
+overview = "kvarts"
+recorder = "kvarts"
+shortcuts = "kvarts"
+weather = "kvarts"
+decoration = "kvarts"
+polkit = "kvarts"
+lockscreen = "kvarts"

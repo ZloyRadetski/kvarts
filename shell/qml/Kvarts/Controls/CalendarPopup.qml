@@ -20,7 +20,7 @@ PanelPopup {
         property string hint: ""          // the gesture that does the same
         signal clicked()
         width: Theme.ctlH; height: Theme.ctlH; size: Theme.rCtl
-        fill: ma.pressed ? Theme.plate : ma.hovered ? Theme.raised : "transparent"
+        fill: ma.pressed ? Style.quiet.press.fill : ma.hovered ? Style.quiet.hover.fill : Style.quiet.fill
         Text { id: t; anchors.centerIn: parent; color: Theme.ink; font.family: Theme.fontUi; font.pixelSize: Theme.fRow }
         Press { down: ma.pressed }
         HitArea { id: ma; anchors.fill: parent; name: parent.name; tip: parent.hint ? parent.name + " · " + parent.hint : parent.name; gap: -1; onClicked: parent.clicked() }

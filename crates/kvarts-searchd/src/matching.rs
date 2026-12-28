@@ -1,5 +1,7 @@
 //! Forgiving text matching: any case, the wrong keyboard layout, Russian spelled with Latin letters and typos.
 
+use kvarts_config::check::distance;
+
 const EN: &str = "qwertyuiop[]asdfghjkl;'zxcvbnm,.`";
 const RU: &str = "йцукенгшщзхъфывапролджэячсмитьбюё";
 
@@ -119,28 +121,6 @@ fn score_one(q: &str, n: &str, fuzzy: bool) -> u32 {
     0
 }
 
-/// Damerau-Levenshtein (swapped neighbours count once)
-fn distance(a: &str, b: &str) -> usize {
-    let (a, b): (Vec<char>, Vec<char>) = (a.chars().collect(), b.chars().collect());
-    let mut d = vec![vec![0usize; b.len() + 1]; a.len() + 1];
-    for i in 0..=a.len() {
-        d[i][0] = i;
-    }
-    for j in 0..=b.len() {
-        d[0][j] = j;
-    }
-    for i in 1..=a.len() {
-        for j in 1..=b.len() {
-            let cost = usize::from(a[i - 1] != b[j - 1]);
-            d[i][j] = (d[i - 1][j] + 1).min(d[i][j - 1] + 1).min(d[i - 1][j - 1] + cost);
-            if i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1] {
-                d[i][j] = d[i][j].min(d[i - 2][j - 2] + 1);
-            }
-        }
-    }
-    d[a.len()][b.len()]
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -201,17 +181,6 @@ mod more_tests {
         assert_eq!(translit("объект"), "obekt");
         assert_eq!(translit("abc 1"), "abc 1");
         assert_eq!(translit("ёж"), "ezh");
-    }
-
-    #[test]
-    fn distance_basics() {
-        assert_eq!(distance("", ""), 0);
-        assert_eq!(distance("", "abc"), 3);
-        assert_eq!(distance("abc", "abc"), 0);
-        assert_eq!(distance("kitten", "sitting"), 3);
-        assert_eq!(distance("ab", "ba"), 1, "a swap of neighbours counts once");
-        assert_eq!(distance("firefox", "firefxo"), 1);
-        assert_eq!(distance("привет", "привте"), 1);
     }
 
     #[test]

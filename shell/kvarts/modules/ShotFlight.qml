@@ -39,7 +39,7 @@ Scope {
             width: root.from.w + (win.endW - root.from.w) * root.t
             height: root.from.h + (win.endH - root.from.h) * root.t
             opacity: root.t < 0.75 ? 1 : (1 - root.t) * 4
-            Rectangle { anchors.fill: parent; anchors.margins: -1; color: "transparent"; border.width: 1; border.color: Theme.line }
+            Rectangle { anchors.fill: parent; anchors.margins: -1; color: "transparent"; border.width: 1; border.color: Theme.line }     // own: an outline, not a plate
         }
     }
 }

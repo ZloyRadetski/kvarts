@@ -662,9 +662,7 @@ Item {
                 anchors { right: parent.right; bottom: parent.bottom; margins: 12 }
                 width: typeTxt.implicitWidth + 16
                 height: 24
-                radius: Theme.rCtl
-                color: Theme.sheet
-                border.width: 1
+                material: "tip"
                 border.color: Theme.accent
                 Text {
                     id: typeTxt
@@ -701,7 +699,7 @@ Item {
                 }
             }
 
-            Rectangle {
+            Rectangle {     // own: an outline, not a plate
                 visible: extDrop.containsDrag
                 anchors.fill: parent
                 z: 41
@@ -711,12 +709,12 @@ Item {
             }
 
             // Cross-pane drop highlight (window-space detection in FileManagerWindow)
-            Rectangle {
+            Rectangle {     // own: an outline, not a plate
                 visible: root.picker.isManager && root.picker.dragActive && root.picker.dragSourceDir !== root.picker.dir && !root.picker.protectedDir && !root.picker.isTrash
                 readonly property bool activeDrop: root.picker.dragTarget !== null && root.picker.dragTarget.path === root.picker.dir
                 anchors.fill: parent
                 z: 40
-                color: activeDrop ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.16) : Qt.rgba(0, 0, 0, 0.05)
+                color: activeDrop ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.16) : Theme.scrim(0.05)
                 border.width: activeDrop ? 2 : 1
                 border.color: activeDrop ? Theme.accent : Theme.line
 

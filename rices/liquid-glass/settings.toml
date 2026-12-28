@@ -1,0 +1,26 @@
+# The accent follows the wallpaper: the glass takes its colours from there too.
+[theme]
+wallpaper = "accent"
+
+[look]
+qt_style = "KvartsUI"
+
+[anim]
+menu = "spring"
+launcher = "spring"
+notify = "spring"
+
+# the lock screen shows the wallpaper of this look, and its password line lies on a plate of glass
+[lockscreen.kvarts]
+picture = "wallpapers/Currents.jpg"
+field = "glass"
+shade = 25
+
+# round plates need no lines between the programs, and no numbers in their corners
+[panels.kvarts]
+separators = false
+show_numbers = false
+
+[launchers.kvarts]
+width = 720
+dim = 0

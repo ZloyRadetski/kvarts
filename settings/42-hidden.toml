@@ -3,6 +3,8 @@
 id = "privacy"
 group = "personal"
 order = 10
+icon = "privacy"
+tint = "blue"
 tag = "PRIV"
 title = "Privacy"
 subtitle = "What others do not see when you share or record the screen, and what they see instead."

@@ -1,0 +1,7 @@
+id = "test-bar"
+version = "1.0.0"
+api = 1
+slot = "panel"
+name = "Test bar"
+description = "One line of text."
+author = "Kvarts"

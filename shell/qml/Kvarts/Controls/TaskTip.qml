@@ -129,6 +129,7 @@ PopupWindow {
 
     Surface {
         id: card
+        material: "menu"
         // glide and resize only between two icons, not on first appearance
         property bool settled: false
         Connections { target: root; function onOpenChanged() { if (!root.open) card.settled = false; else Qt.callLater(() => card.settled = true) } }
@@ -196,7 +197,7 @@ PopupWindow {
                         Cut {
                             anchors.fill: parent; anchors.margins: 1
                             size: Theme.rTile
-                            fill: tile.current || area.containsMouse || closeArea.containsMouse ? Theme.raised : "transparent"
+                            fill: (tile.current ? Style.row.on : area.containsMouse || closeArea.containsMouse ? Style.row.hover : Style.row).fill
                             Behavior on fill { ColorAnimation { duration: Anim.ms(100) } }
                         }
                         MouseArea {

@@ -3,6 +3,8 @@
 id = "recording"
 group = "personal"
 order = 40
+icon = "page-record"
+tint = "red"
 tag = "REC"
 title = "Recording"
 subtitle = "Instant replay keeps the last moments of a game, screen recording writes everything. Super+Alt+R opens the same settings over a game; the keys are on the Shortcuts page."

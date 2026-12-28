@@ -12,8 +12,8 @@ Surface {
     signal toggled(bool on)
     width: parent ? parent.width : 0
     implicitHeight: sub !== "" ? Math.max(Theme.rowH, names.implicitHeight + 12) : Theme.itemH + 4
-    radius: Theme.rCtl; border.width: 0
-    color: ma.pressed ? Theme.plate : ma.containsMouse ? Theme.raised : "transparent"
+    radius: Theme.radius * Style.row.radius; border.width: 0
+    color: (ma.pressed ? Style.row.press : ma.containsMouse ? Style.row.hover : Style.row).fill
     Behavior on color { ColorAnimation { duration: Anim.fast } }
     MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; onClicked: root.toggled(!root.checked) }
     Icon { id: ic; visible: root.icon !== ""; x: 10; anchors.verticalCenter: parent.verticalCenter; name: root.icon

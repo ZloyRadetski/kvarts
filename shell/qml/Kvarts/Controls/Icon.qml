@@ -36,7 +36,7 @@ Item {
         id: img
         anchors.fill: parent
         visible: root.builtinSvg !== "" || (root.sw && !swCanvas.drawn)
-        asynchronous: root.builtinSvg === ""
+        asynchronous: root.builtinSvg === "" && Icons.apart(source)
         smooth: true
         sourceSize: Qt.size(root.size * 2, root.size * 2)
         source: root.src

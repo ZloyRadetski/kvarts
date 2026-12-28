@@ -151,7 +151,7 @@ FocusScope {
                         Text {
                             anchors { left: parent.left; leftMargin: 10; right: arrow.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
                             text: group.modelData.name; elide: Text.ElideRight; color: titleMa.containsMouse ? Theme.inkBright : Theme.dim
-                            font.family: Theme.fontMono; font.pixelSize: Theme.fLabel; font.letterSpacing: Theme.track; font.capitalization: Font.AllUppercase
+                            font.family: Theme.fontMono; font.pixelSize: Theme.fLabel; font.letterSpacing: Theme.track; font.capitalization: Theme.caps
                         }
                         Icon {
                             id: arrow
@@ -201,10 +201,10 @@ FocusScope {
         }
         onFocusedChanged: if (focused) root.seeAt(row)
         width: parent ? parent.width : 0; height: used >= 0 ? 56 : 28
-        radius: Theme.rCtl
+        radius: Theme.radius * Style.row.radius
         opacity: root.dragPath !== "" && root.dragPath === modelData.path ? 0.5 : 1
-        color: here || dragOver ? Theme.raised : ma.containsMouse || above ? Theme.button : "transparent"
-        border.width: dragOver ? 2 : 0; border.color: Theme.accent
+        color: here || dragOver ? Style.row.on.fill : ma.containsMouse || above ? Theme.button : "transparent"
+        border.width: dragOver ? Style.tile.on.line_width : 0; border.color: Style.tile.on.line
         Accessible.role: Accessible.ListItem
         Accessible.name: modelData.name || ""
         Accessible.description: used >= 0 ? room.text : ""
@@ -315,9 +315,9 @@ FocusScope {
         }
         visible: root.picker.isManager && (held > 0 || offers)
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 8 }
-        height: 40; radius: Theme.rTile
-        color: over || shelfMa.containsMouse || Shelf.open ? Theme.raised : Theme.well
-        border.width: over ? 2 : Theme.border; border.color: over ? Theme.accent : Theme.line
+        height: 40; radius: Theme.radius * Style.tile.radius
+        color: over || shelfMa.containsMouse || Shelf.open ? Style.tile.hover.fill : Theme.well
+        border.width: over ? Style.tile.on.line_width : Theme.border; border.color: over ? Style.tile.on.line : Style.tile.line
         activeFocusOnTab: true
         Accessible.role: Accessible.Button
         Accessible.name: I18n.tr("Shelf")

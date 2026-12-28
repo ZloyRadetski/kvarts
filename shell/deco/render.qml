@@ -3,7 +3,7 @@
 //   QT_QPA_PLATFORM=offscreen QML_XHR_ALLOW_FILE_READ=1 \
 //     qml6 -I stub render.qml -- jobs.json
 // jobs.json: { src: package dir, out: output dir, scale: 2, pal: {paper well ink faint line accent red raised
-//   radius border titleHeight buttonSize gap icons},
+//   radius border titleHeight buttonSize gap icons}, style: the parts of the rice, as Style.data in the shell,
 //   frames: [{ act, max, w, h, slices: [{ id, x, y, w, h }] }],
 //   buttons: [{ name, kind, act, max, hovered, pressed, enabled, size }] }
 // Pictures are drawn `scale` times larger so they stay sharp on HiDPI screens. Prints "KD_DONE failed=N".
@@ -35,7 +35,7 @@ Window {
             property bool act; property bool max
             property color bg; property color fg; property color line; property color accent; property color red
             property color hover; property color well; property real radius; property int border
-            property int titleHeight; property int buttonSize; property int gap; property string icons }`, win)
+            property int titleHeight; property int buttonSize; property int gap; property string icons; property var style }`, win)
     }
     function fill(o, act, max) {
         const p = env.pal
@@ -44,6 +44,7 @@ Window {
         o.line = p.line; o.accent = p.accent; o.red = p.red; o.hover = p.raised; o.well = p.well
         o.radius = max ? 0 : p.radius; o.border = p.border; o.titleHeight = p.titleHeight
         o.buttonSize = p.buttonSize; o.gap = p.gap; o.icons = p.icons
+        o.style = env.style || null
         return o
     }
 

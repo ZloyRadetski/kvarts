@@ -81,8 +81,8 @@ MenuColumn {
         }
         Item {
             visible: parent.locked; x: 16; y: 10; width: 9; height: 10
-            Rectangle { x: 2; width: 5; height: 6; color: "transparent"; border.width: 1; border.color: Theme.inkBright }
-            Rectangle { y: 4; width: 9; height: 6; color: Theme.inkBright; border.width: 1; border.color: Theme.paper }
+            Rectangle { x: 2; width: 5; height: 6; color: "transparent"; border.width: 1; border.color: Theme.inkBright }     // own: a drawing of two sheets
+            Rectangle { y: 4; width: 9; height: 6; color: Theme.inkBright; border.width: 1; border.color: Theme.paper }     // own: a drawing of two sheets
         }
     }
     component Kind: Icon {
@@ -118,14 +118,14 @@ MenuColumn {
         width: parent.width; spacing: 6; topPadding: 6; bottomPadding: 6
         Cut {
             anchors.horizontalCenter: parent.horizontalCenter; width: 200; height: 200
-            fill: "#ffffff"     // own: a camera reads black on white
+            fill: "#ffffff"     // data: a camera reads black on white
             Canvas {
                 anchors.fill: parent; anchors.margins: 14
                 readonly property var rows: root.net.share ? root.net.share.qr : []
                 onRowsChanged: requestPaint()
                 onPaint: {
                     const c = getContext("2d")
-                    c.reset(); c.fillStyle = "#000000"     // own: as above
+                    c.reset(); c.fillStyle = "#000000"     // data: as above
                     const cell = width / Math.max(1, rows.length)
                     for (let y = 0; y < rows.length; y++)
                         for (let x = 0; x < rows.length; x++)

@@ -244,6 +244,7 @@ Singleton {
 
     function handle(e) {
         if (e.type === "shortcuts") { Shortcuts.update(e.groups); return }
+        if (e.type === "icons") { Icons.refresh(); return }
         if (e.type === "brightness") { Brightness.update(e.displays); return }
         if (e.type === "snapshot") { known = true; epoch++; reported = e.windows; active = e.active; pointerOutput = e.pointer || ""; expected = e.expected || []; Keyboard.update(e.current_layout, e.layouts) }
         else if (e.type === "layouts") Keyboard.update(e.current, e.layouts)

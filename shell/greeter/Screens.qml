@@ -17,7 +17,7 @@ Scope {
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: first ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-            color: "black"
+            color: "black"     // data: a screen before anything is shown
             Loader {
                 anchors.fill: parent
                 active: win.first

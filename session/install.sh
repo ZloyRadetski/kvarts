@@ -48,8 +48,12 @@ put "$ROOT/i18n" ~/.local/share/kvarts/i18n.d
 # Kvarts' own packages (frames, panels, notifications, launchers, animations); the user's go next to it
 [ -L ~/.local/share/kvarts/decorations ] && rm ~/.local/share/kvarts/decorations   # older installs linked the repo here
 put "$ROOT/packages" ~/.local/share/kvarts/builtin
+# Kvarts' own rices (whole looks, docs/RICES.md); after the packages, whose folder they stand in
+put "$ROOT/rices" ~/.local/share/kvarts/builtin/rices
 # the window-frame renderer of kvarts-deco (render.qml + a stand-in for KWin's decoration module)
 put "$ROOT/shell/deco" ~/.local/share/kvarts/deco
+# every part in every state, and the pictures of rices (kvarts-ctl rice show, preview)
+put "$ROOT/shell/showcase" ~/.local/share/kvarts/showcase
 # the host of the login screen preview (scripts/kvarts-greeter)
 put "$ROOT/shell/greeter" ~/.local/share/kvarts/greeter-host
 # the pure-QtQuick lockscreen host for kscreenlocker_greet (PLASMA_DEFAULT_SHELL=org.kvarts.lockscreen)
@@ -59,8 +63,6 @@ cat > ~/.local/share/plasma/shells/org.kvarts.lockscreen/contents/lockscreen/sta
 .pragma library
 var data = {"packageUrl":"file://$HOME/.local/share/kvarts/builtin/lockscreen/kvarts/Main.qml","fallbackUrl":"file://$HOME/.local/share/kvarts/builtin/lockscreen/kvarts/Main.qml","theme":{},"lockscreen":{},"i18n":{}};
 EOF
-# the preview of a window dragged to a screen edge (kvarts-kwinfx points KWin at it)
-put "$ROOT/kwin/outline" ~/.local/share/kvarts/outline
 # fastfetch with the Kvarts logo (kvarts-fetch); ~/.config/fastfetch is replaced only if it is ours or absent
 put "$ROOT/session/fastfetch" ~/.local/share/kvarts/fastfetch
 if [ ! -e ~/.config/fastfetch/config.jsonc ] || head -1 ~/.config/fastfetch/config.jsonc | grep -q '^// Kvarts'; then
@@ -108,6 +110,9 @@ put "$ROOT/kwin/shake" ~/.local/share/kvarts/kwin-shake
 # black or blurred shapes in place of windows hidden from screen sharing: a KWin effect
 put "$ROOT/kwin/veil" ~/.local/share/kvarts/kwin-veil
 ~/.local/share/kvarts/kwin-veil/build.sh ~/.local/lib/kvarts/plugins || echo "warning: the KWin veil plugin did not build (needs g++)" >&2
+# glass under the surfaces of the shell: a KWin effect, loaded by kvarts-wmd only while glass is asked for
+put "$ROOT/kwin/glass" ~/.local/share/kvarts/kwin-glass
+~/.local/share/kvarts/kwin-glass/build.sh ~/.local/lib/kvarts/plugins || echo "warning: the KWin glass plugin did not build (needs g++)" >&2
 # wobbly windows and the magic lamp: KWin effects
 put "$ROOT/kwin/motion" ~/.local/share/kvarts/kwin-motion
 ~/.local/share/kvarts/kwin-motion/build.sh ~/.local/lib/kvarts/plugins || echo "warning: the KWin effects of moving windows did not build (needs g++)" >&2

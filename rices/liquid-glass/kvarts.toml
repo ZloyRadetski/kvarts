@@ -1,0 +1,11 @@
+# A second look of its own: rounded plates of glass over the wallpaper. How it is drawn is described in docs/facet/liquid-glass.md.
+id = "liquid-glass"
+version = "1.0.0"
+api = 1
+kind = "rice"
+name = "Liquid Glass"
+description = "Rounded plates of glass that bend the wallpaper at their edges."
+author = "Kvarts"
+license = "GPL-3.0-or-later"
+order = 20
+wallpaper = "Currents.jpg"

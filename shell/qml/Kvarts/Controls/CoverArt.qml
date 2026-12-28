@@ -39,7 +39,7 @@ Item {
         NumberAnimation { id: fade; target: front; property: "opacity"; to: 1; duration: Anim.ms(360); easing.type: Easing.OutCubic
                           onFinished: back.source = "" }
     }
-    Cut { id: mask; anchors.fill: parent; fill: "white"; size: root.radius; visible: false; layer.enabled: true }
+    Cut { id: mask; anchors.fill: parent; fill: "white"; size: root.radius; visible: false; layer.enabled: true }   // data: a mask
 
     Row {
         visible: root.bars
@@ -52,7 +52,7 @@ Item {
             Rectangle {
                 required property int index
                 readonly property real peak: Math.max(6, root.height * 0.2)
-                width: Math.max(2, root.width * 0.045); color: "#ffffff"
+                width: Math.max(2, root.width * 0.045); color: "#ffffff"     // data: white on the cover picture
                 anchors.bottom: parent.bottom
                 height: peak * 0.4
                 SequentialAnimation on height {

@@ -4,6 +4,7 @@
 # KWin keeps a QML file it has once read until it restarts, so every copy has a folder of its own, named after what is
 # in it: <id>.<sum>. A changed package is then a new switcher to KWin and works at once.
 set -eu
+PATH=$PATH:$(dirname "$0")   # kvarts-ctl lies beside the scripts
 stage_only=0
 if [ "${1:-}" = "--stage" ]; then
     stage_only=1
@@ -12,17 +13,8 @@ fi
 id="${1:-kvarts}"
 
 find_pkg() {
-    for base in \
-        "$HOME/.local/share/kvarts/switchers" \
-        "$HOME/.local/share/kvarts/builtin/switchers" \
-        "/usr/share/kvarts/switchers"
-    do
-        if [ -f "$base/$1/Main.qml" ]; then
-            printf '%s\n' "$base/$1"
-            return 0
-        fi
-    done
-    return 1
+    d=$(kvarts-ctl pkg where switchers "$1") && [ -f "$d/Main.qml" ] && printf '%s
+' "$d"
 }
 
 src=$(find_pkg "$id" || true)

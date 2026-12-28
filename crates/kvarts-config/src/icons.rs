@@ -4,10 +4,10 @@
 //! user/system `pixmaps` -> `-symbolic` fallback only when no full-colour icon exists.
 //! Matching is exact-first, then case-insensitive so mixed-case IDs (e.g. `org.prismlauncher.PrismLauncher`)
 //! resolve even when normalized to lowercase.
+use crate::fswatch::Paths;
 use std::{
     collections::{BTreeSet, HashMap},
     path::{Path, PathBuf},
-    time::UNIX_EPOCH,
 };
 
 pub const EXT: [&str; 3] = ["svg", "png", "xpm"];
@@ -26,6 +26,10 @@ const STRIP_SUFFIXES: [&str; 9] = [
 
 fn home() -> PathBuf {
     std::env::var_os("HOME").map(PathBuf::from).unwrap_or_default()
+}
+
+fn config_home() -> PathBuf {
+    std::env::var_os("XDG_CONFIG_HOME").map(PathBuf::from).unwrap_or_else(|| home().join(".config"))
 }
 
 /// Where icon themes live, most specific first.
@@ -88,7 +92,7 @@ pub fn ini(path: &Path, section: &str, key: &str) -> Option<String> {
 
 /// The icon theme in use (from qt6ct or kdeglobals), followed by its `Inherits` chain, ending in `hicolor`.
 pub fn theme_chain() -> Vec<String> {
-    let cfg = std::env::var_os("XDG_CONFIG_HOME").map(PathBuf::from).unwrap_or_else(|| home().join(".config"));
+    let cfg = config_home();
     let first = ini(&cfg.join("qt6ct/qt6ct.conf"), "Appearance", "icon_theme")
         .or_else(|| ini(&cfg.join("kdeglobals"), "Icons", "Theme"));
     let dirs = base_dirs();
@@ -517,18 +521,49 @@ pub fn resolve_window_icon(
     None
 }
 
-/// Fast mtime fingerprint of the application directories + icon theme config, to invalidate in-memory caches.
-pub fn cache_stamp() -> String {
-    let mut parts = Vec::new();
-    parts.push(theme_chain().join(","));
+/// The folders of application entries, for `fswatch::watch`.
+pub fn watched_entries() -> Paths {
+    let mut dirs = desktop_dirs();
+    // entries may lie one folder deeper (kde4/, wine/Programs/)
     for d in desktop_dirs() {
-        if let Ok(m) = std::fs::metadata(&d).and_then(|m| m.modified())
-            && let Ok(t) = m.duration_since(UNIX_EPOCH)
-        {
-            parts.push(format!("{}:{}", d.display(), t.as_secs()));
+        subdirs(&d, 2, &mut dirs);
+    }
+    Paths { dirs, files: vec![] }
+}
+
+/// All that decides which icon an application has: the entries, the folders of the theme in use and of those it
+/// inherits, the setting of the theme, and icons that entries name by their path.
+pub fn watched() -> Paths {
+    let mut p = watched_entries();
+    let bases = base_dirs();
+    p.dirs.extend(bases.iter().cloned());
+    p.dirs.extend(pixmap_dirs());
+    for theme in theme_chain() {
+        for root in bases.iter().map(|b| b.join(&theme)).filter(|r| r.is_dir()) {
+            subdirs(&root, 2, &mut p.dirs);
+            p.dirs.push(root);
         }
     }
-    parts.join("|")
+    let cfg = config_home();
+    p.files = vec![cfg.join("qt6ct/qt6ct.conf"), cfg.join("kdeglobals")];
+    p.files.extend(DesktopIndex::load().by_id.into_values().map(|d| PathBuf::from(d.icon)).filter(|i| i.is_absolute()));
+    p
+}
+
+/// links are followed: a theme often links its folders to another's
+fn subdirs(dir: &Path, depth: u32, out: &mut Vec<PathBuf>) {
+    for p in std::fs::read_dir(dir).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| p.is_dir()) {
+        if depth > 1 {
+            subdirs(&p, depth - 1, out);
+        }
+        out.push(p);
+    }
+}
+
+/// What changes when the picture at `path` does, also behind a link; "" when it cannot be read.
+pub fn stamp(path: &Path) -> String {
+    use std::os::unix::fs::MetadataExt;
+    std::fs::metadata(path).map(|m| format!("{}.{}.{}.{}", m.ino(), m.size(), m.mtime(), m.mtime_nsec())).unwrap_or_default()
 }
 
 #[cfg(test)]
@@ -554,6 +589,20 @@ mod tests {
         fn drop(&mut self) {
             let _ = std::fs::remove_dir_all(&self.0);
         }
+    }
+
+    #[test]
+    fn a_replaced_picture_has_another_stamp_also_behind_a_link() {
+        let t = Tmp::new("stamp");
+        let real = t.file("a.svg", "one");
+        let link = t.0.join("b.svg");
+        std::os::unix::fs::symlink(&real, &link).unwrap();
+        let before = stamp(&link);
+        assert!(!before.is_empty() && before == stamp(&real));
+        std::fs::rename(t.file("new.svg", "two"), &real).unwrap();
+        assert_ne!(stamp(&link), before);
+        std::fs::remove_file(&real).unwrap();
+        assert_eq!(stamp(&link), "");
     }
 
     #[test]

@@ -1,0 +1,11 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: kvarts.toml
+msgid "The standard look: sheets with cut corners, thin lines, one accent."
+msgstr ""
+
+#: kvarts.toml
+msgid "Kvarts"
+msgstr ""

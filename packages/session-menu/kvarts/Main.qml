@@ -14,7 +14,7 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "kvarts-session-menu"
     WlrLayershell.keyboardFocus: Shell.isOpen("session_menu") ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-    color: Qt.rgba(0, 0, 0, Config.get("session-menu.kvarts.dim", 55) / 100 * fx.p)
+    color: Theme.scrim(Config.get("session-menu.kvarts.dim", 55) / 100 * fx.p)
     visible: Shell.isOpen("session_menu") || fx.active
 
     property int current: 0
@@ -124,13 +124,13 @@ PanelWindow {
     // border glides between the buttons
     Row {
         spacing: row.spacing
-        Repeater { model: win.tiles; Surface { required property int index; width: win.tileW; height: win.tileH; scale: tilesRep.count > index ? tilesRep.itemAt(index).scale : 1 } }
+        Repeater { model: win.tiles; Surface { material: "menu"; required property int index; width: win.tileW; height: win.tileH; scale: tilesRep.count > index ? tilesRep.itemAt(index).scale : 1 } }
     }
     // `count` makes it look again once the tiles exist: itemAt() itself does not notify, and without the plate the
     // chosen tile looks like the others until the choice moves
     SlidePlate {
         host: stage; item: tilesRep.count > win.current ? tilesRep.itemAt(win.current) : null; snap: !Shell.isOpen("session_menu")
-        radius: Theme.radius; color: Theme.raised; border.color: Theme.accent; border.width: 2
+        radius: Theme.radius; color: Style.tile.on.fill; border.color: Style.tile.on.line; border.width: Style.tile.on.line_width
     }
     Row {
         id: row
@@ -176,7 +176,7 @@ PanelWindow {
     Text {
         anchors { top: row.bottom; topMargin: Theme.s4; horizontalCenter: row.horizontalCenter }
         text: I18n.tr("← → or 1–5 choose · Enter confirm · Esc close")
-        color: Theme.ink; font.family: Theme.fontMono; font.pixelSize: Theme.fMicro
+        color: Theme.scrimInk; font.family: Theme.fontMono; font.pixelSize: Theme.fMicro
     }
     }
 

@@ -10,7 +10,7 @@ Item {
     property bool running: false
     readonly property string style: Config.get("anim.launch", "pulse")
     readonly property bool active: running && Anim.on && style !== "none"
-    readonly property bool bounce: style === "bounce"
+    readonly property bool bounce: style === "bounce" && !Anim.less
     readonly property real zoom: bounce ? 1 : 1 - 0.16 * p
     readonly property real fade: bounce ? 1 : 1 - 0.45 * p
     readonly property real lift: bounce ? 0.28 * p : 0      // in icon sizes, away from the screen edge

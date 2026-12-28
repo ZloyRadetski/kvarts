@@ -24,8 +24,8 @@ Item {
 
     Cut {
         id: line
-        width: parent.width; height: Theme.rowH; size: Theme.rCtl
-        fill: hover.hovered || root.opened ? Theme.raised : "transparent"
+        width: parent.width; height: Theme.rowH; size: Theme.radius * Style.row.radius
+        fill: (root.opened ? Style.row.on : hover.hovered ? Style.row.hover : Style.row).fill
         Behavior on fill { ColorAnimation { duration: Anim.fast } }
         HoverHandler { id: hover }
         HitArea {

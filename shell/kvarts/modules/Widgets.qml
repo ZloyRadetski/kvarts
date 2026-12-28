@@ -524,7 +524,7 @@ Item {
                     required property int index
                     x: desk.midX + (lines.firstX + index) * desk.cell
                     width: desk.px; height: desk.height
-                    color: "#ffffff"        // own: seen over any wallpaper
+                    color: "#ffffff"        // data: seen over any wallpaper
                     opacity: x === desk.midX ? 0.3 : 0.12
                 }
             }
@@ -534,7 +534,7 @@ Item {
                     required property int index
                     y: desk.midY + (lines.firstY + index) * desk.cell
                     height: desk.px; width: desk.width
-                    color: "#ffffff"        // own: seen over any wallpaper
+                    color: "#ffffff"        // data: seen over any wallpaper
                     opacity: y === desk.midY ? 0.3 : 0.12
                 }
             }
@@ -562,7 +562,7 @@ Item {
         x: desk.panelPos === "right" ? desk.areaRight : 0; y: desk.panelPos === "bottom" ? desk.areaBottom : 0
         width: desk.panelPos === "left" || desk.panelPos === "right" ? desk.panelZone : desk.width
         height: desk.panelPos === "left" || desk.panelPos === "right" ? desk.height : desk.panelZone
-        Rectangle { anchors.fill: parent; color: Theme.paper; opacity: 0.6; border.width: desk.px; border.color: Theme.faint }
+        Rectangle { anchors.fill: parent; color: Theme.paper; opacity: 0.6; border.width: desk.px; border.color: Theme.faint }     // own: where the taskbar will be
         Text {
             anchors.centerIn: parent; rotation: parent.width < parent.height ? -90 : 0
             text: I18n.tr("Taskbar"); color: Theme.ink; font.family: Theme.fontUi; font.pixelSize: Theme.fBody * desk.px
@@ -685,7 +685,7 @@ Item {
                 // readable over any picture
                 // not while it is in the hand: it moves, grows and scales every frame, and the blur would be redone each time
                 layer.enabled: desk.shadow && !w.held && !(body.item && body.item.noShadow)
-                layer.effect: MultiEffect { shadowEnabled: true; shadowColor: w.ink !== null && Qt.colorEqual(w.ink, desk.darkInk) ? desk.lightInk : "#000000"; shadowOpacity: 0.55; shadowBlur: 0.7; shadowVerticalOffset: 2 }
+                layer.effect: MultiEffect { shadowEnabled: true; shadowColor: w.ink !== null && Qt.colorEqual(w.ink, desk.darkInk) ? desk.lightInk : "#000000"; shadowOpacity: 0.55; shadowBlur: 0.7; shadowVerticalOffset: 2 }   // data: a shadow under the letters
             }
             // the wallpaper's colours are worked out only while somebody needs them: a widget with a `palette` property, a
             // colour taken from the wallpaper, the options window offering them (a count that stays too high only costs one more run)
@@ -725,7 +725,7 @@ Item {
                 z: 1
                 width: desk.editing ? 18 * desk.px : 12; height: width; size: Theme.rTag * desk.px
                 // own: outside the editor it is seen over any wallpaper and any widget
-                fill: desk.editing ? Theme.accent : "#80000000"; line: desk.editing ? Theme.paper : "#ccffffff"; lineWidth: 2 * desk.px
+                fill: desk.editing ? Theme.accent : "#80000000"; line: desk.editing ? Theme.paper : "#ccffffff"; lineWidth: 2 * desk.px   // data: black and white, seen anywhere
                 MouseArea {
                     anchors.fill: parent; anchors.margins: -3
                     cursorShape: Qt.SizeFDiagCursor
@@ -797,6 +797,7 @@ Item {
             }
 
             Surface {
+                material: "menu"
                 id: bar
                 parent: desk.overlay || desk        // at full size, over every widget
                 z: 5

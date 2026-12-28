@@ -69,8 +69,20 @@ pub fn user_dir(kind: &str) -> PathBuf {
     }
 }
 
-/// (folder, built-in?) to look for packages of a Kvarts kind, user first
+/// (folder, built-in?) to look for packages of a Kvarts kind: the user's, Kvarts' own, then those inside the installed rices
+/// (last, so that a rice never stands in for a package that is there without it; "built-in" = not removed one by one)
 pub fn roots(kind: &str) -> Vec<(PathBuf, bool)> {
+    let mut v = own_roots(kind);
+    if SHELL_KINDS.contains(&kind) && !crate::rice::NO_CODE_KINDS.contains(&kind) {
+        v.extend(crate::rice::folders(&own_roots("rices")).into_iter().map(|(r, _)| (r.join("packages").join(kind), true)).filter(|(p, _)| p.is_dir()));
+    }
+    v
+}
+
+fn own_roots(kind: &str) -> Vec<(PathBuf, bool)> {
+    if let Some(p) = std::env::var_os("KVARTS_RICES_PATH").filter(|_| kind == "rices") {
+        return std::env::split_paths(&p).map(|d| (d, true)).collect();
+    }
     let mut v = vec![(user_dir(kind), false), (data_home().join("kvarts/builtin").join(kind), true)];
     v.extend(sys_data_dirs().into_iter().map(|d| (d.join("kvarts").join(kind), true)));
     v
@@ -133,6 +145,7 @@ pub fn watch_dirs(source: &str) -> Vec<(PathBuf, usize)> {
             v.extend(at(1, aurorae_dirs()));
             v
         }
+        "rices" => at(2, roots(source)),
         k if SHELL_KINDS.contains(&k) => at(2, roots(k)),
         _ => vec![],
     }
@@ -147,7 +160,9 @@ pub fn cards(source: &str) -> Vec<Card> {
         "sounds" => sound_cards(),
         "colorschemes" => scheme_cards(&lang),
         "wallpapers" => wallpaper_cards(&lang),
+        "rices" => rice_cards(&lang),
         k if SHELL_KINDS.contains(&k) => {
+            let from_rice = rice_names(&lang);
             let show_breeze = k != "decorations" || crate::source::breeze_decoration_available();
             let mut v: Vec<Card> = list(k)
                 .into_iter()
@@ -156,7 +171,11 @@ pub fn cards(source: &str) -> Vec<Card> {
                     let m = Manifest::read(&dir).unwrap_or_default();
                     let name = m.name.get(&lang);
                     let problem = m.problem(k).map(|p| p.text(&lang));
-                    let desc = m.description.as_ref().map(|d| d.get(&lang)).unwrap_or_default();
+                    let mut desc = m.description.as_ref().map(|d| d.get(&lang)).unwrap_or_default();
+                    if let Some((_, rice)) = from_rice.iter().find(|(d, _)| dir.starts_with(d)) {
+                        let from = crate::i18n::fill(&crate::i18n::catalog(&lang).tr("From the rice “{name}”."), &[("name", rice)]);
+                        desc = if desc.is_empty() { from } else { format!("{from} {desc}") };
+                    }
                     Card {
                         name: if name.is_empty() { id.clone() } else { name },
                         desc: match &problem {
@@ -179,6 +198,42 @@ pub fn cards(source: &str) -> Vec<Card> {
         }
         _ => vec![],
     }
+}
+
+/// (folder, name) of every rice, to say where a package comes from
+fn rice_names(lang: &str) -> Vec<(PathBuf, String)> {
+    crate::rice::folders(&roots("rices"))
+        .into_iter()
+        .map(|(d, _)| {
+            let name = Manifest::read(&d).map(|m| m.name.get(lang)).filter(|n| !n.is_empty());
+            let name = name.unwrap_or_else(|| d.file_name().unwrap_or_default().to_string_lossy().to_string());
+            (d, name)
+        })
+        .collect()
+}
+
+fn rice_cards(lang: &str) -> Vec<Card> {
+    let t = crate::i18n::catalog(lang);
+    let reg = crate::Registry::load();
+    crate::rice::Rices::load()
+        .list
+        .into_iter()
+        .map(|r| {
+            // with file and line for one's own, which may be half written
+            let said = if r.builtin { r.problems.clone() } else { crate::check::rice_said(&r.dir, &reg) };
+            let problem = (!said.is_empty()).then(|| said.join("; "));
+            let desc = r.manifest.description.as_ref().map(|d| d.get(lang)).unwrap_or_default();
+            Card {
+                name: r.name(lang),
+                desc: problem.as_ref().map(|p| crate::i18n::fill(&t.tr("⚠ Not everything works: {problem}"), &[("problem", p)])).unwrap_or(desc),
+                author: r.manifest.author.clone(),
+                pics: preview_of(&r.dir),
+                removable: !r.builtin,
+                id: r.id,
+                ..Default::default()
+            }
+        })
+        .collect()
 }
 
 // ---- KDE Aurorae themes (KDE Store window decorations) ------------------------------------------
@@ -487,7 +542,7 @@ fn scheme_cards(lang: &str) -> Vec<Card> {
 // and KDE wallpaper packages (folder/contents/images/WxH.ext + metadata.json) are both understood.
 const IMG_EXT: [&str; 7] = ["jpg", "jpeg", "png", "webp", "jxl", "avif", "bmp"];
 
-fn is_image(p: &Path) -> bool {
+pub(crate) fn is_image(p: &Path) -> bool {
     p.extension().and_then(|e| e.to_str()).is_some_and(|e| IMG_EXT.contains(&e.to_lowercase().as_str()))
 }
 
@@ -594,6 +649,7 @@ fn is_root(kind: &str, p: &Path) -> bool {
         "gtk" => p.join("gtk-3.0").is_dir() || p.join("gtk-4.0").is_dir(),
         "kvantum" => std::fs::read_dir(p).map(|rd| rd.flatten().any(|e| e.path().extension().is_some_and(|x| x == "kvconfig"))).unwrap_or(false),
         "decorations" => manifest::is_package(p) || p.join("decoration.svg").exists() || p.join("decoration.svgz").exists(),
+        "rices" => crate::rice::is_rice(p),
         k if SHELL_KINDS.contains(&k) => manifest::is_package(p),
         _ => false,
     }
@@ -645,7 +701,7 @@ const MAX_BYTES: u64 = 200 * 1024 * 1024;
 const MAX_DEPTH: usize = 32;
 
 /// a fresh private (0700) folder, created atomically under the runtime or cache folder, never at a guessable /tmp name
-fn secure_tmp() -> Result<PathBuf> {
+pub(crate) fn secure_tmp() -> Result<PathBuf> {
     use std::os::unix::fs::DirBuilderExt;
     use std::sync::atomic::{AtomicU64, Ordering};
     static N: AtomicU64 = AtomicU64::new(0);
@@ -690,7 +746,7 @@ fn check_archive(archive: &Path) -> Result<()> {
 }
 
 /// after unpacking: delete every symlink and special file, count what is left
-fn sanitize(dir: &Path, depth: usize, n: &mut usize, total: &mut u64) -> Result<()> {
+pub(crate) fn sanitize(dir: &Path, depth: usize, n: &mut usize, total: &mut u64) -> Result<()> {
     if depth > MAX_DEPTH {
         bail!("the archive is nested too deeply");
     }
@@ -712,7 +768,7 @@ fn sanitize(dir: &Path, depth: usize, n: &mut usize, total: &mut u64) -> Result<
     Ok(())
 }
 
-fn copy_tree_plain(src: &Path, dest: &Path, depth: usize) -> Result<()> {
+pub(crate) fn copy_tree_plain(src: &Path, dest: &Path, depth: usize) -> Result<()> {
     use std::os::unix::fs::PermissionsExt;
     if depth > MAX_DEPTH {
         bail!("folder nested too deeply");
@@ -732,7 +788,7 @@ fn copy_tree_plain(src: &Path, dest: &Path, depth: usize) -> Result<()> {
     Ok(())
 }
 
-fn remove_path(p: &Path) -> std::io::Result<()> {
+pub(crate) fn remove_path(p: &Path) -> std::io::Result<()> {
     match std::fs::symlink_metadata(p) {
         Ok(m) if m.is_dir() => std::fs::remove_dir_all(p),
         Ok(_) => std::fs::remove_file(p),
@@ -742,7 +798,12 @@ fn remove_path(p: &Path) -> std::io::Result<()> {
 }
 
 /// copy regular files only (symlinks are skipped, never followed) and swap the result in place by rename
-fn copy_dir(src: &Path, dest: &Path) -> Result<()> {
+pub(crate) fn copy_dir(src: &Path, dest: &Path) -> Result<()> {
+    copy_dir_keeping(src, dest, false)
+}
+
+/// the same; `keep` leaves what was replaced next to it as `<name>.old`
+pub(crate) fn copy_dir_keeping(src: &Path, dest: &Path, keep: bool) -> Result<()> {
     let parent = dest.parent().context("bad destination")?;
     std::fs::create_dir_all(parent)?;
     let name = dest.file_name().context("bad destination")?.to_string_lossy().to_string();
@@ -764,7 +825,9 @@ fn copy_dir(src: &Path, dest: &Path) -> Result<()> {
         let _ = remove_path(&new);
         return Err(e.into());
     }
-    let _ = remove_path(&old);
+    if !keep {
+        let _ = remove_path(&old);
+    }
     Ok(())
 }
 
@@ -858,6 +921,21 @@ pub fn install(kind: &str, from: &Path, accepted: bool) -> Result<Vec<String>> {
                     ids.push(n.to_string_lossy().trim_end_matches(&format!(".{ext}")).to_string());
                 }
             }
+            "rices" => {
+                let mut found = vec![];
+                walk_roots(kind, &src, 4, &mut found);
+                let mut asking = vec![];
+                for r in &found {
+                    crate::rice::incoming(r)?;
+                    asking.extend(crate::rice::asks(r));
+                }
+                if !accepted && !asking.is_empty() {
+                    return Err(NeedsConsent(asking.into_iter().map(|a| (a.name, a.permissions)).collect()).into());
+                }
+                for r in found {
+                    ids.push(install_rice(&r)?);
+                }
+            }
             _ => {
                 let mut found = vec![];
                 walk_roots(kind, &src, 4, &mut found);
@@ -899,6 +977,8 @@ pub fn install(kind: &str, from: &Path, accepted: bool) -> Result<Vec<String>> {
                     }
                     let dest = dest_in(&if aurorae { user_dir("aurorae") } else { user_dir(kind) }, &id)?;
                     copy_dir(&r, &dest)?;
+                    // a repository from a stranger's archive can name programs for git to run
+                    let _ = remove_path(&dest.join(".git"));
                     // what landed must still ask for exactly what was agreed to
                     if let Some(m) = &m {
                         let now = Manifest::read(&dest).map(|n| n.permissions).unwrap_or_default();
@@ -918,6 +998,20 @@ pub fn install(kind: &str, from: &Path, accepted: bool) -> Result<Vec<String>> {
     })();
     let _ = remove_path(&tmp);
     res
+}
+
+/// put a rice that was checked and agreed to in its place, keeping the version it replaces
+fn install_rice(from: &Path) -> Result<String> {
+    let rice = crate::rice::incoming(from)?;
+    let dest = dest_in(&user_dir("rices"), &rice.id)?;
+    let agreed = crate::rice::asks(from);
+    copy_dir_keeping(from, &dest, true)?;
+    let _ = remove_path(&dest.join(".git"));
+    if crate::rice::asks(&dest) != agreed {
+        let _ = remove_path(&dest);
+        bail!("{}: the rice changed while it was being installed", rice.id);
+    }
+    Ok(rice.id)
 }
 
 /// delete a user-installed package (built-ins are refused)
@@ -947,6 +1041,9 @@ pub fn remove(kind: &str, id: &str) -> Result<()> {
         }
         _ => (user_dir(kind), id.to_string()),
     };
+    if kind == "rices" {
+        remove_path(&base.join(format!("{name}.old")))?;
+    }
     let p = base.join(name);
     match std::fs::symlink_metadata(&p) {
         Ok(m) if m.is_dir() => std::fs::remove_dir_all(&p)?,
@@ -954,6 +1051,11 @@ pub fn remove(kind: &str, id: &str) -> Result<()> {
         Err(_) => bail!(say(tr_noop("only packages you installed can be removed"), &[])),
     }
     Ok(())
+}
+
+/// the packages of `kind` that use the settings of the package `id` (`settings_from`)
+pub fn sharing_settings(kind: &str, id: &str) -> Vec<String> {
+    list(kind).into_iter().filter(|(i, d, _)| i != id && Manifest::read(d).is_some_and(|m| m.settings_from.as_deref() == Some(id))).map(|(i, _, _)| i).collect()
 }
 
 /// `settings.toml` of every Kvarts package: a package may bring its own settings page

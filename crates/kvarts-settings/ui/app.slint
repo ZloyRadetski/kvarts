@@ -1,8 +1,10 @@
 // Kvarts Settings. Tokens and controls come from the shared kit (crates/kvarts-ui).
-import { Choice, Pal, Motion, Size, Focus, Folding, Cut, Cropped, Cross, CrossGrid, Check, Chevron, Press, Cap, Tag, TickRuler, SectionHead, MetaStrip, Halftone, TreeGroup, TreePage, TreeSection, Tile, Btn, ToggleCtl, SmallBtn, Stepper, SliderCtl, Segmented, Dropdown, TextCtl, SearchCtl, ResetBtn, Hint, HintFor, Hints, Ask, Corners } from "../../kvarts-ui/ui/kit.slint";
-export { Pal, Motion, Size }
+import { Choice, Pal, Motion, Size, Style, Focus, Folding, Cut, Cropped, Cross, CrossGrid, Check, Chevron, Press, Cap, Tag, TickRuler, SectionHead, MetaStrip, Halftone, TreeGroup, TreePage, TreeSection, Panel, RowLine, Glyphs, GlyphPlate, NavPage, ScrollMark, Tile, Btn, ToggleCtl, SmallBtn, Stepper, SliderCtl, Segmented, Dropdown, TextCtl, SearchCtl, ResetBtn, Hint, HintFor, Hints, Ask, Corners } from "../../kvarts-ui/ui/kit.slint";
+export { Pal, Motion, Size, Style, Glyphs }
 
 export struct Card { value: string, label: string, desc: string, pics: [image], sw: [color], removable: bool, sample: bool, cover: bool }
+// a setting of the user that covers the rice being put on; `on`: the rice's value is taken
+export struct OwnItem { title: string, mine: string, theirs: string, on: bool }
 export struct BindItem { t: string, tl: string, a: string, al: string, del: bool }
 export struct Mon { name: string, title: string, sub: string, n: int, x: float, y: float, w: float, h: float, sel: bool, enabled: bool, primary: bool }
 export struct Row {
@@ -62,6 +64,7 @@ export global Edit {
 export struct TreeItem {
     kind: int, id: string, title: string, numeral: string, word: string, count: string,
     open: bool, here: bool, first: bool, last: bool, trunk: bool, spot: int,
+    icon: string, tint: string,     // its picture in a flat list
     shown: bool,    // false: folded away, but still a row, so that it can fold and unfold smoothly
 }
 
@@ -108,6 +111,10 @@ export global Tr {
     in-out property <string> consent-title: "This package asks for";
     in-out property <string> consent-note: "Kvarts cannot lock a package in: install only what you trust.";
     in-out property <string> consent-ok: "Allow and install";
+    in-out property <string> own-title: "Some settings are your own";
+    in-out property <string> own-note: "They cover what the rice brings. What you take from the rice is put away and comes back with the rice you leave now.";
+    in-out property <string> own-keep: "Keep mine";
+    in-out property <string> own-take: "Take from the rice";
     // network & bluetooth views
     in-out property <string> net-daemon-off: "kvarts-netd is not running";
     in-out property <string> net-nm-off: "NetworkManager is not running";
@@ -488,7 +495,7 @@ component ButtonsCtl inherits Rectangle {
         spacing: 12px;
         bar := Cut {
             height: 40px;
-            fill: Pal.paper; line: Pal.plate; size: Pal.r-ctl;
+            fill: Style.menu-fill; line: Style.menu-line; size: min(Pal.r-tile, Pal.radius * Style.menu-radius);
             bk := Press {
                 accessible-role: AccessibleRole.list;
                 accessible-label: root.hint;
@@ -556,7 +563,7 @@ component ButtonsCtl inherits Rectangle {
             spacing: 8px; alignment: start;
             for c[i] in root.pool1: Cut {
                 height: Size.ctl;
-                size: Pal.r-ctl; line: pt.has-hover ? Pal.plate : Pal.line; fill: pt.has-hover ? Pal.raised : Pal.button;
+                size: Pal.radius * Style.button-radius; line: pt.has-hover ? Style.button-hover-line : Style.button-line; fill: pt.has-hover ? Style.button-hover-fill : Style.button-fill;
                 HorizontalLayout {
                     padding-left: 8px; padding-right: 12px; spacing: 8px;
                     Text { text: c.desc; color: Pal.ink-bright; font-size: Size.body; vertical-alignment: center; }
@@ -576,7 +583,7 @@ component ButtonsCtl inherits Rectangle {
             spacing: 8px; alignment: start;
             for c[i] in root.pool2: Cut {
                 height: Size.ctl;
-                size: Pal.r-ctl; line: qt.has-hover ? Pal.plate : Pal.line; fill: qt.has-hover ? Pal.raised : Pal.button;
+                size: Pal.radius * Style.button-radius; line: qt.has-hover ? Style.button-hover-line : Style.button-line; fill: qt.has-hover ? Style.button-hover-fill : Style.button-fill;
                 HorizontalLayout {
                     padding-left: 8px; padding-right: 12px; spacing: 8px;
                     Text { text: c.desc; color: Pal.ink-bright; font-size: Size.body; vertical-alignment: center; }
@@ -650,9 +657,10 @@ component MonBox inherits Cut {
 component DRow inherits VerticalLayout {
     in property <string> title;
     in property <string> hint;
-    Rectangle { height: 1px; background: Pal.line; }
+    in property <bool> first;           // the card's own edge is above it
+    if !root.first || !Style.section-card: RowLine { }
     HorizontalLayout {
-        padding-top: 14px; padding-bottom: 14px; spacing: 12px;
+        padding-top: Style.section-pad; padding-bottom: Style.section-pad; spacing: 12px;
         VerticalLayout {
             horizontal-stretch: 1; spacing: 4px; alignment: center;
             Text { text: root.title; color: Pal.ink-bright; font-size: Size.body; font-weight: 500; vertical-alignment: center; wrap: word-wrap; min-width: 0px; }
@@ -698,8 +706,8 @@ component DisplaysCtl inherits VerticalLayout {
             for m in root.item.mons: MonBox { m: m; k: canvas.k; ox: canvas.ox; oy: canvas.oy; op(o) => { root.op(o); } }
         }
     }
-    if root.item.mons.length > 0: VerticalLayout {
-        DRow { title: Tr.d-enabled; ToggleCtl { title: Tr.d-enabled; on: root.item.on; toggled(v) => { root.op(v ? "enable" : "disable"); } } }
+    if root.item.mons.length > 0: Panel {
+        DRow { first: true; title: Tr.d-enabled; ToggleCtl { title: Tr.d-enabled; on: root.item.on; toggled(v) => { root.op(v ? "enable" : "disable"); } } }
         DRow {
             title: Tr.d-primary; hint: Tr.d-primary-hint;
             if root.item.primary: Text { text: Tr.d-is-primary; color: Pal.ink-bright; font-size: Size.body; horizontal-alignment: right; }
@@ -715,7 +723,7 @@ component DisplaysCtl inherits VerticalLayout {
         if root.item.wcg >= 0: DRow { title: Tr.d-wcg; ToggleCtl { title: Tr.d-wcg; on: root.item.wcg == 1; toggled(v) => { root.op(v ? "wcg:on" : "wcg:off"); } } }
         if root.item.vrr != "": DRow { title: Tr.d-vrr; hint: Tr.d-vrr-hint; Segmented { title: Tr.d-vrr; choices: root.item.z2; current: root.item.vrr; picked(v) => { root.op("vrr:" + v); } } }
         if root.item.rgb != "": DRow { title: Tr.d-rgb; Segmented { title: Tr.d-rgb; choices: root.item.z3; current: root.item.rgb; picked(v) => { root.op("rgb:" + v); } } }
-        Rectangle { height: 1px; background: Pal.line; }
+        if !Style.section-card: RowLine { }
     }
     if root.item.mons.length > 0: HorizontalLayout {
         spacing: 8px; padding-top: 16px;
@@ -733,7 +741,7 @@ component PartChip inherits Cut {
     height: Size.ctl;
     transform-scale: ct.pressed ? 0.95 : 1;
     animate transform-scale { duration: Motion.fast; easing: ease-out; }
-    size: Pal.r-ctl; line: ct.has-hover ? Pal.plate : Pal.line; fill: ct.has-hover ? Pal.raised : Pal.button;
+    size: Pal.radius * Style.button-radius; line: ct.has-hover ? Style.button-hover-line : Style.button-line; fill: ct.has-hover ? Style.button-hover-fill : Style.button-fill;
     Press { fired => { root.clicked(); } }
     HorizontalLayout {
         padding-left: 12px; padding-right: 12px; spacing: Size.s2;
@@ -901,7 +909,7 @@ component InstrumentRow inherits Rectangle {
     callback reset();
     if root.item.overridden || root.item.changed: ChangedDot { x: -14px; y: 20px; unsaved: root.item.changed; }
     VerticalLayout {
-        if !root.first: Rectangle { height: 1px; background: Pal.line; }
+        if !root.first: RowLine { }
         VerticalLayout {
             padding-top: 14px; padding-bottom: 14px; spacing: 8px;
             HorizontalLayout {
@@ -915,7 +923,7 @@ component InstrumentRow inherits Rectangle {
                 Text { text: root.item.display; color: Pal.ink-bright; font-family: Pal.mono; font-size: Size.title;
                        horizontal-alignment: right; vertical-alignment: center; }
             }
-            SliderCtl { title: root.item.title; step: root.item.kstep > 0 ? root.item.kstep : 0.02; frac: root.item.frac; slid(f) => { root.slid(f); } }
+            SliderCtl { title: root.item.title; step: root.item.kstep > 0 ? root.item.kstep : 0.02; notch: root.item.kstep; frac: root.item.frac; slid(f) => { root.slid(f); } }
         }
     }
 }
@@ -925,7 +933,7 @@ component ShapeSample inherits Rectangle {
     height: 128px;
     Cut {
         x: 0; y: 20px; width: 200px; height: 88px;
-        fill: Pal.paper; line: Pal.plate;
+        fill: Style.window-fill; line: Style.window-line;
         Rectangle { x: 16px; y: 16px; width: 96px; height: 4px; background: Pal.ink-bright; }
         Rectangle { x: 16px; y: 28px; width: 136px; height: 4px; background: Pal.dim; }
         Cut { x: 16px; y: parent.height - self.height - 16px; width: 64px; height: 24px; size: Pal.r-ctl; fill: Pal.accent; }
@@ -1016,11 +1024,11 @@ component RowView inherits Rectangle {
     property <bool> buttons-fit: root.item.choices.length <= 4 && seg-m.preferred-width <= (root.side ? root.width * 0.55 : root.width);
     property <bool> side: root.width >= 620px;
     property <length> ctl-w: 320px;
-    if (root.item.overridden || root.item.changed) && root.item.kind != "displays": ChangedDot { x: -14px; y: 21px; unsaved: root.item.changed; }
+    if (root.item.overridden || root.item.changed) && root.item.kind != "displays": ChangedDot { x: -14px; y: Style.section-pad + 7px; unsaved: root.item.changed; }
     VerticalLayout {
-        if !root.first: Rectangle { height: 1px; background: Pal.line; }
+        if !root.first: RowLine { }
         VerticalLayout {
-            padding-left: 0px; padding-right: 0px; padding-top: 14px; padding-bottom: 14px; spacing: 12px;
+            padding-left: 0px; padding-right: 0px; padding-top: Style.section-pad; padding-bottom: Style.section-pad; spacing: 12px;
             if root.item.kind != "displays": HorizontalLayout {
                 spacing: 16px;
                 VerticalLayout {
@@ -1040,7 +1048,7 @@ component RowView inherits Rectangle {
                 // the time, large and with digits of one width so it does not jump each second
                 if root.item.kind == "clock": Text { text: root.item.display; color: Pal.ink-bright; font-family: Pal.mono; font-size: Size.hero; horizontal-alignment: right; vertical-alignment: center; }
                 if root.item.kind == "toggle": VerticalLayout { alignment: center; ToggleCtl { title: root.item.title; on: root.item.on; toggled(v) => { root.toggled(v); } } }
-                if root.side && root.item.kind == "slider": VerticalLayout { alignment: center; SliderCtl { title: root.item.title; step: root.item.kstep > 0 ? root.item.kstep : 0.02; width: root.ctl-w; frac: root.item.frac; display: root.item.display; slid(f) => { root.slid(f); } } }
+                if root.side && root.item.kind == "slider": VerticalLayout { alignment: center; SliderCtl { title: root.item.title; step: root.item.kstep > 0 ? root.item.kstep : 0.02; notch: root.item.kstep; width: root.ctl-w; frac: root.item.frac; display: root.item.display; slid(f) => { root.slid(f); } } }
                 if root.side && root.item.kind == "choice" && root.buttons-fit: VerticalLayout { alignment: center; Segmented { title: root.item.title; choices: root.item.choices; current: root.item.text; picked(v) => { root.picked(v); } } }
                 if root.side && root.item.kind == "choice" && !root.buttons-fit: VerticalLayout { alignment: center; Dropdown { title: root.item.title; width: root.ctl-w; choices: root.item.choices; current: root.item.text; label: root.item.label; picked(v) => { root.picked(v); } } }
                 if root.side && root.item.kind == "password": VerticalLayout { alignment: center; TextCtl { title: root.item.title; width: root.ctl-w; secret: true; text: root.item.text; edited(t) => { root.typed(t); } } }
@@ -1057,7 +1065,7 @@ component RowView inherits Rectangle {
                 Text { text: h.label; color: Pal.dim; font-size: Size.note; vertical-alignment: center; wrap: word-wrap; min-width: 0px; }
                 ResetBtn { tip: Tr.tip-reset; clicked => { root.reset-hint(h.value); } }
             }
-            if !root.side && root.item.kind == "slider": SliderCtl { title: root.item.title; step: root.item.kstep > 0 ? root.item.kstep : 0.02; frac: root.item.frac; display: root.item.display; slid(f) => { root.slid(f); } }
+            if !root.side && root.item.kind == "slider": SliderCtl { title: root.item.title; step: root.item.kstep > 0 ? root.item.kstep : 0.02; notch: root.item.kstep; frac: root.item.frac; display: root.item.display; slid(f) => { root.slid(f); } }
             if !root.side && root.item.kind == "choice" && root.buttons-fit: Segmented { title: root.item.title;
                 choices: root.item.choices; current: root.item.text; picked(v) => { root.picked(v); }
             }
@@ -1120,7 +1128,7 @@ component SectionCard inherits Rectangle {
     property <bool> folding;
     Timer { interval: 400ms; running: root.folding; triggered => { root.folding = false; } }
     function fold() { root.folding = true; Fold.toggle(root.section.fold); }
-    // no card: a heading over ruled rows, so all pages share one left edge and one right edge. The gutters at the sides
+    // a heading over ruled rows (or over a card, `part.section`), so all pages share one left edge and one right edge. The gutters at the sides
     // hold the marks of changed settings and the corners of the keyboard focus.
     clip: true;
     VerticalLayout {
@@ -1142,22 +1150,24 @@ component SectionCard inherits Rectangle {
             open: root.section.open; live: root.folding;
             VerticalLayout {
                 padding-left: Size.s3; padding-right: Size.s2;
-                if root.section.preview == "shape": ShapeSample { }
-                if root.section.preview == "fonts": FontSample { }
-                if root.section.preview != "": Rectangle { height: 1px; background: Pal.line; }
-                if root.section.layout == "swatches": SwatchGrid {
-                    rows: root.section.rows; pad-top: Size.s2;
-                    typed(k, t) => { Edit.typed(k, t); }
-                    reset(k) => { Edit.reset(k); }
-                }
-                if root.section.layout == "instrument": VerticalLayout {
-                    for row[i] in root.section.rows: VerticalLayout {
-                        if row.kind == "slider": InstrumentRow { item: row; first: i == 0; slid(f) => { Edit.slid(row.key, f); } reset() => { Edit.reset(row.key); } }
-                        if row.kind != "slider": SectionRow { item: row; first: i == 0; }
+                Panel {
+                    if root.section.preview == "shape": ShapeSample { }
+                    if root.section.preview == "fonts": FontSample { }
+                    if root.section.preview != "": RowLine { }
+                    if root.section.layout == "swatches": SwatchGrid {
+                        rows: root.section.rows; pad-top: Size.s2;
+                        typed(k, t) => { Edit.typed(k, t); }
+                        reset(k) => { Edit.reset(k); }
                     }
-                }
-                if root.section.layout != "swatches" && root.section.layout != "instrument": VerticalLayout {
-                    for row[i] in root.section.rows: SectionRow { item: row; first: i == 0; }
+                    if root.section.layout == "instrument": VerticalLayout {
+                        for row[i] in root.section.rows: VerticalLayout {
+                            if row.kind == "slider": InstrumentRow { item: row; first: i == 0; slid(f) => { Edit.slid(row.key, f); } reset() => { Edit.reset(row.key); } }
+                            if row.kind != "slider": SectionRow { item: row; first: i == 0; }
+                        }
+                    }
+                    if root.section.layout != "swatches" && root.section.layout != "instrument": VerticalLayout {
+                        for row[i] in root.section.rows: SectionRow { item: row; first: i == 0; }
+                    }
                 }
             }
         }
@@ -1172,7 +1182,7 @@ component SecColumn inherits VerticalLayout {
     in property <int> goal: -100;
     callback reached(int);
     callback found(length);
-    horizontal-stretch: 1; spacing: 32px; alignment: start;
+    horizontal-stretch: 1; spacing: Style.section-gap; alignment: start;
     for s[i] in root.sections: SectionCard {
         property <bool> here: root.mark < self.y + self.height + root.spacing && (root.mark >= self.y || i == 0);
         property <bool> wanted: root.goal == i;
@@ -1189,14 +1199,14 @@ component AboutPair inherits VerticalLayout {
     in property <string> label;
     in property <string> value;
     spacing: 4px;
-    Cap { text: root.label.to-uppercase(); }
+    Cap { text: Style.cap(root.label); }
     Text { text: root.value; font-family: Pal.mono; font-size: Size.body; color: Pal.ink-bright; overflow: elide; }
 }
 
 component AboutView inherits VerticalLayout {
     in property <[AboutItem]> items;
     in property <[AboutStat]> stats;
-    spacing: 32px;
+    spacing: Style.section-gap;
     alignment: start;
     // items: 0 os, 1 kvarts, 2 kwin, 3 kernel, 4 host, 5 model, 6 cpu, 7 gpu, 8 uptime
     // the system: its name large, the versions under it
@@ -1219,18 +1229,22 @@ component AboutView inherits VerticalLayout {
         for st in root.stats: VerticalLayout {
             horizontal-stretch: 1; min-width: 0px; spacing: 6px;
             GroupHead { title: st.label; }
+            Panel { VerticalLayout {
+            padding-top: Style.section-card ? Style.section-pad : 0px; padding-bottom: self.padding-top; spacing: 6px;
             Text { text: st.big; overflow: elide; color: Pal.ink-bright; font-size: Size.hero; font-weight: 700; }
             Text { text: st.sub; overflow: elide; color: Pal.dim; font-family: Pal.mono; font-size: Size.note; }
             Rectangle { height: 8px; if st.frac >= 0: TickRuler { width: parent.width; to: st.frac; } }
+            } }
         }
     }
     // the hardware: rows like every settings row
     VerticalLayout {
-        for i in [4, 5, 6, 7]: DRow {
+        Panel { for i in [4, 5, 6, 7]: DRow {
+            first: i == 4;
             title: root.items[i].label;
             Text { text: root.items[i].value; color: Pal.ink; font-family: Pal.mono; font-size: Size.note; horizontal-alignment: right; overflow: elide; }
-        }
-        Rectangle { height: 1px; background: Pal.line; }
+        } }
+        if !Style.section-card: Rectangle { height: 1px; background: Pal.line; }
     }
 }
 
@@ -1262,13 +1276,13 @@ component NetDetailRow inherits HorizontalLayout {
     in property <string> label;
     in property <string> value;
     spacing: 12px;
-    Cap { width: 132px; text: root.label.to-uppercase(); vertical-alignment: center; }
+    Cap { width: 132px; text: Style.cap(root.label); vertical-alignment: center; }
     Text { horizontal-stretch: 1; min-width: 0px; text: root.value; color: Pal.ink-bright; font-family: Pal.mono; font-size: Size.note; overflow: elide; vertical-alignment: center; }
 }
 
 component WifiView inherits VerticalLayout {
     out property <length> part2: nets.y;
-    spacing: 32px;
+    spacing: Style.section-gap;
     alignment: start;
     property <string> expanded: "";
     property <string> typed-pw: "";
@@ -1306,18 +1320,20 @@ component WifiView inherits VerticalLayout {
 
     // ---- switches: one row each, like every other setting
     if NetUi.daemon-ok && NetUi.available: VerticalLayout {
-        if NetUi.has-wifi: DRow { title: Tr.net-wifi; ToggleCtl { on: NetUi.wifi-enabled; toggled(v) => { NetUi.set-wifi(v); } } }
-        DRow { title: Tr.net-airplane; ToggleCtl { on: NetUi.airplane; toggled(v) => { NetUi.set-airplane(v); } } }
-        if NetUi.has-wifi && NetUi.wifi-enabled: DRow { title: Tr.net-hotspot; ToggleCtl { on: NetUi.hotspot-on; toggled(v) => { NetUi.set-hotspot(v); } } }
-        Rectangle { height: 1px; background: Pal.line; }
+        Panel {
+            if NetUi.has-wifi: DRow { first: true; title: Tr.net-wifi; ToggleCtl { on: NetUi.wifi-enabled; toggled(v) => { NetUi.set-wifi(v); } } }
+            DRow { first: !NetUi.has-wifi; title: Tr.net-airplane; ToggleCtl { on: NetUi.airplane; toggled(v) => { NetUi.set-airplane(v); } } }
+            if NetUi.has-wifi && NetUi.wifi-enabled: DRow { title: Tr.net-hotspot; ToggleCtl { on: NetUi.hotspot-on; toggled(v) => { NetUi.set-hotspot(v); } } }
+        }
+        if !Style.section-card: Rectangle { height: 1px; background: Pal.line; }
     }
 
     // ---- hidden network form
     if NetUi.daemon-ok && NetUi.available && NetUi.has-wifi && NetUi.wifi-enabled && root.show-hidden: Cut {
-        fill: Pal.paper; line: Pal.plate; size: Pal.r-tile;
+        fill: Style.menu-fill; line: Style.menu-line; size: min(Pal.r-tile, Pal.radius * Style.menu-radius);
         VerticalLayout {
             padding: 16px; spacing: 12px;
-            Cap { text: Tr.net-hidden.to-uppercase(); color: Pal.ink-bright; }
+            Cap { text: Style.cap(Tr.net-hidden); color: Pal.ink-bright; }
             HorizontalLayout {
                 spacing: 12px;
                 TextCtl {
@@ -1365,7 +1381,7 @@ component WifiView inherits VerticalLayout {
 
     // ---- QR code share card
     if NetUi.has-share: Cut {
-        fill: Pal.paper; line: Pal.plate; size: Pal.r-tile;
+        fill: Style.menu-fill; line: Style.menu-line; size: min(Pal.r-tile, Pal.radius * Style.menu-radius);
         HorizontalLayout {
             padding: 20px; spacing: 24px;
             Rectangle {
@@ -1386,55 +1402,57 @@ component WifiView inherits VerticalLayout {
     }
 
     nets := VerticalLayout {
-    spacing: 32px;
+    spacing: Style.section-gap;
     // ---- active connections
     if NetUi.daemon-ok && NetUi.available && NetUi.links.length > 0: Rectangle {
         VerticalLayout {
             GroupHead { title: Tr.net-connected; }
-            for l[idx] in NetUi.links: VerticalLayout {
-                property <bool> is-open: root.expanded == l.id;
-                if idx > 0: Rectangle { height: 1px; background: Pal.line; }
-                Rectangle {
-                    height: 58px * Size.k;
-                    Press { accessible-role: button; accessible-label: l.name; accessible-expandable: true; accessible-expanded: is-open; fired => { root.expanded = is-open ? "" : l.id; } }
-                    row-ta := TouchArea { clicked => { root.expanded = is-open ? "" : l.id; } }
-                    HorizontalLayout {
-                        padding-left: 0px; padding-right: 0px; spacing: 14px;
-                        VerticalLayout {
-                            alignment: center;
-                            if l.kind == "wifi": SignalBars { strength: l.signal; locked: l.security != ""; }
-                            if l.kind != "wifi": KindBadge { text: l.kind == "vpn" ? "VPN" : "ETH"; active: true; }
-                        }
-                        VerticalLayout {
-                            horizontal-stretch: 1; min-width: 0px; alignment: center; spacing: 2px;
-                            Text { text: l.name; color: Pal.ink-bright; font-size: Size.body; font-weight: 500; overflow: elide; }
-                            Text { text: l.sub; color: Pal.dim; font-family: Pal.mono; font-size: Size.label; overflow: elide; }
-                        }
-                        if l.kind == "wifi": VerticalLayout {
-                            alignment: center;
-                            Btn {
-                                text: "QR";
-                                primary: NetUi.has-share && NetUi.share-ssid == l.name;
-                                clicked => { NetUi.share(NetUi.has-share && NetUi.share-ssid == l.name ? "" : l.name); }
+            Panel {
+                for l[idx] in NetUi.links: VerticalLayout {
+                    property <bool> is-open: root.expanded == l.id;
+                    if idx > 0: RowLine { }
+                    Rectangle {
+                        height: 58px * Size.k;
+                        Press { accessible-role: button; accessible-label: l.name; accessible-expandable: true; accessible-expanded: is-open; fired => { root.expanded = is-open ? "" : l.id; } }
+                        row-ta := TouchArea { clicked => { root.expanded = is-open ? "" : l.id; } }
+                        HorizontalLayout {
+                            padding-left: 0px; padding-right: 0px; spacing: 14px;
+                            VerticalLayout {
+                                alignment: center;
+                                if l.kind == "wifi": SignalBars { strength: l.signal; locked: l.security != ""; }
+                                if l.kind != "wifi": KindBadge { text: l.kind == "vpn" ? "VPN" : "ETH"; active: true; }
                             }
+                            VerticalLayout {
+                                horizontal-stretch: 1; min-width: 0px; alignment: center; spacing: 2px;
+                                Text { text: l.name; color: Pal.ink-bright; font-size: Size.body; font-weight: 500; overflow: elide; }
+                                Text { text: l.sub; color: Pal.dim; font-family: Pal.mono; font-size: Size.label; overflow: elide; }
+                            }
+                            if l.kind == "wifi": VerticalLayout {
+                                alignment: center;
+                                Btn {
+                                    text: "QR";
+                                    primary: NetUi.has-share && NetUi.share-ssid == l.name;
+                                    clicked => { NetUi.share(NetUi.has-share && NetUi.share-ssid == l.name ? "" : l.name); }
+                                }
+                            }
+                            VerticalLayout {
+                                alignment: center;
+                                Btn { text: Tr.net-disconnect; clicked => { NetUi.disconnect(l.id); } }
+                            }
+                            VerticalLayout { alignment: center; Chevron { open: is-open; line: is-open || row-ta.has-hover ? Pal.ink-bright : Pal.dim; } }
                         }
-                        VerticalLayout {
-                            alignment: center;
-                            Btn { text: Tr.net-disconnect; clicked => { NetUi.disconnect(l.id); } }
-                        }
-                        VerticalLayout { alignment: center; Chevron { open: is-open; line: is-open || row-ta.has-hover ? Pal.ink-bright : Pal.dim; } }
                     }
-                }
-                if is-open: Rectangle {
-                    VerticalLayout {
-                        padding-left: 42px; padding-right: 0px; padding-top: 10px; padding-bottom: 12px; spacing: 6px;
-                        if l.ip != "": NetDetailRow { label: Tr.net-ip; value: l.ip; }
-                        if l.gateway != "": NetDetailRow { label: Tr.net-gateway; value: l.gateway; }
-                        if l.dns != "": NetDetailRow { label: Tr.net-dns; value: l.dns; }
-                        if l.mac != "": NetDetailRow { label: Tr.net-mac; value: l.mac; }
-                        if l.speed != "": NetDetailRow { label: Tr.net-speed; value: l.speed; }
-                        if l.security != "": NetDetailRow { label: Tr.net-security; value: l.security; }
-                        if l.device != "": NetDetailRow { label: Tr.net-device; value: l.device; }
+                    if is-open: Rectangle {
+                        VerticalLayout {
+                            padding-left: 42px; padding-right: 0px; padding-top: 10px; padding-bottom: 12px; spacing: 6px;
+                            if l.ip != "": NetDetailRow { label: Tr.net-ip; value: l.ip; }
+                            if l.gateway != "": NetDetailRow { label: Tr.net-gateway; value: l.gateway; }
+                            if l.dns != "": NetDetailRow { label: Tr.net-dns; value: l.dns; }
+                            if l.mac != "": NetDetailRow { label: Tr.net-mac; value: l.mac; }
+                            if l.speed != "": NetDetailRow { label: Tr.net-speed; value: l.speed; }
+                            if l.security != "": NetDetailRow { label: Tr.net-security; value: l.security; }
+                            if l.device != "": NetDetailRow { label: Tr.net-device; value: l.device; }
+                        }
                     }
                 }
             }
@@ -1458,90 +1476,92 @@ component WifiView inherits VerticalLayout {
                 padding-top: 16px; padding-bottom: 4px;
                 Text { text: Tr.net-looking; color: Pal.dim; font-family: Pal.mono; font-size: Size.note; }
             }
-            for n[idx] in NetUi.networks: VerticalLayout {
-                property <bool> is-open: root.expanded == n.key;
-                property <bool> needs-pw: n.kind == "wifi" && n.security != "" && (!n.saved || NetUi.error-ssid == n.ssid);
-                if idx > 0: Rectangle { height: 1px; background: Pal.line; }
-                Rectangle {
-                    height: 54px * Size.k;
-                    Press { accessible-role: button; accessible-label: n.ssid; accessible-expandable: true; accessible-expanded: is-open; fired => { root.expanded = is-open ? "" : n.key; root.typed-pw = ""; root.reveal = false; } }
-                    nta := TouchArea {
-                        clicked => {
-                            if is-open { root.expanded = ""; root.typed-pw = ""; root.reveal = false; }
-                            else { root.expanded = n.key; root.typed-pw = ""; root.reveal = false; }
-                        }
-                    }
-                    HorizontalLayout {
-                        padding-left: 0px; padding-right: 0px; spacing: 14px;
-                        VerticalLayout {
-                            alignment: center;
-                            if n.kind == "wifi": SignalBars { strength: n.signal; locked: n.security != ""; }
-                            if n.kind != "wifi": KindBadge { text: n.kind == "vpn" ? "VPN" : "ETH"; }
-                        }
-                        VerticalLayout {
-                            horizontal-stretch: 1; min-width: 0px; alignment: center; spacing: 2px;
-                            Text {
-                                text: n.device != "" ? n.ssid + " (" + n.device + ")" : n.ssid;
-                                color: Pal.ink-bright; font-size: Size.body; overflow: elide;
-                            }
-                            Text {
-                                text: n.kind != "wifi" ? Tr.net-saved
-                                    : (n.security != "" ? n.security : Tr.net-open)
-                                    + (n.band != "" ? " · " + n.band : "")
-                                    + (n.saved ? " · " + Tr.net-saved : "");
-                                color: Pal.dim; font-family: Pal.mono; font-size: Size.label; overflow: elide;
+            Panel {
+                for n[idx] in NetUi.networks: VerticalLayout {
+                    property <bool> is-open: root.expanded == n.key;
+                    property <bool> needs-pw: n.kind == "wifi" && n.security != "" && (!n.saved || NetUi.error-ssid == n.ssid);
+                    if idx > 0: RowLine { }
+                    Rectangle {
+                        height: 54px * Size.k;
+                        Press { accessible-role: button; accessible-label: n.ssid; accessible-expandable: true; accessible-expanded: is-open; fired => { root.expanded = is-open ? "" : n.key; root.typed-pw = ""; root.reveal = false; } }
+                        nta := TouchArea {
+                            clicked => {
+                                if is-open { root.expanded = ""; root.typed-pw = ""; root.reveal = false; }
+                                else { root.expanded = n.key; root.typed-pw = ""; root.reveal = false; }
                             }
                         }
-                        VerticalLayout {
-                            alignment: center;
-                            Btn {
-                                text: Tr.net-connect;
-                                clicked => {
-                                    if n.kind != "wifi" {
-                                        NetUi.activate(n.key);
-                                    } else if needs-pw && !(is-open && root.typed-pw != "") {
-                                        root.expanded = n.key; root.typed-pw = ""; root.reveal = false;
-                                    } else {
-                                        NetUi.connect(n.ssid, n.device, is-open ? root.typed-pw : "");
-                                        root.expanded = ""; root.typed-pw = ""; root.reveal = false;
+                        HorizontalLayout {
+                            padding-left: 0px; padding-right: 0px; spacing: 14px;
+                            VerticalLayout {
+                                alignment: center;
+                                if n.kind == "wifi": SignalBars { strength: n.signal; locked: n.security != ""; }
+                                if n.kind != "wifi": KindBadge { text: n.kind == "vpn" ? "VPN" : "ETH"; }
+                            }
+                            VerticalLayout {
+                                horizontal-stretch: 1; min-width: 0px; alignment: center; spacing: 2px;
+                                Text {
+                                    text: n.device != "" ? n.ssid + " (" + n.device + ")" : n.ssid;
+                                    color: Pal.ink-bright; font-size: Size.body; overflow: elide;
+                                }
+                                Text {
+                                    text: n.kind != "wifi" ? Tr.net-saved
+                                        : (n.security != "" ? n.security : Tr.net-open)
+                                        + (n.band != "" ? " · " + n.band : "")
+                                        + (n.saved ? " · " + Tr.net-saved : "");
+                                    color: Pal.dim; font-family: Pal.mono; font-size: Size.label; overflow: elide;
+                                }
+                            }
+                            VerticalLayout {
+                                alignment: center;
+                                Btn {
+                                    text: Tr.net-connect;
+                                    clicked => {
+                                        if n.kind != "wifi" {
+                                            NetUi.activate(n.key);
+                                        } else if needs-pw && !(is-open && root.typed-pw != "") {
+                                            root.expanded = n.key; root.typed-pw = ""; root.reveal = false;
+                                        } else {
+                                            NetUi.connect(n.ssid, n.device, is-open ? root.typed-pw : "");
+                                            root.expanded = ""; root.typed-pw = ""; root.reveal = false;
+                                        }
                                     }
                                 }
                             }
+                            VerticalLayout { alignment: center; Chevron { open: is-open; line: is-open || nta.has-hover ? Pal.ink-bright : Pal.dim; } }
                         }
-                        VerticalLayout { alignment: center; Chevron { open: is-open; line: is-open || nta.has-hover ? Pal.ink-bright : Pal.dim; } }
                     }
-                }
-                if is-open && n.kind == "wifi": Rectangle {
-                    VerticalLayout {
-                        padding-left: 42px; padding-right: 0px; padding-top: 10px; padding-bottom: 12px; spacing: 8px;
-                        if needs-pw: HorizontalLayout {
-                            spacing: 8px;
-                            TextCtl {
-                                horizontal-stretch: 1; text: root.typed-pw; placeholder: Tr.net-password; secret: !root.reveal;
-                                edited(t) => { root.typed-pw = t; }
-                                accepted => {
-                                    if root.typed-pw != "" {
+                    if is-open && n.kind == "wifi": Rectangle {
+                        VerticalLayout {
+                            padding-left: 42px; padding-right: 0px; padding-top: 10px; padding-bottom: 12px; spacing: 8px;
+                            if needs-pw: HorizontalLayout {
+                                spacing: 8px;
+                                TextCtl {
+                                    horizontal-stretch: 1; text: root.typed-pw; placeholder: Tr.net-password; secret: !root.reveal;
+                                    edited(t) => { root.typed-pw = t; }
+                                    accepted => {
+                                        if root.typed-pw != "" {
+                                            NetUi.connect(n.ssid, n.device, root.typed-pw);
+                                            root.expanded = ""; root.typed-pw = ""; root.reveal = false;
+                                        }
+                                    }
+                                }
+                                Btn { text: root.reveal ? Tr.net-hide : Tr.net-show; clicked => { root.reveal = !root.reveal; } }
+                                Btn {
+                                    text: Tr.net-connect; primary: true; enabled: root.typed-pw != "";
+                                    clicked => {
                                         NetUi.connect(n.ssid, n.device, root.typed-pw);
                                         root.expanded = ""; root.typed-pw = ""; root.reveal = false;
                                     }
                                 }
                             }
-                            Btn { text: root.reveal ? Tr.net-hide : Tr.net-show; clicked => { root.reveal = !root.reveal; } }
-                            Btn {
-                                text: Tr.net-connect; primary: true; enabled: root.typed-pw != "";
-                                clicked => {
-                                    NetUi.connect(n.ssid, n.device, root.typed-pw);
-                                    root.expanded = ""; root.typed-pw = ""; root.reveal = false;
-                                }
+                            NetDetailRow { label: Tr.net-signal; value: n.signal + " %"; }
+                            NetDetailRow { label: Tr.net-security; value: n.security != "" ? n.security : Tr.net-open; }
+                            if n.band != "": NetDetailRow { label: Tr.net-band; value: n.band; }
+                            if n.saved: HorizontalLayout {
+                                padding-top: 4px; spacing: 8px; alignment: start;
+                                Btn { text: "QR"; clicked => { NetUi.share(n.ssid); } }
+                                Btn { text: Tr.net-forget; clicked => { NetUi.forget(n.ssid); root.expanded = ""; } }
                             }
-                        }
-                        NetDetailRow { label: Tr.net-signal; value: n.signal + " %"; }
-                        NetDetailRow { label: Tr.net-security; value: n.security != "" ? n.security : Tr.net-open; }
-                        if n.band != "": NetDetailRow { label: Tr.net-band; value: n.band; }
-                        if n.saved: HorizontalLayout {
-                            padding-top: 4px; spacing: 8px; alignment: start;
-                            Btn { text: "QR"; clicked => { NetUi.share(n.ssid); } }
-                            Btn { text: Tr.net-forget; clicked => { NetUi.forget(n.ssid); root.expanded = ""; } }
                         }
                     }
                 }
@@ -1553,21 +1573,23 @@ component WifiView inherits VerticalLayout {
     if NetUi.daemon-ok && NetUi.available && NetUi.saved.length > 0: Rectangle {
         VerticalLayout {
             GroupHead { title: Tr.net-saved-sec + " (" + NetUi.saved.length + ")"; }
-            for s[idx] in NetUi.saved: VerticalLayout {
-                if idx > 0: Rectangle { height: 1px; background: Pal.line; }
-                Rectangle {
-                    height: 46px * Size.k;
-                    HorizontalLayout {
-                        padding-left: 0px; padding-right: 0px; spacing: 12px;
-                        Text { horizontal-stretch: 1; min-width: 0px; text: s.ssid; color: Pal.ink-bright; font-size: Size.body; overflow: elide; vertical-alignment: center; }
-                        Text { text: s.security; color: Pal.dim; font-family: Pal.mono; font-size: Size.label; vertical-alignment: center; }
-                        VerticalLayout {
-                            alignment: center;
-                            Btn { text: "QR"; clicked => { NetUi.share(s.ssid); } }
-                        }
-                        VerticalLayout {
-                            alignment: center;
-                            Btn { text: Tr.net-forget; clicked => { NetUi.forget(s.ssid); } }
+            Panel {
+                for s[idx] in NetUi.saved: VerticalLayout {
+                    if idx > 0: RowLine { }
+                    Rectangle {
+                        height: 46px * Size.k;
+                        HorizontalLayout {
+                            padding-left: 0px; padding-right: 0px; spacing: 12px;
+                            Text { horizontal-stretch: 1; min-width: 0px; text: s.ssid; color: Pal.ink-bright; font-size: Size.body; overflow: elide; vertical-alignment: center; }
+                            Text { text: s.security; color: Pal.dim; font-family: Pal.mono; font-size: Size.label; vertical-alignment: center; }
+                            VerticalLayout {
+                                alignment: center;
+                                Btn { text: "QR"; clicked => { NetUi.share(s.ssid); } }
+                            }
+                            VerticalLayout {
+                                alignment: center;
+                                Btn { text: Tr.net-forget; clicked => { NetUi.forget(s.ssid); } }
+                            }
                         }
                     }
                 }
@@ -1579,7 +1601,7 @@ component WifiView inherits VerticalLayout {
 
 component BluetoothView inherits VerticalLayout {
     out property <length> part2: devs.y;
-    spacing: 32px;
+    spacing: Style.section-gap;
     alignment: start;
     property <string> expanded: "";
     property <string> pin-code: "";
@@ -1611,18 +1633,20 @@ component BluetoothView inherits VerticalLayout {
 
     // ---- adapter switches, one row each
     if BtUi.daemon-ok && BtUi.available: VerticalLayout {
-        DRow {
-            title: "Bluetooth";
-            hint: BtUi.adapter-name + (BtUi.adapter-address != "" ? " · " + BtUi.adapter-address : "");
-            ToggleCtl { on: BtUi.powered; toggled(v) => { BtUi.set-power(v); } }
+        Panel {
+            DRow {
+                first: true; title: "Bluetooth";
+                hint: BtUi.adapter-name + (BtUi.adapter-address != "" ? " · " + BtUi.adapter-address : "");
+                ToggleCtl { on: BtUi.powered; toggled(v) => { BtUi.set-power(v); } }
+            }
+            if BtUi.powered: DRow { title: Tr.bt-discoverable; ToggleCtl { on: BtUi.discoverable; toggled(v) => { BtUi.set-discoverable(v); } } }
         }
-        if BtUi.powered: DRow { title: Tr.bt-discoverable; ToggleCtl { on: BtUi.discoverable; toggled(v) => { BtUi.set-discoverable(v); } } }
-        Rectangle { height: 1px; background: Pal.line; }
+        if !Style.section-card: Rectangle { height: 1px; background: Pal.line; }
     }
 
     // ---- pairing prompt card
     if BtUi.has-ask: Cut {
-        fill: Pal.paper; line: Pal.plate; size: Pal.r-tile;
+        fill: Style.menu-fill; line: Style.menu-line; size: min(Pal.r-tile, Pal.radius * Style.menu-radius);
         VerticalLayout {
             padding: 18px; spacing: 12px;
             Text { text: BtUi.ask-prompt; color: Pal.ink-bright; font-size: Size.body; wrap: word-wrap; }
@@ -1667,44 +1691,46 @@ component BluetoothView inherits VerticalLayout {
                 padding-top: 16px; padding-bottom: 4px;
                 Text { text: BtUi.scanning ? Tr.bt-looking : Tr.bt-hint; color: Pal.dim; font-family: Pal.mono; font-size: Size.note; }
             }
-            for d[idx] in BtUi.devices: VerticalLayout {
-                property <bool> is-open: root.expanded == d.address;
-                if idx > 0: Rectangle { height: 1px; background: Pal.line; }
-                Rectangle {
-                    height: 56px * Size.k;
-                    Press { accessible-role: button; accessible-label: d.name; accessible-expandable: true; accessible-expanded: is-open; fired => { root.expanded = is-open ? "" : d.address; } }
-                    bta := TouchArea { clicked => { root.expanded = is-open ? "" : d.address; } }
-                    HorizontalLayout {
-                        padding-left: 0px; padding-right: 0px; spacing: 14px;
-                        VerticalLayout {
-                            alignment: center;
-                            KindBadge { text: d.kind-tag; active: d.connected; }
-                        }
-                        VerticalLayout {
-                            horizontal-stretch: 1; min-width: 0px; alignment: center; spacing: 2px;
-                            Text { text: d.name; color: Pal.ink-bright; font-size: Size.body; font-weight: d.connected ? 500 : 400; overflow: elide; }
-                            if d.sub != "": Text { text: d.sub; color: d.connected ? Pal.ink : Pal.dim; font-family: Pal.mono; font-size: Size.label; overflow: elide; }
-                        }
-                        VerticalLayout {
-                            alignment: center;
-                            Btn {
-                                text: d.busy ? Tr.fp-cancel : d.connected ? Tr.net-disconnect : Tr.net-connect;
-                                primary: !d.connected && !d.busy && d.paired;
-                                clicked => {
-                                    if d.busy || d.connected { BtUi.disconnect(d.address); }
-                                    else { BtUi.connect(d.address); }
+            Panel {
+                for d[idx] in BtUi.devices: VerticalLayout {
+                    property <bool> is-open: root.expanded == d.address;
+                    if idx > 0: RowLine { }
+                    Rectangle {
+                        height: 56px * Size.k;
+                        Press { accessible-role: button; accessible-label: d.name; accessible-expandable: true; accessible-expanded: is-open; fired => { root.expanded = is-open ? "" : d.address; } }
+                        bta := TouchArea { clicked => { root.expanded = is-open ? "" : d.address; } }
+                        HorizontalLayout {
+                            padding-left: 0px; padding-right: 0px; spacing: 14px;
+                            VerticalLayout {
+                                alignment: center;
+                                KindBadge { text: d.kind-tag; active: d.connected; }
+                            }
+                            VerticalLayout {
+                                horizontal-stretch: 1; min-width: 0px; alignment: center; spacing: 2px;
+                                Text { text: d.name; color: Pal.ink-bright; font-size: Size.body; font-weight: d.connected ? 500 : 400; overflow: elide; }
+                                if d.sub != "": Text { text: d.sub; color: d.connected ? Pal.ink : Pal.dim; font-family: Pal.mono; font-size: Size.label; overflow: elide; }
+                            }
+                            VerticalLayout {
+                                alignment: center;
+                                Btn {
+                                    text: d.busy ? Tr.fp-cancel : d.connected ? Tr.net-disconnect : Tr.net-connect;
+                                    primary: !d.connected && !d.busy && d.paired;
+                                    clicked => {
+                                        if d.busy || d.connected { BtUi.disconnect(d.address); }
+                                        else { BtUi.connect(d.address); }
+                                    }
                                 }
                             }
+                            VerticalLayout { alignment: center; Chevron { open: is-open; line: is-open || bta.has-hover ? Pal.ink-bright : Pal.dim; } }
                         }
-                        VerticalLayout { alignment: center; Chevron { open: is-open; line: is-open || bta.has-hover ? Pal.ink-bright : Pal.dim; } }
                     }
-                }
-                if is-open: Rectangle {
-                    background: Pal.sheet;
-                    HorizontalLayout {
-                        padding-left: 74px; padding-right: 16px; padding-top: 10px; padding-bottom: 12px; spacing: 16px;
-                        Text { horizontal-stretch: 1; text: d.address; color: Pal.dim; font-family: Pal.mono; font-size: Size.note; vertical-alignment: center; }
-                        if d.paired: Btn { text: Tr.net-forget; clicked => { BtUi.forget(d.address); root.expanded = ""; } }
+                    if is-open: Rectangle {
+                        background: Style.section-card ? transparent : Pal.sheet;
+                        HorizontalLayout {
+                            padding-left: 74px; padding-right: 16px; padding-top: 10px; padding-bottom: 12px; spacing: 16px;
+                            Text { horizontal-stretch: 1; text: d.address; color: Pal.dim; font-family: Pal.mono; font-size: Size.note; vertical-alignment: center; }
+                            if d.paired: Btn { text: Tr.net-forget; clicked => { BtUi.forget(d.address); root.expanded = ""; } }
+                        }
                     }
                 }
             }
@@ -1728,7 +1754,7 @@ component Counter inherits Cut {
     if root.button: Press { usable: root.usable; fired => { root.clicked(); } }
     HorizontalLayout {
         padding-left: root.button ? 12px : 0px; padding-right: root.button ? 12px : Size.s3; spacing: Size.s2;
-        Cap { text: root.label.to-uppercase(); vertical-alignment: center; color: root.on ? Pal.ink-bright : Pal.dim; }
+        Cap { text: Style.cap(root.label); vertical-alignment: center; color: root.on ? Pal.ink-bright : Pal.dim; }
         Text { text: root.value; font-family: Pal.mono; font-size: Size.row; color: Pal.ink-bright; vertical-alignment: center; }
         if root.on: VerticalLayout { alignment: center; Check { } }
     }
@@ -1747,11 +1773,29 @@ component Modal inherits Rectangle {
     }
 }
 
+// which profile of settings is used; a click opens the list of them
+component ProfilePick inherits Rectangle {
+    in property <string> label;
+    in property <string> name;
+    in property <bool> open;
+    callback clicked();
+    width: pl.preferred-width;
+    Press { fired => { root.clicked(); } }
+    pl := HorizontalLayout {
+        spacing: Size.s2;
+        if Style.page-plain: Text { text: root.label; color: Pal.dim; font-size: Size.body; vertical-alignment: center; }
+        if !Style.page-plain: Cap { text: Style.cap(root.label); color: Pal.faint; vertical-alignment: center; }
+        Cap { text: root.name; letter-spacing: 0.4px; color: Pal.ink-bright; vertical-alignment: center; }
+        VerticalLayout { alignment: center; Chevron { open: true; line: pta.has-hover || root.open ? Pal.ink-bright : Pal.dim; } }
+    }
+    pta := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
 export component MainWindow inherits Window {
     title: root.page-title == "" ? "Kvarts Settings" : root.page-title + " — Kvarts Settings";
     init => { Size.grow = true; }
     preferred-width: 1280px; preferred-height: 990px; min-width: 900px; min-height: 600px;
-    background: Pal.well;
+    background: Style.page-plain ? Pal.sheet : Pal.well;
     default-font-family: Pal.ui;
     default-font-size: Size.body;
 
@@ -1764,6 +1808,8 @@ export component MainWindow inherits Window {
     in property <string> place;
     in property <string> page-title;
     in property <string> page-subtitle;
+    in property <string> page-icon;      // its picture and the plate behind it, for the plain page
+    in property <string> page-tint;
     in property <string> page-hero;      // the bust; "" = none
     in property <string> hero-name;
     in property <string> page-word;      // a Latin word beside the bust
@@ -1779,8 +1825,14 @@ export component MainWindow inherits Window {
     in property <[AboutStat]> about-stats;
     in property <string> status;
     in property <bool> dirty;
+    in property <bool> passing;          // the status is a word of thanks, not something to act on
+    in property <bool> quiet;            // the status has nothing new to say
     // what a package being installed asks for; "" = nothing to confirm
     in property <string> consent;
+    in property <[OwnItem]> own;
+    callback own-toggled(int, bool);
+    // 0: do nothing, 1: keep all of mine, 2: take what is marked
+    callback own-answer(int);
     in property <[Choice]> profiles;
     in property <string> profile;
     // "All monitors" + monitors, on pages with settings that may differ per monitor
@@ -1843,9 +1895,10 @@ export component MainWindow inherits Window {
 
     // ---- geometry: the sidebar lies on the window, the pane is the one framed surface. The content is one column,
     // capped for readability and centred
-    property <length> side-w: root.width < 1100px ? 236px : 304px;
-    property <length> pane-w: root.width - root.side-w - 12px;
-    property <length> content-w: max(300px, min(root.pane-w - 56px, 960px));
+    // The style may ask for another sidebar (`part.nav`) and for a page without the frame and its drawing marks (`part.page`)
+    property <length> side-w: Style.nav-list ? (root.width < 1100px ? 230px : 260px) : root.width < 1100px ? 236px : 304px;
+    property <length> pane-w: root.width - root.side-w - (Style.page-plain ? 0px : 12px);
+    property <length> content-w: max(300px, min(root.pane-w - 56px, Style.page-plain ? 780px : 960px));
     property <length> page-pad: max(28px, (root.pane-w - root.content-w) / 2);
     property <bool> live-page: root.wifi-page || root.bt-page;
 
@@ -1887,11 +1940,16 @@ export component MainWindow inherits Window {
             }
         }
     }
+    // the bar of the plain page: up while there is something to save or to read; a passing word leaves by itself
+    property <bool> said;
+    property <bool> telling: root.dirty || root.said;
+    changed status => { root.said = root.status != "" && !root.quiet; }
+    Timer { interval: 3s; running: root.said && root.passing && !root.dirty; triggered => { root.said = false; } }
     in-out property <bool> choosing;        // the list of profiles is open
     changed choosing => { root.profile-error = ""; }
 
     forward-focus: scope;
-    property <bool> modal: root.consent != "" || root.ask-title != "" || root.trial > 0;
+    property <bool> modal: root.consent != "" || root.own.length > 0 || root.ask-title != "" || root.trial > 0;
     changed modal => { if (!self.modal) { scope.focus(); } }
     changed recording => { if (!self.recording) { scope.focus(); } }
     scope := FocusScope {
@@ -1911,29 +1969,37 @@ export component MainWindow inherits Window {
         }
 
         // ---- sidebar
+        if Style.nav-list: Cut {
+            x: Size.s2; y: Size.s2; width: root.side-w - self.x; height: parent.height - 2 * self.y;
+            size: Pal.radius * Style.nav-plate-radius; fill: Style.nav-plate; line: Style.nav-plate-line;
+        }
         Rectangle {
-            x: Size.s3; y: 0; width: root.side-w - 2 * Size.s3; height: parent.height;
-            HorizontalLayout {
+            x: Style.nav-list ? Size.s2 + Size.s2 : Size.s3; y: 0; width: root.side-w - self.x - (Style.nav-list ? Size.s2 : Size.s3); height: parent.height;
+            if !Style.nav-list: HorizontalLayout {
                 x: 0; y: 12px; width: parent.width; height: 40px; spacing: 10px;
                 VerticalLayout { alignment: center; Image { source: @image-url("kvarts-logo.svg"); colorize: Pal.ink-bright; width: 20px; height: 20px; image-fit: contain; } }
                 Text { text: "KVARTS"; color: Pal.ink-bright; font-size: Size.row; font-weight: 700; letter-spacing: 1.4px; vertical-alignment: center; }
-                Cap { text: root.t-brand-sub.to-uppercase(); font-size: Size.micro; color: Pal.faint; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; min-width: 0px; }
+                Cap { text: Style.cap(root.t-brand-sub); font-size: Size.micro; color: Pal.faint; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; min-width: 0px; }
             }
-            find := SearchCtl { x: 0; y: 56px; width: parent.width; placeholder: root.t-search; edited(t) => { page.content-y = 0px; root.search(t); } }
+            find := SearchCtl { x: 0; y: Style.nav-list ? 2 * Size.s2 : 56px; width: parent.width; placeholder: root.t-search; edited(t) => { page.content-y = 0px; root.search(t); } }
             Flickable {
-                x: 0; y: find.y + find.height + 14px; width: parent.width; height: parent.height - self.y - Size.s3;
+                x: 0; y: find.y + find.height + 14px; width: parent.width; height: parent.height - self.y - (Style.nav-list ? 2 * Size.s2 : Size.s3);
                 interactive: false; mouse-drag-pan-enabled: false;
                 content-width: self.width; content-height: rows.preferred-height;
                 rows := VerticalLayout {
                     x: 0; y: 0; width: parent.width; alignment: start;
                     for it in root.tree: Folding {
                         open: it.shown; grow: it.kind == 2;
+                        if it.kind == 1 && Style.nav-list: NavPage {
+                            title: it.title; glyph: it.icon; tint: it.tint; here: it.here; before: it.first ? Size.s3 : 0px;
+                            clicked => { find.clear(); root.select(it.id); }
+                        }
                         if it.kind == 0: TreeGroup {
                             numeral: it.numeral; title: it.title; count: it.count; open: it.open; here: it.here;
                             word: Pal.latin && root.side-w > 236px && it.title.character-count <= 11 / Size.k ? it.word : "";
                             clicked => { root.open-group(it.id); }
                         }
-                        if it.kind == 1: TreePage {
+                        if it.kind == 1 && !Style.nav-list: TreePage {
                             title: it.title; numeral: it.numeral; here: it.here; last: it.last;
                             clicked => { find.clear(); root.select(it.id); }
                         }
@@ -1948,35 +2014,37 @@ export component MainWindow inherits Window {
 
         // ---- the pane
         pane := Cut {
-            x: root.side-w; y: 12px; width: root.pane-w; height: root.height - 24px;
-            fill: Pal.sheet; line: Pal.line;
+            x: root.side-w; y: Style.page-plain ? 0px : 12px; width: root.pane-w; height: root.height - 2 * self.y;
+            fill: Style.page-plain ? transparent : Pal.sheet; line: Style.page-plain ? transparent : Pal.line;
             property <length> strip-h: 56px * Size.k;
-            property <length> foot-h: 52px * Size.k;
+            property <length> foot-h: Style.page-plain ? 0px : 52px * Size.k;
             property <length> top: self.strip-h + (root.scopes.length > 0 ? 50px : 0px);
 
             // the empty sides of a wide window
-            if root.page-pad >= 120px: CrossGrid { x: root.page-pad - 24px - self.width; y: page.y; width: floor((root.page-pad - 24px) / 120px) * 120px; height: page.height; }
-            if root.page-pad >= 120px: CrossGrid { x: pane.width - root.page-pad + 24px; y: page.y; width: floor((root.page-pad - 24px) / 120px) * 120px; height: page.height; }
+            if root.page-pad >= 120px && !Style.page-plain: CrossGrid { x: root.page-pad - 24px - self.width; y: page.y; width: floor((root.page-pad - 24px) / 120px) * 120px; height: page.height; }
+            if root.page-pad >= 120px && !Style.page-plain: CrossGrid { x: pane.width - root.page-pad + 24px; y: page.y; width: floor((root.page-pad - 24px) / 120px) * 120px; height: page.height; }
 
-            MetaStrip {
+            if !Style.page-plain: MetaStrip {
                 x: 28px; y: 8px; width: parent.width - 56px;
-                path: root.path.to-uppercase(); leaf: root.leaf.to-uppercase(); data: root.place;
-                Rectangle {
-                    width: pl.preferred-width;
-                    Press { fired => { root.choosing = !root.choosing; } }
-                    pl := HorizontalLayout {
-                        spacing: Size.s2;
-                        Cap { text: root.t-profile.to-uppercase(); color: Pal.faint; vertical-alignment: center; }
-                        Cap { text: root.profile; letter-spacing: 0.4px; color: Pal.ink-bright; vertical-alignment: center; }
-                        VerticalLayout { alignment: center; Chevron { open: true; line: pta.has-hover || root.choosing ? Pal.ink-bright : Pal.dim; } }
-                    }
-                    pta := TouchArea { mouse-cursor: pointer; clicked => { root.choosing = !root.choosing; } }
-                }
+                path: Style.cap(root.path); leaf: Style.cap(root.leaf); data: root.place;
+                ProfilePick { label: root.t-profile; name: root.profile; open: root.choosing; clicked => { root.choosing = !root.choosing; } }
             }
-            TickRuler {
+            if !Style.page-plain: TickRuler {
                 x: 28px; y: 38px; width: parent.width - 56px;
                 from: root.scrolled / max(1px, page.content-height); to: (root.scrolled + page.height) / max(1px, page.content-height);
             }
+            // the plain page: its name comes here once the card with it is scrolled away
+            if Style.page-plain: HorizontalLayout {
+                x: root.page-pad; y: 0; width: root.content-w; height: pane.strip-h; spacing: Size.s3;
+                Text {
+                    text: root.page-title; color: Pal.ink-bright; font-size: Size.title; font-weight: 700; vertical-alignment: center;
+                    overflow: elide; horizontal-stretch: 1; min-width: 0px;
+                    opacity: root.scrolled > head.height ? 1 : 0;
+                    animate opacity { duration: Motion.fast; }
+                }
+                ProfilePick { label: root.t-profile; name: root.profile; open: root.choosing; clicked => { root.choosing = !root.choosing; } }
+            }
+            if Style.page-plain: ScrollMark { x: parent.width - self.width - 4px; y: page.y; height: page.height - 4px; scrolled: root.scrolled; content: page.content-height; }
             if root.scopes.length > 0: Segmented {
                 x: root.page-pad; y: pane.strip-h + Size.s2; width: root.content-w;
                 choices: root.scopes; current: root.scope; picked(v) => { root.pick-scope(v); }
@@ -1986,44 +2054,56 @@ export component MainWindow inherits Window {
                 x: 1px; y: pane.top; width: parent.width - 2px; height: parent.height - self.y - pane.foot-h;
                 interactive: false; mouse-drag-pan-enabled: false;
                 content-width: self.width;
-                content-height: cols.preferred-height + 64px;
+                content-height: cols.preferred-height + 64px + (Style.page-plain && root.telling ? 48px * Size.k : 0px);
                 animate content-y { duration: root.gliding ? Motion.change : 0ms; easing: ease-out; }
                 changed content-y => { if (!root.gliding) { root.pinned = -100; } }
                 cols := VerticalLayout {
-                    x: root.page-pad - 1px - Size.s3; y: 24px + (root.entered ? 0px : 12px); width: root.content-w + Size.s3 + Size.s2; spacing: 32px; alignment: start;
+                    x: root.page-pad - 1px - Size.s3; y: (Style.page-plain ? Size.s2 : 24px) + (root.entered ? 0px : 12px); width: root.content-w + Size.s3 + Size.s2; spacing: Style.section-gap; alignment: start;
                     opacity: root.entered ? 1 : 0;
                     animate y, opacity { duration: root.entered ? Motion.change : 0ms; easing: ease-out; }
 
                     // ---- the head of the page: its name, what it is about, real counts, and the bust
-                    head := HorizontalLayout {
-                        padding-left: Size.s3; padding-right: Size.s2; spacing: Size.s5;
-                        property <bool> pictured: root.page-hero != "" && root.content-w >= 760px;
-                        VerticalLayout {
-                            horizontal-stretch: 1; min-width: 0px; spacing: Size.s2;
-                            HorizontalLayout {
-                                spacing: Size.s3;
-                                Text {
-                                    text: root.page-title; color: Pal.ink-bright; wrap: word-wrap; font-size: Size.hero; font-weight: 700;
-                                    horizontal-stretch: 1; min-width: 0px;
+                    head := VerticalLayout {
+                        if !Style.page-plain: sheet-head := HorizontalLayout {
+                            padding-left: Size.s3; padding-right: Size.s2; spacing: Size.s5;
+                            property <bool> pictured: root.page-hero != "" && root.content-w >= 760px;
+                            VerticalLayout {
+                                horizontal-stretch: 1; min-width: 0px; spacing: Size.s2;
+                                HorizontalLayout {
+                                    spacing: Size.s3;
+                                    Text {
+                                        text: root.page-title; color: Pal.ink-bright; wrap: word-wrap; font-size: Size.hero; font-weight: 700;
+                                        horizontal-stretch: 1; min-width: 0px;
+                                    }
+                                    if root.n-settings != "": VerticalLayout { padding-top: Size.s2; alignment: start; Btn { text: "↺ " + root.t-reset-page; clicked => { root.reset-page(); } } }
                                 }
-                                if root.n-settings != "": VerticalLayout { padding-top: Size.s2; alignment: start; Btn { text: "↺ " + root.t-reset-page; clicked => { root.reset-page(); } } }
+                                Text { text: root.page-subtitle; color: Pal.dim; wrap: word-wrap; font-size: Size.row; min-width: 0px; }
+                                Rectangle { vertical-stretch: 1; min-height: Size.s2; }
+                                if root.n-settings != "": HorizontalLayout {
+                                    spacing: Size.s2; alignment: start;
+                                    Counter { label: root.t-sections; value: root.n-sections; }
+                                    Counter { label: root.t-settings; value: root.n-settings; }
+                                    Counter {
+                                        label: root.t-changed; value: root.n-changed; button: true;
+                                        usable: root.n-changed != "00" || root.only-changed; on: root.only-changed;
+                                        clicked => { root.filter-changed(); }
+                                    }
+                                }
                             }
-                            Text { text: root.page-subtitle; color: Pal.dim; wrap: word-wrap; font-size: Size.row; min-width: 0px; }
-                            Rectangle { vertical-stretch: 1; min-height: Size.s2; }
-                            if root.n-settings != "": HorizontalLayout {
-                                spacing: Size.s2; alignment: start;
-                                Counter { label: root.t-sections; value: root.n-sections; }
-                                Counter { label: root.t-settings; value: root.n-settings; }
-                                Counter {
-                                    label: root.t-changed; value: root.n-changed; button: true;
-                                    usable: root.n-changed != "00" || root.only-changed; on: root.only-changed;
-                                    clicked => { root.filter-changed(); }
-                                }
+                            if sheet-head.pictured: Rectangle {
+                                width: 216px; height: 232px;
+                                Bust { x: 0; y: 0; width: 192px; height: parent.height; name: root.page-hero; caption: root.hero-name; side: Pal.latin ? root.page-word : ""; }
                             }
                         }
-                        if head.pictured: Rectangle {
-                            width: 216px; height: 232px;
-                            Bust { x: 0; y: 0; width: 192px; height: parent.height; name: root.page-hero; caption: root.hero-name; side: Pal.latin ? root.page-word : ""; }
+                        // plain: the picture, the name and what the page is for, in the middle of a card
+                        if Style.page-plain: HorizontalLayout {
+                            padding-left: Size.s3; padding-right: Size.s2;
+                            Panel { VerticalLayout {
+                                padding-top: Size.s4; padding-bottom: Size.s4; spacing: Size.s2;
+                                if root.page-icon != "": HorizontalLayout { alignment: center; GlyphPlate { tall: 56px; name: root.page-icon; tint: root.page-tint; } }
+                                Text { text: root.page-title; color: Pal.ink-bright; wrap: word-wrap; font-size: Size.title; font-weight: 700; horizontal-alignment: center; min-width: 0px; }
+                                if root.page-subtitle != "": Text { text: root.page-subtitle; color: Pal.dim; wrap: word-wrap; font-size: Size.body; horizontal-alignment: center; min-width: 0px; }
+                            } }
                         }
                     }
                     if root.about-page || root.live-page: HorizontalLayout {
@@ -2045,29 +2125,55 @@ export component MainWindow inherits Window {
                         reached(i) => { root.card = i; }
                         found(y) => { root.goal = -100; root.glide(cols.y + secs.y + y - Size.s2); }
                     }
+                    // what the head and the foot of the sheet offer, quietly at the end of the plain page
+                    if Style.page-plain: HorizontalLayout {
+                        padding-left: Size.s3; padding-right: Size.s2; spacing: Size.s2;
+                        if root.n-settings != "" && (root.n-changed != "00" || root.only-changed): Btn {
+                            text: root.t-changed + ": " + root.n-changed.to-float(); primary: root.only-changed;
+                            clicked => { root.filter-changed(); }
+                        }
+                        Rectangle { horizontal-stretch: 1; min-width: 0px; }
+                        Btn { text: root.t-files; clicked => { root.open-files(); } }
+                        if root.n-settings != "": Btn { text: root.t-reset-page; clicked => { root.reset-page(); } }
+                    }
                 }
             }
 
             // ---- footer
-            Rectangle { x: 28px; y: parent.height - pane.foot-h; width: parent.width - 56px; height: 1px; background: Pal.line; }
-            HorizontalLayout {
+            if !Style.page-plain: Rectangle { x: 28px; y: parent.height - pane.foot-h; width: parent.width - 56px; height: 1px; background: Pal.line; }
+            if !Style.page-plain: HorizontalLayout {
                 x: 28px; y: parent.height - pane.foot-h + 1px; width: parent.width - 56px; height: pane.foot-h - 1px; spacing: Size.s2;
                 Text { text: root.status; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; min-width: 0px; font-family: Pal.mono; font-size: Size.label; color: root.dirty ? Pal.ink-bright : Pal.dim; }
                 VerticalLayout { alignment: center; Btn { text: root.t-files; clicked => { root.open-files(); } } }
                 VerticalLayout { alignment: center; Btn { text: root.t-revert; enabled: root.dirty; clicked => { root.revert(); } } }
                 VerticalLayout { alignment: center; Btn { text: root.t-save; enabled: root.dirty; primary: true; clicked => { root.save(); } } }
             }
-            Cross { x: 10px; y: 10px; }
-            Cross { x: parent.width - 19px; y: 10px; }
-            Cross { x: 10px; y: parent.height - 19px; }
-            Cross { x: parent.width - 19px; y: parent.height - 19px; }
+            // the plain page has no foot: a bar comes up while something is not saved or has to be said
+            if Style.page-plain: Cut {
+                x: (parent.width - self.width) / 2; width: min(root.content-w, 620px); height: 52px * Size.k;
+                y: parent.height - (root.telling ? self.height + Size.s3 : 0px);
+                opacity: root.telling ? 1 : 0; visible: self.opacity > 0;
+                animate y, opacity { duration: Motion.appear; easing: ease-out; }
+                size: Pal.radius * Style.section-radius; fill: Style.menu-fill; line: Style.menu-line;
+                TouchArea { }
+                HorizontalLayout {
+                    padding-left: Size.s4; padding-right: Size.s3; spacing: Size.s2;
+                    Text { text: root.status; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; min-width: 0px; font-size: Size.body; color: root.dirty ? Pal.ink-bright : Pal.ink; }
+                    if root.dirty: VerticalLayout { alignment: center; Btn { text: root.t-revert; clicked => { root.revert(); } } }
+                    if root.dirty: VerticalLayout { alignment: center; Btn { text: root.t-save; primary: true; clicked => { root.save(); } } }
+                }
+            }
+            if !Style.page-plain: Cross { x: 10px; y: 10px; }
+            if !Style.page-plain: Cross { x: parent.width - 19px; y: 10px; }
+            if !Style.page-plain: Cross { x: 10px; y: parent.height - 19px; }
+            if !Style.page-plain: Cross { x: parent.width - 19px; y: parent.height - 19px; }
         }
 
         // ---- the profiles: the list, a field for a new one, × on the active one (asks twice, in the status line)
         if root.choosing: TouchArea { clicked => { root.choosing = false; } }
         if root.choosing: Cut {
-            x: root.width - 12px - 28px - self.width; y: 12px + 42px; width: 280px; height: plist.preferred-height;
-            size: Pal.r-tile; fill: Pal.paper; line: Pal.plate;
+            x: root.width - (Style.page-plain ? root.page-pad : 12px + 28px) - self.width; y: Style.page-plain ? pane.strip-h - Size.s2 : 12px + 42px; width: 280px; height: plist.preferred-height;
+            size: min(Pal.r-tile, Pal.radius * Style.menu-radius); fill: Style.menu-fill; line: Style.menu-line;
             TouchArea { }
             plist := VerticalLayout {
                 padding: 6px; spacing: 2px;
@@ -2121,7 +2227,7 @@ export component MainWindow inherits Window {
                 }
             }
             Cut {
-                width: 420px; height: 128px; fill: Pal.paper; line: Pal.plate;
+                width: 420px; height: 128px; fill: Style.window-fill; line: Style.window-line;
                 VerticalLayout {
                     alignment: center; spacing: 8px; padding: 16px;
                     Text { text: root.t-record; color: Pal.ink-bright; font-size: Size.title; font-weight: 700; horizontal-alignment: center; wrap: word-wrap; }
@@ -2135,7 +2241,7 @@ export component MainWindow inherits Window {
         Cut {
             x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2;
             width: min(parent.width - 60px, 520px); height: ccol.preferred-height;
-            fill: Pal.paper; line: Pal.plate;
+            fill: Style.window-fill; line: Style.window-line;
             TouchArea { }
             ccol := VerticalLayout {
                 padding: Size.s4; spacing: 12px;
@@ -2147,6 +2253,43 @@ export component MainWindow inherits Window {
                     Btn { text: Tr.fp-cancel; clicked => { root.consent-answer(false); } }
                     Btn { text: Tr.consent-ok; clicked => { root.consent-answer(true); } }
                 }
+            }
+        }
+    }
+    if root.own.length > 0: Modal {
+        dismissed => { root.own-answer(0); }
+        Cut {
+            x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2;
+            width: min(parent.width - 60px, 560px); height: min(parent.height - 60px, own-head.preferred-height + list.content-height + foot.preferred-height);
+            fill: Style.window-fill; line: Style.window-line;
+            TouchArea { }
+            own-head := VerticalLayout {
+                y: 0px; height: self.preferred-height; padding: Size.s4; spacing: Size.s2;
+                Text { text: Tr.own-title; color: Pal.ink-bright; font-size: Size.title; font-weight: 700; wrap: word-wrap; }
+                Text { text: Tr.own-note; color: Pal.dim; font-size: Size.note; wrap: word-wrap; }
+            }
+            list := Flickable {
+                y: own-head.preferred-height; height: parent.height - own-head.preferred-height - foot.preferred-height;
+                content-width: self.width; content-height: own-rows.preferred-height;
+                own-rows := VerticalLayout {
+                    padding-left: Size.s4; padding-right: Size.s4;
+                    for o[i] in root.own: HorizontalLayout {
+                        padding-top: Size.s2; padding-bottom: Size.s2; spacing: Size.s3;
+                        VerticalLayout {
+                            horizontal-stretch: 1; spacing: 2px;
+                            Text { text: o.title; color: Pal.ink-bright; font-size: Size.body; wrap: word-wrap; }
+                            Text { text: o.mine + "  →  " + o.theirs; color: o.on ? Pal.ink : Pal.dim; font-size: Size.note; overflow: elide; }
+                        }
+                        VerticalLayout { alignment: center; ToggleCtl { title: o.title; on: o.on; toggled(v) => { root.own-toggled(i, v); } } }
+                    }
+                }
+            }
+            foot := HorizontalLayout {
+                y: parent.height - self.preferred-height; height: self.preferred-height;
+                padding: Size.s4; spacing: Size.s2; alignment: end;
+                Btn { text: Tr.fp-cancel; clicked => { root.own-answer(0); } }
+                Btn { text: Tr.own-keep; clicked => { root.own-answer(1); } }
+                Btn { text: Tr.own-take; primary: true; clicked => { root.own-answer(2); } }
             }
         }
     }

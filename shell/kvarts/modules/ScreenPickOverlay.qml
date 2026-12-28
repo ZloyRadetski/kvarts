@@ -81,6 +81,7 @@ Item {
             required property var modelData
             screen: modelData
             color: "transparent"
+            readonly property bool glass: false     // the frozen screen is in this window, there is nothing behind it to blur
             WlrLayershell.namespace: "kvarts-screen-pick"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
@@ -165,31 +166,31 @@ Item {
                 Rectangle {
                     visible: !win.hasSelection
                     anchors.fill: parent
-                    color: root.activeMode === "output" && win.screenLit ? "#28000000" : "#58000000"
+                    color: root.activeMode === "output" && win.screenLit ? "#28000000" : "#58000000"   // data: black over the screen, whatever the theme
                 }
                 Rectangle {
                     visible: win.hasSelection
                     x: 0; y: 0; width: parent.width; height: win.selY
-                    color: "#66000000"
+                    color: "#66000000"   // data: black over the screen, whatever the theme
                 }
                 Rectangle {
                     visible: win.hasSelection
                     x: 0; y: win.selY + win.selH; width: parent.width; height: parent.height - (win.selY + win.selH)
-                    color: "#66000000"
+                    color: "#66000000"   // data: black over the screen, whatever the theme
                 }
                 Rectangle {
                     visible: win.hasSelection
                     x: 0; y: win.selY; width: win.selX; height: win.selH
-                    color: "#66000000"
+                    color: "#66000000"   // data: black over the screen, whatever the theme
                 }
                 Rectangle {
                     visible: win.hasSelection
                     x: win.selX + win.selW; y: win.selY; width: parent.width - (win.selX + win.selW); height: win.selH
-                    color: "#66000000"
+                    color: "#66000000"   // data: black over the screen, whatever the theme
                 }
 
                 // Output mode highlight border
-                Rectangle {
+                Rectangle {     // own: an outline, not a plate
                     anchors.fill: parent
                     visible: root.activeMode === "output" && win.screenLit
                     color: "transparent"
@@ -197,11 +198,8 @@ Item {
                     border.width: 3
 
                     Surface {
+                        material: "tip"
                         anchors.centerIn: parent
-                        radius: Theme.rCtl
-                        color: Theme.paper
-                        border.color: Theme.line
-                        border.width: 1
                         width: outLabel.implicitWidth + 28
                         height: outLabel.implicitHeight + 16
                         Text {
@@ -222,7 +220,7 @@ Item {
                     y: win.litWindow ? (win.litWindow.y - win.screen.y) : 0
                     width: win.litWindow ? win.litWindow.w : 0
                     height: win.litWindow ? win.litWindow.h : 0
-                    color: "#22ffffff"
+                    color: "#22ffffff"   // data: a white wash over another program's window
                     border.color: Theme.accent
                     border.width: 2
                     radius: {
@@ -232,12 +230,9 @@ Item {
                     }
 
                     Surface {
+                        material: "tip"
                         anchors.centerIn: parent
                         visible: win.litWindow !== null
-                        radius: Theme.rCtl
-                        color: Theme.paper
-                        border.color: Theme.line
-                        border.width: 1
                         width: Math.min(parent.width - 16, Math.max(winTitle.implicitWidth, secretNote.visible ? secretNote.implicitWidth : 0) + 24)
                         height: winTitle.implicitHeight + 14 + (secretNote.visible ? secretNote.implicitHeight + 4 : 0)
                         Text {
@@ -268,7 +263,7 @@ Item {
                 }
 
                 // Region mode crisp border + dimensions badge
-                Rectangle {
+                Rectangle {     // own: an outline, not a plate
                     visible: win.hasSelection
                     x: win.selX
                     y: win.selY
@@ -278,14 +273,12 @@ Item {
                     border.color: Theme.accent
                     border.width: 2
 
-                    Rectangle {
+                    Surface {
+                        material: "tip"
                         anchors.left: parent.left
                         anchors.top: parent.bottom
                         anchors.topMargin: 6
                         radius: Theme.rTag
-                        color: Theme.paper
-                        border.color: Theme.line
-                        border.width: 1
                         width: dimText.implicitWidth + 14
                         height: dimText.implicitHeight + 8
                         Text {
@@ -368,15 +361,13 @@ Item {
 
                 // Floating mode toolbar at top-center
                 Surface {
+                    material: "menu"
                     id: modeBar
                     anchors.top: parent.top
                     anchors.topMargin: 20
                     anchors.horizontalCenter: parent.horizontalCenter
                     z: 20
                     radius: Theme.rCtl
-                    color: Theme.paper
-                    border.color: Theme.line
-                    border.width: 1
                     width: barRow.implicitWidth + 20
                     height: 38
 
@@ -404,8 +395,8 @@ Item {
                             delegate: Surface {
                                 required property string modelData
                                 readonly property bool active: root.activeMode === modelData
-                                radius: Theme.rTag; border.width: 0
-                                color: active ? Theme.raised : (tabArea.containsMouse ? Theme.button : "transparent")
+                                radius: Theme.radius * Style.tabs.plate_radius; border.width: 0
+                                color: active ? Style.tabs.on.plate : (tabArea.containsMouse ? Style.button.fill : Style.tabs.plate)
                                 width: tabLbl.implicitWidth + 18
                                 height: 26
                                 anchors.verticalCenter: parent.verticalCenter
@@ -458,15 +449,13 @@ Item {
                 }
 
                 Surface {
+                    material: "menu"
                     visible: root.isShare
                     anchors.top: modeBar.bottom
                     anchors.topMargin: 8
                     anchors.horizontalCenter: parent.horizontalCenter
                     z: 20
                     radius: Theme.rCtl
-                    color: Theme.paper
-                    border.color: Theme.line
-                    border.width: 1
                     width: shareNote.implicitWidth + 20
                     height: shareNote.implicitHeight + 12
                     MouseArea { anchors.fill: parent }
@@ -483,6 +472,7 @@ Item {
 
                 // Recording options toolbar (shown below modeBar when recording video)
                 Surface {
+                    material: "menu"
                     id: recBar
                     visible: root.isRecord
                     anchors.top: modeBar.bottom
@@ -490,9 +480,6 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     z: 20
                     radius: Theme.rCtl
-                    color: Theme.paper
-                    border.color: Theme.line
-                    border.width: 1
                     width: recRow.implicitWidth + 20
                     height: 36
 
@@ -506,9 +493,9 @@ Item {
                         // System audio toggle
                         Surface {
                             radius: Theme.rTag
-                            color: root.recAudioSystem ? Theme.accent : (sysMa.containsMouse ? Theme.well : "transparent")
-                            border.width: root.recAudioSystem ? 0 : 1
-                            border.color: Theme.line
+                            color: root.recAudioSystem ? Style.button.on.fill : (sysMa.containsMouse ? Theme.well : "transparent")
+                            border.width: root.recAudioSystem ? 0 : Theme.border
+                            border.color: Style.button.line
                             width: sysInner.implicitWidth + 16
                             height: 26
                             anchors.verticalCenter: parent.verticalCenter
@@ -520,12 +507,12 @@ Item {
                                     anchors.verticalCenter: parent.verticalCenter
                                     name: "audio-volume-high"
                                     size: 14
-                                    color: root.recAudioSystem ? Theme.paper : Theme.dim
+                                    color: root.recAudioSystem ? Style.button.on.text : Theme.dim
                                 }
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: I18n.tr("System sound")
-                                    color: root.recAudioSystem ? Theme.paper : Theme.inkBright
+                                    color: root.recAudioSystem ? Style.button.on.text : Theme.inkBright
                                     font.family: Theme.fontUi
                                     font.pixelSize: Theme.fNote
                                     font.weight: root.recAudioSystem ? Font.DemiBold : Font.Normal
@@ -543,9 +530,9 @@ Item {
                         // Microphone toggle
                         Surface {
                             radius: Theme.rTag
-                            color: root.recAudioMic ? Theme.accent : (micMa.containsMouse ? Theme.well : "transparent")
-                            border.width: root.recAudioMic ? 0 : 1
-                            border.color: Theme.line
+                            color: root.recAudioMic ? Style.button.on.fill : (micMa.containsMouse ? Theme.well : "transparent")
+                            border.width: root.recAudioMic ? 0 : Theme.border
+                            border.color: Style.button.line
                             width: micInner.implicitWidth + 16
                             height: 26
                             anchors.verticalCenter: parent.verticalCenter
@@ -557,12 +544,12 @@ Item {
                                     anchors.verticalCenter: parent.verticalCenter
                                     name: "audio-input-microphone"
                                     size: 14
-                                    color: root.recAudioMic ? Theme.paper : Theme.dim
+                                    color: root.recAudioMic ? Style.button.on.text : Theme.dim
                                 }
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: I18n.tr("Microphone")
-                                    color: root.recAudioMic ? Theme.paper : Theme.inkBright
+                                    color: root.recAudioMic ? Style.button.on.text : Theme.inkBright
                                     font.family: Theme.fontUi
                                     font.pixelSize: Theme.fNote
                                     font.weight: root.recAudioMic ? Font.DemiBold : Font.Normal
@@ -585,9 +572,9 @@ Item {
                         // Cursor toggle
                         Surface {
                             radius: Theme.rTag
-                            color: root.recCursor ? Theme.accent : (curMa.containsMouse ? Theme.well : "transparent")
-                            border.width: root.recCursor ? 0 : 1
-                            border.color: Theme.line
+                            color: root.recCursor ? Style.button.on.fill : (curMa.containsMouse ? Theme.well : "transparent")
+                            border.width: root.recCursor ? 0 : Theme.border
+                            border.color: Style.button.line
                             width: curInner.implicitWidth + 16
                             height: 26
                             anchors.verticalCenter: parent.verticalCenter
@@ -599,12 +586,12 @@ Item {
                                     anchors.verticalCenter: parent.verticalCenter
                                     name: "input-mouse"
                                     size: 14
-                                    color: root.recCursor ? Theme.paper : Theme.dim
+                                    color: root.recCursor ? Style.button.on.text : Theme.dim
                                 }
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: I18n.tr("Pointer")
-                                    color: root.recCursor ? Theme.paper : Theme.inkBright
+                                    color: root.recCursor ? Style.button.on.text : Theme.inkBright
                                     font.family: Theme.fontUi
                                     font.pixelSize: Theme.fNote
                                     font.weight: root.recCursor ? Font.DemiBold : Font.Normal
@@ -649,6 +636,7 @@ Item {
                 }
 
                 Surface {
+                    material: "menu"
                     visible: root.isRecord && root.fpsOpen
                     x: recBar.x + recBar.width - width
                     y: recBar.y + recBar.height + 6
@@ -656,9 +644,6 @@ Item {
                     width: 130
                     height: fpsList.implicitHeight + 12
                     radius: Theme.rCtl
-                    color: Theme.paper
-                    border.color: Theme.line
-                    border.width: 1
                     MouseArea { anchors.fill: parent }
                     Column {
                         id: fpsList

@@ -28,8 +28,8 @@ Item {
         Rectangle {
             visible: root.cfg.plate !== false
             anchors.fill: parent; radius: width / 2
-            color: Qt.rgba(Theme.paper.r, Theme.paper.g, Theme.paper.b, 0.92)
-            border.width: 1; border.color: Theme.line
+            color: Style.matter.card.fill
+            border.width: 1; border.color: Style.matter.card.line
         }
         TickRing {
             anchors { fill: parent; margins: root.side * 0.05 }
@@ -52,7 +52,7 @@ Item {
             anchors { horizontalCenter: parent.horizontalCenter; top: parent.verticalCenter; topMargin: root.side * 0.1 }
             text: root.now.toLocaleDateString(Qt.locale(I18n.lang), "ddd d")
             color: root.cfg.plate !== false ? Theme.dim : root.ink; font.family: Theme.fontMono; font.pixelSize: Math.max(8, root.side * 0.045)
-            font.capitalization: Font.AllUppercase
+            font.capitalization: Theme.caps
         }
         component Hand: Rectangle {
             property real turn: 0                // 0..1 of the circle

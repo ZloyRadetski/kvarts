@@ -7,20 +7,20 @@ dst=$1
 data="$HOME/.local/share/kvarts"; [ -d "$data/kwin-kit" ] || data=/usr/share/kvarts
 qml="${2:-$data/qml}/Kvarts"
 own="${3:-$data/kwin-kit}"
-controls="Cut Surface Tag"
+controls="Cut Skin Surface Tag"
 
 mkdir -p "$dst"
 plain='/^import Quickshell/d; /^import Kvarts 1\.0/d; s/^Singleton {/QtObject {/'
-for f in Theme Anim; do sed "$plain" "$qml/$f.qml" >"$dst/$f.qml"; done
+for f in Theme Style Anim; do sed "$plain" "$qml/$f.qml" >"$dst/$f.qml"; done
 # the words come from Config here, not from a file
 sed "$plain"'; s/property var data: ({})/property var data: Config.messages/; /^    FileView {/,/^    }/d' "$qml/I18n.qml" >"$dst/I18n.qml"
 for f in $controls; do sed "$plain" "$qml/Controls/$f.qml" >"$dst/$f.qml"; done
-cp "$qml/Controls/cut.frag.qsb" "$own/Config.qml" "$dst/"
+cp "$qml/Controls/cut.frag.qsb" "$qml/style.js" "$own/Config.qml" "$own/Glass.qml" "$own/GlassPlate.qml" "$dst/"
 {
-    for f in Config Theme Anim I18n; do echo "singleton $f 1.0 $f.qml"; done
-    for f in $controls; do echo "$f 1.0 $f.qml"; done
+    for f in Config Theme Style Anim I18n Glass; do echo "singleton $f 1.0 $f.qml"; done
+    for f in $controls GlassPlate; do echo "$f 1.0 $f.qml"; done
 } >"$dst/qmldir"
 # whatever still asks for Quickshell would leave Alt+Tab without a picture: better no kit than a broken one
-if grep -lE 'Quickshell|FileView|^Singleton' "$dst"/[!C]*.qml "$dst"/Cut.qml; then
+if grep -lE 'Quickshell|FileView|^Singleton' "$dst"/[!CG]*.qml "$dst"/Cut.qml; then
     echo "kvarts-kwin-kit: these files need Quickshell" >&2; exit 1
 fi

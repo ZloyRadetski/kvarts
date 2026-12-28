@@ -70,6 +70,7 @@ FloatingWindow {
     Shortcut { sequence: "Ctrl+Delete"; enabled: Shell.isOpen("clipboard"); onActivated: { const it = win.shown[win.current]; if (it) win.forget(it) } }
 
     Surface {
+        material: "menu"
         id: card
         anchors.fill: parent
         // from a button, too; the field has its own
@@ -102,7 +103,7 @@ FloatingWindow {
             }
             Text { anchors.verticalCenter: parent.verticalCenter; text: I18n.tr("Clipboard"); color: Theme.inkBright
                    font.family: Theme.fontUi; font.pixelSize: Theme.fRow; font.weight: Font.Bold
-                   font.letterSpacing: Theme.track; font.capitalization: Font.AllUppercase }
+                   font.letterSpacing: Theme.track; font.capitalization: Theme.caps }
             TextButton { anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                          text: I18n.tr("Clear unpinned"); visible: Clipboard.items.some(i => !i.pinned); onClicked: { win.clear(); field.focusNow() } }
         }
@@ -133,15 +134,15 @@ FloatingWindow {
                 required property var modelData
                 required property int index
                 readonly property bool on: win.current === index
-                width: list.width; height: 66; radius: Theme.rTile
+                width: list.width; height: 66; radius: Theme.radius * Style.tile.radius
                 // the row Enter takes: raised, with a bright border
-                color: on ? Theme.raised : "transparent"
+                color: on ? Style.row.on.fill : "transparent"
                 Accessible.role: Accessible.ListItem
                 Accessible.name: (modelData.kind === "image" ? I18n.tr("Picture") : modelData.kind === "files" ? win.names(modelData.text) : modelData.text.slice(0, 200))
                                  + (modelData.pinned ? ", " + I18n.tr("pinned") : "")
                 Accessible.selected: on
                 Accessible.onPressAction: win.pick(modelData)
-                border.color: on ? Theme.accent : "transparent"; border.width: 2
+                border.color: on ? Style.tile.on.line : "transparent"; border.width: Style.tile.on.line_width
                 Image {
                     id: pic
                     visible: row.modelData.kind === "image"
@@ -151,7 +152,7 @@ FloatingWindow {
                     sourceSize.height: 96; fillMode: Image.PreserveAspectFit; horizontalAlignment: Image.AlignLeft; asynchronous: true; cache: false
                 }
                 Cut { visible: pic.visible && pic.status === Image.Ready; x: pic.x; y: pic.y; width: pic.paintedWidth; height: pic.paintedHeight
-                      hole: true; size: Theme.rTag; fill: row.on ? Theme.raised : Theme.paper; line: Theme.plate }
+                      hole: true; size: Theme.rTag; fill: row.on ? Style.row.on.fill : Theme.paper; line: Theme.plate }
                 Text {
                     visible: row.modelData.kind !== "image"
                     anchors { left: parent.left; right: tools.left; leftMargin: 12; rightMargin: 8; top: parent.top; topMargin: 7 }
@@ -175,7 +176,7 @@ FloatingWindow {
                             Accessible.name: modelData.t
                             Accessible.onPressAction: run()
                             text: modelData.t; color: tip.containsMouse ? Theme.inkBright : Theme.dim
-                            font.family: Theme.fontMono; font.pixelSize: Theme.fMicro; font.capitalization: Font.AllUppercase; font.underline: tip.containsMouse
+                            font.family: Theme.fontMono; font.pixelSize: Theme.fMicro; font.capitalization: Theme.caps; font.underline: tip.containsMouse
                             MouseArea { id: tip; anchors { fill: parent; margins: -4 } hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                                         onClicked: parent.run() }
                         }

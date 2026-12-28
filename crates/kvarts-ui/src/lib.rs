@@ -18,6 +18,32 @@ pub fn rgba(s: &str) -> (u8, u8, u8, u8) {
     }
 }
 
+/// The line icons of the shell; the windows draw the same ones.
+const GLYPHS: &str = include_str!("../../../shell/qml/Kvarts/Controls/glyphs.js");
+
+/// The drawing of a glyph as an SVG file with white lines (`Glyph` of the kit colours it); None: no such name.
+pub fn glyph(name: &str) -> Option<String> {
+    let body = GLYPHS.lines().find_map(|l| l.trim_start().strip_prefix('"')?.strip_prefix(name)?.strip_prefix("\": \"")?.rsplit_once('"').map(|b| b.0))?;
+    Some(format!(
+        "<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='#fff' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'>{}</svg>",
+        body.replace('@', "#fff")
+    ))
+}
+
+/// Gives the `Glyph`s of a window their drawings, each read once. `Glyphs` of the kit must be in scope.
+#[macro_export]
+macro_rules! draw_glyphs {
+    ($ui:expr) => {{
+        let read = std::cell::RefCell::new(std::collections::HashMap::<String, slint::Image>::new());
+        $ui.global::<Glyphs>().on_draw(move |name| {
+            read.borrow_mut()
+                .entry(name.to_string())
+                .or_insert_with(|| $crate::glyph(&name).and_then(|s| slint::Image::load_from_svg_data(s.as_bytes()).ok()).unwrap_or_default())
+                .clone()
+        });
+    }};
+}
+
 /// The three speeds in ms (hover, appear, change) under Settings → Animations; `Anim.ms` in QML does the same.
 pub fn speeds(get: &dyn Fn(&str) -> Option<Value>) -> [i64; 3] {
     let on = get("anim.enabled").and_then(|v| v.as_bool()).unwrap_or(true);
@@ -30,16 +56,18 @@ pub fn text_scale(get: &dyn Fn(&str) -> Option<Value>) -> f32 {
     (get("text.scale").and_then(|v| v.as_f64()).unwrap_or(100.0) / 100.0).clamp(0.9, 1.3) as f32
 }
 
-/// `apply_look!(ui, resolved_theme, |key| -> Option<serde_json::Value>)`; `Pal`, `Motion` and `Size` must be in scope.
+/// `apply_look!(ui, resolved_theme, style, |key| -> Option<serde_json::Value>)`; `Pal`, `Motion`, `Size` and `Style` of the
+/// kit must be in scope. `style`: `kvarts_config::Style`.
 #[macro_export]
 macro_rules! apply_look {
-    ($ui:expr, $theme:expr, $get:expr) => {{
+    ($ui:expr, $theme:expr, $style:expr, $get:expr) => {{
         let r = &$theme;
         let p = $ui.global::<Pal>();
-        let c = |k: &str| {
-            let (r, g, b, a) = $crate::rgba(r.color(k));
+        let paint = |c: &str| {
+            let (r, g, b, a) = $crate::rgba(c);
             slint::Color::from_argb_u8(a, r, g, b)
         };
+        let c = |k: &str| paint(r.color(k));
         p.set_well(c("well"));
         p.set_sheet(c("sheet"));
         p.set_paper(c("paper"));
@@ -52,6 +80,9 @@ macro_rules! apply_look {
         p.set_dim(c("dim"));
         p.set_faint(c("faint"));
         p.set_accent(c("accent"));
+        p.set_accent_ink(c("accent-ink"));
+        p.set_accent_soft(c("accent-soft"));
+        p.set_accent_soft_ink(c("accent-soft-ink"));
         p.set_red(c("red"));
         p.set_red_bright(c("red-bright"));
         p.set_gold(c("gold"));
@@ -65,12 +96,173 @@ macro_rules! apply_look {
         p.set_cut_corners(*r.shape.get("cut").unwrap_or(&0.0) >= 0.5);
         p.set_latin(*r.shape.get("latin").unwrap_or(&0.0) >= 0.5);
         p.set_border(*r.shape.get("border").unwrap_or(&1.0) as f32);
+        let (s, look) = (&$style, $ui.global::<Style>());
+        let px = |k: &str| s.num(k) as f32;
+        look.set_slider_track(px("part.slider.track"));
+        look.set_slider_ticks(s.flag("part.slider.ticks"));
+        look.set_slider_gap(px("part.slider.gap").max(2.0));
+        look.set_slider_round(s.flag("part.slider.round"));
+        look.set_slider_fill(paint(s.text("part.slider.fill")));
+        look.set_slider_line(paint(s.text("part.slider.line")));
+        look.set_slider_rest(paint(s.text("part.slider.off.line")));
+        look.set_slider_thumb(s.text("part.slider.thumb").into());
+        look.set_slider_thumb_size(px("part.slider.thumb_size"));
+        look.set_slider_thumb_size_hover(px("part.slider.hover.thumb_size"));
+        look.set_slider_thumb_width(px("part.slider.thumb_width"));
+        look.set_slider_split(px("part.slider.split"));
+        look.set_slider_thumb_color(paint(s.text("part.slider.thumb_color")));
+        look.set_slider_lens(s.flag("part.slider.lens"));
+        look.set_button_fill(paint(s.text("part.button.fill")));
+        look.set_button_line(paint(s.text("part.button.line")));
+        look.set_button_text(paint(s.text("part.button.text")));
+        look.set_button_radius(px("part.button.radius"));
+        look.set_button_opacity(px("part.button.opacity"));
+        look.set_button_hover_fill(paint(s.text("part.button.hover.fill")));
+        look.set_button_hover_line(paint(s.text("part.button.hover.line")));
+        look.set_button_hover_text(paint(s.text("part.button.hover.text")));
+        look.set_button_press_fill(paint(s.text("part.button.press.fill")));
+        look.set_button_on_fill(paint(s.text("part.button.on.fill")));
+        look.set_button_on_line(paint(s.text("part.button.on.line")));
+        look.set_button_on_text(paint(s.text("part.button.on.text")));
+        look.set_button_off_opacity(px("part.button.off.opacity"));
+        look.set_quiet_fill(paint(s.text("part.quiet.fill")));
+        look.set_quiet_line(paint(s.text("part.quiet.line")));
+        look.set_quiet_text(paint(s.text("part.quiet.text")));
+        look.set_quiet_hover_fill(paint(s.text("part.quiet.hover.fill")));
+        look.set_quiet_hover_line(paint(s.text("part.quiet.hover.line")));
+        look.set_quiet_hover_text(paint(s.text("part.quiet.hover.text")));
+        look.set_quiet_press_fill(paint(s.text("part.quiet.press.fill")));
+        look.set_toggle_width(px("part.toggle.width"));
+        look.set_toggle_height(px("part.toggle.height"));
+        look.set_toggle_radius(px("part.toggle.radius"));
+        look.set_toggle_fill(paint(s.text("part.toggle.fill")));
+        look.set_toggle_line(paint(s.text("part.toggle.line")));
+        look.set_toggle_knob(px("part.toggle.knob"));
+        look.set_toggle_knob_width(px("part.toggle.knob_width"));
+        look.set_toggle_lens(s.flag("part.toggle.lens"));
+        look.set_toggle_knob_radius(px("part.toggle.knob_radius"));
+        look.set_toggle_knob_color(paint(s.text("part.toggle.knob_color")));
+        look.set_toggle_on_fill(paint(s.text("part.toggle.on.fill")));
+        look.set_toggle_on_line(paint(s.text("part.toggle.on.line")));
+        look.set_toggle_on_knob(px("part.toggle.on.knob"));
+        look.set_label_caps(s.flag("part.label.caps"));
+        look.set_label_track(px("part.label.track"));
+        look.set_toggle_mark(s.flag("part.toggle.mark"));
+        look.set_toggle_on_knob_color(paint(s.text("part.toggle.on.knob_color")));
+        look.set_tabs_fill(paint(s.text("part.tabs.fill")));
+        look.set_tabs_line(paint(s.text("part.tabs.line")));
+        look.set_tabs_radius(px("part.tabs.radius"));
+        look.set_tabs_plate(paint(s.text("part.tabs.plate")));
+        look.set_tabs_plate_radius(px("part.tabs.plate_radius"));
+        look.set_tabs_text(paint(s.text("part.tabs.text")));
+        look.set_tabs_hover_plate(paint(s.text("part.tabs.hover.plate")));
+        look.set_tabs_hover_text(paint(s.text("part.tabs.hover.text")));
+        look.set_tabs_press_plate(paint(s.text("part.tabs.press.plate")));
+        look.set_tabs_on_plate(paint(s.text("part.tabs.on.plate")));
+        look.set_tabs_on_plate_line(paint(s.text("part.tabs.on.plate_line")));
+        look.set_tabs_on_plate_width(px("part.tabs.on.plate_width"));
+        look.set_tabs_on_text(paint(s.text("part.tabs.on.text")));
+        look.set_tabs_lens(s.flag("part.tabs.lens"));
+        look.set_field_fill(paint(s.text("part.field.fill")));
+        look.set_field_line(paint(s.text("part.field.line")));
+        look.set_field_radius(px("part.field.radius"));
+        look.set_field_text(paint(s.text("part.field.text")));
+        look.set_field_hint(paint(s.text("part.field.hint")));
+        look.set_field_hover_fill(paint(s.text("part.field.hover.fill")));
+        look.set_field_hover_line(paint(s.text("part.field.hover.line")));
+        look.set_field_focus_fill(paint(s.text("part.field.focus.fill")));
+        look.set_field_focus_line(paint(s.text("part.field.focus.line")));
+        look.set_row_fill(paint(s.text("part.row.fill")));
+        look.set_row_radius(px("part.row.radius"));
+        look.set_row_text(paint(s.text("part.row.text")));
+        look.set_row_hover_fill(paint(s.text("part.row.hover.fill")));
+        look.set_row_hover_text(paint(s.text("part.row.hover.text")));
+        look.set_row_press_fill(paint(s.text("part.row.press.fill")));
+        look.set_row_on_fill(paint(s.text("part.row.on.fill")));
+        look.set_row_on_text(paint(s.text("part.row.on.text")));
+        look.set_tile_fill(paint(s.text("part.tile.fill")));
+        look.set_tile_line(paint(s.text("part.tile.line")));
+        look.set_tile_line_width(px("part.tile.line_width"));
+        look.set_tile_text(paint(s.text("part.tile.text")));
+        look.set_tile_hover_text(paint(s.text("part.tile.hover.text")));
+        look.set_tile_on_text(paint(s.text("part.tile.on.text")));
+        look.set_tile_radius(px("part.tile.radius"));
+        look.set_tile_hover_fill(paint(s.text("part.tile.hover.fill")));
+        look.set_tile_hover_line(paint(s.text("part.tile.hover.line")));
+        look.set_tile_press_fill(paint(s.text("part.tile.press.fill")));
+        look.set_tile_on_fill(paint(s.text("part.tile.on.fill")));
+        look.set_tile_on_line(paint(s.text("part.tile.on.line")));
+        look.set_tile_on_line_width(px("part.tile.on.line_width"));
+        look.set_tag_fill(paint(s.text("part.tag.fill")));
+        look.set_tag_line(paint(s.text("part.tag.line")));
+        look.set_tag_radius(px("part.tag.radius"));
+        look.set_tag_text(paint(s.text("part.tag.text")));
+        look.set_section_card(s.text("part.section.form") == "card");
+        look.set_section_fill(paint(s.text("part.section.fill")));
+        look.set_section_line(paint(s.text("part.section.line")));
+        look.set_section_radius(px("part.section.radius"));
+        look.set_section_side(px("part.section.side"));
+        look.set_section_pad(px("part.section.pad"));
+        look.set_section_split(px("part.section.split"));
+        look.set_wave_strength(px("part.wave.strength"));
+        look.set_wave_time(s.num("part.wave.ms") as i64);
+        look.set_section_gap(px("part.section.gap"));
+        look.set_nav_list(s.text("part.nav.form") == "list");
+        look.set_nav_plate(paint(s.text("part.nav.plate")));
+        look.set_nav_plate_line(paint(s.text("part.nav.plate_line")));
+        look.set_nav_fill(paint(s.text("part.nav.fill")));
+        look.set_nav_text(paint(s.text("part.nav.text")));
+        look.set_nav_plate_radius(px("part.nav.plate_radius"));
+        look.set_nav_radius(px("part.nav.radius"));
+        look.set_nav_hover_fill(paint(s.text("part.nav.hover.fill")));
+        look.set_nav_hover_text(paint(s.text("part.nav.hover.text")));
+        look.set_nav_press_fill(paint(s.text("part.nav.press.fill")));
+        look.set_nav_on_fill(paint(s.text("part.nav.on.fill")));
+        look.set_nav_on_text(paint(s.text("part.nav.on.text")));
+        look.set_page_plain(s.text("part.page.form") == "plain");
+        look.set_tint_blue(paint(s.text("part.tint.blue")));
+        look.set_tint_green(paint(s.text("part.tint.green")));
+        look.set_tint_orange(paint(s.text("part.tint.orange")));
+        look.set_tint_yellow(paint(s.text("part.tint.yellow")));
+        look.set_tint_red(paint(s.text("part.tint.red")));
+        look.set_tint_pink(paint(s.text("part.tint.pink")));
+        look.set_tint_purple(paint(s.text("part.tint.purple")));
+        look.set_tint_teal(paint(s.text("part.tint.teal")));
+        look.set_tint_grey(paint(s.text("part.tint.grey")));
+        look.set_tint_text(paint(s.text("part.tint.text")));
+        look.set_tint_radius(px("part.tint.radius"));
+        look.set_scroll_track(px("part.scroll.track"));
+        look.set_scroll_fill(paint(s.text("part.scroll.fill")));
+        look.set_scroll_round(s.flag("part.scroll.round"));
+        look.set_menu_fill(paint(s.text("material.menu.tint")));
+        look.set_menu_line(paint(s.text("material.menu.line")));
+        look.set_menu_radius(px("material.menu.radius"));
+        look.set_window_fill(paint(s.text("material.window.tint")));
+        look.set_window_line(paint(s.text("material.window.line")));
+        look.set_window_radius(px("material.window.radius"));
+        look.set_tip_fill(paint(s.text("material.tip.tint")));
+        look.set_tip_line(paint(s.text("material.tip.line")));
+        look.set_tip_radius(px("material.tip.radius"));
+        p.set_shade(paint(s.text("part.shade.fill")));
+        p.set_r_tile(p.get_radius() * px("size.r_tile"));
+        p.set_r_ctl(p.get_radius() * px("size.r_ctl"));
+        p.set_r_tag(p.get_radius() * px("size.r_tag"));
+        p.set_r_toggle(p.get_radius() * px("size.r_toggle"));
         let [fast, appear, change] = $crate::speeds(&$get);
         let m = $ui.global::<Motion>();
         m.set_fast(fast);
         m.set_appear(appear);
         m.set_change(change);
-        $ui.global::<Size>().set_text($crate::text_scale(&$get));
+        let size = $ui.global::<Size>();
+        size.set_text($crate::text_scale(&$get));
+        size.set_s1(px("size.s1"));
+        size.set_s2(px("size.s2"));
+        size.set_s3(px("size.s3"));
+        size.set_s4(px("size.s4"));
+        size.set_s5(px("size.s5"));
+        size.set_ctl_base(px("size.control"));
+        size.set_item_base(px("size.item"));
+        size.set_line_base(px("size.row"));
     }};
 }
 
@@ -118,6 +310,14 @@ mod tests {
         assert_eq!(speeds(&|_| None), [90, 170, 210]);
         assert_eq!(with(true, 2.0), [180, 340, 420]);
         assert_eq!(with(false, 2.0), [0, 0, 0]);
+    }
+
+    #[test]
+    fn a_glyph_is_found_by_its_whole_name() {
+        assert!(glyph("page-wifi").unwrap().contains("M8 13.2h.01"));
+        assert!(!glyph("kind-folder").unwrap().contains('@'));
+        assert_eq!(glyph("page"), None);
+        assert_eq!(glyph(""), None);
     }
 
     #[test]

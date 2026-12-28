@@ -62,7 +62,7 @@ Item {
         Text {
             width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
             text: root.name; color: root.cfg.color || Theme.inkBright
-            font.family: Theme.fontMono; font.pixelSize: Theme.fLabel; font.weight: Font.DemiBold; font.capitalization: Font.AllUppercase; font.letterSpacing: Theme.track
+            font.family: Theme.fontMono; font.pixelSize: Theme.fLabel; font.weight: Font.DemiBold; font.capitalization: Theme.caps; font.letterSpacing: Theme.track
         }
         Text {
             width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight

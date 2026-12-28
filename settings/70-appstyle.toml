@@ -2,6 +2,8 @@
 id = "appstyle"
 group = "look"
 order = 50
+icon = "page-brush"
+tint = "purple"
 tag = "APP"
 title = "Application style"
 subtitle = "How Qt (KDE) and GTK applications draw their controls, their colours and fonts."
@@ -16,7 +18,7 @@ title = "Colour scheme"
   kind = "packages"
   source = "colorschemes"
   default = "kvarts"
-  apply = "kvarts-look colors {value} bg={palette.well} base={palette.sheet} alt={palette.paper} button={palette.button} raised={palette.raised} line={palette.line} plate={palette.plate} fg={palette.ink} bright={palette.ink-bright} dim={palette.dim} faint={palette.faint} accent={palette.accent} red={palette.red} gold={palette.gold} green={palette.green} blue={palette.blue} cut={shape.cut} radius={shape.radius}"
+  apply = "kvarts-look colors {value} bg={palette.well} base={palette.sheet} alt={palette.paper} button={palette.button} raised={palette.raised} line={palette.line} plate={palette.plate} fg={palette.ink} bright={palette.ink-bright} dim={palette.dim} faint={palette.faint} accent={palette.accent} soft={palette.accent-soft} softink={palette.accent-soft-ink} red={palette.red} gold={palette.gold} green={palette.green} blue={palette.blue} cut={shape.cut} radius={shape.radius} style={style}"
   title = "Colours of KDE / Qt applications"
   desc = "Kvarts follows the global theme. Any KDE colour scheme (.colors) can be installed."
 
@@ -120,14 +122,14 @@ title = "GTK applications"
   kind = "choice"
   source = "gtkthemes"
   default = "Default"
-  apply = "kvarts-look gtk {value} {palette.well} {look.gtk_accent} {palette.accent} {shape.cut} {shape.radius}"
+  apply = "kvarts-look gtk {value} {palette.well} {look.gtk_accent} {palette.accent} {shape.cut} {shape.radius} {style}"
   title = "GTK theme"
 
   [[section.field]]
   key = "look.gtk_accent"
   kind = "toggle"
   default = true
-  apply = "kvarts-look gtk {look.gtk_theme} {palette.well} {value} {palette.accent} {shape.cut} {shape.radius}"
+  apply = "kvarts-look gtk {look.gtk_theme} {palette.well} {value} {palette.accent} {shape.cut} {shape.radius} {style}"
   title = "Kvarts accent colour in GTK apps"
   desc = "libadwaita / GTK 4 apps take the theme accent."
 

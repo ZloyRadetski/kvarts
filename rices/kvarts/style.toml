@@ -1,0 +1,441 @@
+# How the parts look: the standard numbers. A rice writes only what differs, in a file of the same name.
+#
+# A colour is a name from the theme ("accent"), a name with an opacity in per cent ("ink-bright@12"), "#rrggbb",
+# "#rrggbbaa" or "none".
+# A part may look different in a state: [part.slider.hover], .press, .focus, .off (not available), .on (switched on, chosen).
+# What a state does not say is as at rest.
+#
+# `radius` is a share of the corner radius of the theme: 1 is as round (or as cut) as a panel, 0 is a right angle, and with
+# 99 the ends become half circles.
+
+[size]
+# the only gaps and margins there are
+s1 = 4
+s2 = 8
+s3 = 16
+s4 = 24
+s5 = 40
+# heights: a row of a list, a row of a context menu, a button or a field, the header of a menu
+row = 44
+item = 32
+control = 28
+head = 44
+# corners: tiles and cards, small things such as a row under the pointer, tags, toggles
+r_tile = 0.8
+r_ctl = 0.6
+r_tag = 0.5
+r_toggle = 0.3
+
+# the taskbar and what sits at an edge of the screen
+[material.panel]
+# solid, translucent, frosted (blurred behind) or glass (blurred and bent at the edge)
+kind = "solid"
+tint = "paper"
+opacity = 1.0
+line = "line"
+radius = 1
+# a light edge: 0 none … 1 white
+rim = 0
+# of frosted and glass: how blurred, how bent and how many pixels from the edge, how much darker, how colourful
+blur = 0.5
+refraction = 0
+edge = 0
+dim = 0
+saturation = 1
+# of glass: its shadow, how much colour from beside it falls on its edge, how much thicker a large plate is than a small one
+shadow = 0
+spill = 0
+depth = 0
+glow = 0
+# the taskbar only: turns light with dark signs where it is brighter behind than this, 0 never. For a dark theme
+flip = 0
+
+# large menus: the launcher, the menus of the taskbar
+[material.menu]
+kind = "solid"
+tint = "paper"
+opacity = 1.0
+line = "line"
+radius = 1
+rim = 0
+blur = 0.5
+refraction = 0
+edge = 0
+dim = 0
+saturation = 1
+shadow = 0
+spill = 0
+depth = 0
+glow = 0
+
+# context menus
+[material.popup]
+kind = "solid"
+tint = "sheet"
+opacity = 1.0
+line = "line"
+radius = 1
+rim = 0
+blur = 0.5
+refraction = 0
+edge = 0
+dim = 0
+saturation = 1
+shadow = 0
+spill = 0
+depth = 0
+glow = 0
+
+# widgets
+[material.card]
+kind = "translucent"
+tint = "paper"
+opacity = 0.92
+line = "line"
+radius = 1
+rim = 0
+blur = 0.5
+refraction = 0
+edge = 0
+dim = 0
+saturation = 1
+shadow = 0
+spill = 0
+depth = 0
+glow = 0
+
+# windows of the shell and questions in them
+[material.window]
+kind = "solid"
+tint = "paper"
+opacity = 1.0
+line = "line"
+radius = 1
+rim = 0
+blur = 0.5
+refraction = 0
+edge = 0
+dim = 0
+saturation = 1
+shadow = 0
+spill = 0
+depth = 0
+glow = 0
+
+# a tip at the pointer
+[material.tip]
+kind = "solid"
+tint = "sheet"
+opacity = 1.0
+line = "line"
+radius = 0.6
+rim = 0
+blur = 0.5
+refraction = 0
+edge = 0
+dim = 0
+saturation = 1
+shadow = 0
+spill = 0
+depth = 0
+glow = 0
+
+# notifications, the volume display, a line that says what was done
+[material.notice]
+kind = "solid"
+tint = "paper"
+opacity = 1.0
+line = "line"
+radius = 1
+rim = 0
+blur = 0.5
+refraction = 0
+edge = 0
+dim = 0
+saturation = 1
+shadow = 0
+spill = 0
+depth = 0
+glow = 0
+
+[part.button]
+picture = ""
+slice = 0
+code = ""
+fill = "button"
+line = "line"
+text = "ink-bright"
+radius = 0.6
+opacity = 1
+# the frame of one that is chosen but not switched on
+mark = "ink-bright"
+mark_width = 2
+[part.button.hover]
+fill = "raised"
+[part.button.press]
+fill = "plate"
+# switched on, or the main one of a question
+[part.button.on]
+fill = "accent"
+line = "accent"
+text = "paper"
+[part.button.off]
+opacity = 0.4
+
+# a button without a body until the pointer comes
+[part.quiet]
+fill = "none"
+line = "none"
+text = "dim"
+[part.quiet.hover]
+fill = "raised"
+text = "ink-bright"
+[part.quiet.press]
+fill = "plate"
+text = "ink-bright"
+
+[part.toggle]
+code = ""
+width = 34
+height = 18
+radius = 0.3
+fill = "plate"
+line = "none"
+knob = 12
+# 0 = as wide as it is tall
+knob_width = 0
+knob_radius = 0
+knob_color = "dim"
+# a check mark in the knob of one that is on
+mark = false
+# while it is held the knob is a drop of clear glass: the track is seen through it
+lens = false
+[part.toggle.on]
+fill = "accent"
+knob_color = "paper"
+
+[part.check]
+size = 14
+radius = 0.3
+fill = "none"
+line = "faint"
+mark = "ink-bright"
+[part.check.on]
+line = "ink-bright"
+
+# one of a few in one frame: `fill` is the frame, `plate` lies under the chosen one
+[part.tabs]
+fill = "well"
+line = "line"
+radius = 0.6
+plate = "none"
+plate_line = "none"
+plate_width = 2
+plate_radius = 0.5
+# the chosen words are seen through the plate, larger and bright while it moves. For a plate that is not dense: without it the
+# words it passes show through beside its own
+lens = false
+text = "dim"
+[part.tabs.hover]
+plate = "raised"
+text = "ink-bright"
+[part.tabs.press]
+plate = "plate"
+[part.tabs.on]
+plate = "raised"
+plate_line = "accent"
+text = "ink-bright"
+
+[part.field]
+picture = ""
+slice = 0
+fill = "well"
+line = "faint"
+radius = 0.6
+text = "ink-bright"
+# what stands in an empty one
+hint = "faint"
+[part.field.hover]
+line = "dim"
+[part.field.focus]
+line = "ink-bright"
+
+# a row of a menu or a list
+[part.row]
+fill = "none"
+radius = 0.6
+text = "ink"
+[part.row.hover]
+fill = "raised"
+[part.row.press]
+fill = "plate"
+# the one that is chosen, or where you are
+[part.row.on]
+fill = "raised"
+text = "ink-bright"
+
+[part.tile]
+picture = ""
+slice = 0
+fill = "button"
+line = "line"
+text = "ink"
+line_width = 1
+radius = 0.8
+[part.tile.hover]
+fill = "raised"
+[part.tile.press]
+fill = "plate"
+[part.tile.on]
+fill = "raised"
+line = "accent"
+text = "ink-bright"
+line_width = 2
+
+[part.tag]
+picture = ""
+slice = 0
+fill = "none"
+line = "plate"
+radius = 0.5
+text = "dim"
+[part.tag.on]
+fill = "accent"
+line = "accent"
+text = "paper"
+
+# a folder in the file manager: its back with the tab, the pocket in front, and the paper its pictures are printed on
+[part.folder]
+back = "plate"
+# see-through on purpose: on a solid back it is laid on the back's tone, a step lighter in any theme
+front = "faint@34"
+line = "ink-bright@9"
+sheet = "ink"
+radius = 0.8
+
+[part.folder.hover]
+front = "faint@52"
+
+# a group of settings. "ruled": a heading with a line over rows on the bare page; "card": a quiet heading over a filled
+# card that holds the rows
+[part.section]
+form = "ruled"
+fill = "paper"
+line = "line"
+radius = 0.8
+# from the edge of the card to what is in it
+side = 16
+# above and below what is in a row
+pad = 14
+# between two groups
+gap = 32
+# between two rows of a card: a gap of so many pixels in place of a line
+split = 0
+
+# the list of pages at the side of a window. "tree": numbered groups that fold, with the sections of the open page;
+# "list": every page in one list with its picture, on a plate of its own
+[part.nav]
+form = "tree"
+plate = "paper"
+plate_line = "line"
+plate_radius = 1
+fill = "none"
+radius = 0.6
+text = "ink"
+[part.nav.hover]
+fill = "button"
+text = "ink-bright"
+[part.nav.press]
+fill = "plate"
+[part.nav.on]
+fill = "raised"
+text = "ink-bright"
+
+# the page beside it. "sheet": a framed drawing sheet with a ruler, numbers and a foot with the buttons; "plain": the bare
+# window, the name of the page with its picture in a card, and a bar with the buttons only while something is not saved
+[part.page]
+form = "sheet"
+
+# the plates behind the pictures of pages; a page of settings names one of these colours
+[part.tint]
+blue = "raised"
+green = "raised"
+orange = "raised"
+yellow = "raised"
+red = "raised"
+pink = "raised"
+purple = "raised"
+teal = "raised"
+grey = "raised"
+text = "ink-bright"
+radius = 0.5
+
+# the mark that says how far a list has gone
+# `fade`: what is hidden past an edge of a list melts away there, over so many pixels; 0 cuts it
+[part.scroll]
+track = 2
+fill = "ink"
+round = false
+fade = 0
+
+# over a window while a question is asked
+[part.shade]
+fill = "well@72"
+
+[part.slider]
+code = ""
+# thickness of the track, or the length of the ticks
+track = 8
+# the main level of a menu of the panel is a bar of this thickness with its icon inside; 0 = a slider like the others
+big = 0
+# a tick for every value of a slider that has only a few; the others are a solid track, half of `track` thick
+ticks = true
+# the closest two ticks may stand; where the values would need them closer, the track is solid
+gap = 8
+# round ends of a solid track
+round = false
+# the part that is already there, and the rest
+fill = "accent"
+line = "faint"
+# none, round, square, bar, pill
+thumb = "bar"
+thumb_size = 14
+# of a bar and of a pill
+thumb_width = 3
+thumb_color = "ink-bright"
+# a gap between a solid track and the thumb
+split = 0
+# while it is held the thumb is a drop of clear glass: the track is seen through it. For a round one and a pill
+lens = false
+
+[part.slider.hover]
+thumb_size = 18
+
+[part.slider.off]
+fill = "faint"
+line = "plate"
+thumb_color = "dim"
+
+[part.progress]
+code = ""
+track = 4
+round = false
+fill = "accent"
+line = "line"
+# a gap between what is done and the rest
+split = 0
+
+# small labels over a group and in the head of a menu: in capitals, the space between letters, a hairline after them
+[part.label]
+caps = true
+track = 1.4
+rule = true
+
+# a button while it is held: -1 shrinks by what the button says, 1 swells by as much (but a few pixels at most), 0 stays
+[part.press]
+swell = -1
+
+# a wave that runs over a thing from the place where it was pressed, in the colour of its text: 0 none … 0.5
+[part.wave]
+strength = 0
+ms = 280

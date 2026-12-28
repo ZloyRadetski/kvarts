@@ -15,7 +15,9 @@ mod plasma_out;
 mod pick;
 mod cameras;
 mod cast;
+mod effect;
 mod game;
+mod glass;
 mod portal;
 mod privacy;
 mod reopen;
@@ -120,6 +122,7 @@ impl WmService {
         let _ = self.sh.events.send(st.snapshot());
         hide::greet(&self.sh);
         snow::kwin_is_back();
+        glass::kwin_is_back();
     }
     async fn upsert(&self, window_json: String) {
         let Ok(mut w) = serde_json::from_str::<Window>(&window_json) else { return };
@@ -468,6 +471,7 @@ async fn run() -> Result<()> {
     let tx = sh.cmd_tx.clone();
     let wm = sh.clone();
     keys::start(sh.clone());
+    appicon::watch(sh.clone());
     let lamp = lamp::start();
     if let Some(l) = &lamp { let _ = sh.lamp.set(l.clone()); }
     let light = brightness::start(sh.events.clone());
@@ -485,6 +489,7 @@ async fn run() -> Result<()> {
         if let Some(e) = e { let _ = done.events.send(e); }
     });
     snow::start(conn.clone());
+    glass::start(conn.clone());
     hide::start(sh.clone());
     let kb = keyboard::start(conn.clone(), sh.clone());
     let bus = conn.clone();

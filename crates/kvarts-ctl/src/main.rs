@@ -6,11 +6,13 @@
 //!   kvarts-ctl popup NAME [toggle|open|close]    any popup slot of slots.toml (the three above are shortcuts for it)
 //!   kvarts-ctl slot-failed SLOT               run by systemd (`OnFailure=`) when a slot could not be kept running
 //!   kvarts-ctl wait-desktop                   returns when the wallpaper and the panel are up (kvarts-desktop-ready.service)
-//!   kvarts-ctl icon NAME…                     where the icon of each name is (NAME<TAB>PATH lines)
+//!   kvarts-ctl icon [--stamp] NAME…           where the icon of each name is (NAME<TAB>PATH lines; --stamp: <TAB>STAMP too,
+//!                                             another one when the picture at PATH is another; app:ID: an application's)
 //!   kvarts-ctl zones NAME…                    seconds east of UTC of each time zone now (NAME<TAB>SECONDS lines)
 //!   kvarts-ctl proxy status|on|off|check|install-shell|profile NAME|exec CMD…     the system proxy (kvarts-netd)
 mod icons;
 mod pkg;
+mod rice;
 mod zones;
 use kvarts_proto::{BtCommand, BtEvent, ConfigCommand, ConfigEvent, NetCommand, NetEvent, ShellCommand, ShellEvent};
 use std::time::Duration;
@@ -21,7 +23,7 @@ const USAGE: &str = "usage: kvarts-ctl launcher [toggle|open|close]
        kvarts-ctl popup NAME [toggle|open|close]   any popup of slots.toml (launcher, session_menu, clipboard …)
        kvarts-ctl slot-failed SLOT
        kvarts-ctl wait-desktop             wait until the wallpaper and the panel are up (10 s at most)
-       kvarts-ctl icon NAME…               path of the icon of each name, read from disk afresh (Qt's cache goes stale)
+       kvarts-ctl icon [--stamp] NAME…     path of the icon of each name, read from disk afresh (Qt's cache goes stale)
        kvarts-ctl zones NAME…|--list       offset from UTC (seconds) of each time zone, or of all of them
        kvarts-ctl widget check DIR         what is wrong in a widget package, with file and line
        kvarts-ctl pick-file [KIND] [--multiple] [--title T] [--start DIR] [--name NAME]   open the file chooser (KIND: file|image|video|audio|media|archive|folder|save)
@@ -36,7 +38,9 @@ const USAGE: &str = "usage: kvarts-ctl launcher [toggle|open|close]
        kvarts-ctl proxy install-shell     make open terminals follow the proxy (bash, zsh, fish)
        kvarts-ctl proxy profile NAME      switch to a profile (created if new): each has its own proxy
        kvarts-ctl proxy exec CMD [ARG…]   run a command with the proxy environment
+       kvarts-ctl rice list|new|save|pack|use|install|update|rollback|remove|check   whole looks, one folder each
        kvarts-ctl pkg list|install|update|rollback|catalog   manage git packages & catalog (packages.lock)
+       kvarts-ctl pkg where KIND ID       folder of a package (KIND: decorations, switchers, …), also one from a rice
        kvarts-ctl profile export|import   export or import a profile with its packages.lock";
 
 /// 0 = nothing to say, 1 = problems (printed one per line)
@@ -88,7 +92,8 @@ fn main() {
         ["slot-failed", slot] => ShellCommand::SlotFailed { slot: slot.to_string() },
         ["wait-desktop"] => std::process::exit(wait_desktop()),
         ["icon", "--list"] => std::process::exit(icons::list()),
-        ["icon", names @ ..] if !names.is_empty() => std::process::exit(icons::run(names)),
+        ["icon", "--stamp", names @ ..] if !names.is_empty() => std::process::exit(icons::run(names, true)),
+        ["icon", names @ ..] if !names.is_empty() => std::process::exit(icons::run(names, false)),
         ["zones", "--list"] => std::process::exit(zones::list()),
         ["zones", names @ ..] if !names.is_empty() => std::process::exit(zones::run(names)),
         ["widget", "check", dir] => std::process::exit(widget_check(dir)),
@@ -97,6 +102,7 @@ fn main() {
         ["shelf", rest @ ..] => std::process::exit(shelf(rest)),
         ["proxy", rest @ ..] => std::process::exit(proxy(rest)),
         ["bluetooth", rest @ ..] => std::process::exit(bluetooth(rest)),
+        ["rice", rest @ ..] => std::process::exit(rice::run(rest)),
         ["pkg", rest @ ..] => std::process::exit(pkg::pkg(rest)),
         ["profile", rest @ ..] => std::process::exit(pkg::profile(rest)),
         _ => {

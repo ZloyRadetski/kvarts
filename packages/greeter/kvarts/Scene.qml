@@ -13,16 +13,22 @@ Item {
     // nextLayout(): null = the layout is only shown, it cannot be switched from here
     // users: names to choose from (null = nobody else), selectUser(i), otherUser(name)
     // left / right: [{ text, run }], the links in the bottom corners; { text, choices, chosen, pick(i) } opens a list
+    // tones (optional): colours of the theme { background, ink, dim, line, clock, plate }, used instead of the chosen ones
     // leds (optional): the folder of the keyboard lights, for Caps Lock
     required property var face
 
-    function colour(k, d) { return face.opt(k, "") || d }
-    readonly property color bg: colour("background", "#000000")
-    readonly property color ink: colour("ink", "#ffffff")
+    readonly property var tones: face.tones || null
+    function colour(k, d) { return tones && tones[k] ? tones[k] : face.opt(k, "") || d }
+    readonly property bool stacked: face.opt("clock_form", "row") === "stack"      // the hours over the minutes
+    readonly property bool ruler: face.opt("ruler", true)                          // else the date is words over the clock
+    readonly property bool solid: face.opt("field", "line") === "solid"
+    readonly property color clockInk: tones && tones.clock ? tones.clock : ink
+    readonly property color bg: colour("background", "#000000")     // data: the greeter's own default, no theme token has it
+    readonly property color ink: colour("ink", "#ffffff")     // data: the greeter's own default, no theme token has it
     readonly property string picture: face.opt("picture", "")
     // over a picture the quiet colours come closer to the text, or they would be lost in it
-    readonly property color dim: over(colour("dim", "#8a8a8a"), 0.65)
-    readonly property color line: over(colour("line", "#2a2a2a"), 0.35)
+    readonly property color dim: over(colour("dim", "#8a8a8a"), 0.65)     // data: the greeter's own default, no theme token has it
+    readonly property color line: over(colour("line", "#2a2a2a"), 0.35)     // data: the greeter's own default, no theme token has it
     function over(c, part) { return picture === "" ? c : Qt.tint(c, Qt.rgba(ink.r, ink.g, ink.b, part)) }
     readonly property string side: face.opt("position", "center")
     readonly property bool clockOn: face.opt("clock", true)
@@ -157,10 +163,26 @@ Item {
         property real light: ground.status === Image.Ready ? 1 - scene.shade : 0
     }
 
+    // the plate under the password line, when there is one (`field` = glass). Only this window's own picture is behind it.
+    // Without a picture or without shaders it is a plain light one.
+    readonly property bool onPlate: solid || face.opt("field", "line") === "glass"
+    Item {
+        id: behind
+        width: Math.ceil(scene.width / 4); height: Math.ceil(scene.height / 4)
+        Rectangle { anchors.fill: parent; color: scene.bg }
+        Image {
+            opacity: ground.opacity
+            anchors.fill: parent; fillMode: Image.PreserveAspectCrop; asynchronous: true
+            source: scene.onPlate && !scene.solid && !scene.plain ? scene.pictureUrl : ""
+            sourceSize: Qt.size(behind.width, behind.height)
+        }
+    }
+    readonly property int padding: onPlate ? Math.round(22 * u) : 0
+
     // --- everything one reads -------------------------------------------------------------------------------------------
     component Label: Text {
         color: scene.dim
-        font { family: scene.face.fontMono; pixelSize: Math.round(16 * scene.t); weight: Font.Medium; capitalization: Font.AllUppercase; letterSpacing: 1.4 }
+        font { family: scene.face.opt("capitals", true) ? scene.face.fontMono : scene.face.fontUi; pixelSize: Math.round(16 * scene.t); weight: Font.Medium; capitalization: scene.face.opt("capitals", true) ? Font.AllUppercase : Font.MixedCase; letterSpacing: scene.face.opt("capitals", true) ? 1.4 : 0 }
     }
     // where the keyboard is: four brackets outside the part (Kvarts.Controls has them as Corners, not at hand here)
     component Brackets: Item {
@@ -211,7 +233,7 @@ Item {
         }
     }
     component Digits: Text {
-        color: scene.ink
+        color: scene.clockInk
         font { family: scene.face.fontUi; weight: Font.DemiBold; features: ({ "tnum": 1 }) }
     }
     component Digit: Item {
@@ -245,15 +267,16 @@ Item {
             readonly property real size: scene.height * Math.max(10, Math.min(50, scene.face.opt("clock_height", 20))) / 100 / 0.7
             scale: Math.min(1, room / Math.max(1, width + (scene.side === "center" ? tail.width : 0)))
             transformOrigin: scene.side === "left" ? Item.Left : scene.side === "right" ? Item.Right : Item.Center
-            width: line.width; height: line.height
-            x: scene.side === "left" ? scene.edge : scene.side === "right" ? scene.width - scene.edge - width : (scene.width - width + tail.width) / 2   // the hours and minutes stand in the middle
-            y: Math.round(scene.height * 0.4 - height / 2)
+            width: scene.stacked ? Math.max(line.width, under.width) : line.width; height: line.height + (scene.stacked ? size * 0.84 : 0)
+            x: scene.side === "left" ? scene.edge : scene.side === "right" ? scene.width - scene.edge - width : (scene.width - width + (scene.stacked ? 0 : tail.width)) / 2   // the hours and minutes stand in the middle
+            y: Math.round(scene.height * (scene.stacked ? 0.42 : 0.4) - height / 2)
             Row {
                 id: line
-                Repeater { model: clock.parts[1].length; Digit { required property int index; text: clock.parts[1][index] || "" } }
+                Repeater { model: scene.stacked ? 2 : clock.parts[1].length; Digit { required property int index; text: (scene.stacked ? clock.pair(0) : clock.parts[1])[index] || "" } }
                 Digits {
                     id: tail
-                    text: clock.parts[2]; leftPadding: text === "" ? 0 : clock.size * 0.08
+                    visible: !scene.stacked
+                    text: scene.stacked ? "" : clock.parts[2]; leftPadding: text === "" ? 0 : clock.size * 0.08
                     color: scene.dim
                     font.pixelSize: Math.max(1, clock.size * 0.3)
                     y: capTop(clock.size) - capTop(font.pixelSize)
@@ -261,12 +284,24 @@ Item {
                     function capTop(size) { return (tall.ascent - 70) * size / 100 }   // digits are 0.7 of the font size tall
                 }
             }
+            function pair(i) { return (parts[1].split(/\D/)[i] || "").padStart(2, "0") }
+            Row {
+                id: under
+                visible: scene.stacked; y: clock.size * 0.84
+                Repeater { model: scene.stacked ? 2 : 0; Digit { required property int index; text: clock.pair(1)[index] || "" } }
+            }
         }
 
+        Text {
+            visible: !scene.ruler && scene.face.opt("date", true)
+            anchors.horizontalCenter: clock.horizontalCenter; y: Math.round(scene.height * 0.085)
+            text: { const s = Qt.locale().toString(scene.face.now, "dddd, d MMMM"); return s.charAt(0).toUpperCase() + s.slice(1) }
+            color: scene.ink; font { family: scene.face.fontUi; pixelSize: Math.round(26 * scene.t); weight: Font.Medium }
+        }
         // the day as a ruler, the mark stands at now
         Item {
             id: day
-            visible: scene.clockOn || scene.face.opt("date", true)
+            visible: scene.ruler && (scene.clockOn || scene.face.opt("date", true))
             x: scene.edge; y: scene.edge; width: scene.width - 2 * scene.edge; height: 40 * scene.u
             readonly property real now: (scene.face.now.getHours() * 60 + scene.face.now.getMinutes()) / 1440
             Repeater {
@@ -296,6 +331,43 @@ Item {
             width: Math.min(scene.width - 2 * scene.edge, Math.round(440 * scene.u)); height: Math.round(120 * scene.u)
             y: Math.round(scene.height * 0.79)
             x: Math.round((scene.side === "left" ? scene.edge : scene.side === "right" ? scene.width - width - scene.edge : (scene.width - width) / 2) + shake.at * 14)
+            Item {
+                id: slab
+                visible: scene.onPlate
+                x: field.x - scene.padding; y: field.y; width: field.width + 2 * scene.padding; height: field.height
+                readonly property bool clear: visible && !scene.solid && !scene.plain && ground.status === Image.Ready && lens.status !== ShaderEffect.Error
+                Rectangle {
+                    anchors.fill: parent; radius: height / 2; visible: !slab.clear
+                    color: scene.solid && scene.tones ? scene.tones.plate : scene.picture === "" ? Qt.rgba(scene.ink.r, scene.ink.g, scene.ink.b, 0.12) : Qt.rgba(scene.bg.r, scene.bg.g, scene.bg.b, 0.55)
+                    border { width: scene.solid ? 0 : 1; color: Qt.rgba(scene.ink.r, scene.ink.g, scene.ink.b, 0.24) }
+                }
+                ShaderEffect {
+                    id: lens
+                    anchors.fill: parent; visible: slab.clear
+                    // the values of the liquid cards; what they mean is written in the shader
+                    fragmentShader: scene.onPlate && !scene.solid ? "glass.frag.qsb" : ""
+                    property var art: ShaderEffectSource { sourceItem: behind; hideSource: true; textureSize: Qt.size(behind.width, behind.height) }
+                    property size size: Qt.size(width, height)
+                    property point at: Qt.point((entry.x + slab.x) / 4, (entry.y + slab.y) / 4)
+                    property size area: Qt.size(scene.width / 4, scene.height / 4)
+                    property real ratio: 0.25
+                    property real radius: height / 2
+                    property real blur: 6 * scene.u
+                    property real edge: height * 0.45
+                    property real refraction: 0.8
+                    property real rim: 0.8
+                    property real dim: 0.4
+                    property real saturation: 1.5
+                    property real cut: 0
+                    property real ramp: 0     // a capsule has the same shape either way
+                    property real adapt: 1
+                    property real spill: 0.5
+                }
+                Rectangle {   // a refusal is seen on the edge, as it is on the line
+                    anchors.fill: parent; radius: height / 2; color: "transparent"; visible: scene.failed
+                    border { width: 2; color: scene.face.red }
+                }
+            }
             // the name: a press offers the other accounts and a field for a name that is not listed
             Text {
                 id: who
@@ -358,7 +430,8 @@ Item {
             }
             TextInput {
                 id: field
-                anchors { left: parent.left; right: parent.right; top: who.bottom; topMargin: Math.round(6 * scene.u) }
+                anchors { left: parent.left; right: parent.right; top: who.bottom; topMargin: Math.round((scene.onPlate ? 12 : 6) * scene.u)
+                          leftMargin: scene.padding; rightMargin: scene.padding }
                 height: Math.round(44 * scene.u); clip: true; focus: true
                 activeFocusOnTab: true
                 Accessible.name: scene.face.words.password
@@ -409,6 +482,7 @@ Item {
             }
             Rectangle {
                 id: lineAt
+                opacity: scene.onPlate ? 0 : 1
                 anchors.top: field.bottom; width: parent.width; height: Math.max(2, Math.round(2 * scene.u)); color: scene.line
                 Rectangle {
                     anchors.horizontalCenter: parent.horizontalCenter; height: parent.height
@@ -516,7 +590,7 @@ Item {
                         Keys.onEscapePressed: choices.close()
                         Rectangle {
                             anchors.fill: parent; visible: row.activeFocus
-                            color: Qt.rgba(scene.ink.r, scene.ink.g, scene.ink.b, 0.1); border { color: scene.ink; width: 2 }
+                            color: Qt.rgba(scene.ink.r, scene.ink.g, scene.ink.b, 0.1); border { color: scene.ink; width: 2 }     // own: the mark of the keyboard
                         }
                         Text {
                             id: words_

@@ -13,10 +13,6 @@ msgid "Minimised"
 msgstr "Свёрнуто"
 
 #: Main.qml
-msgid "Arrows choose · Delete closes · Esc cancels"
-msgstr "Стрелки — выбор · Delete — закрыть · Esc — отмена"
-
-#: Main.qml
 msgid "No open windows"
 msgstr "Нет открытых окон"
 

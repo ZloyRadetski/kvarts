@@ -6,4 +6,5 @@ name = "Kvarts dock"
 description = "Floating island that stretches when a window touches it. Every detail is on this page."
 author = "Kvarts"
 order = 10
+turns_light = true
 permissions = ["windows.read", "windows.control", "privacy", "media", "audio", "power"]

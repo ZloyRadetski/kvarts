@@ -1,0 +1,49 @@
+# The spare palette, sage: seen when the wallpaper is grey or its colours are turned off
+[theme]
+id = "tone"
+name = "Tone"
+description = "Soft tones of one colour, large round corners."
+author = "Kvarts"
+variant = "dark"
+
+[colors]
+well = "#101510"
+sheet = "#181d18"
+paper = "#1e231e"
+button = "#282d28"
+raised = "#333833"
+line = "#454b45"
+plate = "#4d534d"
+faint = "#acb2ac"
+dim = "#c1c8c1"
+ink-soft = "#d0d7d0"
+ink = "#e0e7e0"
+ink-bright = "#f4f7f4"
+ash = "#6f766f"
+neutral = "#565c56"
+accent = "#9fd3a0"
+accent-ink = "#19371b"
+accent-soft = "#384b38"
+accent-soft-ink = "#d4ecd4"
+red = "#ff897d"
+red-bright = "#ffb4ab"
+gold = "#e9c46a"
+gold-bright = "#f4d98f"
+green = "#7fd08f"
+green-bright = "#a3e2af"
+teal = "#6fcdc6"
+teal-bright = "#9be0da"
+blue = "#8ab8f5"
+blue-bright = "#b3d1fa"
+violet = "#c3a7f5"
+violet-bright = "#d9c6fb"
+
+[fonts]
+ui = "Inter Variable"
+mono = "Inter Variable"
+
+[shape]
+radius = 20
+border = 1
+cut = 0
+latin = 0

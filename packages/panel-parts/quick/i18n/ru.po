@@ -1,0 +1,153 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml kvarts.toml settings.toml
+msgid "Quick settings"
+msgstr "Быстрые настройки"
+
+#: Main.qml Popup.qml
+msgid "Sound"
+msgstr "Звук"
+
+#: Main.qml
+msgid "Battery"
+msgstr "Батарея"
+
+#: Main.qml
+msgid "Unmute"
+msgstr "Включить звук"
+
+#: Main.qml
+msgid "Mute"
+msgstr "Выключить звук"
+
+#: Main.qml
+msgid "Settings…"
+msgstr "Настройки…"
+
+#: Main.qml
+msgid "Networks"
+msgstr "Сети"
+
+#: Main.qml
+msgid "Lock"
+msgstr "Заблокировать"
+
+#: Main.qml
+msgid "Power"
+msgstr "Питание"
+
+#: Popup.qml
+msgid "On"
+msgstr "Вкл"
+
+#: Popup.qml
+msgid "Off"
+msgstr "Выкл"
+
+#: Popup.qml
+msgid "Performance"
+msgstr "Производительность"
+
+#: Popup.qml
+msgid "Balanced"
+msgstr "Сбалансированный"
+
+#: Popup.qml
+msgid "Power saver"
+msgstr "Экономия"
+
+#: Popup.qml
+msgid "Network"
+msgstr "Сеть"
+
+#: Popup.qml
+msgid "Do not disturb"
+msgstr "Не беспокоить"
+
+#: Popup.qml
+msgid "Night light"
+msgstr "Ночной свет"
+
+#: Popup.qml
+msgid "Dark look"
+msgstr "Тёмный вид"
+
+#: Popup.qml
+msgid "Keep awake"
+msgstr "Не засыпать"
+
+#: Popup.qml
+msgid "Power profile"
+msgstr "Режим питания"
+
+#: Popup.qml
+msgid "Airplane mode"
+msgstr "Режим полёта"
+
+#: Popup.qml
+msgid "Microphone"
+msgstr "Микрофон"
+
+#: Popup.qml
+msgid "Not connected"
+msgstr "Нет подключения"
+
+#: Popup.qml
+msgid "Built-in screen"
+msgstr "Встроенный экран"
+
+#: kvarts.toml
+msgid "Network, sound and battery in one button. Click for tiles that switch things on and off, the volume and the brightness."
+msgstr "Сеть, звук и батарея в одной кнопке. По щелчку — плитки, которые включают и выключают, громкость и яркость."
+
+#: settings.toml
+msgid "Menu width"
+msgstr "Ширина меню"
+
+#: settings.toml
+msgid "The button has a plate"
+msgstr "Кнопка на подложке"
+
+#: settings.toml
+msgid "Tile: network"
+msgstr "Плитка: сеть"
+
+#: settings.toml
+msgid "Tile: Bluetooth"
+msgstr "Плитка: Bluetooth"
+
+#: settings.toml
+msgid "Tile: do not disturb"
+msgstr "Плитка: не беспокоить"
+
+#: settings.toml
+msgid "Shown when the theme has a light half too"
+msgstr "Видна, когда у темы есть и светлая половина"
+
+#: settings.toml
+msgid "Tile: dark look"
+msgstr "Плитка: тёмный вид"
+
+#: settings.toml
+msgid "Tile: night light"
+msgstr "Плитка: ночной свет"
+
+#: settings.toml
+msgid "Tile: keep awake"
+msgstr "Плитка: не засыпать"
+
+#: settings.toml
+msgid "Tile: power profile"
+msgstr "Плитка: режим питания"
+
+#: settings.toml
+msgid "Tile: airplane mode"
+msgstr "Плитка: режим полёта"
+
+#: settings.toml
+msgid "Tile: microphone"
+msgstr "Плитка: микрофон"

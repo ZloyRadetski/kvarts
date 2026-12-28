@@ -42,12 +42,12 @@ PickWindow {
             id: cell
             required property string modelData
             width: grid.cellWidth; height: grid.cellHeight
-            size: Theme.rCtl
-            fill: modelData === win.current || hit.containsMouse ? Theme.raised : "transparent"
-            lineWidth: 2; line: modelData === win.current ? Theme.accent : "transparent"
+            size: Theme.radius * Style.row.radius
+            fill: (modelData === win.current ? Style.row.on : hit.containsMouse ? Style.row.hover : Style.row).fill
+            lineWidth: Style.tile.on.line_width; line: modelData === win.current ? Style.tile.on.line : "transparent"
             Image {
                 anchors.centerIn: parent; width: 28; height: 28
-                sourceSize: Qt.size(56, 56); asynchronous: true; smooth: true
+                sourceSize: Qt.size(56, 56); asynchronous: Icons.apart(source); smooth: true
                 readonly property string viaQt: Quickshell.iconPath(cell.modelData, true)
                 source: viaQt || (Icons.path(cell.modelData) ? "file://" + Icons.path(cell.modelData) : "")
             }

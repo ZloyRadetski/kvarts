@@ -200,6 +200,7 @@ PanelWindow {
             onDropped: d => win.take(d)
         }
         Surface {
+            material: "panel"
             anchors.fill: parent
             Column {
                 anchors.centerIn: parent; spacing: 6
@@ -223,7 +224,7 @@ PanelWindow {
         Keys.onReturnPressed: clicked()
         Corners { shown: g.activeFocus; gap: 0 }
         width: 24; height: 24; radius: Theme.rTag; border.width: 0
-        color: gm.pressed ? Theme.plate : gm.containsMouse ? Theme.raised : "transparent"
+        color: gm.pressed ? Style.quiet.press.fill : gm.containsMouse ? Style.quiet.hover.fill : Style.quiet.fill
         Icon { anchors.centerIn: parent; name: g.icon; size: 14; color: gm.containsMouse ? Theme.inkBright : Theme.dim }
         Press { down: gm.pressed; amount: 0.88 }
         MouseArea { id: gm; anchors.fill: parent; hoverEnabled: true; onClicked: g.clicked() }
@@ -316,6 +317,7 @@ PanelWindow {
 
     // ---- open: the card ----
     Surface {
+        material: "menu"
         id: card
         property bool pulling: false
         x: Math.round(win.px)
@@ -349,7 +351,7 @@ PanelWindow {
                 elide: Text.ElideRight
                 text: win.chosen.length ? I18n.tr("Chosen: {n}", { n: win.chosen.length }) : win.items.length > 1 ? I18n.tr("Shelf") + "  " + win.items.length : I18n.tr("Shelf")
                 color: win.chosen.length ? Theme.inkBright : Theme.dim
-                font.family: Theme.fontMono; font.pixelSize: Theme.fMicro; font.weight: Font.Medium; font.letterSpacing: Theme.track; font.capitalization: Font.AllUppercase
+                font.family: Theme.fontMono; font.pixelSize: Theme.fMicro; font.weight: Font.Medium; font.letterSpacing: Theme.track; font.capitalization: Theme.caps
             }
             Row {
                 id: tools
@@ -443,9 +445,9 @@ PanelWindow {
                     Accessible.onPressAction: Shelf.act([modelData.id], "open")
                     readonly property bool on: win.chosen.includes(modelData.id)
                     width: cells.cellWidth; height: cells.cellHeight
-                    Cut { anchors.fill: parent; anchors.margins: 1; size: Theme.rTile; fill: cell.on ? Theme.raised : "transparent"; lineWidth: 2; line: cell.on ? Theme.accent : "transparent" }
+                    Cut { anchors.fill: parent; anchors.margins: 1; size: Theme.radius * Style.tile.radius; fill: cell.on ? Style.tile.on.fill : "transparent"; lineWidth: Style.tile.on.line_width; line: cell.on ? Style.tile.on.line : "transparent" }
                     Corners { shown: win.keyed && win.cursor === cell.index; gap: -2 }
-                    Look { it: cell.modelData; behind: cell.on ? Theme.raised : Theme.paper; anchors.horizontalCenter: parent.horizontalCenter; y: 6; width: win.tile - 4; height: win.tile - 8 }
+                    Look { it: cell.modelData; behind: cell.on ? Style.tile.on.fill : Theme.paper; anchors.horizontalCenter: parent.horizontalCenter; y: 6; width: win.tile - 4; height: win.tile - 8 }
                     Text {
                         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 5 }
                         horizontalAlignment: Text.AlignHCenter; elide: Text.ElideMiddle; textFormat: Text.PlainText

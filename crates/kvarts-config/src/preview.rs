@@ -5,9 +5,9 @@ use crate::{Kind, Registry};
 /// not previewed though a field may look harmless: picks of packages and the language, what reaches the network
 /// or the keys, a slideshow that would start cycling, depth that is computed (and may download its model)
 const DENIED_PREFIXES: [&str; 6] = ["slot.", "locale.", "proxy.", "keys.", "wifi.", "bluetooth."];
-const DENIED: [&str; 8] = ["theme.name", "theme.export_name", "wallpaper.folder", "wallpaper.slideshow", "wallpaper.interval", "wallpaper.shuffle", "desktop.depth", "desktop.depth_model"];
+const DENIED: [&str; 9] = ["rice.name", "theme.name", "theme.export_name", "wallpaper.folder", "wallpaper.slideshow", "wallpaper.interval", "wallpaper.shuffle", "desktop.depth", "desktop.depth_model"];
 /// these have an `apply` command, but the shell reads them itself too
-const SHELL_READS: [&str; 2] = ["anim.enabled", "anim.scale"];
+const SHELL_READS: [&str; 3] = ["anim.enabled", "anim.scale", "general.less_motion"];
 
 /// an edit of a theme colour, font or shape on top of the chosen theme
 pub fn theme_override(key: &str) -> bool {

@@ -1,0 +1,17 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: kvarts.toml
+msgid "The whole desktop in one colour of the wallpaper, with large round shapes."
+msgstr "Весь стол в одном цвете из обоев, с крупными круглыми формами."
+
+#: kvarts.toml theme.toml
+msgid "Tone"
+msgstr "Тон"
+
+#: theme.toml
+msgid "Soft tones of one colour, large round corners."
+msgstr "Мягкие тона одного цвета, крупные скругления."

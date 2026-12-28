@@ -5,6 +5,7 @@ import Kvarts 1.0
 // written beside them. `Notifications.acts(note)` decides which there are.
 //     NoteActs { note: slot.n; opacity: hover.hovered ? 1 : 0 }
 Surface {
+    material: "menu"
     id: root
     property var note: ({})
     readonly property var acts: Notifications.acts(note)
@@ -31,7 +32,7 @@ Surface {
                 id: b
                 required property var modelData
                 width: 28; height: 26; size: Theme.rTag
-                fill: hit.pressed ? Theme.plate : hit.hovered || hit.activeFocus ? Theme.raised : "transparent"
+                fill: hit.pressed ? Style.quiet.press.fill : hit.hovered || hit.activeFocus ? Style.quiet.hover.fill : Style.quiet.fill
                 readonly property bool pointed: hit.hovered || hit.activeFocus
                 onPointedChanged: {
                     if (pointed) root.hint = modelData.label

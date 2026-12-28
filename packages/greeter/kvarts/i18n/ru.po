@@ -85,6 +85,18 @@ msgid "Position of the field"
 msgstr "Положение поля"
 
 #: settings.toml
+msgid "A line"
+msgstr "Линия"
+
+#: settings.toml
+msgid "A plate of glass"
+msgstr "Стеклянная плашка"
+
+#: settings.toml
+msgid "Password field"
+msgstr "Поле пароля"
+
+#: settings.toml
 msgid "Sleep, restart and shut down buttons"
 msgstr "Кнопки сна, перезагрузки и выключения"
 

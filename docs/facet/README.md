@@ -15,6 +15,8 @@ rulers, one large heavy title. White is kept for what is switched on and for the
 | [layout.md](layout.md) | composing a window, a page, a menu or a widget |
 | [motion.md](motion.md) | anything moves |
 | [copy.md](copy.md) | anything has words |
+| [liquid-glass.md](liquid-glass.md) | you work on the rice Liquid Glass: what differs from Facet there |
+| [tone.md](tone.md) | you work on the rice Tone (a plan, in Russian; a first trial is in `rices/tone`) |
 | [checklist.md](checklist.md) | before you call the work done |
 
 **Which document wins.** The code of the tokens (`shell/qml/Kvarts/Theme.qml`, `crates/kvarts-ui/ui/kit.slint`), then

@@ -358,6 +358,8 @@ fn theme_colours_are_hex_and_cover_every_token() {
     let t = Themes::load_from(&[root().join("themes")]);
     let tokens = t.all_color_tokens();
     assert!(tokens.len() > 15);
+    // these are taken from others when a theme does not name them
+    let derived = ["accent-ink", "accent-soft", "accent-soft-ink"];
     for p in tomls("themes") {
         let id = p.file_stem().unwrap().to_string_lossy().to_string();
         let def = t.get(&id);
@@ -365,7 +367,7 @@ fn theme_colours_are_hex_and_cover_every_token() {
             assert!(kvarts_config::theme::is_hex(v), "{id}: colour {k} = {v:?}");
         }
         if def.meta.extends.is_none() {
-            for k in &tokens {
+            for k in tokens.iter().filter(|k| !derived.contains(&k.as_str())) {
                 assert!(def.colors.contains_key(k), "{id} lacks the colour token {k}");
             }
         }

@@ -5,9 +5,11 @@
 #   radius  corner rounding in px; -1 = what the style says (its own, else the global theme's: p_radius)
 #   cut     1 = corners cut at 45 degrees, 0 = rounded (theme.shape.cut); radius is the size of both
 #   grab    px around a window's visible border that still resize it (default 8; needs the Kvarts KWin plugin)
+#   parts   the style of the parts of the rice, one line (Style::to_line): packages read it as pal.style
 #   p_*     Kvarts theme colours the generated frame is painted with
 # The look and layout live in the package (kvarts.toml [frame] + Frame.qml + Button.qml): edit those, not Settings.
 again=""
+PATH=$PATH:$(dirname "$0")   # kvarts-ctl lies beside the scripts
 exec 9>"${XDG_RUNTIME_DIR:-/tmp}/kvarts-wmdeco.lock"; flock 9
 for kv in "$@"; do eval "v_${kv%%=*}=\${kv#*=}"; done
 : "${v_style:=kvarts}" "${v_radius:=-1}" "${v_p_radius:=0}" "${v_grab:=8}"
@@ -73,28 +75,9 @@ tomlget() { awk -v sect="$2" -v key="$3" '
   inside { line = $0; sub(/#.*/, "", line); n = index(line, "=");
     if (n) { k = substr(line, 1, n - 1); v = substr(line, n + 1); gsub(/[ \t"]/, "", k); gsub(/^[ \t]*"?|"?[ \t]*$/, "", v);
       if (k == key) { print v; exit } } }' "$1"; }
-# can this Kvarts run the package? Same rule as Manifest::problem: API_MIN/API_MAX = manifest::MIN_API/API,
-# a legacy meta.toml is API 0, a kvarts.toml without `api` the current one; slot "decoration"
-API_MIN=1 API_MAX=1
-runs() {
-  m=$(manifest "$1") || return 1
-  api=$(tomlget "$m" "" api); slot=$(tomlget "$m" "" slot)
-  case $m in */meta.toml) api=${api:-0} ;; *) api=${api:-$API_MAX} ;; esac
-  [ "$api" -gt "$API_MAX" ] 2>/dev/null && { echo "kvarts-wmdeco: $1 needs a newer Kvarts (API $api)" >&2; return 1; }
-  [ "$api" -lt "$API_MIN" ] 2>/dev/null && { echo "kvarts-wmdeco: $1 was written for an old Kvarts (API $api)" >&2; return 1; }
-  [ -n "$slot" ] && [ "$slot" != decoration ] && { echo "kvarts-wmdeco: $1 is a \"$slot\" package" >&2; return 1; }
-  return 0
-}
 
-src=""
-for d in "${XDG_DATA_HOME:-$HOME/.local/share}/kvarts/decorations" "${XDG_DATA_HOME:-$HOME/.local/share}/kvarts/builtin/decorations" \
-         /usr/local/share/kvarts/decorations /usr/share/kvarts/decorations; do
-  runs "$d/$v_style" 2>/dev/null && { src=$d/$v_style; break; }
-done
-[ -z "$src" ] && for d in "${XDG_DATA_HOME:-$HOME/.local/share}/kvarts/builtin/decorations" /usr/share/kvarts/decorations; do
-  runs "$d/kvarts" && { src=$d/kvarts; break; }
-done
-[ -z "$src" ] && { echo "kvarts-wmdeco: no decoration packages found" >&2; exit 1; }
+src=$(kvarts-ctl pkg where decorations "$v_style") || src=$(kvarts-ctl pkg where decorations kvarts) ||
+  { echo "kvarts-wmdeco: no decoration packages found" >&2; exit 1; }
 mf=$(manifest "$src")
 # a package edited on disk must rebuild even with the same arguments
 sum=$(cat "$src"/*.qml "$mf" 2>/dev/null | md5sum | cut -d' ' -f1)$sum
@@ -151,7 +134,7 @@ if [ "$engine" != qml1 ] && command -v kvarts-deco >/dev/null && kvarts-deco src
      show_title="$show_title" icons="$icons" buttons="$L|$C|$R" grab="${v_grab%.*}" \
      pin_width="${pin_w:-0}" pin_color="$pin_c" \
      p_paper="$v_p_paper" p_well="$v_p_well" p_ink="$v_p_ink" p_faint="$v_p_faint" p_line="$v_p_line" \
-     p_accent="$v_p_accent" p_red="$v_p_red" p_raised="$v_p_raised" >/dev/null; then
+     p_accent="$v_p_accent" p_red="$v_p_red" p_raised="$v_p_raised" parts="${v_parts:-}" >/dev/null; then
   use
   [ -n "$plugin" ] && { k library "$plugin"; k theme "$aid"; done_ "$@"; }
   k library org.kde.kwin.aurorae.v2; k theme "__aurorae__svg__$aid"; k BorderSize Normal
@@ -166,9 +149,9 @@ case $cur in kvarts-deco-a) id=kvarts-deco-b ;; *) id=kvarts-deco-a ;; esac
 base=$HOME/.local/share/kwin/decorations; dir=$base/$id
 rm -rf "$base"/kvarts-deco-*; mkdir -p "$dir/contents/ui"
 cp "$src"/*.qml "$dir/contents/ui/"
-fallback=$(dirname "$(dirname "$src")")/builtin/decorations/kvarts
+fallback=$(kvarts-ctl pkg where decorations kvarts)
 for f in Frame.qml Button.qml; do
-  [ -f "$dir/contents/ui/$f" ] || cp "$fallback/$f" "$dir/contents/ui/" 2>/dev/null || cp "$(dirname "$src")/kvarts/$f" "$dir/contents/ui/" 2>/dev/null
+  [ -f "$dir/contents/ui/$f" ] || cp "$fallback/$f" "$dir/contents/ui/" 2>/dev/null
 done
 cat > "$dir/metadata.json" <<J
 { "KPackageStructure": "KWin/Decoration", "KPlugin": { "Id": "$id", "Name": "Kvarts", "Description": "Kvarts window frame ($v_style)", "License": "GPL", "Version": "1" }, "X-KWin-Config-TranslationDomain": "aurorae" }
@@ -209,6 +192,7 @@ Decoration {
         readonly property int buttonSize: $btn_size
         readonly property int gap: $btn_gap
         readonly property string icons: "$icons"
+        readonly property var style: null    // only for a frame drawn ahead of time
     }
     Frame { anchors.fill: parent; pal: pal }
     Item {

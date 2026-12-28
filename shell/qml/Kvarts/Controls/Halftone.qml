@@ -23,6 +23,6 @@ Item {
         visible: text !== ""
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
         horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: root.caption; textFormat: Text.PlainText
-        color: Theme.faint; font.family: Theme.fontMono; font.pixelSize: Theme.fMicro; font.letterSpacing: Theme.track; font.capitalization: Font.AllUppercase
+        color: Theme.faint; font.family: Theme.fontMono; font.pixelSize: Theme.fMicro; font.letterSpacing: Theme.track; font.capitalization: Theme.caps
     }
 }

@@ -3,6 +3,8 @@
 id = "shelf"
 group = "personal"
 order = 30
+icon = "kvarts-shelf"
+tint = "orange"
 tag = "SHLF"
 title = "Shelf"
 subtitle = "A place to put files, pictures and text aside while you go where they are needed. Files stay where they are; the shelf is not seen in screen shares."

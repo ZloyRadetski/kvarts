@@ -84,9 +84,9 @@ Rectangle {
                         readonly property bool on: root.picker.kindFilter === modelData.kind
                         function press() { root.picker.setKind(modelData.kind) }
                         width: col.width; height: 40
-                        radius: Theme.rCtl
-                        color: on ? Theme.raised : shareMa.containsMouse ? Theme.button : "transparent"
-                        border.width: on ? 2 : 0; border.color: Theme.accent
+                        radius: Theme.radius * Style.row.radius
+                        color: on ? Style.row.on.fill : shareMa.containsMouse ? Theme.button : "transparent"
+                        border.width: on ? Style.tile.on.line_width : 0; border.color: Style.tile.on.line
                         activeFocusOnTab: true
                         Accessible.role: Accessible.Button
                         Accessible.name: root.say.kinds(modelData.kind) + ", " + modelData.count

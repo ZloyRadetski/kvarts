@@ -17,11 +17,11 @@ PanelWindow {
     }
     readonly property string corner: Config.get("privacy.corner", "top-right")
     readonly property int dotSize: Math.max(6, Math.min(20, Number(Config.get("privacy.size", 10)) || 10))
-    readonly property color micColor: Config.get("privacy.mic_color", "#ff9500") || "#ff9500"
-    readonly property color camColor: Config.get("privacy.cam_color", "#34c759") || "#34c759"
+    readonly property color micColor: Config.get("privacy.mic_color", "#ff9500") || "#ff9500"   // data: the user's setting, the usual colour of this sign
+    readonly property color camColor: Config.get("privacy.cam_color", "#34c759") || "#34c759"   // data: the user's setting, the usual colour of this sign
     readonly property bool micOn: Privacy.microphone
     readonly property bool camOn: Privacy.camera
-    readonly property color screenColor: Config.get("privacy.screen_color", "#af52de") || "#af52de"
+    readonly property color screenColor: Config.get("privacy.screen_color", "#af52de") || "#af52de"   // data: the user's setting, the usual colour of this sign
     readonly property bool screenOn: Config.get("privacy.screen", true) && Privacy.screen
     readonly property bool active: enabled && screenAllowed && (micOn || camOn || screenOn)
 
@@ -56,7 +56,7 @@ PanelWindow {
 
         // told apart by shape, not by colour alone: a square for the screen, a round dot for the camera,
         // a diamond for the microphone
-        Rectangle {
+        Rectangle {     // own: square and round tell the two dots apart
             visible: win.screenOn
             width: win.dotSize
             height: win.dotSize
@@ -64,7 +64,7 @@ PanelWindow {
             color: win.screenColor
             antialiasing: true
         }
-        Rectangle {
+        Rectangle {     // own: square and round tell the two dots apart
             visible: win.camOn
             width: win.dotSize
             height: win.dotSize

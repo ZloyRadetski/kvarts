@@ -6,7 +6,7 @@ SRC=/usr/share/kvarts/src
 OUT=/usr/lib/kvarts/plugins
 mkdir -p "$OUT"
 rc=0
-for part in qt-style kwin-frame kwin-mouse kwin-corners kwin-snow kwin-veil kwin-shake kwin-password kwin-curtain kwin-motion; do
+for part in qt-style kwin-frame kwin-mouse kwin-corners kwin-snow kwin-veil kwin-glass kwin-shake kwin-password kwin-curtain kwin-motion; do
   if [ -x "$SRC/$part/build.sh" ]; then
     if ! "$SRC/$part/build.sh" "$OUT"; then
       echo "kvarts: WARNING: failed to rebuild $part plugin (check gcc/kwin headers); Kvarts will fall back cleanly." >&2

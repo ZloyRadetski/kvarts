@@ -2,6 +2,8 @@
 id = "mouse"
 group = "hardware"
 order = 40
+icon = "page-mouse"
+tint = "grey"
 tag = "PTR"
 title = "Mouse & touchpad"
 subtitle = "Each mouse and touchpad has its own settings."

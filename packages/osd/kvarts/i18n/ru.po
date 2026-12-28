@@ -4,14 +4,6 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: Main.qml
-msgid "Volume"
-msgstr "Громкость"
-
-#: Main.qml
-msgid "Brightness"
-msgstr "Яркость"
-
 #: kvarts.toml
 msgid "A card with an icon and a bar near the screen edge."
 msgstr "Карточка со значком и полоской у края экрана."
@@ -27,6 +19,14 @@ msgstr "Снизу"
 #: settings.toml
 msgid "Top"
 msgstr "Сверху"
+
+#: settings.toml
+msgid "Left, upright"
+msgstr "Слева, вертикально"
+
+#: settings.toml
+msgid "Right, upright"
+msgstr "Справа, вертикально"
 
 #: settings.toml
 msgid "Screen edge"
@@ -83,3 +83,9 @@ msgstr "Кривая"
 #: settings.toml
 msgid "Animation"
 msgstr "Анимация"
+
+#~ msgid "Volume"
+#~ msgstr "Громкость"
+
+#~ msgid "Brightness"
+#~ msgstr "Яркость"

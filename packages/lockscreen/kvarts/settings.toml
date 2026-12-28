@@ -29,6 +29,25 @@ title = "Lock screen"
   unit = "%"
 
   [[section.field]]
+  key = "lockscreen.kvarts.clock_form"
+  kind = "choice"
+  default = "row"
+  title = "Clock form"
+  choices = [{ value = "row", label = "In a row" }, { value = "stack", label = "Hours over minutes" }]
+
+  [[section.field]]
+  key = "lockscreen.kvarts.ruler"
+  kind = "toggle"
+  default = true
+  title = "The day as a ruler"
+
+  [[section.field]]
+  key = "lockscreen.kvarts.capitals"
+  kind = "toggle"
+  default = true
+  title = "Small labels in capitals"
+
+  [[section.field]]
   key = "lockscreen.kvarts.date"
   kind = "toggle"
   default = true
@@ -42,6 +61,13 @@ title = "Lock screen"
   choices = [{ value = "left", label = "Left" }, { value = "center", label = "Centre" }, { value = "right", label = "Right" }]
 
   [[section.field]]
+  key = "lockscreen.kvarts.field"
+  kind = "choice"
+  default = "line"
+  title = "Password field"
+  choices = [{ value = "line", label = "A line" }, { value = "glass", label = "A plate of glass" }, { value = "solid", label = "A solid plate" }]
+
+  [[section.field]]
   key = "lockscreen.kvarts.power"
   kind = "toggle"
   default = true
@@ -51,6 +77,13 @@ title = "Lock screen"
 id = "lock_look"
 column = 1
 title = "Lock screen look"
+
+  [[section.field]]
+  key = "lockscreen.kvarts.tinted"
+  kind = "toggle"
+  default = false
+  title = "Colors of the theme"
+  description = "The background, the text and the clock take the colors of the theme. The colors below are not used then."
 
   [[section.field]]
   key = "lockscreen.kvarts.picture"

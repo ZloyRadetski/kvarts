@@ -22,19 +22,22 @@ export global Pal {
     in-out property <color> dim: #a3a3a3;
     in-out property <color> faint: #828282;
     in-out property <color> accent: #f2f2f2;
+    in-out property <color> accent-ink: #111111;     // text on the accent
+    in-out property <color> accent-soft: #242424;    // a quiet plate under what is chosen, and the text on it
+    in-out property <color> accent-soft-ink: #f2f2f2;
     in-out property <color> red: #e2342a;        // a fill only
     in-out property <color> red-bright: #f0574d; // the text of what is dangerous
     in-out property <color> gold: #c9a25e;
     // what lies under a modal
-    out property <color> shade: #000000a0;
+    in-out property <color> shade: #080808b8;
     // the corner of a panel; everything smaller takes its share of it, cut or rounded as the theme says
     in-out property <length> radius: 10px;
     in-out property <bool> cut-corners: true;
     in-out property <bool> latin: true;          // may a window show short Latin words
-    out property <length> r-tile: self.radius * 0.8;
-    out property <length> r-ctl: self.radius * 0.6;
-    out property <length> r-tag: self.radius * 0.5;
-    out property <length> r-toggle: self.radius * 0.3;
+    in-out property <length> r-tile: self.radius * 0.8;
+    in-out property <length> r-ctl: self.radius * 0.6;
+    in-out property <length> r-tag: self.radius * 0.5;
+    in-out property <length> r-toggle: self.radius * 0.3;
     in-out property <length> border: 1px;
     in-out property <string> ui: "Onest";
     in-out property <string> mono: "IBM Plex Mono";
@@ -64,15 +67,176 @@ export global Size {
     out property <length> giant: 64px;    // the one number a page is about
     out property <length> numeral: 150px; // the page number beside the header picture
     // spacing
-    out property <length> s1: 4px;
-    out property <length> s2: 8px;
-    out property <length> s3: 16px;
-    out property <length> s4: 24px;
-    out property <length> s5: 40px;
+    in-out property <length> s1: 4px;
+    in-out property <length> s2: 8px;
+    in-out property <length> s3: 16px;
+    in-out property <length> s4: 24px;
+    in-out property <length> s5: 40px;
     // controls
-    out property <length> ctl: round(28 * root.k) * 1px;
-    out property <length> item: round(32 * root.k) * 1px;
-    out property <length> line: round(44 * root.k) * 1px;
+    in property <float> ctl-base: 28;
+    in property <float> item-base: 32;
+    in property <float> line-base: 44;
+    out property <length> ctl: round(root.ctl-base * root.k) * 1px;
+    out property <length> item: round(root.item-base * root.k) * 1px;
+    out property <length> line: round(root.line-base * root.k) * 1px;
+}
+
+// How the parts look: `[part.…]` and `[material.…]` of the style of the rice in use (rices/kvarts/style.toml says what each value is).
+export global Style {
+    in-out property <length> slider-track: 8px;
+    in-out property <bool> slider-ticks: true;
+    in-out property <length> slider-gap: 6px;
+    in-out property <bool> slider-round;
+    in-out property <color> slider-fill: #f2f2f2;
+    in-out property <color> slider-line: #828282;
+    in-out property <color> slider-rest: #3a3a3a;       // the track of a level that cannot be moved
+    in-out property <string> slider-thumb: "bar";
+    in-out property <length> slider-thumb-size: 14px;
+    in-out property <length> slider-thumb-size-hover: 18px;
+    in-out property <length> slider-thumb-width: 3px;   // of a bar
+    in-out property <length> slider-split;              // a gap between a solid track and the thumb
+    in-out property <color> slider-thumb-color: #f2f2f2;
+    in-out property <bool> slider-lens;                 // a held thumb turns into clear glass and magnifies the track
+    // `radius` is a share of `Pal.radius`; `on` is what is switched on, chosen or the main button
+    in-out property <color> button-fill: #191919ff;
+    in-out property <color> button-line: #303030ff;
+    in-out property <color> button-text: #f2f2f2ff;
+    in-out property <float> button-radius: 0.6;
+    in-out property <float> button-opacity: 1;
+    in-out property <color> button-hover-fill: #242424ff;
+    in-out property <color> button-hover-line: #303030ff;
+    in-out property <color> button-hover-text: #f2f2f2ff;
+    in-out property <color> button-press-fill: #3a3a3aff;
+    in-out property <color> button-on-fill: #f2f2f2ff;
+    in-out property <color> button-on-line: #f2f2f2ff;
+    in-out property <color> button-on-text: #111111ff;
+    in-out property <float> button-off-opacity: 0.4;
+    in-out property <color> quiet-fill: #00000000;
+    in-out property <color> quiet-line: #00000000;
+    in-out property <color> quiet-text: #a3a3a3ff;
+    in-out property <color> quiet-hover-fill: #242424ff;
+    in-out property <color> quiet-hover-line: #00000000;
+    in-out property <color> quiet-hover-text: #f2f2f2ff;
+    in-out property <color> quiet-press-fill: #3a3a3aff;
+    in-out property <length> toggle-width: 34px;
+    in-out property <length> toggle-height: 18px;
+    in-out property <float> toggle-radius: 0.3;
+    in-out property <color> toggle-fill: #3a3a3aff;
+    in-out property <color> toggle-line: #00000000;
+    in-out property <length> toggle-knob: 12px;
+    in-out property <length> toggle-knob-width: 0px;    // 0: as wide as it is tall
+    in-out property <bool> toggle-lens;                 // a held knob turns into clear glass
+    in-out property <float> toggle-knob-radius: 0;
+    in-out property <color> toggle-knob-color: #a3a3a3ff;
+    in-out property <color> toggle-on-fill: #f2f2f2ff;
+    in-out property <color> toggle-on-line: #00000000;
+    in-out property <length> toggle-on-knob: 12px;
+    in-out property <bool> label-caps: true;
+    in-out property <length> label-track: 1.4px;
+    public pure function cap(text: string) -> string { return label-caps ? text.to-uppercase() : text; }
+    in-out property <bool> toggle-mark;
+    in-out property <color> toggle-on-knob-color: #111111ff;
+    in-out property <color> tabs-fill: #080808ff;
+    in-out property <color> tabs-line: #303030ff;
+    in-out property <float> tabs-radius: 0.6;
+    in-out property <color> tabs-plate: #00000000;
+    in-out property <float> tabs-plate-radius: 0.5;
+    in-out property <color> tabs-text: #a3a3a3ff;
+    in-out property <color> tabs-hover-plate: #242424ff;
+    in-out property <color> tabs-hover-text: #f2f2f2ff;
+    in-out property <color> tabs-press-plate: #3a3a3aff;
+    in-out property <color> tabs-on-plate: #242424ff;
+    in-out property <color> tabs-on-plate-line: #f2f2f2ff;
+    in-out property <length> tabs-on-plate-width: 2px;
+    in-out property <color> tabs-on-text: #f2f2f2ff;
+    in-out property <bool> tabs-lens;                   // the plate is a drop of glass the words light up through
+    in-out property <color> field-fill: #080808ff;
+    in-out property <color> field-line: #828282ff;
+    in-out property <float> field-radius: 0.6;
+    in-out property <color> field-text: #f2f2f2ff;
+    in-out property <color> field-hint: #828282ff;
+    in-out property <color> field-hover-fill: #080808ff;
+    in-out property <color> field-hover-line: #a3a3a3ff;
+    in-out property <color> field-focus-fill: #080808ff;
+    in-out property <color> field-focus-line: #f2f2f2ff;
+    in-out property <color> row-fill: #00000000;
+    in-out property <float> row-radius: 0.6;
+    in-out property <color> row-text: #d8d8d8ff;
+    in-out property <color> row-hover-fill: #242424ff;
+    in-out property <color> row-hover-text: #d8d8d8ff;
+    in-out property <color> row-press-fill: #3a3a3aff;
+    in-out property <color> row-on-fill: #242424ff;
+    in-out property <color> row-on-text: #f2f2f2ff;
+    in-out property <color> tile-fill: #191919ff;
+    in-out property <color> tile-line: #303030ff;
+    in-out property <length> tile-line-width: 1px;
+    in-out property <color> tile-text: #d8d8d8ff;
+    in-out property <color> tile-hover-text: #f2f2f2ff;
+    in-out property <color> tile-on-text: #f2f2f2ff;
+    in-out property <float> tile-radius: 0.8;
+    in-out property <color> tile-hover-fill: #242424ff;
+    in-out property <color> tile-hover-line: #303030ff;
+    in-out property <color> tile-press-fill: #3a3a3aff;
+    in-out property <color> tile-on-fill: #242424ff;
+    in-out property <color> tile-on-line: #f2f2f2ff;
+    in-out property <length> tile-on-line-width: 2px;
+    in-out property <color> tag-fill: #00000000;
+    in-out property <color> tag-line: #3a3a3aff;
+    in-out property <float> tag-radius: 0.5;
+    in-out property <color> tag-text: #a3a3a3ff;
+    // a section as a heading over ruled rows, or as a card (Panel); the list of pages as a tree or flat (NavPage)
+    in-out property <bool> section-card;
+    in-out property <color> section-fill: #111111ff;
+    in-out property <color> section-line: #303030ff;
+    in-out property <float> section-radius: 0.8;
+    in-out property <length> section-side: 16px;
+    in-out property <length> section-pad: 14px;
+    in-out property <length> section-gap: 32px;
+    in-out property <length> section-split;     // rows of a card are apart instead of ruled
+    in-out property <float> wave-strength;      // 0: no wave
+    in-out property <duration> wave-time: 280ms;
+    in-out property <bool> nav-list;
+    in-out property <color> nav-plate: #111111ff;
+    in-out property <color> nav-plate-line: #303030ff;
+    in-out property <float> nav-plate-radius: 1;
+    in-out property <color> nav-fill: #00000000;
+    in-out property <float> nav-radius: 0.6;
+    in-out property <color> nav-text: #d8d8d8ff;
+    in-out property <color> nav-hover-fill: #191919ff;
+    in-out property <color> nav-hover-text: #f2f2f2ff;
+    in-out property <color> nav-press-fill: #3a3a3aff;
+    in-out property <color> nav-on-fill: #242424ff;
+    in-out property <color> nav-on-text: #f2f2f2ff;
+    in-out property <bool> page-plain;
+    in-out property <color> tint-blue: #242424ff;
+    in-out property <color> tint-green: #242424ff;
+    in-out property <color> tint-orange: #242424ff;
+    in-out property <color> tint-yellow: #242424ff;
+    in-out property <color> tint-red: #242424ff;
+    in-out property <color> tint-pink: #242424ff;
+    in-out property <color> tint-purple: #242424ff;
+    in-out property <color> tint-teal: #242424ff;
+    in-out property <color> tint-grey: #242424ff;
+    in-out property <color> tint-text: #f2f2f2ff;
+    in-out property <float> tint-radius: 0.5;
+    in-out property <length> scroll-track: 2px;
+    in-out property <color> scroll-fill: #f2f2f2ff;
+    in-out property <bool> scroll-round;
+    // the plate behind the picture of a page, by the name its manifest gives
+    public pure function tint(name: string) -> color {
+        name == "blue" ? root.tint-blue : name == "green" ? root.tint-green : name == "orange" ? root.tint-orange
+            : name == "yellow" ? root.tint-yellow : name == "red" ? root.tint-red : name == "pink" ? root.tint-pink
+            : name == "purple" ? root.tint-purple : name == "teal" ? root.tint-teal : root.tint-grey
+    }
+    in-out property <color> menu-fill: #111111ff;
+    in-out property <color> menu-line: #303030ff;
+    in-out property <float> menu-radius: 1;
+    in-out property <color> window-fill: #111111ff;
+    in-out property <color> window-line: #303030ff;
+    in-out property <float> window-radius: 1;
+    in-out property <color> tip-fill: #0c0c0cff;
+    in-out property <color> tip-line: #303030ff;
+    in-out property <float> tip-radius: 0.6;
 }
 
 // The control that has the keyboard: a window that scrolls follows `serial` to bring it into view.
@@ -107,7 +271,8 @@ export component Cut inherits Rectangle {
     in property <brush> line: transparent;
     in property <length> line-width: Pal.border;
     in property <length> size: Pal.radius;
-    out property <length> cut: max(0px, min(root.size, min(root.width, root.height) / 3));
+    // a cut never takes more than a third of the shorter side, a round corner ends as a half circle
+    out property <length> cut: max(0px, min(root.size, min(root.width, root.height) / (Pal.cut-corners ? 3 : 2)));
     property <brush> f: root.fill;
     property <brush> l: root.line;
     animate f, l { duration: Motion.fast; }
@@ -234,7 +399,7 @@ export component Folding inherits Rectangle {
 // `live` stays false for the first moments so a page does not open with a slide.
 export component Plate inherits Cut {
     in property <bool> live;
-    size: Pal.r-ctl; fill: Pal.raised; line: Pal.ink-bright; line-width: 2px;
+    size: Pal.radius * Style.tabs-plate-radius; fill: Style.tabs-on-plate; line: Style.tabs-on-plate-line; line-width: Style.tabs-on-plate-width;
     animate x, y, width, height { duration: root.live ? Motion.change : 0ms; easing: ease-out; }
 }
 
@@ -262,7 +427,7 @@ export component Hints inherits Rectangle {
         y: self.over ? self.ty - self.height - 6px : self.ty + Hint.height + 6px;
         width: min(360px, words.preferred-width + 20px);
         height: words.preferred-height + 12px;
-        size: Pal.r-ctl; fill: Pal.sheet; line: Pal.plate;
+        size: Pal.radius * Style.tip-radius; fill: Style.tip-fill; line: Style.tip-line;
         words := Text {
             x: 10px; y: 6px; width: parent.width - 20px; text: Hint.text; wrap: word-wrap;
             color: Pal.ink-bright; font-family: Pal.ui; font-size: Size.note;
@@ -297,10 +462,18 @@ export component Press inherits FocusScope {
     if root.has-focus: Corners { }
 }
 
+// The edge of a drop of glass: a hairline that catches the light at the top left and the bottom right.
+component Glint inherits Rectangle {
+    in property <color> ink: Pal.ink-bright;
+    x: 0; y: 0; width: 100%; height: 100%;
+    border-width: 1px;
+    border-color: @linear-gradient(135deg, root.ink.with-alpha(0.95) 0%, root.ink.with-alpha(0.25) 50%, root.ink.with-alpha(0.7) 100%);
+}
+
 // ---- words and rulers -----------------------------------------------------------------------------------------
 
 export component Cap inherits Text {
-    font-family: Pal.mono; font-size: Size.label; letter-spacing: 1.4px; color: Pal.dim;
+    font-family: Pal.mono; font-size: Size.label; letter-spacing: Style.label-track; color: Pal.dim;
 }
 
 // A short mark in a cut frame. `strong` is a state that is on.
@@ -308,51 +481,92 @@ export component Tag inherits Cut {
     in property <string> text;
     in property <bool> strong;
     height: 18px * Size.k;
-    size: Pal.r-tag; line: root.strong ? Pal.ink-bright : Pal.plate;
+    size: Pal.radius * Style.tag-radius; line: root.strong ? Pal.ink-bright : Style.tag-line; fill: Style.tag-fill;
     HorizontalLayout {
         padding-left: Size.s2; padding-right: Size.s2;
-        Text { text: root.text; font-family: Pal.mono; font-size: Size.micro; letter-spacing: 0.8px; horizontal-alignment: center; vertical-alignment: center; color: root.strong ? Pal.ink-bright : Pal.dim; }
+        Text { text: root.text; font-family: Pal.mono; font-size: Size.micro; letter-spacing: 0.8px; horizontal-alignment: center; vertical-alignment: center; color: root.strong ? Pal.ink-bright : Style.tag-text; }
     }
 }
 
-// the ticks alone: 6 px apart, every fifth one longer
-component Ticks inherits Rectangle {
-    in property <brush> line;
-    in property <length> tick: 8px;
-    property <float> w: root.width / 1px;
-    Path {
-        property <float> h: self.height / 1px;
-        x: 0; y: (root.height + root.tick) / 2 - self.height; width: root.width; height: root.tick / 2;
-        fit: preserve; stroke: root.line; stroke-width: self.height; stroke-dash-array: [1px, 5px];
-        MoveTo { x: 0; y: h / 2; } LineTo { x: root.w; y: h / 2; }
-    }
-    Path {
-        property <float> h: self.height / 1px;
-        x: 0; y: (root.height - root.tick) / 2; width: root.width; height: root.tick;
-        fit: preserve; stroke: root.line; stroke-width: self.height; stroke-dash-array: [1px, 29px];
-        MoveTo { x: 0; y: h / 2; } LineTo { x: root.w; y: h / 2; }
-    }
-}
-
-// A ruler: the ticks from `from` to `to` (0..1) are lit; `marked` puts a bright mark at the end of the lit part.
+// A level, `from` to `to` (0..1) of it lit, drawn as the style says. `marked` puts the thumb at the end of the lit part.
+// A tick is a value that can be chosen: a ruler of them is drawn only where the style has ticks, `steps` is given and
+// they fit; else the track is solid. `Controls/TickRuler.qml` is the same in QML.
 export component TickRuler inherits Rectangle {
     in property <float> from: 0;
     in property <float> to: 0;
     in property <bool> marked;
     in property <bool> lively;          // under the pointer: a larger mark
-    in property <brush> line: Pal.plate;
-    property <length> room: root.width - 3px;
-    property <length> begin: round(root.room * max(0, min(1, root.from)) / 1px) * 1px;
+    in property <brush> line: Style.slider-rest;
+    in property <bool> held;            // the pointer is down on it
+    in property <int> steps;            // from one end to the other, where values come only in steps; 0 = any value
+    property <bool> thumb: root.marked && Style.slider-thumb != "none";
+    property <bool> bar: Style.slider-thumb == "bar";
+    property <bool> pill: Style.slider-thumb == "pill";
+    // how much the held thumb has swollen into glass
+    property <length> swell: Style.slider-lens && root.thumb && !root.bar && root.held ? 6px : 0px;
+    animate swell { duration: Motion.fast; easing: ease-out; }
+    // the room it needs along the track: of the larger state, so that it does not push the ends about
+    out property <length> mark: !root.thumb && !Style.slider-ticks ? 0px : !root.thumb || root.bar ? Style.slider-thumb-width : root.pill ? min(root.width, Style.slider-thumb-width) : min(root.height, max(Style.slider-thumb-size, Style.slider-thumb-size-hover));
+    property <length> room: root.width - root.mark;
+    property <length> begin: root.from <= 0 ? 0px : round(root.room * min(1, root.from) / 1px) * 1px;
     property <length> end: round(root.room * max(0, min(1, root.to)) / 1px) * 1px;
-    height: 8px;
-    Rectangle { clip: true; Ticks { x: 1px; width: root.width - 2px; height: root.height; line: root.line; } }
-    Rectangle {
-        x: root.begin; y: 0; width: max(0px, root.end + 1px - root.begin); height: root.height; clip: true;
-        Ticks { x: 1px - root.begin; width: root.width - 2px; height: root.height; line: Pal.ink-bright; }
+    property <bool> ticked: Style.slider-ticks && root.steps > 0 && root.room / max(1, root.steps) >= Style.slider-gap;
+    // the solid track of a style with ticks is thinner than they are long
+    property <length> thick: Style.slider-ticks ? max(2px, round(Style.slider-track / 2px) * 1px) : Style.slider-track;
+    property <length> lit: root.end + root.mark / 2 + (root.ticked ? 0.5px : 0px);
+    // the gap at both sides of the thumb, and the corners that look at it
+    property <length> split: root.thumb ? Style.slider-split : 0px;
+    property <length> outer: Style.slider-round ? min(root.height, root.thick) / 2 : 0px;
+    property <length> inner: root.split > 0px ? min(2px, root.outer) : root.outer;
+    // the track is not drawn under clear glass: the glass shows its own, larger
+    property <bool> under: root.swell > 0px && !root.ticked;
+    property <length> wide: root.pill ? root.mark : Style.slider-thumb-size-hover;
+    property <length> left: root.end + (root.mark - root.wide - root.swell) / 2 + 1px;
+    property <length> right: root.end + (root.mark + root.wide + root.swell) / 2 - 1px;
+    height: max(8px, Style.slider-track);
+    // one tick under every place the thumb can stop
+    if root.ticked: Rectangle {
+        for i in root.steps + 1: Rectangle {
+            x: floor((root.mark - 1px) / 2px) * 1px + round(i * root.room / root.steps / 1px) * 1px;
+            y: (parent.height - self.height) / 2;
+            width: 1px; height: Style.slider-track;
+            background: self.x >= root.begin && self.x < root.lit ? Style.slider-fill : root.line;
+        }
     }
-    if root.marked: Rectangle {
-        x: root.end; y: (root.height - self.height) / 2; width: 3px; height: root.lively ? 18px : 14px; background: Pal.ink-bright;
-        animate height { duration: Motion.fast; easing: ease-out; }
+    if !root.ticked: Rectangle {
+        x: root.under ? root.right : root.split > 0px ? root.end + root.mark + root.split : 0px; y: (root.height - self.height) / 2; width: max(0px, root.width - self.x); height: min(root.height, root.thick);
+        border-top-left-radius: min(root.inner, self.width / 2); border-bottom-left-radius: self.border-top-left-radius;
+        border-top-right-radius: min(root.outer, self.width / 2); border-bottom-right-radius: self.border-top-right-radius;
+        background: root.line;
+    }
+    if !root.ticked: Rectangle {
+        x: root.begin; y: (root.height - self.height) / 2; width: max(0px, (root.under ? root.left : root.split > 0px ? root.end - root.split : root.lit) - root.begin); height: min(root.height, root.thick);
+        border-top-left-radius: root.split > 0px ? min(root.outer, self.width / 2) : root.outer; border-bottom-left-radius: self.border-top-left-radius;
+        border-top-right-radius: root.split > 0px ? min(root.inner, self.width / 2) : root.outer; border-bottom-right-radius: self.border-top-right-radius;
+        background: Style.slider-fill;
+    }
+    if root.thumb: Rectangle {
+        property <length> tall: root.lively ? Style.slider-thumb-size-hover : Style.slider-thumb-size;
+        property <bool> glass: Style.slider-lens && !root.bar && root.held;
+        x: root.end + (root.mark - self.width) / 2; y: (root.height - self.height) / 2;
+        width: (root.bar ? Style.slider-thumb-width : root.pill ? root.mark : self.tall) + root.swell; height: self.tall + root.swell;
+        border-radius: root.pill ? self.height / 2 : Style.slider-thumb == "round" || (root.bar && Style.slider-round) ? self.width / 2 : 0px;
+        background: self.glass ? Style.slider-thumb-color.with-alpha(0.14) : Style.slider-thumb-color;
+        animate tall, background { duration: Motion.fast; easing: ease-out; }
+        // the track seen through the glass, half as thick again; the halves meet at the centre
+        if Style.slider-lens && !root.bar && !root.ticked: Rectangle {
+            clip: true; border-radius: parent.border-radius;
+            opacity: parent.glass ? 1 : 0;
+            animate opacity { duration: Motion.fast; easing: ease-out; }
+            property <length> thick: min(root.height, root.thick) * 1.5;
+            Rectangle { x: 0; y: (parent.height - self.height) / 2; width: parent.width / 2; height: parent.thick; background: Style.slider-fill; }
+            Rectangle { x: parent.width / 2; y: (parent.height - self.height) / 2; width: parent.width / 2; height: parent.thick; background: root.line; }
+        }
+        if Style.slider-lens && !root.bar: Glint {
+            ink: Style.slider-thumb-color; border-radius: parent.border-radius;
+            opacity: parent.glass ? 1 : 0;
+            animate opacity { duration: Motion.fast; easing: ease-out; }
+        }
     }
 }
 
@@ -363,10 +577,47 @@ export component SectionHead inherits Rectangle {
     height: 28px * Size.k;
     HorizontalLayout {
         spacing: Size.s3;
-        Text { text: root.title; font-family: Pal.ui; font-size: Size.title; font-weight: 700; color: Pal.ink-bright; vertical-alignment: center; overflow: elide; min-width: 0px; }
-        Rectangle { horizontal-stretch: 1; min-width: Size.s3; Rectangle { y: root.height / 2; height: 1px; background: Pal.line; } }
+        // over a card the heading is quiet: the card itself says where the section begins and ends
+        Text { text: root.title; font-family: Pal.ui; font-size: Style.section-card ? Size.row : Size.title; font-weight: Style.section-card ? 600 : 700; color: Pal.ink-bright; vertical-alignment: center; overflow: elide; min-width: 0px; }
+        Rectangle { horizontal-stretch: 1; min-width: Size.s3; Rectangle { y: root.height / 2; height: 1px; background: Style.section-card ? transparent : Pal.line; } }
         @children
-        if root.note != "": Cap { text: root.note; vertical-alignment: center; color: Pal.faint; }
+        if root.note != "" && !Style.section-card: Cap { text: root.note; vertical-alignment: center; color: Pal.faint; }
+    }
+}
+
+// What a section holds: nothing of its own under a ruled heading, a card with room at its sides when the style wants cards.
+export component Panel inherits Rectangle {
+    if Style.section-card: Cut { size: Pal.radius * Style.section-radius; fill: Style.section-fill; line: Style.section-line; }
+    VerticalLayout {
+        padding-left: Style.section-card ? Style.section-side : 0px; padding-right: self.padding-left;
+        @children
+    }
+}
+
+// Between two rows of a Panel: a line, or with `part.section.split` a gap over the whole width of the card in the colour
+// behind it, with the corners of the rows a little round.
+export component RowLine inherits Rectangle {
+    in property <brush> behind: Pal.sheet;
+    property <bool> apart: Style.section-card && Style.section-split > 0px;
+    height: root.apart ? Style.section-split : 1px;
+    background: root.apart ? transparent : Pal.line;
+    if root.apart: Path {
+        property <float> r: min(4, Pal.radius * Style.section-radius / 1px);
+        property <float> s: Style.section-split / 1px;
+        property <float> w: self.width / 1px;
+        x: -Style.section-side; width: root.width + 2 * Style.section-side;
+        y: -self.r * 1px; height: (self.s + 2 * self.r) * 1px;
+        viewbox-width: self.width / 1px; viewbox-height: self.height / 1px;
+        fill: root.behind;
+        MoveTo { x: 0; y: 0; }
+        QuadraticTo { control-x: 0; control-y: r; x: r; y: r; }
+        LineTo { x: w - r; y: r; }
+        QuadraticTo { control-x: w; control-y: r; x: w; y: 0; }
+        LineTo { x: w; y: s + 2 * r; }
+        QuadraticTo { control-x: w; control-y: s + r; x: w - r; y: s + r; }
+        LineTo { x: r; y: s + r; }
+        QuadraticTo { control-x: 0; control-y: s + r; x: 0; y: s + 2 * r; }
+        Close { }
     }
 }
 
@@ -417,6 +668,113 @@ export component Halftone inherits Rectangle {
     }
 }
 
+// The answer to a press: a quiet wave from the place of it, as `part.wave` of the style says. Put it before the TouchArea:
+//     Wave { on: ta.pressed; at-x: ta.pressed-x; at-y: ta.pressed-y; size: root.cut; }
+component Drop inherits Rectangle {
+    in property <length> at-x;
+    in property <length> at-y;
+    property <bool> grown;
+    in property <length> far;       // beyond the last corner
+    property <length> r: root.grown ? root.far : 4px;
+    animate r { duration: Style.wave-time; easing: ease-out; }
+    x: root.at-x - root.r; y: root.at-y - root.r; width: 2 * root.r; height: 2 * root.r; border-radius: root.r;
+    init => { root.grown = true; }
+}
+export component Wave inherits Rectangle {
+    in property <bool> on;
+    in property <length> at-x;
+    in property <length> at-y;
+    in property <length> size;
+    in property <color> ink: Pal.ink-bright;
+    property <bool> live;
+    property <bool> fading;
+    x: 0; y: 0; width: 100%; height: 100%;
+    changed on => { if (root.on && Style.wave-strength > 0 && Motion.fast > 0ms) { root.fading = false; root.live = true; } }
+    // a short press still shows the whole of it
+    Timer { interval: Style.wave-time; running: root.live && !root.on && !root.fading; triggered => { root.fading = true; } }
+    Timer { interval: 220ms; running: root.live && root.fading; triggered => { root.live = false; root.fading = false; } }
+    if root.live: Rectangle {
+        clip: true; border-radius: root.size;
+        opacity: root.fading ? 0 : Style.wave-strength;
+        animate opacity { duration: 200ms; }
+        Drop { at-x: root.at-x; at-y: root.at-y; far: root.width + root.height; background: root.ink; }
+    }
+}
+
+// ---- pictures of pages ----------------------------------------------------------------------------------------
+// Line icons shared with the shell (shell/qml/Kvarts/Controls/glyphs.js); Rust draws them: `kvarts_ui::draw_glyphs!`.
+export global Glyphs {
+    pure callback draw(string) -> image;
+}
+
+export component Glyph inherits Image {
+    in property <string> name;
+    in property <color> color: Pal.ink;
+    source: Glyphs.draw(root.name);
+    colorize: root.color;
+    image-fit: contain;
+}
+
+// A glyph on a coloured plate; `tint` is a name `Style.tint` knows.
+export component GlyphPlate inherits Cut {
+    in property <string> name;
+    in property <string> tint;
+    in property <length> tall: 22px * Size.k;
+    width: root.tall; height: root.tall;
+    size: min(Pal.radius * Style.tint-radius, root.tall * 0.28);
+    fill: Style.tint(root.tint);
+    Glyph {
+        width: round(root.tall * 0.7 / 1px) * 1px; height: self.width;
+        name: root.name; color: Style.tint-text;
+    }
+}
+
+// A page in a flat list of pages (`part.nav.form = "list"`).
+export component NavPage inherits Rectangle {
+    in property <string> title;
+    in property <string> glyph;
+    in property <string> tint;
+    in property <bool> here;
+    in property <length> before;        // room above it: a new group begins
+    callback clicked();
+    height: root.before + 32px * Size.k;
+    accessible-role: list-item;
+    accessible-label: root.title;
+    accessible-item-selectable: true;
+    accessible-item-selected: root.here;
+    accessible-action-default => { root.clicked(); }
+    Cut {
+        y: root.before; height: root.height - root.before;
+        size: min(Pal.radius * Style.nav-radius, self.height / 2);
+        fill: ta.pressed ? Style.nav-press-fill : root.here ? Style.nav-on-fill : ta.has-hover ? Style.nav-hover-fill : Style.nav-fill;
+        Press { fired => { root.clicked(); } }
+        HorizontalLayout {
+            padding-left: Size.s2; padding-right: Size.s2; spacing: Size.s2;
+            VerticalLayout { alignment: center; GlyphPlate { name: root.glyph; tint: root.tint; } }
+            Text {
+                text: root.title; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; min-width: 0px;
+                font-family: Pal.ui; font-size: Size.body; font-weight: 500;
+                color: root.here && !ta.pressed ? Style.nav-on-text : ta.has-hover ? Style.nav-hover-text : Style.nav-text;
+            }
+        }
+        Wave { on: ta.pressed; at-x: ta.pressed-x; at-y: ta.pressed-y; size: min(Pal.radius * Style.nav-radius, self.height / 2); }
+        ta := TouchArea { clicked => { root.clicked(); } }
+    }
+}
+
+// How far a page is scrolled, at its right edge: only a sign, it is not pulled.
+export component ScrollMark inherits Rectangle {
+    in property <length> scrolled;
+    in property <length> content;
+    width: Style.scroll-track;
+    visible: root.content > root.height + 1px;
+    Rectangle {
+        x: 0; height: max(24px, root.height * min(1, root.height / max(1px, root.content)));
+        y: (root.height - self.height) * max(0, min(1, root.scrolled / max(1px, root.content - root.height)));
+        background: Style.scroll-fill; border-radius: Style.scroll-round ? self.width / 2 : 0px;
+    }
+}
+
 // ---- tree -----------------------------------------------------------------------------------------------------
 // The rows of a tree of three levels; a window repeats them over its own model.
 
@@ -439,8 +797,8 @@ export component TreeGroup inherits Rectangle {
     HorizontalLayout {
         spacing: Size.s2;
         VerticalLayout { alignment: center; Chevron { open: root.open; line: ta.has-hover || root.here ? Pal.ink : Pal.faint; } }
-        Cap { width: 30px * Size.k; letter-spacing: 1px; text: root.numeral; font-size: Size.body; font-weight: 600; vertical-alignment: center; color: Pal.dim; }
-        Cap { text: root.title.to-uppercase(); font-size: Size.body; font-weight: 700; letter-spacing: 1px; vertical-alignment: center; color: ta.has-hover || root.here ? Pal.ink-bright : Pal.ink; overflow: elide; min-width: 0px; }
+        Cap { width: 30px * Size.k; letter-spacing: Style.label-caps ? 1px : 0px; text: root.numeral; font-size: Size.body; font-weight: 600; vertical-alignment: center; color: Pal.dim; }
+        Cap { text: Style.cap(root.title); font-size: Size.body; font-weight: 700; letter-spacing: Style.label-caps ? 1px : 0px; vertical-alignment: center; color: ta.has-hover || root.here ? Pal.ink-bright : Pal.ink; overflow: elide; min-width: 0px; }
         Rectangle { horizontal-stretch: 1; min-width: Size.s2; Rectangle { y: root.height / 2; height: 1px; background: Pal.line; } }
         if root.word != "": Text { text: root.word; font-family: Pal.mono; font-size: Size.label; font-weight: 500; letter-spacing: 1px; color: Pal.dim; vertical-alignment: center; }
         Cap { text: root.count; font-size: Size.note; font-weight: 600; vertical-alignment: center; color: Pal.dim; letter-spacing: 0px; }
@@ -528,11 +886,11 @@ export component Tile inherits Cut {
     accessible-checkable: true;
     accessible-checked: root.selected;
     accessible-action-default => { if (root.enabled) { root.clicked(); } }
-    size: Pal.r-tile;
-    fill: ta.pressed ? Pal.plate : root.selected || ta.has-hover ? Pal.raised : Pal.button;
-    line: root.selected ? Pal.ink-bright : ta.has-hover ? Pal.plate : Pal.line;
-    line-width: root.selected ? 2px : Pal.border;
-    opacity: root.enabled ? 1 : 0.4;
+    size: Pal.radius * Style.tile-radius;
+    fill: ta.pressed ? Style.tile-press-fill : root.selected ? Style.tile-on-fill : ta.has-hover ? Style.tile-hover-fill : Style.tile-fill;
+    line: root.selected ? Style.tile-on-line : ta.has-hover ? Style.tile-hover-line : Style.tile-line;
+    line-width: root.selected ? Style.tile-on-line-width : Pal.border * (Style.tile-line-width / 1px);
+    opacity: root.enabled ? Style.button-opacity : Style.button-off-opacity;
     Press { usable: root.enabled; fired => { root.clicked(); } }
     Cropped {
         x: Size.s2; y: Size.s2; width: root.width - 2 * Size.s2; height: root.sample-height - Size.s2;
@@ -542,13 +900,14 @@ export component Tile inherits Cut {
     if root.name != "": Text {
         x: 12px; y: root.sample-height + Size.s2; width: root.width - 24px - (root.selected ? 18px : 0px) - root.aside; height: 20px * Size.k;
         text: root.name; vertical-alignment: center; overflow: elide; font-family: Pal.ui; font-size: Size.body; font-weight: 700;
-        color: root.selected || ta.has-hover ? Pal.ink-bright : Pal.ink;
+        color: root.selected ? Style.tile-on-text : ta.has-hover ? Style.tile-hover-text : Style.tile-text;
     }
-    if root.selected && root.name != "": Check { x: root.width - 24px; y: root.sample-height + 12px; }
+    if root.selected && root.name != "": Check { x: root.width - 24px; y: root.sample-height + 12px; stroke: Style.tile-on-text; }
     if root.note != "": Text {
         x: 12px; y: root.sample-height + 28px * Size.k; width: root.width - 24px; height: root.note-lines * 16px * Size.k;
         text: root.note; wrap: word-wrap; overflow: elide; font-family: Pal.ui; font-size: Size.note; color: Pal.dim;
     }
+    Wave { on: ta.pressed; at-x: ta.pressed-x; at-y: ta.pressed-y; size: root.cut; }
     ta := TouchArea { enabled: root.enabled; clicked => { root.clicked(); } }
 }
 
@@ -568,18 +927,19 @@ export component Btn inherits Cut {
     accessible-label: root.text;
     accessible-enabled: root.enabled;
     accessible-action-default => { if (root.enabled) { root.clicked(); } }
-    opacity: root.enabled ? 1 : 0.4;
+    opacity: root.enabled ? Style.button-opacity : Style.button-off-opacity;
     transform-scale: ta.pressed ? 0.95 : 1;
     animate transform-scale { duration: Motion.fast; easing: ease-out; }
-    size: Pal.r-ctl;
-    line: root.final ? Pal.red : root.danger ? (ta.has-hover ? Pal.red-bright : Pal.line) : root.main ? Pal.accent : ta.has-hover ? Pal.plate : Pal.line;
-    fill: root.final ? (ta.has-hover ? Pal.red-bright : Pal.red) : root.main ? (ta.has-hover ? Pal.ink : Pal.accent) : ta.pressed ? Pal.plate : ta.has-hover && !root.danger ? Pal.raised : Pal.button;
+    size: Pal.radius * Style.button-radius;
+    line: root.final ? Pal.red : root.danger && ta.has-hover ? Pal.red-bright : root.main ? Style.button-on-line : ta.has-hover ? Style.button-hover-line : Style.button-line;
+    fill: root.final ? (ta.has-hover ? Pal.red-bright : Pal.red) : root.main ? (ta.has-hover ? Style.button-on-fill.mix(Pal.paper, 0.88) : Style.button-on-fill) : ta.pressed ? Style.button-press-fill : ta.has-hover && !root.danger ? Style.button-hover-fill : Style.button-fill;
     Press { usable: root.enabled; fired => { root.clicked(); } }
     HorizontalLayout {
         padding-left: Size.s3; padding-right: Size.s3;
         Text { text: root.text; font-size: Size.note; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; overflow: elide; min-width: 0px;
-               color: root.final || root.main ? Pal.well : root.danger ? Pal.red-bright : Pal.ink-bright; }
+               color: root.final ? Pal.well : root.main ? Style.button-on-text : root.danger ? Pal.red-bright : ta.has-hover ? Style.button-hover-text : Style.button-text; }
     }
+    Wave { on: ta.pressed; at-x: ta.pressed-x; at-y: ta.pressed-y; size: root.cut; ink: root.main || root.final ? Style.button-on-text : Style.button-text; }
     ta := TouchArea { enabled: root.enabled; clicked => { root.clicked(); } }
 }
 
@@ -598,7 +958,7 @@ export component Ask inherits Cut {
     callback confirmed();
     callback dismissed();
     height: col.preferred-height;
-    fill: Pal.paper; line: Pal.plate;
+    size: Pal.radius * Style.window-radius; fill: Style.window-fill; line: Style.window-line;
     TouchArea { }
     col := VerticalLayout {
         padding: Size.s4; spacing: Size.s3;
@@ -617,26 +977,78 @@ export component ToggleCtl inherits Cut {
     in property <bool> on;
     in property <string> title;     // what it switches, for a screen reader
     callback toggled(bool);
-    width: 34px; height: 18px;
+    width: Style.toggle-width; height: Style.toggle-height;
     accessible-role: switch;
     accessible-label: root.title;
     accessible-checkable: true;
     accessible-checked: root.on;
     accessible-action-default => { root.toggled(!root.on); }
-    transform-scale: tg.pressed ? 0.92 : 1;
+    // the knob can be taken and pulled across; `pull` is the hand's way from where it stood
+    property <bool> dragging;
+    property <length> pull;
+    // what was pulled to stays for a moment: the system may answer a little later
+    property <bool> asked;
+    property <bool> asking;
+    property <bool> now: root.asking ? root.asked : root.on;
+    property <length> travel: root.width - root.height;
+    // the side it would be let go on
+    property <bool> shown: root.dragging ? root.pull > (root.now ? -root.travel : root.travel) / 2 : root.now;
+    changed on => { root.asking = false; }
+    Timer { interval: 700ms; running: root.asking; triggered => { root.asking = false; } }
+    function let-go(keep: bool) {
+        if (!root.dragging) { return; }
+        let to = root.shown;
+        root.dragging = false;
+        root.pull = 0px;
+        if (keep && to != root.now) { root.asked = to; root.asking = true; root.toggled(to); }
+    }
+    transform-scale: tg.pressed && !root.dragging && !Style.toggle-lens ? 0.92 : 1;
     animate transform-scale { duration: Motion.fast; easing: ease-out; }
-    size: Pal.r-toggle; line: !root.on && tg.has-hover ? Pal.dim : transparent;
-    fill: root.on ? Pal.accent : Pal.plate;
+    size: Pal.radius * Style.toggle-radius; line: root.shown ? Style.toggle-on-line : tg.has-hover ? Pal.dim : Style.toggle-line;
+    fill: root.shown ? Style.toggle-on-fill : Style.toggle-fill;
     Press { fired => { root.toggled(!root.on); } }
     Rectangle {
-        x: root.on ? parent.width - self.width - 3px : 3px;
-        y: 3px; width: 12px; height: 12px; border-radius: Pal.cut-corners ? 0px : Pal.r-toggle;
-        background: root.on ? Pal.well : tg.has-hover ? Pal.ink-bright : Pal.dim;
-        animate x { duration: Motion.fast; easing: ease-out; }
-        animate background { duration: Motion.fast; }
+        property <bool> glass: Style.toggle-lens && tg.pressed;
+        property <length> tall: root.shown ? Style.toggle-on-knob : Style.toggle-knob;
+        // held glass swells about its centre, over the edge of the track
+        property <length> swell: self.glass ? 6px : 0px;
+        property <length> long: (Style.toggle-knob-width > 0px ? Style.toggle-knob-width : self.tall) + self.swell;
+        property <color> ink: root.shown ? Style.toggle-on-knob-color : tg.has-hover ? Pal.ink-bright : Style.toggle-knob-color;
+        // where it stops: from the sizes it goes to, not the ones it has on the way
+        property <length> pad: (parent.height - self.tall - self.swell) / 2;
+        x: max(self.pad, min(parent.width - self.long - self.pad, (root.now ? parent.width - self.long - self.pad : self.pad) + root.pull));
+        y: (parent.height - self.height) / 2; width: self.long; height: self.tall + self.swell;
+        border-radius: min(self.height / 2, Pal.radius * Style.toggle-knob-radius);
+        background: self.glass ? self.ink.with-alpha(0.14) : self.ink;
+        // a press is answered at once; let go, the glass turns solid on its way over
+        animate x { duration: root.dragging ? 0ms : Style.toggle-lens && !tg.pressed ? Motion.change : Motion.fast; easing: ease-out; }
+        animate width, height { duration: Style.toggle-lens && !tg.pressed ? Motion.change : Motion.fast; easing: ease-out; }
+        animate background { duration: Style.toggle-lens && !tg.pressed ? Motion.change : Motion.fast; }
+        if Style.toggle-mark && root.shown: Check { x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2; stroke: Style.toggle-on-fill; stroke-width: 2px; }
+        if Style.toggle-lens: Glint {
+            ink: parent.ink; border-radius: parent.border-radius;
+            opacity: parent.glass ? 1 : 0;
+            animate opacity { duration: tg.pressed ? Motion.fast : Motion.change; easing: ease-out; }
+        }
     }
     // larger than the drawing: 42 × 28 to hit
-    tg := TouchArea { x: -4px; y: -5px; width: parent.width + 8px; height: parent.height + 10px; clicked => { root.toggled(!root.on); } }
+    tg := TouchArea {
+        property <bool> swiped;     // this press became a drag, so it is no click
+        x: -4px; y: -5px; width: parent.width + 8px; height: parent.height + 10px;
+        pointer-event(e) => {
+            if (e.kind == PointerEventKind.cancel) { root.let-go(false); }
+            else if (e.button == PointerEventButton.left && e.kind == PointerEventKind.down) { self.swiped = false; }
+            else if (e.button == PointerEventButton.left && e.kind == PointerEventKind.up) { root.let-go(true); }
+        }
+        moved => {
+            if (self.pressed && (self.swiped || abs((self.mouse-x - self.pressed-x) / 1px) >= 4)) {
+                self.swiped = true;
+                root.dragging = true;
+                root.pull = max(root.now ? -root.travel : 0px, min(root.now ? 0px : root.travel, self.mouse-x - self.pressed-x));
+            }
+        }
+        clicked => { if (!self.swiped) { root.toggled(!root.on); } }
+    }
 }
 
 export component SmallBtn inherits Cut {
@@ -652,11 +1064,12 @@ export component SmallBtn inherits Cut {
     accessible-action-default => { root.clicked(); }
     transform-scale: ta.pressed ? 0.95 : 1;
     animate transform-scale { duration: Motion.fast; easing: ease-out; }
-    size: Pal.r-tag; line: ta.has-hover ? Pal.plate : Pal.line;
-    fill: ta.pressed ? Pal.plate : ta.has-hover ? Pal.raised : Pal.button;
+    size: min(Pal.r-tag, Pal.radius * Style.button-radius); line: ta.has-hover ? Style.button-hover-line : Style.button-line;
+    fill: ta.pressed ? Style.button-press-fill : ta.has-hover ? Style.button-hover-fill : Style.button-fill;
     kb := Press { fired => { root.clicked(); } }
-    Text { text: root.text; color: Pal.ink-bright; font-family: Pal.mono; font-size: Size.note; horizontal-alignment: center; vertical-alignment: center; }
+    Text { text: root.text; color: Style.button-text; font-family: Pal.mono; font-size: Size.note; horizontal-alignment: center; vertical-alignment: center; }
     if root.check: Check { x: (parent.width - 12px) / 2; y: (parent.height - 12px) / 2; }
+    Wave { on: ta.pressed; at-x: ta.pressed-x; at-y: ta.pressed-y; size: root.cut; }
     ta := TouchArea { x: 0; y: -2px; width: parent.width; height: parent.height + 4px; clicked => { root.clicked(); } }
     HintFor { text: root.tip; hovered: ta.has-hover && !ta.pressed; focused: kb.has-focus; }
 }
@@ -684,6 +1097,8 @@ export component SliderCtl inherits Rectangle {
     in property <string> display;
     in property <string> title;
     in property <float> step: 0.02;     // one arrow press, as a part of the range
+    in property <float> notch;          // the step of a value that comes only in steps, the same way; 0 = any value
+    property <float> notches: root.notch > 0 ? 1 / root.notch : 0;
     callback slid(float);
     function by(d: int) { root.slid(max(0, min(1, root.frac + d * root.step))); }
     height: 24px * Size.k; min-width: 120px;
@@ -696,15 +1111,17 @@ export component SliderCtl inherits Rectangle {
         spacing: 12px;
         track := Rectangle {
             Press { ranged: true; fired => { } moved(d) => { root.by(d); } jumped(d) => { root.slid(d < 0 ? 0 : 1); } }
-            TickRuler { width: parent.width; height: parent.height; to: root.frac; marked: true; lively: ta.has-hover || ta.pressed; }
+            ruler := TickRuler { width: parent.width; height: parent.height; to: root.frac; steps: abs(root.notches - round(root.notches)) < 0.01 ? round(root.notches) : 0; marked: true; line: Style.slider-line; lively: ta.has-hover || ta.pressed; held: ta.pressed; }
             ta := TouchArea {
+                // a pill is wide: its centre goes to the pointer and stops half a pill from either end
+                property <float> under: Style.slider-thumb == "pill" ? (self.mouse-x - ruler.mark / 2) / max(1px, self.width - ruler.mark) : self.mouse-x / self.width;
                 pointer-event(e) => {
                     if (e.button == PointerEventButton.left && e.kind == PointerEventKind.down) {
-                        root.slid(Math.max(0.0, Math.min(1.0, self.mouse-x / self.width)));
+                        root.slid(Math.max(0.0, Math.min(1.0, self.under)));
                     }
                 }
                 moved => {
-                    if (self.pressed) { root.slid(Math.max(0.0, Math.min(1.0, self.mouse-x / self.width))); }
+                    if (self.pressed) { root.slid(Math.max(0.0, Math.min(1.0, self.under))); }
                 }
             }
         }
@@ -713,7 +1130,8 @@ export component SliderCtl inherits Rectangle {
     }
 }
 
-// One of a few in one frame; a bright plate glides to the chosen one.
+// One of a few in one frame; a bright plate glides to the chosen one and can be taken and pulled to another. As a lens (`part.tabs.lens`) the plate is a drop:
+// its edges glide at their own speed, and the words are bright only where it lies.
 export component Segmented inherits Rectangle {
     in property <[Choice]> choices;
     in property <string> current;
@@ -726,14 +1144,73 @@ export component Segmented inherits Rectangle {
     property <length> pw;
     property <int> at: -1;
     property <bool> live;
+    property <bool> rightward;
+    property <bool> held;      // the pointer is down on the chosen one
+    // the plate can be carried: `pull` is how far from its place, `over-*` the part it lies over
+    property <bool> dragging;
+    property <length> pull;
+    property <length> over-w;
+    property <string> over-value;
+    property <string> over-label;
+    // what was pulled to stays for a moment: the system may answer a little later
+    property <string> asked;
+    property <bool> asking;
+    changed current => { root.asking = false; }
+    Timer { interval: 700ms; running: root.asking; triggered => { root.asking = false; } }
+    property <length> end: min(root.width, row.preferred-width);
+    property <length> grow: root.dragging ? root.over-w - root.pw : 0px;
+    animate pull { duration: root.dragging ? 0ms : Motion.change; easing: ease-out; }
+    animate grow { duration: root.dragging ? Motion.fast : Motion.change; easing: ease-out; }
+    // where the plate is drawn: its own glide, plus the hand
+    property <length> wide: max(0px, root.right - root.left + root.grow);
+    property <length> lo: max(3px, min(root.end - 3px - root.wide, root.left + root.pull - root.grow / 2));
+    function carry(way: length) {
+        if (!root.dragging) {
+            root.over-w = root.pw;
+            root.over-value = root.asking ? root.asked : root.current;
+            root.over-label = root.choices[root.at].label;
+            root.dragging = true;
+        }
+        root.pull = max(3px - root.px, min(root.end - 3px - root.pw - root.px, way));
+    }
+    function let-go(keep: bool) {
+        if (!root.dragging) { return; }
+        let to = root.over-value;
+        let was = root.asking ? root.asked : root.current;
+        root.dragging = false;
+        root.pull = 0px;
+        if (keep && to != was) { root.asked = to; root.asking = true; root.picked(to); }
+    }
+    // the edges of the drop: the one that leads arrives sooner
+    property <length> left: root.px;
+    property <length> right: root.px + root.pw;
+    animate left { duration: !root.live ? 0ms : root.rightward ? Motion.change : Motion.change * 0.65; easing: ease-out; }
+    animate right { duration: !root.live ? 0ms : root.rightward ? Motion.change * 0.65 : Motion.change; easing: ease-out; }
     Timer { interval: 80ms; running: !root.live; triggered => { root.live = true; } }
     Press { moved(d) => { if (root.at + d >= 0 && root.at + d < root.choices.length) { root.picked(root.choices[root.at + d].value); } } }
-    Cut { x: 0; width: min(root.width, row.preferred-width); height: parent.height; size: Pal.r-ctl; fill: Pal.well; line: Pal.line; }
+    Cut { x: 0; width: min(root.width, row.preferred-width); height: parent.height; size: Pal.radius * Style.tabs-radius; fill: Style.tabs-fill; line: Style.tabs-line; }
+    // under the words: they are cut at its edges and drawn anew on it
+    if Style.tabs-lens: Cut {
+        property <bool> gliding: abs((root.left - root.px) / 1px) > 0.5 || abs((root.right - root.px - root.pw) / 1px) > 0.5;
+        property <length> swell: root.held ? 1px : 0px;
+        animate swell { duration: Motion.fast; easing: ease-out; }
+        x: root.lo - self.swell; y: 3px - self.swell; width: max(0px, root.wide + 2 * self.swell); height: parent.height - 6px + 2 * self.swell;
+        visible: root.pw > 0px && root.at >= 0 && root.at < root.choices.length;
+        size: Pal.radius * Style.tabs-plate-radius; fill: Style.tabs-on-plate; line: Style.tabs-on-plate-line; line-width: Style.tabs-on-plate-width;
+        Glint {
+            border-radius: Pal.cut-corners ? 0px : parent.cut;
+            opacity: parent.gliding || root.held || root.dragging ? 0.9 : 0.35;
+            animate opacity { duration: Motion.fast; easing: ease-out; }
+        }
+    }
     row := HorizontalLayout {
         padding: 3px; alignment: start;
         for c[i] in root.choices: Cut {
-            property <bool> sel: c.value == root.current;
-            function sync() { if (self.sel) { root.px = self.x; root.pw = self.width; root.at = i; } }
+            property <bool> sel: c.value == (root.asking ? root.asked : root.current);
+            // the carried plate is over this part
+            property <bool> below: root.dragging && (i == 0 || root.px + root.pull + root.pw / 2 >= self.x) && (i == root.choices.length - 1 || root.px + root.pull + root.pw / 2 < self.x + self.width);
+            changed below => { if (self.below) { root.over-w = self.width; root.over-value = c.value; root.over-label = c.label; } }
+            function sync() { if (self.sel) { if (self.x != root.px) { root.rightward = self.x > root.px; } root.px = self.x; root.pw = self.width; root.at = i; } }
             changed sel => { self.sync(); }
             changed x => { self.sync(); }
             changed width => { self.sync(); }
@@ -744,21 +1221,62 @@ export component Segmented inherits Rectangle {
             accessible-checkable: true;
             accessible-checked: self.sel;
             accessible-action-default => { root.picked(c.value); }
-            transform-scale: t.pressed ? 0.95 : 1;
+            transform-scale: t.pressed && !root.dragging ? 0.95 : 1;
             animate transform-scale { duration: Motion.fast; easing: ease-out; }
-            size: Pal.r-tag;
-            fill: t.pressed ? Pal.plate : t.has-hover ? Pal.raised : transparent;
+            size: Pal.radius * Style.tabs-plate-radius;
+            // the drop needs no second plate under it at the chosen one
+            fill: Style.tabs-lens && self.sel ? Style.tabs-plate : root.dragging ? Style.tabs-plate : t.pressed ? Style.tabs-press-plate : t.has-hover ? Style.tabs-hover-plate : Style.tabs-plate;
             HorizontalLayout {
                 padding-left: 12px; padding-right: 12px;
                 // the plate glides over the buttons, so the words of the chosen one are drawn on it
-                Text { text: c.label; vertical-alignment: center; horizontal-alignment: center; font-family: Pal.ui; font-size: Size.note; overflow: elide; min-width: 0px; color: t.has-hover ? Pal.ink-bright : Pal.dim; }
+                Text { text: c.label; vertical-alignment: center; horizontal-alignment: center; font-family: Pal.ui; font-size: Size.note; overflow: elide; min-width: 0px; color: Style.tabs-lens ? transparent : t.has-hover && !root.dragging ? Style.tabs-hover-text : Style.tabs-text; }
             }
-            t := TouchArea { clicked => { root.picked(c.value); } }
+            // the word three times, each cut to its share: left of the drop, under it, right of it
+            if Style.tabs-lens: words := Rectangle {
+                property <length> from: max(0px, min(parent.width, root.lo - parent.x));
+                property <length> till: max(self.from, min(parent.width, root.lo + root.wide - parent.x));
+                property <color> plain: t.has-hover && !root.dragging ? Style.tabs-hover-text : Style.tabs-text;
+                x: 0; y: 0; width: parent.width; height: parent.height;
+                Rectangle {
+                    x: 0; y: 0; width: parent.from; height: parent.height; clip: true;
+                    Text { accessible-role: none; x: 12px; y: 0; width: words.width - 24px; height: parent.height; text: c.label; vertical-alignment: center; horizontal-alignment: center; font-family: Pal.ui; font-size: Size.note; overflow: elide; color: words.plain; }
+                }
+                Rectangle {
+                    x: parent.till; y: 0; width: parent.width - self.x; height: parent.height; clip: true;
+                    Text { accessible-role: none; x: 12px - parent.x; y: 0; width: words.width - 24px; height: parent.height; text: c.label; vertical-alignment: center; horizontal-alignment: center; font-family: Pal.ui; font-size: Size.note; overflow: elide; color: words.plain; }
+                }
+                Rectangle {
+                    x: parent.from; y: 0; width: parent.till - self.x; height: parent.height; clip: true;
+                    Text { accessible-role: none; x: -parent.x; y: 0; width: words.width; height: parent.height; text: c.label; vertical-alignment: center; horizontal-alignment: center; font-family: Pal.ui; font-size: Size.note; font-weight: 600; overflow: elide; color: Style.tabs-on-text; }
+                }
+            }
+            Wave { on: t.pressed && !root.dragging; at-x: t.pressed-x; at-y: t.pressed-y; size: min(Pal.radius * Style.tabs-plate-radius, self.height / 2); }
+            t := TouchArea {
+                property <bool> swiped;     // this press became a drag, so it is no click
+                changed pressed => { root.held = self.pressed && parent.sel; }
+                pointer-event(e) => {
+                    if (e.kind == PointerEventKind.cancel) { root.let-go(false); }
+                    else if (e.button == PointerEventButton.left && e.kind == PointerEventKind.down) { self.swiped = false; }
+                    else if (e.button == PointerEventButton.left && e.kind == PointerEventKind.up) { root.let-go(true); }
+                }
+                // taken on the chosen part the plate keeps its place in the hand, else it comes under the pointer
+                moved => {
+                    if (self.pressed && root.at >= 0 && root.at < root.choices.length && (self.swiped || abs((self.mouse-x - self.pressed-x) / 1px) >= 4)) {
+                        self.swiped = true;
+                        root.carry(parent.sel ? self.mouse-x - self.pressed-x : parent.x + self.mouse-x - root.px - root.pw / 2);
+                    }
+                }
+                clicked => { if (!self.swiped) { root.picked(c.value); } }
+            }
         }
     }
-    Plate {
-        x: root.px; y: 3px; width: root.pw; height: parent.height - 6px; live: root.live; visible: root.pw > 0px && root.at >= 0 && root.at < root.choices.length;
-        Text { width: parent.width; height: parent.height; text: root.at >= 0 && root.at < root.choices.length ? root.choices[root.at].label : ""; vertical-alignment: center; horizontal-alignment: center; font-family: Pal.ui; font-size: Size.note; font-weight: 600; color: Pal.ink-bright; overflow: elide; }
+    // the plate glides by itself; what is around it moves with the hand
+    if !Style.tabs-lens: Rectangle {
+        x: root.lo - root.left;
+        Plate {
+            x: root.px; y: 3px; width: root.dragging ? root.over-w : root.pw; height: parent.height - 6px; live: root.live; visible: root.pw > 0px && root.at >= 0 && root.at < root.choices.length;
+            Text { width: parent.width; height: parent.height; text: root.dragging ? root.over-label : root.at >= 0 && root.at < root.choices.length ? root.choices[root.at].label : ""; vertical-alignment: center; horizontal-alignment: center; font-family: Pal.ui; font-size: Size.note; font-weight: 600; color: Style.tabs-on-text; overflow: elide; }
+        }
     }
 }
 
@@ -781,17 +1299,18 @@ export component Dropdown inherits Cut {
     Timer { interval: 800ms; running: root.typed != ""; triggered => { root.typed = ""; } }
     transform-scale: da.pressed ? 0.97 : 1;
     animate transform-scale { duration: Motion.fast; easing: ease-out; }
-    size: Pal.r-ctl; line: da.has-hover ? Pal.plate : Pal.line; fill: da.pressed ? Pal.plate : da.has-hover ? Pal.raised : Pal.button;
+    size: Pal.radius * Style.button-radius; line: da.has-hover ? Style.button-hover-line : Style.button-line; fill: da.pressed ? Style.button-press-fill : da.has-hover ? Style.button-hover-fill : Style.button-fill;
     property <int> at: -1;      // the row the arrows stand on while the list is open
     Press { fired => { pop.show(); } }
-    Text { x: 12px; width: parent.width - 38px; text: root.label; vertical-alignment: center; color: Pal.ink-bright; font-family: Pal.ui; font-size: Size.note; overflow: elide; }
+    Text { x: 12px; width: parent.width - 38px; text: root.label; vertical-alignment: center; color: Style.button-text; font-family: Pal.ui; font-size: Size.note; overflow: elide; }
     Chevron { x: parent.width - 21px; y: (parent.height - self.height) / 2; open: true; line: da.has-hover ? Pal.ink-bright : Pal.dim; }
+    Wave { on: da.pressed; at-x: da.pressed-x; at-y: da.pressed-y; size: root.cut; }
     da := TouchArea { clicked => { pop.show(); } }
     pop := PopupWindow {
         x: root.width - root.popup-width; y: root.height + Size.s1; width: root.popup-width;
         height: min(root.choices.length * Size.ctl + 2 * Size.s1, 9 * Size.ctl + 2 * Size.s1);
         Cut {
-            size: Pal.r-tile; fill: Pal.paper; line: Pal.plate;
+            size: min(Pal.r-tile, Pal.radius * Style.menu-radius); fill: Style.menu-fill; line: Style.menu-line;
             keys := FocusScope {
                 function go(i: int) { root.at = max(0, min(root.choices.length - 1, i)); list.reveal(root.at); }
                 init => { root.at = -1; root.typed = ""; self.focus(); }
@@ -838,10 +1357,10 @@ export component Dropdown inherits Cut {
                             let d = mod(i - root.from, root.choices.length);
                             if (d < root.best && c.label.to-lowercase().starts-with(root.typed)) { root.best = d; root.at = i; list.reveal(i); }
                         }
-                        height: Size.ctl; size: Pal.r-ctl;
-                        fill: t.pressed ? Pal.plate : t.has-hover || self.sel ? Pal.raised : transparent;
+                        height: Size.ctl; size: Pal.radius * Style.row-radius;
+                        fill: t.pressed ? Style.row-press-fill : self.sel ? Style.row-on-fill : t.has-hover ? Style.row-hover-fill : Style.row-fill;
                         line: i == root.at && !self.sel ? Pal.ink : transparent;
-                        Text { x: 10px; width: parent.width - 34px; text: c.label; vertical-alignment: center; color: parent.sel || t.has-hover ? Pal.ink-bright : Pal.ink; font-family: Pal.ui; font-size: Size.note; overflow: elide; }
+                        Text { x: 10px; width: parent.width - 34px; text: c.label; vertical-alignment: center; color: parent.sel ? Style.row-on-text : t.has-hover ? Style.row-hover-text : Style.row-text; font-family: Pal.ui; font-size: Size.note; overflow: elide; }
                         if self.sel: Check { x: parent.width - 22px; y: (parent.height - 12px) / 2; }
                         t := TouchArea { clicked => { root.picked(c.value); pop.close(); } }
                     }
@@ -859,10 +1378,10 @@ export component TextCtl inherits Cut {
     callback edited(string);
     callback accepted();
     height: Size.ctl;
-    size: Pal.r-ctl; line: input.has-focus ? Pal.ink-bright : Pal.faint; fill: Pal.well;
+    size: Pal.radius * Style.field-radius; line: input.has-focus ? Style.field-focus-line : Style.field-line; fill: input.has-focus ? Style.field-focus-fill : Style.field-fill;
     input := TextInput {
         x: 12px; width: parent.width - 24px; height: parent.height;
-        vertical-alignment: center; color: Pal.ink-bright; font-family: Pal.ui; font-size: Size.note; selection-background-color: Pal.plate; selection-foreground-color: Pal.ink-bright;
+        vertical-alignment: center; color: Style.field-text; font-family: Pal.ui; font-size: Size.note; selection-background-color: Pal.plate; selection-foreground-color: Pal.ink-bright;
         accessible-label: root.title != "" ? root.title : root.placeholder;
         text: root.text;
         input-type: root.secret ? InputType.password : InputType.text;
@@ -870,7 +1389,7 @@ export component TextCtl inherits Cut {
         accepted => { root.accepted(); }
         changed has-focus => { if (self.has-focus) { Focus.at(self.absolute-position.x, self.absolute-position.y, self.height); } }
     }
-    Text { x: 12px; width: parent.width - 24px; visible: input.text == ""; text: root.placeholder; vertical-alignment: center; color: Pal.faint; font-family: Pal.ui; font-size: Size.note; overflow: elide; }
+    Text { x: 12px; width: parent.width - 24px; visible: input.text == ""; text: root.placeholder; vertical-alignment: center; color: Style.field-hint; font-family: Pal.ui; font-size: Size.note; overflow: elide; }
     changed text => { input.text = root.text; }
 }
 
@@ -882,15 +1401,15 @@ export component SearchCtl inherits Cut {
     public function take() { input.focus(); input.select-all(); }
     public function clear() { input.text = ""; }
     height: 34px * Size.k;
-    size: Pal.r-ctl; line: input.has-focus ? Pal.ink-bright : ta.has-hover ? Pal.dim : Pal.faint; fill: Pal.well;
+    size: Pal.radius * Style.field-radius; line: input.has-focus ? Style.field-focus-line : ta.has-hover ? Style.field-hover-line : Style.field-line; fill: input.has-focus ? Style.field-focus-fill : ta.has-hover ? Style.field-hover-fill : Style.field-fill;
     ta := TouchArea { mouse-cursor: text; clicked => { input.focus(); } }
     input := TextInput {
         x: 12px; width: parent.width - 44px; height: parent.height;
-        vertical-alignment: center; color: Pal.ink-bright; font-family: Pal.ui; font-size: Size.body; selection-background-color: Pal.plate; selection-foreground-color: Pal.ink-bright;
+        vertical-alignment: center; color: Style.field-text; font-family: Pal.ui; font-size: Size.body; selection-background-color: Pal.plate; selection-foreground-color: Pal.ink-bright;
         accessible-label: root.placeholder;
         edited => { root.edited(self.text); }
     }
-    Text { x: 12px; width: parent.width - 44px; visible: input.text == ""; text: root.placeholder; vertical-alignment: center; color: Pal.faint; font-family: Pal.ui; font-size: Size.body; overflow: elide; }
+    Text { x: 12px; width: parent.width - 44px; visible: input.text == ""; text: root.placeholder; vertical-alignment: center; color: Style.field-hint; font-family: Pal.ui; font-size: Size.body; overflow: elide; }
     Text { x: parent.width - 22px; text: "/"; vertical-alignment: center; color: input.has-focus ? Pal.ink-bright : Pal.faint; font-family: Pal.mono; font-size: Size.body; }
 }
 
@@ -903,9 +1422,10 @@ export component ResetBtn inherits Cut {
     accessible-action-default => { root.clicked(); }
     transform-scale: ta.pressed ? 0.95 : 1;
     animate transform-scale { duration: Motion.fast; easing: ease-out; }
-    size: Pal.r-tag; fill: ta.pressed ? Pal.plate : ta.has-hover ? Pal.raised : transparent;
+    size: min(Pal.r-tag, Pal.radius * Style.button-radius); fill: ta.pressed ? Style.quiet-press-fill : ta.has-hover ? Style.quiet-hover-fill : Style.quiet-fill;
+    line: ta.has-hover ? Style.quiet-hover-line : Style.quiet-line;
     kb := Press { fired => { root.clicked(); } }
-    Text { text: "↺"; color: ta.has-hover ? Pal.ink-bright : Pal.dim; font-family: Pal.ui; font-size: Size.body; horizontal-alignment: center; vertical-alignment: center; }
+    Text { text: "↺"; color: ta.has-hover ? Style.quiet-hover-text : Style.quiet-text; font-family: Pal.ui; font-size: Size.body; horizontal-alignment: center; vertical-alignment: center; }
     ta := TouchArea { x: -3px; y: -3px; width: parent.width + 6px; height: parent.height + 6px; clicked => { root.clicked(); } }
     HintFor { text: root.tip; hovered: ta.has-hover && !ta.pressed; focused: kb.has-focus; }
 }

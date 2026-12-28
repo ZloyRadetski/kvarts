@@ -379,7 +379,7 @@ Item {
     // Native Wayland drag: carries the files out of the window, with the drag card as its picture
     ExternalDrag { id: extDrag }
 
-    Rectangle {      // the frame around what is being chosen
+    Rectangle {     // own: the frame around what is being chosen
         visible: press.framing
         z: 20
         x: Math.min(press.startX, press.curX)

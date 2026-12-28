@@ -1,14 +1,17 @@
 // Wobbly windows: a window that is dragged or resized is soft. The physics are in jelly.h, this file feeds them with
-// what KWin does to the window and draws the result.
+// what KWin does to the window and draws the result. And, wobbling or not, a window whose background turns to glass
+// while it is dragged or resized (drag-glass.h): only one effect may have a window's picture at a time, see share.h.
 //
 // Instead of KWin's own "wobblywindows": that one folds a small window over itself, depends on the frame rate and
 // keeps wobbling in a move that starts right after a resize.
-// Options: kwinrc [Effect-kvartsjelly] Move, Resize, Softness, Bounce (settings/71-animations.toml).
+// Options: kwinrc [Effect-kvartsjelly] Wobble, Move, Resize, Softness, Bounce, Glass, GlassResize, GlassBlur,
+// GlassColour (settings/71-animations.toml).
 #include <core/output.h>
 #include <effect/effecthandler.h>
 #include <effect/effectwindow.h>
 #include <effect/offscreeneffect.h>
 #include <scene/scene.h>
+#include <wayland/surface.h>
 
 #include <KConfigGroup>
 #include <KPluginFactory>
@@ -17,8 +20,10 @@
 #include <memory>
 #include <unordered_map>
 
+#include "drag-glass.h"
 #include "jelly.h"
 #include "share.h"
+#include "shell-window.h"
 
 namespace KWin
 {
@@ -40,6 +45,13 @@ public:
         }
     }
 
+    ~KvartsJelly() override
+    {
+        effects->makeOpenGLContextCurrent();
+        m_soft.clear();
+        m_shaders.reset();
+    }
+
     static bool supported()
     {
         return OffscreenEffect::supported() && effects->animationsSupported();
@@ -55,8 +67,17 @@ public:
         auto config = KSharedConfig::openConfig(QStringLiteral("kwinrc"));
         config->reparseConfiguration();
         const KConfigGroup group = config->group(QStringLiteral("Effect-kvartsjelly"));
-        m_move = group.readEntry("Move", true);
-        m_resize = group.readEntry("Resize", true);
+        const bool wobble = group.readEntry("Wobble", true);
+        m_move = wobble && group.readEntry("Move", true);
+        m_resize = wobble && group.readEntry("Resize", true);
+        m_glassMove = group.readEntry("Glass", false);
+        m_glassResize = group.readEntry("GlassResize", false);
+        m_look.blur = std::clamp(group.readEntry("GlassBlur", 35), 0, 100) / 100.f;
+        m_look.keep = std::clamp(group.readEntry("GlassColour", 35), 0, 100) / 100.f;
+        if ((m_glassMove || m_glassResize) && !m_shaders) {
+            effects->makeOpenGLContextCurrent();
+            m_shaders = drag::Shaders::make();
+        }
         m_feel = {group.readEntry("Softness", 50) / 100.0, group.readEntry("Bounce", 40) / 100.0};
         for (auto &[w, soft] : m_soft) {
             soft->sheet.setFeel(m_feel);
@@ -75,6 +96,7 @@ public:
 
     void prePaintScreen(ScreenPrePaintData &data) override
     {
+        m_view = data.view;
         data.mask |= PAINT_SCREEN_WITH_TRANSFORMED_WINDOWS;
         effects->prePaintScreen(data);
     }
@@ -83,26 +105,48 @@ public:
     {
         if (const auto it = m_soft.find(w); it != m_soft.end()) {
             Soft &soft = *it->second;
-            // two screens draw at their own pace: only the time that has not been counted yet
-            const auto now = view->nextPresentationTimestamp();
+            // One clock for all screens: each picture has a time of its own, and one that lay ahead would stop the springs.
+            // Every second is counted, also after a slow picture: a busy GPU must not leave the window bent for long.
+            const auto now = std::chrono::steady_clock::now();
             double seconds = 0;
-            if (soft.last && now > *soft.last) {
+            if (soft.last) {
                 const double factor = std::max(effects->animationTimeFactor(), 0.05); // the user's speed of all animations
-                seconds = std::min(std::chrono::duration<double>(now - *soft.last).count(), 0.1) / factor;
+                seconds = std::min(std::chrono::duration<double>(now - *soft.last).count(), 1.0) / factor;
             }
-            if (!soft.last || now > *soft.last) {
-                soft.last = now;
-            }
+            soft.last = now;
             soft.sheet.step(seconds);
+            soft.glass.step(seconds);
             data.setTransformed();
+            if (!soft.glass.gone()) {
+                data.setTranslucent(); // what lies under it has to be painted
+            }
         }
         effects->prePaintWindow(view, w, data);
+    }
+
+    bool paintScreen(const RenderTarget &target, const RenderViewport &viewport, int mask, const Region &region, LogicalOutput *screen) override
+    {
+        m_screenTarget = target.framebuffer();
+        const bool ok = effects->paintScreen(target, viewport, mask, region, screen);
+        m_screenTarget = nullptr;
+        return ok;
+    }
+
+    bool drawWindow(const RenderTarget &target, const RenderViewport &viewport, EffectWindow *w, int mask, const Region &region, WindowPaintData &data) override
+    {
+        if (const auto it = m_soft.find(w); it != m_soft.end() && m_shaders) {
+            // an effect that paints the window into a picture of its own has nothing behind it there
+            const bool glass = target.framebuffer() == m_screenTarget && !effects->activeFullScreenEffect()
+                && it->second->glass.ready(*m_shaders, m_look, target, viewport, m_view, w, data, slack(it->second->sheet));
+            setShader(w, glass ? m_shaders->window.get() : nullptr);
+        }
+        return OffscreenEffect::drawWindow(target, viewport, w, mask, region, data);
     }
 
     void postPaintScreen() override
     {
         for (auto it = m_soft.begin(); it != m_soft.end();) {
-            if (!it->second->held && it->second->sheet.still()) {
+            if (!it->second->held && it->second->sheet.still() && it->second->glass.gone()) {
                 unredirect(it->first);
                 it = m_soft.erase(it);
             } else {
@@ -158,10 +202,24 @@ protected:
 private:
     struct Soft {
         jelly::Sheet sheet;
-        std::optional<std::chrono::nanoseconds> last;
+        drag::Glass glass;
+        std::optional<std::chrono::steady_clock::time_point> last;
         bool held = true; // the button is still down
         bool resize = false;
     };
+
+    /// how far the window reaches out of its place
+    static double slack(const jelly::Sheet &sheet)
+    {
+        double most = 0;
+        for (int j = 0; j < jelly::Sheet::N; ++j) {
+            for (int i = 0; i < jelly::Sheet::N; ++i) {
+                const jelly::Vec d = sheet.shift(i, j);
+                most = std::max({most, std::abs(d.x), std::abs(d.y)});
+            }
+        }
+        return most;
+    }
 
     static jelly::Box box(const RectF &r)
     {
@@ -175,6 +233,7 @@ private:
         connect(w, &EffectWindow::windowFinishUserMovedResized, this, [this](EffectWindow *window) {
             if (const auto it = m_soft.find(window); it != m_soft.end()) {
                 it->second->held = false;
+                it->second->glass.on = false;
                 effects->addRepaintFull();
             }
         });
@@ -208,13 +267,18 @@ private:
 
     void begin(EffectWindow *w)
     {
-        if (w->isSpecialWindow() || w->data(motion::LampRole).toBool() || effects->animationTimeFactor() <= 0) {
+        if (w->isSpecialWindow() || w->data(motion::LampRole).toBool()) {
             return;
         }
-        const bool resize = w->isUserResize(), wanted = resize ? m_resize : m_move;
+        // A window of the shell is a card with clear corners, which the glass of a moved window would fill. And the glass
+        // under its plates is drawn flat (kwin/glass), so while there is such a plate the window has to stay flat too.
+        const bool shell = ofShell(w->window()), plated = shell && w->surface() && !w->surface()->blurRegion().isEmpty();
+        // without animations nothing wobbles; glass is not a movement, it only comes and goes at once
+        const bool resize = w->isUserResize(), wanted = !plated && effects->animationTimeFactor() > 0 && (resize ? m_resize : m_move);
+        const bool glass = !shell && (resize ? m_glassResize : m_glassMove) && m_shaders;
         auto it = m_soft.find(w);
         if (it == m_soft.end()) {
-            if (!wanted) {
+            if (!wanted && !glass) {
                 return;
             }
             it = m_soft.emplace(w, std::make_unique<Soft>()).first;
@@ -223,6 +287,7 @@ private:
         }
         Soft &soft = *it->second;
         soft.held = wanted;
+        soft.glass.on = glass;
         soft.resize = resize;
         const QPointF at = effects->cursorPos();
         soft.sheet.grab(box(w->frameGeometry()), {at.x(), at.y()});
@@ -238,9 +303,13 @@ private:
         }
         Soft &soft = *it->second;
         const RectF now = w->frameGeometry();
-        // a dragged window that gets another size (pulled off a tile, or put on one) jumps: the glide shows that
+        // A dragged window that gets another size (pulled off a tile, or put on one, or maximised) jumps: the glide shows
+        // that, and the window arrives flat, however slow its program is to draw itself at the new size.
         const bool jump = !soft.resize && now.size() != old.size();
         soft.sheet.place(box(now), soft.held && !jump);
+        if (jump) {
+            soft.sheet.rest();
+        }
         if (jump && soft.held) {
             const QPointF at = effects->cursorPos();
             soft.sheet.grab(box(now), {at.x(), at.y()});
@@ -250,7 +319,13 @@ private:
 
     bool m_move = true;
     bool m_resize = true;
+    bool m_glassMove = false;
+    bool m_glassResize = false;
     jelly::Feel m_feel;
+    drag::Look m_look;
+    std::unique_ptr<drag::Shaders> m_shaders;
+    RenderView *m_view = nullptr; // the picture being painted
+    GLFramebuffer *m_screenTarget = nullptr;
     std::unordered_map<EffectWindow *, std::unique_ptr<Soft>> m_soft;
 };
 

@@ -24,9 +24,9 @@ PickWindow {
                 id: entry
                 required property string modelData
                 width: list.width; height: Theme.itemH
-                size: Theme.rCtl
-                fill: modelData === win.current || hit.containsMouse ? Theme.raised : "transparent"
-                lineWidth: 2; line: modelData === win.current ? Theme.accent : "transparent"
+                size: Theme.radius * Style.row.radius
+                fill: (modelData === win.current ? Style.row.on : hit.containsMouse ? Style.row.hover : Style.row).fill
+                lineWidth: Style.tile.on.line_width; line: modelData === win.current ? Style.tile.on.line : "transparent"
                 // the name in the interface font (a symbol font cannot write its own), the sample in the family
                 Text {
                     x: 10; width: parent.width - sampleIn.width - 28; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight

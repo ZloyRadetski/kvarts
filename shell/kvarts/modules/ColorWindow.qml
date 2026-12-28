@@ -71,6 +71,7 @@ FloatingWindow {
     Binding { target: look.obj; when: look.obj !== null; property: "width"; value: holder.width }
 
     Surface {
+        material: "window"
         anchors.fill: parent
         focus: true
         Keys.onEscapePressed: win.finish("cancel")

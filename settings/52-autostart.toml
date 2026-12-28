@@ -4,6 +4,8 @@
 id = "autostart"
 group = "apps"
 order = 20
+icon = "page-bolt"
+tint = "orange"
 tag = "RUN"
 title = "Autostart"
 subtitle = "Programs and commands that start when you log in."

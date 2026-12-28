@@ -18,13 +18,16 @@ Surface {
     readonly property bool lit: ma.containsMouse || chosen
     signal clicked()
     implicitWidth: label.implicitWidth + 20; implicitHeight: Theme.ctlH
-    radius: Theme.rCtl
-    color: on ? Theme.accent : ma.pressed ? Theme.plate : ma.containsMouse || chosen ? Theme.raised : quiet ? "transparent" : Theme.button
-    border.color: on ? Theme.accent : quiet ? "transparent" : chosen ? Theme.inkBright : Theme.line
-    border.width: chosen && !on && !quiet ? 2 : Theme.border
+    // the look of the state it is in
+    readonly property var look: { const b = on || !quiet ? Style.button : Style.quiet; return on ? b.on : ma.pressed ? b.press : lit ? b.hover : b }
+    readonly property bool marked: chosen && !on && !quiet
+    radius: Theme.radius * Style.button.radius
+    color: look.fill
+    border.color: marked ? Style.button.mark : look.line
+    border.width: marked ? Style.button.mark_width : Theme.border
     Behavior on color { ColorAnimation { duration: Anim.ms(160); easing.type: Easing.OutCubic } }
     Behavior on border.color { ColorAnimation { duration: Anim.ms(160); easing.type: Easing.OutCubic } }
-    opacity: enabled ? 1 : 0.4
+    opacity: enabled ? Style.button.opacity : Style.button.off.opacity
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
     Accessible.name: text || tip
@@ -35,10 +38,25 @@ Surface {
     Keys.onSpacePressed: root.clicked()
     Keys.onReturnPressed: root.clicked()
     Keys.onEnterPressed: root.clicked()
+    skin: look
+    ring: marked
+    covered: own.drawn
+    PartCode {
+        id: own
+        code: root.quiet ? "" : Style.button.code
+        api: Component { QtObject {
+            readonly property bool pressed: ma.pressed
+            readonly property bool hovered: ma.containsMouse
+            readonly property bool on: root.on
+            readonly property bool chosen: root.chosen
+            readonly property bool focused: root.activeFocus
+            readonly property bool enabled: root.enabled
+        } }
+    }
     Text {
         id: label; anchors.centerIn: parent; text: root.text
         width: Math.min(implicitWidth, root.width - 20)
-        color: root.on ? Theme.paper : Theme.inkBright
+        color: root.quiet && !root.on ? Style.quiet.hover.text : root.look.text     // a word stays readable, only a glyph is dim at rest
         Behavior on color { ColorAnimation { duration: Anim.ms(160); easing.type: Easing.OutCubic } }
         font.family: root.labelFont; font.pixelSize: Theme.fNote; font.weight: Font.DemiBold; elide: Text.ElideRight
     }

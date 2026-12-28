@@ -83,6 +83,18 @@ msgid "Position of the field"
 msgstr ""
 
 #: settings.toml
+msgid "A line"
+msgstr ""
+
+#: settings.toml
+msgid "A plate of glass"
+msgstr ""
+
+#: settings.toml
+msgid "Password field"
+msgstr ""
+
+#: settings.toml
 msgid "Sleep, restart and shut down buttons"
 msgstr ""
 

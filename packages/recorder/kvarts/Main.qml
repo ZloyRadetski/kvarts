@@ -13,7 +13,7 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "kvarts-recorder"
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-    color: Qt.rgba(0, 0, 0, Config.get("recorder.kvarts.dim", 45) / 100 * fx.p)
+    color: Theme.scrim(Config.get("recorder.kvarts.dim", 45) / 100 * fx.p)
     visible: open || fx.active
 
     readonly property bool open: Shell.isOpen("recorder")
@@ -59,6 +59,7 @@ PanelWindow {
     }
 
     Surface {
+        material: "menu"
         id: card
         anchors.centerIn: parent
         width: Math.min(1060, win.width - 40)

@@ -12,7 +12,6 @@
 
 mod cut;
 mod fetch;
-mod palette;
 
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -112,7 +111,7 @@ fn run(args: &[String]) -> anyhow::Result<serde_json::Value> {
             let _ = std::fs::remove_file(models_dir().join(model(id)?.file));
             Ok(status())
         }
-        [cmd, picture] if cmd == "palette" => palette::palette(picture.as_ref()),
+        [cmd, picture] if cmd == "palette" => kvarts_config::palette::palette(picture.as_ref()),
         [cmd, picture, id] if cmd == "cut" => cut::cut(picture.as_ref(), model(id)?).map(|file| serde_json::json!({ "file": file })),
         _ => anyhow::bail!("usage"),
     }

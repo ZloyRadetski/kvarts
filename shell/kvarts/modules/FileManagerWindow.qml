@@ -479,7 +479,7 @@ FloatingWindow {
         Text {
             width: 92; y: 2; elide: Text.ElideRight
             text: parent.label; color: Theme.dim
-            font.family: Theme.fontUi; font.pixelSize: Theme.fLabel; font.weight: Font.Bold; font.letterSpacing: Theme.track; font.capitalization: Font.AllUppercase
+            font.family: Theme.fontUi; font.pixelSize: Theme.fLabel; font.weight: Font.Bold; font.letterSpacing: Theme.track; font.capitalization: Theme.caps
         }
         Text {
             id: valueText
@@ -490,6 +490,7 @@ FloatingWindow {
     }
 
     Surface {
+        material: "window"
         id: frame
         anchors.fill: parent
         focus: true
@@ -742,7 +743,6 @@ FloatingWindow {
             ProgressBar {
                 id: track
                 anchors { left: jobText.right; leftMargin: 16; right: jobPart.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
-                barHeight: 5
                 paused: jobBand.paused
                 indeterminate: jobBand.j !== null && jobBand.j.total_bytes === 0 && jobBand.j.total_files <= 1
                 value: {
@@ -1088,9 +1088,9 @@ FloatingWindow {
                 visible: win.propsData !== null
                 width: parent.width
                 height: 32
-                radius: Theme.rCtl
-                color: Theme.well
-                border.width: 1; border.color: Theme.line
+                radius: Theme.radius * Style.tabs.radius
+                color: Style.tabs.fill
+                border.width: Theme.border; border.color: Style.tabs.line
 
                 Row {
                     anchors { fill: parent; margins: 3 }
@@ -1114,12 +1114,12 @@ FloatingWindow {
                             readonly property bool active: win.propsTab === modelData.id
                             width: parent.tabW
                             height: parent.height
-                            radius: Theme.rTag; border.width: 0
-                            color: active ? Theme.raised : (tMa.containsMouse ? Theme.raised : "transparent")
+                            radius: Theme.radius * Style.tabs.plate_radius; border.width: 0
+                            color: active ? Style.tabs.on.plate : (tMa.containsMouse ? Style.tabs.hover.plate : Style.tabs.plate)
                             Text {
                                 anchors.centerIn: parent
                                 text: modelData.label
-                                color: active ? Theme.inkBright : Theme.ink
+                                color: active ? Style.tabs.on.text : Theme.ink
                                 font.family: Theme.fontUi
                                 font.pixelSize: Theme.fLabel
                                 font.weight: active ? Font.Bold : Font.Normal
@@ -1362,7 +1362,7 @@ FloatingWindow {
                         win.openWithOpen = false
                     }
                     Image {
-                        width: 18; height: 18; sourceSize: Qt.size(36, 36); asynchronous: true
+                        width: 18; height: 18; sourceSize: Qt.size(36, 36); asynchronous: Icons.apart(source)
                         readonly property string icoName: appRow.modelData.icon || "application-x-executable"
                         readonly property string viaTheme: Icons.path(icoName)
                         source: viaTheme ? FilePick.url(viaTheme) : Quickshell.iconPath(icoName, true)

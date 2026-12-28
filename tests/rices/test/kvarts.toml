@@ -1,0 +1,8 @@
+# Only for tests (scripts/kvarts-dev shows it, install.sh does not install it): a rice with a theme, a taskbar and a wallpaper
+id = "test"
+version = "1.0.0"
+api = 1
+kind = "rice"
+name = "Test rice"
+description = "A theme, a thin taskbar at the bottom and a wallpaper."
+author = "Kvarts"

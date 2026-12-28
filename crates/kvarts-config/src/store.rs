@@ -332,11 +332,66 @@ pub struct Store {
     table: toml::Table,
     /// monitor id → its values (only `scope = "monitor"` keys count); an emptied one is deleted on save
     monitors: BTreeMap<String, toml::Table>,
+    /// what the running session shows; None for a store of a plain folder (tests, the cards of other profiles)
+    session: Option<Session>,
+}
+
+/// what the wallpaper's colours need beside the settings (`Store::look`)
+#[derive(Debug, Clone, Default, PartialEq)]
+struct Session {
+    monitors: Vec<crate::monitors::Monitor>,
+    /// connector → the picture its slideshow shows now, written by the shell
+    shown: BTreeMap<String, String>,
+}
+
+impl Session {
+    fn read() -> Session {
+        let rd = std::fs::read_dir(crate::palette::shown_dir()).into_iter().flatten().flatten();
+        let shown = rd.filter_map(|e| Some((e.file_name().to_str()?.to_string(), std::fs::read_to_string(e.path()).ok()?.trim().to_string()))).collect();
+        Session { monitors: crate::monitors::connected(), shown }
+    }
+}
+
+/// name of a monitor's own value of `key`, for `Store::look` and unsaved edits
+pub fn monitor_key(monitor: &str, key: &str) -> String {
+    format!("@{monitor}/{key}")
+}
+
+pub fn split_monitor_key(k: &str) -> Option<(&str, &str)> {
+    k.strip_prefix('@')?.split_once('/')
 }
 
 impl Store {
     pub fn load() -> Store {
-        Self::load_in(&config_dir())
+        Store { session: Some(Session::read()), ..Self::load_in(&config_dir()) }
+    }
+
+    /// the same folder read again
+    pub fn reload(&self) -> Store {
+        Store { session: self.session.is_some().then(Session::read), ..Self::load_in(&self.dir) }
+    }
+
+    /// the monitors changed: the wallpaper that gives the theme its colours may be another one
+    pub fn set_connected(&mut self, monitors: &[crate::monitors::Monitor]) {
+        if let Some(s) = &mut self.session {
+            s.monitors = monitors.to_vec();
+        }
+    }
+
+    /// `get`, and what a theme needs to find the wallpaper: `@monitors` = `[[connector, id], …]`, `@<id>/<key>` = a monitor's
+    /// own value, `@<id>/wallpaper.shown` = the picture of its slideshow
+    pub fn look(&self, key: &str) -> Option<Json> {
+        if key == "@monitors" {
+            let s = self.session.as_ref()?;
+            return Some(s.monitors.iter().map(|m| serde_json::json!([m.connector, m.id])).collect());
+        }
+        let Some((id, key)) = split_monitor_key(key) else { return self.get(key) };
+        if key == "wallpaper.shown" {
+            let s = self.session.as_ref()?;
+            let m = s.monitors.iter().find(|m| m.id == id)?;
+            return s.shown.get(&m.connector).map(|p| Json::String(p.clone()));
+        }
+        t_get(self.monitors.get(id)?, key)
     }
 
     pub fn load_in(dir: &Path) -> Store {
@@ -345,7 +400,7 @@ impl Store {
     }
 
     /// the values of one profile, active or not
-    fn load_profile(dir: &Path, profile: &str) -> Store {
+    pub(crate) fn load_profile(dir: &Path, profile: &str) -> Store {
         let profile = profile.to_string();
         let pdir = dir.join("profiles").join(&profile);
         let mut monitors = BTreeMap::new();
@@ -365,7 +420,7 @@ impl Store {
         for m in monitors.values_mut() {
             move_keys(m);
         }
-        Store { dir: dir.to_path_buf(), table, path, profile, monitors }
+        Store { dir: dir.to_path_buf(), table, path, profile, monitors, session: None }
     }
 
     /// latest change of anything this store reads (profile switch, profile file, monitor files)
@@ -374,6 +429,9 @@ impl Store {
         let mut files = vec![self.dir.join("profile"), self.path.clone(), mon.clone()];
         if let Ok(rd) = std::fs::read_dir(&mon) {
             files.extend(rd.flatten().map(|e| e.path()));
+        }
+        if self.session.is_some() {
+            files.extend(std::fs::read_dir(crate::palette::shown_dir()).into_iter().flatten().flatten().map(|e| e.path()));
         }
         files.iter().filter_map(|f| std::fs::metadata(f).and_then(|m| m.modified()).ok()).max()
     }
@@ -388,9 +446,9 @@ impl Store {
         self.get(key).or_else(|| reg.field(key).map(Registry::default_of))
     }
 
-    /// stored value, else what the chosen (global) theme says, else the schema default
+    /// stored value, else what the rice and the theme say, else the schema default
     pub fn effective(&self, reg: &Registry, themes: &crate::Themes, key: &str) -> Option<Json> {
-        self.get(key).or_else(|| themes.setting(&self.theme_id(), key)).or_else(|| reg.field(key).map(Registry::default_of))
+        self.get(key).or_else(|| themes.default_of(&|k| self.get(k), key)).or_else(|| reg.field(key).map(Registry::default_of))
     }
 
     /// the value on one monitor: its own (for `scope = "monitor"` keys), else `effective`
@@ -416,9 +474,6 @@ impl Store {
         self.monitors.iter().filter(|(_, t)| !t.is_empty()).map(|(k, _)| k.clone()).collect()
     }
 
-    pub fn theme_id(&self) -> String {
-        self.get("theme.name").and_then(|v| v.as_str().map(str::to_owned)).unwrap_or_else(|| crate::theme::DEFAULT_THEME.into())
-    }
     pub fn get_f64(&self, key: &str, fallback: f64) -> f64 {
         self.get(key).and_then(|v| v.as_f64()).unwrap_or(fallback)
     }
@@ -427,6 +482,18 @@ impl Store {
     }
     pub fn get_str(&self, key: &str, fallback: &str) -> String {
         self.get(key).and_then(|v| v.as_str().map(str::to_owned)).unwrap_or_else(|| fallback.to_owned())
+    }
+
+    /// everything stored, on the profile (`key`) and on single monitors (`@<id>/key`)
+    pub fn stored(&self) -> BTreeMap<String, Json> {
+        let mut out = BTreeMap::new();
+        crate::theme::flatten("", &self.table, &mut out);
+        for (id, t) in &self.monitors {
+            let mut own = BTreeMap::new();
+            crate::theme::flatten("", t, &mut own);
+            out.extend(own.into_iter().map(|(k, v)| (monitor_key(id, &k), v)));
+        }
+        out
     }
 
     pub fn set(&mut self, key: &str, value: &Json) {
@@ -508,7 +575,9 @@ impl Store {
             screens.insert(conn, serde_json::json!({ "monitor": id, "values": values }));
         }
         if let Some(o) = v.as_object_mut() {
-            o.insert("theme".into(), themes.resolve(self).to_json());
+            let theme = themes.resolve(self);
+            o.insert("style".into(), themes.style_for_shell(&|k| self.look(k), &theme).to_json());
+            o.insert("theme".into(), theme.to_json());
             o.insert("pkg".into(), pkg);
             o.insert("slots".into(), slot_info);
             o.insert("shell".into(), serde_json::json!({ "slots": slots.host_table() }));
@@ -577,8 +646,8 @@ impl Store {
             put(&mut root, &f.key, Registry::default_of(f));
         }
         if let Some(t) = themes {
-            for (k, v) in &t.get(&self.theme_id()).settings {
-                put(&mut root, k, v.clone());
+            for (k, v) in t.defaults(&|k| self.get(k)) {
+                put(&mut root, &k, v);
             }
         }
         if let Ok(stored) = serde_json::to_value(&self.table) {

@@ -1,0 +1,10 @@
+id = "liquid-glass"
+version = "1.0.0"
+api = 1
+slot = "panel"
+name = "Liquid Glass"
+description = "Round plates of glass, one for each group of parts. It does all that the Kvarts taskbar does and keeps its settings."
+author = "Kvarts"
+settings_from = "kvarts"
+turns_light = true
+permissions = ["windows.read", "windows.control", "privacy", "media", "audio", "power"]

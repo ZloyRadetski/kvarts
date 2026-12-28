@@ -7,6 +7,7 @@ import Kvarts.Controls 1.0
 // Displays percentage, operation summary, live SpeedGraph, ETA, remaining items/bytes, Pause/Cancel,
 // and a collapsible details view + multi-job queue selector.
 Surface {
+    material: "menu"
     id: root
     property var jobs: []
     property var speedsMap: ({})
@@ -176,8 +177,8 @@ Surface {
             Surface {
                 anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                 width: 24; height: 24
-                radius: Theme.rCtl; border.width: 0
-                color: closeMa.containsMouse ? Theme.raised : "transparent"
+                radius: Theme.radius * Style.button.radius; border.width: 0
+                color: closeMa.containsMouse ? Style.quiet.hover.fill : Style.quiet.fill
                 Icon {
                     anchors.centerIn: parent
                     name: "window-close"
@@ -226,7 +227,6 @@ Surface {
             value: root.frac
             paused: root.paused
             indeterminate: root.job && root.job.total_bytes === 0 && root.job.total_files <= 1
-            barHeight: 5
         }
 
         // Live speed area graph when details are expanded

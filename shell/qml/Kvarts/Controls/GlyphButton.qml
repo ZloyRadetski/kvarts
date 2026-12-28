@@ -9,5 +9,5 @@ TextButton {
     id: root
     property string icon: ""
     implicitWidth: quiet ? Theme.ctlH : 34
-    Icon { anchors.centerIn: parent; name: root.icon; size: root.quiet ? 16 : 14; color: root.on ? Theme.paper : root.quiet && !root.lit ? Theme.dim : Theme.inkBright }
+    Icon { anchors.centerIn: parent; name: root.icon; size: root.quiet ? 16 : 14; color: root.look.text }
 }

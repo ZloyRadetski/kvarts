@@ -43,6 +43,26 @@ msgid "Clock size"
 msgstr ""
 
 #: settings.toml
+msgid "In a row"
+msgstr ""
+
+#: settings.toml
+msgid "Hours over minutes"
+msgstr ""
+
+#: settings.toml
+msgid "Clock form"
+msgstr ""
+
+#: settings.toml
+msgid "The day as a ruler"
+msgstr ""
+
+#: settings.toml
+msgid "Small labels in capitals"
+msgstr ""
+
+#: settings.toml
 msgid "Date"
 msgstr ""
 
@@ -63,11 +83,35 @@ msgid "Position of the field"
 msgstr ""
 
 #: settings.toml
+msgid "A line"
+msgstr ""
+
+#: settings.toml
+msgid "A plate of glass"
+msgstr ""
+
+#: settings.toml
+msgid "A solid plate"
+msgstr ""
+
+#: settings.toml
+msgid "Password field"
+msgstr ""
+
+#: settings.toml
 msgid "Sleep button"
 msgstr ""
 
 #: settings.toml
 msgid "Lock screen"
+msgstr ""
+
+#: settings.toml
+msgid "The background, the text and the clock take the colors of the theme. The colors below are not used then."
+msgstr ""
+
+#: settings.toml
+msgid "Colors of the theme"
 msgstr ""
 
 #: settings.toml

@@ -19,7 +19,10 @@ Scene {
         readonly property bool fromMark: false
         readonly property string fontUi: l.theme.fontUi || "Onest"
         readonly property string fontMono: l.theme.fontMono || "IBM Plex Mono"
-        readonly property color red: l.theme.redBright || l.theme.red || "#f0574d"
+        readonly property color red: l.theme.redBright || l.theme.red || "#f0574d"     // data: fallback, the locker has no Theme
+        // the colours of the theme: the lock screen then follows the wallpaper like everything else
+        readonly property var tones: l.cfg("kvarts.tinted", false) ? { background: l.theme.sheet, ink: l.theme.inkBright || l.theme.ink, dim: l.theme.dim, line: l.theme.line,
+                                                                      clock: l.theme.accent, plate: l.theme.button || l.theme.paper } : null
         function opt(k, d) { return l.cfg("kvarts." + k, d) }
         readonly property var words: {
             const I18n = view.lock   // the locker translates; named so that kvarts-i18n finds the strings

@@ -115,7 +115,7 @@ Item {
                     name: row.modelData
                     cellName: i => new Date(root.today.getFullYear(), root.today.getMonth(), root.today.getDate() - (root.span - 1 - i)).toLocaleDateString(Qt.locale(I18n.lang), "d MMMM")
                     onClicked: i => root.toggle(row.index, root.span - 1 - i)
-                    Rectangle {                       // today
+                    Rectangle {     // own: the mark of today
                         x: (root.span - 1) * 20 - 2; y: -2; width: 20; height: 20
                         color: "transparent"; border.width: 1; border.color: Theme.red
                     }

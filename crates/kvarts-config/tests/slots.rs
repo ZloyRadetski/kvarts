@@ -150,10 +150,10 @@ fn builtin_table_is_consistent() {
 fn resolved_url_and_json() {
     let none = Resolved::default();
     assert_eq!(none.url(), "");
-    assert_eq!(none.json(), json!({ "package": "", "file": "", "fallback_from": "", "reason": "", "disabled": false }));
-    let r = Resolved { package: "p".into(), file: Some(PathBuf::from("/x/y/Main.qml")), fallback_from: "q".into(), reason: "why".into(), disabled: true };
+    assert_eq!(none.json(), json!({ "package": "", "file": "", "fallback_from": "", "reason": "", "disabled": false, "turns_light": false }));
+    let r = Resolved { package: "p".into(), file: Some(PathBuf::from("/x/y/Main.qml")), fallback_from: "q".into(), reason: "why".into(), disabled: true, turns_light: true };
     assert_eq!(r.url(), "file:///x/y/Main.qml");
-    assert_eq!(r.json(), json!({ "package": "p", "file": "file:///x/y/Main.qml", "fallback_from": "q", "reason": "why", "disabled": true }));
+    assert_eq!(r.json(), json!({ "package": "p", "file": "file:///x/y/Main.qml", "fallback_from": "q", "reason": "why", "disabled": true, "turns_light": true }));
 }
 
 // ---- resolve_in ----
@@ -342,4 +342,13 @@ fn resolve_all_publishes_a_chosen_slot_under_its_publish_key() {
     assert_eq!(pkg, json!({ "shown": "" }));
     assert_eq!(info["one"]["fallback_from"], "other");
     assert_eq!(info["one"]["package"], "");
+}
+
+#[test]
+fn a_panel_says_in_its_manifest_that_it_turns_light() {
+    let root = Tmp::new("sl-turns");
+    pkg(&root, "turns", "id = \"turns\"\nversion = \"1\"\napi = 1\nslot = \"panel\"\nname = \"T\"\nturns_light = true\n", &["Main.qml"]);
+    pkg(&root, "stays", "id = \"stays\"\nversion = \"1\"\napi = 1\nslot = \"panel\"\nname = \"S\"\n", &["Main.qml"]);
+    assert!(go(&[&root], "turns").turns_light);
+    assert!(!go(&[&root], "stays").turns_light);
 }

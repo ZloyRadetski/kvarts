@@ -22,9 +22,10 @@ Surface {
     readonly property bool picking: tag !== ""
 
     implicitWidth: 40; implicitHeight: 40
-    radius: Theme.rCtl
-    color: ma.pressed ? Theme.plate : ma.containsMouse || picking ? Theme.raised : Theme.button
-    border.color: picking ? Theme.accent : Theme.line
+    readonly property var look: ma.pressed ? Style.button.press : ma.containsMouse || picking ? Style.button.hover : Style.button
+    radius: Theme.radius * Style.button.radius
+    color: look.fill
+    border.color: picking ? Theme.accent : look.line
     activeFocusOnTab: true
     Keys.onSpacePressed: open()
     Keys.onReturnPressed: open()
@@ -45,6 +46,21 @@ Surface {
     }
     function close() { if (tag !== "") IconPick.cancel(tag) }
 
+    skin: look
+    ring: picking
+    covered: own.drawn
+    PartCode {
+        id: own
+        code: Style.button.code
+        api: Component { QtObject {
+            readonly property bool pressed: ma.pressed
+            readonly property bool hovered: ma.containsMouse
+            readonly property bool on: root.picking
+            readonly property bool chosen: false
+            readonly property bool focused: root.activeFocus
+            readonly property bool enabled: root.enabled
+        } }
+    }
     AppIcon {
         anchors.centerIn: parent; size: 28
         visible: icon !== ""

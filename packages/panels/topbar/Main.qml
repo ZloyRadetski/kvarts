@@ -25,7 +25,7 @@ PanelWindow {
         Item {
             width: Math.max(72, apps.implicitWidth + 20); height: 22; anchors.verticalCenter: parent.verticalCenter
             Cut { anchors.fill: parent; size: Theme.rTag
-                  fill: am.pressed ? Theme.plate : am.hovered || Shell.isOpen("launcher") ? Theme.raised : "transparent" }
+                  fill: am.pressed ? Style.quiet.press.fill : am.hovered || Shell.isOpen("launcher") ? Style.quiet.hover.fill : Style.quiet.fill }
             Text { id: apps; anchors.centerIn: parent; text: I18n.tr("Apps"); color: Theme.inkBright
                    font.family: Theme.fontUi; font.pixelSize: Theme.fBody; font.bold: true }
             Press { down: am.pressed }

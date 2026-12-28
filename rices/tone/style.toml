@@ -1,0 +1,267 @@
+# Everything is solid: what lies higher is lighter. No lines while the tone is enough.
+
+[material.panel]
+tint = "sheet"
+radius = 1.2
+kind = "solid"
+opacity = 1.0
+line = "none"
+
+[material.menu]
+tint = "paper"
+radius = 1.2
+kind = "solid"
+opacity = 1.0
+line = "none"
+
+[material.popup]
+tint = "paper"
+radius = 1
+kind = "solid"
+opacity = 1.0
+line = "none"
+
+[material.card]
+tint = "paper"
+radius = 1.2
+kind = "solid"
+opacity = 1.0
+line = "none"
+
+[material.window]
+tint = "sheet"
+radius = 1
+kind = "solid"
+opacity = 1.0
+line = "none"
+
+[material.tip]
+tint = "raised"
+radius = 0.6
+kind = "solid"
+opacity = 1.0
+line = "none"
+
+[material.notice]
+tint = "paper"
+radius = 1
+kind = "solid"
+opacity = 1.0
+line = "none"
+
+[part.button]
+fill = "button"
+line = "none"
+text = "ink-bright"
+radius = 99
+mark_width = 0
+
+[part.button.hover]
+fill = "raised"
+
+[part.button.press]
+fill = "plate"
+
+[part.button.on]
+fill = "accent"
+line = "none"
+text = "accent-ink"
+
+[part.quiet]
+text = "accent"
+
+[part.quiet.hover]
+fill = "accent@12"
+text = "accent"
+
+[part.quiet.press]
+fill = "accent@20"
+text = "accent"
+
+[part.toggle]
+width = 48
+height = 28
+radius = 99
+fill = "plate"
+knob = 16
+knob_radius = 99
+knob_color = "dim"
+mark = true
+
+[part.toggle.on]
+fill = "accent"
+knob = 22
+knob_color = "accent-ink"
+
+[part.check]
+size = 18
+radius = 0.2
+line = "faint"
+mark = "accent-ink"
+
+[part.check.on]
+fill = "accent"
+line = "accent"
+
+[part.tabs]
+fill = "button"
+line = "none"
+radius = 99
+plate_width = 0
+plate_radius = 99
+
+[part.tabs.hover]
+plate = "raised"
+
+[part.tabs.press]
+plate = "plate"
+
+[part.tabs.on]
+plate = "accent-soft"
+plate_line = "none"
+text = "accent-soft-ink"
+
+[part.field]
+fill = "button"
+line = "none"
+radius = 99
+hint = "dim"
+
+[part.field.hover]
+fill = "raised"
+line = "none"
+
+[part.field.focus]
+line = "accent"
+
+[part.row]
+radius = 0.6
+
+[part.row.hover]
+fill = "ink-bright@8"
+
+[part.row.press]
+fill = "ink-bright@14"
+
+[part.row.on]
+fill = "accent-soft"
+text = "accent-soft-ink"
+
+[part.tile]
+fill = "button"
+line = "none"
+radius = 1
+
+[part.tile.hover]
+fill = "raised"
+
+[part.tile.press]
+fill = "plate"
+
+[part.tile.on]
+fill = "accent-soft"
+line = "accent"
+text = "accent-soft-ink"
+line_width = 2
+
+[part.tag]
+fill = "button"
+line = "none"
+radius = 99
+
+[part.tag.on]
+fill = "accent"
+line = "none"
+text = "accent-ink"
+
+[part.scroll]
+track = 4
+fill = "faint"
+round = true
+
+[part.slider]
+track = 16
+ticks = false
+round = true
+line = "accent-soft"
+thumb = "bar"
+thumb_size = 32
+thumb_width = 4
+split = 5
+big = 40
+thumb_color = "accent"
+
+[part.slider.hover]
+thumb_size = 36
+
+[part.slider.off]
+fill = "faint"
+line = "button"
+thumb_color = "faint"
+
+[part.progress]
+track = 6
+round = true
+line = "accent-soft"
+split = 4
+
+[part.folder]
+back = "accent-soft"
+front = "accent@36"
+line = "none"
+sheet = "ink-bright"
+
+[part.folder.hover]
+front = "accent@50"
+
+[part.section]
+form = "card"
+fill = "paper"
+line = "none"
+radius = 1
+side = 20
+pad = 16
+gap = 28
+split = 2
+
+[part.nav]
+form = "list"
+plate = "none"
+plate_line = "none"
+radius = 99
+text = "ink"
+
+[part.nav.hover]
+fill = "ink-bright@8"
+
+[part.nav.press]
+fill = "ink-bright@14"
+
+[part.nav.on]
+fill = "accent-soft"
+text = "accent-soft-ink"
+
+[part.page]
+form = "plain"
+
+[part.tint]
+blue = "accent-soft"
+green = "accent-soft"
+orange = "accent-soft"
+yellow = "accent-soft"
+red = "accent-soft"
+pink = "accent-soft"
+purple = "accent-soft"
+teal = "accent-soft"
+grey = "accent-soft"
+text = "accent-soft-ink"
+radius = 99
+
+[part.label]
+caps = false
+track = 0
+rule = false
+
+[part.wave]
+strength = 0.14
+ms = 300

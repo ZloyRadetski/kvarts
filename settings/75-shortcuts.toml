@@ -5,6 +5,8 @@
 id = "shortcuts"
 group = "desktop"
 order = 40
+icon = "page-command"
+tint = "grey"
 tag = "KEY"
 title = "Shortcuts"
 subtitle = "Press a key, a mouse button or wheel with Super or Alt, or a title bar click for an action. Keys taken from another action are removed from it."

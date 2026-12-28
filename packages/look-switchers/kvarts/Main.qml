@@ -23,15 +23,15 @@ Item {
         property bool strong: false
         property real room: 240
         width: words.width + 20; height: words.height + 10
-        radius: Theme.rTag
-        color: strong ? Theme.accent : Theme.paper
-        border.color: strong ? Theme.accent : Theme.plate
+        radius: Theme.radius * Style.tag.radius
+        color: strong ? Style.tag.on.fill : Theme.paper      // over pictures: never without a fill
+        border.color: strong ? Style.tag.on.line : Style.tag.line
         transform: Matrix4x4 { matrix: Qt.matrix4x4(1, root.tilt, 0, -root.tilt * height / 2,  0, 1, 0, 0,  0, 0, 1, 0,  0, 0, 0, 1) }
         Text {
             id: words
             anchors.centerIn: parent
             width: Math.min(implicitWidth, parent.room); elide: Text.ElideRight
-            color: parent.strong ? Theme.paper : Theme.inkBright
+            color: parent.strong ? Style.tag.on.text : Theme.inkBright
             font.family: Theme.fontUi; font.pixelSize: Theme.fNote; font.weight: Font.DemiBold
         }
     }
@@ -116,13 +116,13 @@ Item {
                             required property var modelData
                             x: card.lean / 2 + modelData.x * card.width; y: modelData.y * card.height
                             width: modelData.width * card.width; height: modelData.height * card.height
-                            radius: 3; color: Qt.rgba(1, 1, 1, 0.3); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.8)     // own: a widget's place, seen over any picture
+                            radius: 3; color: Qt.rgba(1, 1, 1, 0.3); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.8)     // data: a widget's place, seen over any picture
                         }
                     }
                 }
-                Rectangle { anchors.fill: parent; color: "#000000"; opacity: card.chosen ? 0 : 0.5; Behavior on opacity { NumberAnimation { duration: Anim.ms(220) } } }
+                Rectangle { anchors.fill: parent; color: "#000000"; opacity: card.chosen ? 0 : 0.5; Behavior on opacity { NumberAnimation { duration: Anim.ms(220) } } }     // data: a shade over a picture
             }
-            Cut { id: mask; anchors.fill: parent; size: Theme.radius + 8; fill: "black"; visible: false; layer.enabled: true; layer.smooth: true }
+            Cut { id: mask; anchors.fill: parent; size: Theme.radius + 8; fill: "black"; visible: false; layer.enabled: true; layer.smooth: true }     // data: mask
             Cut {
                 anchors.fill: parent
                 size: Theme.radius + 8

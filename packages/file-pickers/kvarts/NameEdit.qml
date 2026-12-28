@@ -9,8 +9,8 @@ Surface {
     required property var entry
     height: 24
     radius: Theme.rTag
-    color: Theme.well
-    border.width: Theme.border; border.color: Theme.inkBright
+    color: Style.field.fill
+    border.width: Theme.border; border.color: Style.field.focus.line
 
     TextInput {
         id: input

@@ -3,6 +3,8 @@
 id = "power"
 group = "hardware"
 order = 50
+icon = "page-battery"
+tint = "green"
 tag = "PWR"
 title = "Power"
 subtitle = "What the computer does when nobody uses it. 0 minutes: never. A playing video holds all of it back."

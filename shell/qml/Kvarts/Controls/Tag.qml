@@ -9,12 +9,15 @@ Surface {
     property bool on: false
     property bool danger: false
     implicitWidth: t.implicitWidth + 14; implicitHeight: 18
-    radius: Theme.rTag
-    color: on ? Theme.accent : "transparent"
-    border.color: on ? Theme.accent : danger ? Theme.redBright : Theme.plate
+    readonly property var look: on ? Style.tag.on : Style.tag
+    radius: Theme.radius * Style.tag.radius
+    color: look.fill
+    border.color: danger && !on ? Theme.redBright : look.line
+    skin: look
+    ring: danger && !on
     Text {
         id: t; anchors.centerIn: parent; width: Math.min(implicitWidth, root.width - 14); elide: Text.ElideRight
-        text: root.text; textFormat: Text.PlainText; color: root.on ? Theme.paper : root.danger ? Theme.redBright : Theme.dim
-        font.family: Theme.fontMono; font.pixelSize: Theme.fMicro; font.letterSpacing: 1; font.capitalization: Font.AllUppercase
+        text: root.text; textFormat: Text.PlainText; color: root.danger && !root.on ? Theme.redBright : root.look.text
+        font.family: Theme.fontMono; font.pixelSize: Theme.fMicro; font.letterSpacing: 1; font.capitalization: Theme.caps
     }
 }

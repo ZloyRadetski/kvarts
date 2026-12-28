@@ -27,8 +27,7 @@ Surface {
     visible: fx.active
     enabled: open
     z: 70
-    radius: Theme.rTile
-    color: Theme.sheet
+    material: "notice"
     width: Math.min(parent ? parent.width - 32 : 480, line.implicitWidth + 24); height: 44
     Accessible.role: Accessible.AlertMessage
     Accessible.name: text

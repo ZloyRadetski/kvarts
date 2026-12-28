@@ -2,30 +2,6 @@ msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
-#: Main.qml
-msgid "Urgent"
-msgstr ""
-
-#: Main.qml
-msgid "Show less"
-msgstr ""
-
-#: Main.qml
-msgid "Show all"
-msgstr ""
-
-#: Main.qml
-msgid "Fold"
-msgstr ""
-
-#: Main.qml
-msgid "%1 more"
-msgstr ""
-
-#: Main.qml
-msgid "Close"
-msgstr ""
-
 #: kvarts.toml
 msgid "Cards with the app icon and action buttons, in a corner of your choice."
 msgstr ""

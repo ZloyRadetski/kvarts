@@ -58,8 +58,8 @@ MenuColumn {
             required property int index
             width: root.width
             height: inner.implicitHeight + 20
-            radius: Theme.rCtl; border.width: 0
-            color: hover.hovered ? Theme.raised : "transparent"
+            radius: Theme.radius * Style.row.radius; border.width: 0
+            color: hover.hovered ? Style.row.hover.fill : Style.row.fill
             Behavior on color { ColorAnimation { duration: Anim.fast } }
             HoverHandler { id: hover }
             // the keyboard is on it or on one of its buttons

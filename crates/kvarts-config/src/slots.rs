@@ -194,15 +194,21 @@ pub struct Resolved {
     /// the chosen package was switched off at run time (crashes, hangs, load errors: `disabled.rs`), not
     /// unable to run by itself; Settings offers "Enable again"
     pub disabled: bool,
+    /// `turns_light` of its manifest
+    pub turns_light: bool,
 }
 
 impl Resolved {
     pub fn url(&self) -> String {
         self.file.as_ref().map(|f| format!("file://{}", f.display())).unwrap_or_default()
     }
+    fn with_manifest(mut self) -> Self {
+        self.turns_light = self.file.as_deref().and_then(|f| f.parent()).and_then(Manifest::read).is_some_and(|m| m.turns_light);
+        self
+    }
     /// what configd publishes under `slots.<id>`
     pub fn json(&self) -> Json {
-        json!({ "package": self.package, "file": self.url(), "fallback_from": self.fallback_from, "reason": self.reason, "disabled": self.disabled })
+        json!({ "package": self.package, "file": self.url(), "fallback_from": self.fallback_from, "reason": self.reason, "disabled": self.disabled, "turns_light": self.turns_light })
     }
 }
 
@@ -234,10 +240,10 @@ fn find_in(roots: &[PathBuf], slot: &Slot, id: &str, lang: &str) -> Result<PathB
 pub fn resolve_in(roots: &[PathBuf], slot: &Slot, id: &str, lang: &str) -> Resolved {
     let id = if id.is_empty() { slot.default.as_str() } else { id };
     match find_in(roots, slot, id, lang) {
-        Ok(file) => Resolved { package: id.into(), file: Some(file), ..Default::default() },
+        Ok(file) => Resolved { package: id.into(), file: Some(file), ..Default::default() }.with_manifest(),
         Err(reason) if id != slot.default => {
             let file = find_in(roots, slot, &slot.default, lang).ok();
-            Resolved { package: if file.is_some() { slot.default.clone() } else { String::new() }, file, fallback_from: id.into(), reason, ..Default::default() }
+            Resolved { package: if file.is_some() { slot.default.clone() } else { String::new() }, file, fallback_from: id.into(), reason, ..Default::default() }.with_manifest()
         }
         // the default itself does not run: nothing better to offer
         Err(reason) => Resolved { package: String::new(), file: None, fallback_from: id.into(), reason, ..Default::default() },

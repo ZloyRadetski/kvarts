@@ -15,14 +15,9 @@ Scope {
     property var check: null        // (object) => why it cannot be used, "" when it can
     property QtObject into: null    // the parent of what is built, for a package that is an Item inside a window
     property QtObject obj: null
-    // packages load only from the user's kvarts data dir or the system one; a stray config value must not pull in other code
-    function trusted(u) {
-        const s = String(u)
-        if (s.indexOf("..") >= 0) return false
-        return s.startsWith("file://" + Quickshell.env("HOME") + "/.local/share/kvarts/") || s.startsWith("file:///usr/share/")
-    }
     function make(u) {
-        if (!trusted(u)) {
+        // a stray config value must not pull in other code
+        if (!OwnCode.trusted(u)) {
             console.warn("kvarts package", u, "is outside the allowed package directories")
             Shell.loadFailed(slot, u, "outside the allowed package directories")
             return null

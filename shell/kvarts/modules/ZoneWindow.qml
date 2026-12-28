@@ -36,9 +36,9 @@ PickWindow {
             required property var modelData
             readonly property bool on: modelData.id === win.current
             width: list.width; height: Theme.itemH
-            size: Theme.rCtl
-            fill: on || hit.containsMouse ? Theme.raised : "transparent"
-            lineWidth: 2; line: on ? Theme.accent : "transparent"
+            size: Theme.radius * Style.row.radius
+            fill: (on ? Style.row.on : hit.containsMouse ? Style.row.hover : Style.row).fill
+            lineWidth: Style.tile.on.line_width; line: on ? Style.tile.on.line : "transparent"
             Text {
                 x: 10; width: parent.width - away.width - 28; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight
                 text: entry.modelData.id.replace(/_/g, " "); font.family: Theme.fontUi; font.pixelSize: Theme.fBody

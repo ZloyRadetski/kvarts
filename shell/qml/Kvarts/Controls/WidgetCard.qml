@@ -13,8 +13,7 @@ Surface {
     property color noteColor: Theme.ink
     readonly property int pad: 16
     readonly property int bodyY: title ? 44 : pad
-    color: Qt.rgba(Theme.paper.r, Theme.paper.g, Theme.paper.b, 0.92)
-    radius: Theme.radius
+    material: "card"
     MouseArea { anchors.fill: parent; onPressed: forceActiveFocus() }
     SectionLabel {
         visible: root.title !== ""

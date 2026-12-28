@@ -22,9 +22,10 @@ Row {
             required property int index
             function take() { hit.forceActiveFocus(Qt.TabFocusReason) }
             readonly property bool on: root.picker.notation === modelData
-            width: (root.width - 3 * (root.picker.formats.length - 1)) / root.picker.formats.length; height: 24; radius: Theme.rTag
-            color: on ? Theme.raised : Theme.button; border.width: on ? 2 : 1; border.color: on ? Theme.accent : Theme.line
-            Text { anchors.centerIn: parent; text: parent.modelData.toUpperCase(); color: parent.on ? Theme.inkBright : Theme.dim
+            width: (root.width - 3 * (root.picker.formats.length - 1)) / root.picker.formats.length; height: 24; radius: Theme.radius * Style.tabs.plate_radius
+            color: on ? Style.tabs.on.plate : Style.tile.fill; border.width: on ? Style.tabs.on.plate_width : Style.tile.line_width
+            border.color: on ? Style.tabs.on.plate_line : Style.tile.line
+            Text { anchors.centerIn: parent; text: parent.modelData.toUpperCase(); color: parent.on ? Style.tabs.on.text : Style.tabs.text
                    font.family: Theme.fontMono; font.pixelSize: Theme.fMicro }
             HitArea {
                 id: hit

@@ -4,43 +4,6 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: Main.qml
-msgid "Apps"
-msgstr "Приложения"
-
-#: Main.qml
-msgid "No sound"
-msgstr "Нет звука"
-
-#: Main.qml
-msgid "Needs attention"
-msgstr "Требует внимания"
-
-#: Main.qml
-msgctxt "dock parts"
-msgid "App menu"
-msgstr "Меню программ"
-
-#: Main.qml
-msgctxt "dock parts"
-msgid "Window list"
-msgstr "Список окон"
-
-#: Main.qml
-msgctxt "dock parts"
-msgid "Status"
-msgstr "Состояние"
-
-#: Main.qml
-msgctxt "dock parts"
-msgid "Keyboard layout"
-msgstr "Раскладка клавиатуры"
-
-#: Main.qml
-msgctxt "dock parts"
-msgid "Clock"
-msgstr "Часы"
-
 #: kvarts.toml
 msgid "Floating island that stretches when a window touches it. Every detail is on this page."
 msgstr "Плавающий остров, растягивается, когда окно его касается. Все детали — на этой странице."
@@ -475,6 +438,35 @@ msgstr "Анимация меню апплетов"
 #: settings.toml
 msgid "Hint animation"
 msgstr "Анимация подсказок"
+
+#~ msgid "Apps"
+#~ msgstr "Приложения"
+
+#~ msgid "No sound"
+#~ msgstr "Нет звука"
+
+#~ msgid "Needs attention"
+#~ msgstr "Требует внимания"
+
+#~ msgctxt "dock parts"
+#~ msgid "App menu"
+#~ msgstr "Меню программ"
+
+#~ msgctxt "dock parts"
+#~ msgid "Window list"
+#~ msgstr "Список окон"
+
+#~ msgctxt "dock parts"
+#~ msgid "Status"
+#~ msgstr "Состояние"
+
+#~ msgctxt "dock parts"
+#~ msgid "Keyboard layout"
+#~ msgstr "Раскладка клавиатуры"
+
+#~ msgctxt "dock parts"
+#~ msgid "Clock"
+#~ msgstr "Часы"
 
 #~ msgid "Left"
 #~ msgstr "Слева"

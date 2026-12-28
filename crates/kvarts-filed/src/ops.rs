@@ -5,7 +5,7 @@ use crate::{
     archive::{self, Fail, Scratch},
     convert, copy, fs,
     place::{Answer, Kind, Placer, Watch},
-    trash,
+    trash, walk,
 };
 use kvarts_config::i18n::tr;
 use kvarts_ipc::Client;
@@ -18,7 +18,7 @@ use std::{
     path::{Path, PathBuf},
     process::{Command, Stdio},
     sync::{
-        atomic::{AtomicBool, Ordering},
+        atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering},
         Arc, Condvar, Mutex,
     },
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
@@ -438,36 +438,52 @@ fn is_virtual_fs(path: &Path) -> bool {
 /// Adds up everything inside a folder, to the end. `report` gets the running numbers a few times a second;
 /// it returns false when nobody waits for them any more. Returns false when stopped.
 fn count_folder(props: &mut FileProps, root: &Path, dev: u64, mut report: impl FnMut(&FileProps) -> bool) -> bool {
-    let mut linked = HashSet::new();
-    let mut todo = vec![(root.to_path_buf(), dev)];
-    let mut last = Instant::now();
-    while let Some((dir, dev)) = todo.pop() {
-        let Ok(rd) = std::fs::read_dir(&dir) else {
-            props.unreadable += 1;
-            continue;
+    let (items, bytes, unreadable) = (AtomicUsize::new(0), AtomicU64::new(0), AtomicUsize::new(0));
+    let linked = Mutex::new(HashSet::new());
+    let visit = |dir: &walk::Dir, list: std::io::Result<std::fs::ReadDir>, stop: &AtomicBool, into: &mut Vec<walk::Dir>| {
+        let Ok(list) = list else {
+            unreadable.fetch_add(1, Ordering::Relaxed);
+            return;
         };
-        for entry in rd.flatten() {
-            props.item_count += 1;
-            if props.item_count % 256 == 0 && last.elapsed() >= Duration::from_millis(200) {
-                if !report(props) {
-                    return false;
+        let (mut n, mut size) = (0, 0);
+        let add = |n: &mut usize, size: &mut u64| {
+            items.fetch_add(std::mem::take(n), Ordering::Relaxed);
+            bytes.fetch_add(std::mem::take(size), Ordering::Relaxed);
+        };
+        for entry in list.flatten() {
+            n += 1;
+            if n == 256 {
+                add(&mut n, &mut size);
+                if stop.load(Ordering::Relaxed) {
+                    return;
                 }
-                last = Instant::now();
             }
             // does not follow links
             let Ok(m) = entry.metadata() else { continue };
             if m.is_dir() {
                 let path = entry.path();
-                if m.dev() == dev || !is_virtual_fs(&path) {
-                    todo.push((path, m.dev()));
+                if m.dev() == dir.dev || !is_virtual_fs(&path) {
+                    into.push(walk::Dir { path, depth: dir.depth + 1, dev: m.dev() });
                 }
-            } else if m.is_file() && (m.nlink() < 2 || linked.insert((m.dev(), m.ino()))) {
+            } else if m.is_file() && (m.nlink() < 2 || linked.lock().unwrap().insert((m.dev(), m.ino()))) {
                 // a file with several names takes its space once
-                props.total_size += m.len();
+                size += m.len();
             }
         }
-    }
-    true
+        add(&mut n, &mut size);
+    };
+    let tally = |props: &mut FileProps| {
+        props.item_count = items.load(Ordering::Relaxed) as _;
+        props.total_size = bytes.load(Ordering::Relaxed);
+        props.unreadable = unreadable.load(Ordering::Relaxed) as _;
+    };
+    let top = walk::Dir { path: root.to_path_buf(), depth: 0, dev };
+    let whole = walk::walk(vec![top], Duration::from_millis(200), visit, || {
+        tally(props);
+        report(props)
+    });
+    tally(props);
+    whole
 }
 
 pub fn mime_of(path: &Path, is_dir: bool) -> String {
@@ -1592,6 +1608,22 @@ mod tests {
         let mut proc = vec![];
         props_of("/proc", |p| { proc.push(p.clone()); true }).unwrap();
         assert_eq!((proc.len(), proc[0].virtual_fs, proc[0].counting, proc[0].total_size), (1, true, false, 0));
+    }
+
+    #[test]
+    fn a_wide_and_deep_folder_is_counted_whole_by_all_threads() {
+        let dir = tmpdir("wide");
+        for i in 0..60 {
+            let sub = dir.join(format!("{i}/a/b/c/d/e/f/g/h/i"));
+            std::fs::create_dir_all(&sub).unwrap();
+            for f in 0..10 {
+                std::fs::write(sub.join(f.to_string()), [0; 7]).unwrap();
+            }
+        }
+        let mut last = FileProps::default();
+        props_of(&dir.display().to_string(), |p| { last = p.clone(); true }).unwrap();
+        assert_eq!((last.counting, last.total_size, last.item_count), (false, 60 * 10 * 7, 60 * 10 + 60 * 10));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     /// Counts a real folder: KVARTS_COUNT=/usr cargo test -- --ignored count_live --nocapture

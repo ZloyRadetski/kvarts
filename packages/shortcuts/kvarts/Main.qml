@@ -15,7 +15,7 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "kvarts-shortcuts"
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-    color: Qt.rgba(0, 0, 0, Config.get("shortcuts.kvarts.dim", 45) / 100 * fx.p)
+    color: Theme.scrim(Config.get("shortcuts.kvarts.dim", 45) / 100 * fx.p)
 
     property string query: ""
     function close() { Shell.close("shortcuts") }
@@ -103,6 +103,7 @@ PanelWindow {
     MouseArea { anchors.fill: parent; onClicked: win.close() }
 
     Surface {
+        material: "popup"
         id: sheet
         anchors.centerIn: parent
         width: Math.min(1160, win.width - 2 * Theme.s5)
@@ -110,7 +111,6 @@ PanelWindow {
         // comes it takes all the height there is
         property real full: win.height
         height: Math.min(win.height - 2 * Theme.s5, head.height + foot.height + full + 2 * Theme.s4 + 2 * Theme.s3)
-        color: Theme.sheet
         Accessible.role: Accessible.Dialog
         Accessible.name: title.text
 

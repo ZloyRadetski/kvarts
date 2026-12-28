@@ -30,6 +30,8 @@ ShellRoot {
     readonly property var proxyEnv: (root.on("panel") || root.on("launcher") || root.on("wallpaper")) ? Network.launchEnv : null
 
     // Register ScreenPickHost immediately in the wallpaper process while lazy-loading its heavy QML overlays
+    // a rice may draw parts itself (`code` of its style), but never in the process of the password window
+    Binding { target: OwnCode; property: "allowed"; value: !root.on("polkit") }
     Component.onCompleted: {
         if (root.on("wallpaper")) ScreenPickerHost.serve()
     }

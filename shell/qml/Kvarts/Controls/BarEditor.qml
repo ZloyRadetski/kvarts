@@ -333,7 +333,7 @@ Item {
             Surface {
                 visible: root.leaving || root.dragging && root.dragFrom < 0
                 x: root.px - width / 2; y: root.py - height / 2; z: 5
-                width: ghost.implicitWidth + 24; height: Theme.itemH; radius: Theme.rCtl; color: Theme.raised
+                width: ghost.implicitWidth + 24; height: Theme.itemH; radius: Theme.radius * Style.button.radius; color: Style.button.hover.fill; border.color: Style.button.hover.line
                 Row {
                     id: ghost
                     anchors.centerIn: parent; spacing: 8
@@ -356,8 +356,9 @@ Item {
         property string dragsAs: ""        // the part it brings to the bar when dragged
         signal clicked()
         width: Math.min(line.implicitWidth + 20, parent ? parent.width : 1000)
-        height: Theme.itemH; radius: Theme.rCtl
-        color: cm.pressed ? Theme.plate : cm.containsMouse ? Theme.raised : Theme.button
+        readonly property var look: cm.pressed ? Style.button.press : cm.containsMouse ? Style.button.hover : Style.button
+        height: Theme.itemH; radius: Theme.radius * Style.button.radius
+        color: look.fill; border.color: look.line
         activeFocusOnTab: true
         Keys.onSpacePressed: clicked()
         Keys.onReturnPressed: clicked()

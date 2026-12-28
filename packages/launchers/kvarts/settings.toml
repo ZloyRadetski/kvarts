@@ -37,6 +37,7 @@ title = "Window"
 
 [[section]]
 id = "picture"
+when = { key = "slot.launcher", is = "kvarts" }
 column = 1
 title = "Picture"
 
@@ -84,7 +85,7 @@ title = "Picture"
 id = "morning"
 column = 0
 collapsed = true
-when = { key = "launchers.kvarts.picture_mode", is = "schedule" }
+when = [{ key = "launchers.kvarts.picture_mode", is = "schedule" }, { key = "slot.launcher", is = "kvarts" }]
 title = "Morning"
 
   [[section.field]]
@@ -107,7 +108,7 @@ title = "Morning"
 id = "day"
 column = 0
 collapsed = true
-when = { key = "launchers.kvarts.picture_mode", is = "schedule" }
+when = [{ key = "launchers.kvarts.picture_mode", is = "schedule" }, { key = "slot.launcher", is = "kvarts" }]
 title = "Day"
 
   [[section.field]]
@@ -130,7 +131,7 @@ title = "Day"
 id = "evening"
 column = 0
 collapsed = true
-when = { key = "launchers.kvarts.picture_mode", is = "schedule" }
+when = [{ key = "launchers.kvarts.picture_mode", is = "schedule" }, { key = "slot.launcher", is = "kvarts" }]
 title = "Evening"
 
   [[section.field]]
@@ -153,7 +154,7 @@ title = "Evening"
 id = "night"
 column = 0
 collapsed = true
-when = { key = "launchers.kvarts.picture_mode", is = "schedule" }
+when = [{ key = "launchers.kvarts.picture_mode", is = "schedule" }, { key = "slot.launcher", is = "kvarts" }]
 title = "Night"
 
   [[section.field]]

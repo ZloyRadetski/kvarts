@@ -3,8 +3,31 @@
 #   icons NAME | cursor NAME SIZE | sounds THEME on/true|off/false | play EVENT [THEME]
 #   qtstyle NAME | kvantum NAME | qtopt menu_icons|toolbar|single_click VALUE
 #   fonts FONT SIZE MONO UIFONT MONOFONT  (empty FONT/MONO = the theme's UIFONT/MONOFONT)
-#   gtk NAME [BGCOLOUR] [ACCENT_ON ACCENT] [CUT RADIUS] | colors SCHEME key=#hex…  (SCHEME: kvarts = from the theme, or a .colors name)
+#   gtk NAME [BGCOLOUR] [ACCENT_ON ACCENT] [CUT RADIUS] [STYLE] | colors SCHEME key=#hex…  (SCHEME: kvarts = from the theme, or a .colors name)
+#   parts STYLE < CSS  (the values of a style put into a stylesheet)
 kw() { kwriteconfig6 --file "$1" --group "$2" --key "$3" "$4"; }
+# A stylesheet on stdin with the values of a style put in; $1 = the style of the parts in one word (style.rs, to_line). In parts.css `$slider.line$` is a colour of it, and
+# `$(slider.track - slider.thumb_size) / 2$` a number reckoned from it, with min() and max() if needed; `/*if slider.thumb=round*/ … /*else*/ … /*end*/` chooses, and without `=` asks for `true` or a number that is not 0.
+parts() { python3 -I -c '
+import re, sys
+style = {"shape.radius": sys.argv[2] or "10"}
+style.update(p.split("=", 1) for p in sys.argv[1].split(":") if "=" in p)
+def choose(m):
+    key, want, yes, no = m.groups()
+    has = style[key]
+    return yes if (has == want if want else has == "true" or re.fullmatch(r"[0-9.]+", has) and float(has)) else no or ""
+def value(m):
+    v = style.get(m[1].strip(), "")
+    if v.startswith("#"): return "rgba(%d,%d,%d,%.3f)" % (*(int(v[i:i + 2], 16) for i in (1, 3, 5)), int(v[7:9], 16) / 255)
+    sum = re.sub(r"(?<![a-z_])(?!(?:min|max)\()[a-z_][a-z_0-9.]*", lambda k: str(float(style[k[0]])), m[1])
+    if not re.fullmatch(r"(?:min\(|max\(|[-+*/()0-9., ])+", sum): sys.exit("kvarts-look: not a sum: " + m[1])
+    return "%g" % eval(sum)
+css = sys.stdin.read()
+try:
+    css = re.sub(r"/\*if ([a-z_0-9.]+)(?:=([a-z]+))?\*/(.*?)(?:/\*else\*/(.*?))?/\*end\*/", choose, css, flags=re.S)
+    sys.stdout.write(re.sub(r"\$([^$\n]+)\$", value, css))
+except KeyError as e: sys.exit("kvarts-look: the style has no %s" % e)
+' "$1" "${2:-}"; }
 # several of these run at once at login; the GTK files are edited by one at a time
 GTK_LOCK=${XDG_RUNTIME_DIR:-/tmp}/kvarts-gtk.lock
 gtkset() {   # key value  -> gtk-3.0 and gtk-4.0 settings.ini
@@ -182,15 +205,16 @@ case $what in
     qtc Fonts general "\"$(q "$font" "$size")\""; qtc Fonts fixed "\"$(q "$mono" "$size")\""
     gtkset gtk-font-name "$font $size"; gs font-name "$font $size"; gs monospace-font-name "$mono $size"
     notify 0; busctl --user call org.kde.KWin /KWin org.kde.KWin reconfigure 2>/dev/null ;;
+  parts) parts "$1" ;;
   gtk)
     name=${1:-Default}; bg=${2:-#111113}
     # Our own look of GTK windows (gtk/*.css), a marked block at the end of gtk.css. Another theme draws its own way.
     # GTK 3 has no theme called Default and falls back to light Adwaita, whatever the dark preference says;
     # GTK 4 takes Adwaita for its default.
-    # $5 = cut (1|0), $6 = radius: CSS cannot cut a corner, so cut ones become 2 px, rounded ones the theme's radius
-    shape() { cat "$@"; }
+    # $7 = the style of the parts; $5 = cut (1|0), $6 = radius: CSS cannot cut a corner, so cut ones become 2 px, rounded ones the theme's radius
+    shape() { cat "$@"; }; round=10
     if [ -n "${5:-}" ]; then
-      case $5 in 0|0.0) r=${6:-6}; pill=99 ;; *) r=2; pill=2 ;; esac
+      case $5 in 0|0.0) r=${6:-6}; pill=99; round=$r ;; *) r=2; pill=2; round=3 ;; esac
       small=$r; [ "${r%.*}" -gt 4 ] && small=4   # checks and the like: more would make a circle of them
       shape() { cat "$@" | sed -E ":a; s/(border-radius:[^;]*[ :])[45]px/\\1@S@/; ta; s/(border-radius:[^;]*[ :])[68]px/\\1@R@/; ta; s/(border-radius: )99px/\\1${pill}px/; s/@R@/${r}px/g; s/@S@/${small}px/g"; }
     fi
@@ -200,7 +224,8 @@ case $what in
       sed -i -e '/\/\* kvarts-dialogs \*\//,/\/\* kvarts-dialogs-end \*\//d' \
              -e '/\/\* kvarts-widgets \*\//,/\/\* kvarts-widgets-end \*\//d' "$css"
       [ "$name" = Default ] && [ -n "$dir" ] &&
-        { echo '/* kvarts-widgets */'; shape "$dir/common.css" "$dir/gtk$v.css"; echo '/* kvarts-widgets-end */'; } >> "$css"
+        { echo '/* kvarts-widgets */'; shape "$dir/common.css" "$dir/gtk$v.css"
+          if [ -n "${7:-}" ] && [ -f "$dir/parts.css" ]; then parts "$7" "$round" < "$dir/parts.css"; fi; echo '/* kvarts-widgets-end */'; } >> "$css"
     done ) 8> "$GTK_LOCK"
     [ "$name" = Default ] && name=Adwaita
     gtkset gtk-theme-name "$name"; gs gtk-theme "$name"
@@ -224,6 +249,8 @@ case $what in
       case $l in "["*"]") cur=${l#[}; cur=${cur%]} ;; *=*) [ -n "$cur" ] && kw kdeglobals "$cur" "${l%%=*}" "${l#*=}" ;; esac
     done < "$1"; }
     if [ "$scheme" != kvarts ]; then
+      # another scheme has colours of its own: the parts keep their standard look, mixed from its palette
+      kw kdeglobals Kvarts Style ""
       [ -z "$scheme" ] || [ "$scheme" = false ] && { kw kdeglobals General ColorScheme ""; others_off; notify 0; exit 0; }
       for d in "$HOME/.local/share/color-schemes" /usr/local/share/color-schemes /usr/share/color-schemes; do
         [ -f "$d/$scheme.colors" ] && { merge "$d/$scheme.colors"; kw kdeglobals General ColorScheme "$scheme"; others "$d/$scheme.colors"; notify 0; icons_recolor; exit 0; }
@@ -233,6 +260,8 @@ case $what in
     for kv in "$@"; do eval "c_${kv%%=*}=\${kv#*=}"; done
     # the corners of Qt programs (qt/style): cut=1|0 radius=N, when the setting hands them over
     if [ -n "${c_cut:-}" ]; then kw kdeglobals Kvarts Cut "$c_cut"; kw kdeglobals Kvarts Radius "${c_radius:-6}"; fi
+    # the numbers and colours of the parts, in one word (style.rs, to_line)
+    kw kdeglobals Kvarts Style "${c_style:-}"
     rgb() { h=${1#\#}; printf '%d,%d,%d' "0x$(echo "$h" | cut -c1-2)" "0x$(echo "$h" | cut -c3-4)" "0x$(echo "$h" | cut -c5-6)"; }
     # one colour scheme, written straight into kdeglobals (what KDE apps read) and kept as a .colors file too
     out=$HOME/.local/share/color-schemes/Kvarts.colors; mkdir -p "${out%/*}"
@@ -245,7 +274,9 @@ case $what in
       grp "Colors:Window" "$c_bg" "$c_base" "$c_fg"
       grp "Colors:View" "$c_base" "$c_alt" "$c_fg"
       grp "Colors:Button" "$c_button" "$c_raised" "$c_fg"
-      grp "Colors:Selection" "$c_plate" "$c_plate" "$c_bright"
+      # a theme with a quiet accent plate of its own selects with it; without one it equals `raised`, too faint for this
+      if [ -n "${c_soft:-}" ] && [ "$c_soft" != "$c_raised" ]; then grp "Colors:Selection" "$c_soft" "$c_soft" "$c_softink"
+      else grp "Colors:Selection" "$c_plate" "$c_plate" "$c_bright"; fi
       grp "Colors:Tooltip" "$c_alt" "$c_base" "$c_fg"
       grp "Colors:Complementary" "$c_bg" "$c_base" "$c_fg"
       grp "Colors:Header" "$c_alt" "$c_base" "$c_fg"

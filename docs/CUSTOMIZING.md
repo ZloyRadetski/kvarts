@@ -114,6 +114,19 @@ accent = "#74b3ad"
 Colours, fonts, shape, `[settings]` and `variant` it does not set come from `kvarts` (which may
 itself extend another theme).
 
+### Colours from the wallpaper
+
+Settings → Colours & fonts → **From the wallpaper** (`theme.wallpaper`: `off`, `accent`, `all`; a theme may set it in its
+`[settings]`). The wallpaper's vivid colour becomes the accent; with `all` the surfaces and the text take its hue too, as much
+as `theme.wallpaper_strength` (0–100) says. The layers are: theme → wallpaper → the user's own `theme.colors.*`. Brightness
+is kept, so contrast stays that of the theme; `red`, `gold`, `green`, `teal`, `blue`, `violet` are never changed.
+`theme.wallpaper_monitor` is the connector whose picture counts; empty = the first monitor whose picture can be read (JPEG,
+PNG, WebP, BMP). A slideshow is followed: the shell writes the picture it shows to
+`$XDG_RUNTIME_DIR/kvarts/wallpaper/<connector>`. A picture without colour, or one that cannot be read, leaves the theme as it is.
+
+In the code there is one implementation, `kvarts_config::palette`; widgets reach the same one through
+`kvarts-cutout palette <picture>`.
+
 ## Profiles and monitors
 
 The profile picker at the top of the Settings sidebar switches between sets of settings
@@ -148,6 +161,11 @@ login), GNOME (gsettings), KDE (`kioslaverc`), and, if you ask, git, npm and pip
   answering you get a notification "Proxy not reachable".
 * Limits: the password is visible to your own programs (environment); a program that ignores proxies is not helped; npm has no SOCKS;
   pip needs PySocks for SOCKS. Details: `docs/ARCHITECTURE.md`, section 13.
+
+## Rices
+
+A rice is a whole look in one folder. `docs/RICE-GUIDE.md` says how to write one, keep the look you have as one, and give it
+to others.
 
 ## Everything is a package
 
@@ -224,7 +242,7 @@ is a KWin window rule (`kvarts-noborder` in kwinrulesrc, KWin 6.8 format `[Gener
 user's multiplier (0 = off), `Fx` plays the effect package chosen for an event (`anim.menu`,
 `anim.launcher`, `anim.notify`, each with `_ms` and `_curve`) both ways — menus, notifications and
 the launcher now animate out too. Window animations are KWin effects (`scripts/kvarts-kwinfx`:
-open/close, minimise, desktop switch, popups, maximise, wobbly; multiplier → AnimationDurationFactor).
+open/close, minimise, desktop switch, popups, maximise, wobbly, glass while dragging and while resizing; multiplier → AnimationDurationFactor).
 A global theme sets any of these under `[settings.anim]`.
 
 ## Mouse binds

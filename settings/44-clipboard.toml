@@ -2,6 +2,8 @@
 id = "clipboard"
 group = "personal"
 order = 20
+icon = "edit-paste"
+tint = "yellow"
 tag = "CLP"
 title = "Clipboard"
 subtitle = "What you copied lately. Opens with Super+V; the keys are on the Shortcuts page."

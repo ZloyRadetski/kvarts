@@ -100,6 +100,9 @@ pub enum Event {
     Upsert { window: Window },
     Remove { id: String },
     Active { id: String },
+    /// icons of applications may have changed on disk (an entry, a picture, the theme): what was looked up is out of
+    /// date. The windows' own icons come as `Upsert`s before it.
+    Icons {},
     /// the pointer moved to another screen
     Pointer { output: String },
     /// The user's binding for moving, resizing or closing a window was used on a layer window of the shell, which KWin
@@ -1985,6 +1988,9 @@ pub enum FileEvent {
         entries: Vec<FileEntry>,
         total: usize,
         truncated: bool,
+        /// a long search still goes on: the whole list comes later under the same `seq`
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        partial: bool,
         error: String,
         #[serde(default)]
         protected: bool,

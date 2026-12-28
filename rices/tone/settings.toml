@@ -1,0 +1,32 @@
+# The greys take the colour of the wallpaper too, not the accent alone
+[theme]
+wallpaper = "all"
+wallpaper_strength = 20
+
+[look]
+qt_style = "KvartsUI"
+
+[panels.kvarts]
+# edge to edge; between the parts only a short tick
+mode = "attached"
+indicator = "line"
+divider_inset = 20
+separators = false
+show_numbers = false
+thickness = 56
+icon_size = 32
+layout = "menu,tasks,spacer,player,privacy,tray,proxy,layout,quick,notifications,clock"
+
+[osd.kvarts]
+position = "right"
+
+[lockscreen.kvarts]
+tinted = true
+clock_form = "stack"
+clock_height = 22
+ruler = false
+capitals = false
+field = "solid"
+
+[launchers.kvarts]
+dim = 0

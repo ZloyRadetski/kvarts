@@ -4,23 +4,39 @@ import QtQuick
 import Kvarts 1.0
 import Kvarts.Controls 1.0
 
-// Every control in every state, on one window. The shell never starts it; look at it with
+// Every control in every state, on one window: `kvarts-ctl rice show`, or from the tree
 //     QML_IMPORT_PATH=$PWD/shell/qml quickshell -p shell/showcase/shell.qml
+// KVARTS_SHOWCASE_SHOT=<png> only writes the picture of the look in use (Preview.qml) there, over KVARTS_SHOWCASE_PICTURE.
 // KVARTS_SHOWCASE_PAGE=buttons|rows|shapes|menus|fonts opens a page.
 // Hovered and pressed look the same as under a real pointer: `State` draws them with the same tokens.
 ShellRoot {
-    FloatingWindow {
+    id: shell
+    Binding { target: OwnCode; property: "allowed"; value: true }     // the rice on show may draw its parts
+    readonly property string shot: Quickshell.env("KVARTS_SHOWCASE_SHOT") || ""
+    LazyLoader {
+        active: !!shell.shot
+        FloatingWindow {
+            title: I18n.tr("Kvarts: every part"); visible: true; color: Theme.sheet
+            implicitWidth: 960; implicitHeight: 600
+            readonly property bool glass: false
+            readonly property var glassPicture: sample.glassPicture
+            Preview { id: sample; picture: Quickshell.env("KVARTS_SHOWCASE_PICTURE") || "" }
+            // the icons and the first picture for the glass need a moment
+            Timer { interval: 1200; running: sample.ready; onTriggered: sample.grabToImage(r => { r.saveToFile(shell.shot); Qt.quit() }, Qt.size(960, 600)) }
+        }
+    }
+    LazyLoader { active: !shell.shot; FloatingWindow {
         id: win
-        title: "Kvarts: витрина"
+        title: I18n.tr("Kvarts: every part")
         visible: true; color: Theme.sheet
         implicitWidth: 1280; implicitHeight: 860
         property string page: Quickshell.env("KVARTS_SHOWCASE_PAGE") || "buttons"
         readonly property var pages: [
-            { id: "controls", text: "Элементы", items: [{ id: "buttons", text: "Кнопки и поля" }, { id: "rows", text: "Строки и списки" }, { id: "shapes", text: "Плитки и украшения" }] },
-            { id: "system", text: "Система", items: [{ id: "menus", text: "Меню" }, { id: "fonts", text: "Шрифты" }] }]
+            { id: "controls", text: I18n.tr("Parts"), items: [{ id: "buttons", text: I18n.tr("Buttons and fields") }, { id: "rows", text: I18n.tr("Rows and lists") }, { id: "shapes", text: I18n.tr("Tiles and ornaments") }] },
+            { id: "system", text: I18n.tr("System"), items: [{ id: "menus", text: I18n.tr("Menus") }, { id: "fonts", text: I18n.tr("Fonts") }] }]
         readonly property var flat: [].concat(...pages.map(p => p.items))
 
-        component Label: Text { color: Theme.faint; font.family: Theme.fontMono; font.pixelSize: Theme.fMicro; font.letterSpacing: Theme.track; font.capitalization: Font.AllUppercase }
+        component Label: Text { color: Theme.faint; font.family: Theme.fontMono; font.pixelSize: Theme.fMicro; font.letterSpacing: Theme.track; font.capitalization: Theme.caps }
         component Note: Text { color: Theme.dim; font.family: Theme.fontUi; font.pixelSize: Theme.fLabel; wrapMode: Text.WordWrap }
         // one sample over its name
         component Named: Column {
@@ -44,8 +60,8 @@ ShellRoot {
 
         MetaStrip {
             id: top
-            path: ["Kvarts", "Витрина", (win.flat.find(p => p.id === win.page) || { text: "" }).text]
-            facts: ["Углы " + Theme.radius, GraphicsInfo.api === GraphicsInfo.Software ? "CPU" : "GPU", "Масштаб " + Screen.devicePixelRatio]
+            path: ["Kvarts", I18n.tr("Every part"), (win.flat.find(p => p.id === win.page) || { text: "" }).text]
+            facts: [I18n.tr("Corners ") + Theme.radius, GraphicsInfo.api === GraphicsInfo.Software ? "CPU" : "GPU", I18n.tr("Scale ") + Screen.devicePixelRatio]
         }
         Rectangle { id: side; y: top.height; width: 248; height: parent.height - y; color: Theme.paper
             Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Theme.line }
@@ -67,90 +83,90 @@ ShellRoot {
 
         Component { id: buttons
             Column { spacing: 20
-                Title { text: "Кнопки и поля" }
-                SectionHead { title: "Кнопки"; note: "01 / 04" }
+                Title { text: I18n.tr("Buttons and fields") }
+                SectionHead { title: I18n.tr("Buttons"); note: "01 / 04" }
                 Row { spacing: 24
-                    Named { name: "Покой"; TextButton { text: "Изменить" } }
-                    Named { name: "Наведение"; State { text: "Изменить"; color: Theme.raised } }
-                    Named { name: "Нажато"; State { text: "Изменить"; color: Theme.plate } }
-                    Named { name: "Главное"; TextButton { text: "Применить"; on: true } }
-                    Named { name: "Фокус"; State { text: "Изменить"; color: Theme.button; Corners {} } }
-                    Named { name: "Нельзя"; TextButton { text: "Изменить"; enabled: false } }
-                    Named { name: "Длинная"; TextButton { text: "Выбрать папку…" } }
-                    Named { name: "Тихие, со знаком"; Row { spacing: 2; GlyphButton { quiet: true; icon: "find" } GlyphButton { quiet: true; icon: "split"; chosen: true } GlyphButton { quiet: true; icon: "side-details" } } }
+                    Named { name: I18n.tr("At rest"); TextButton { text: I18n.tr("Change") } }
+                    Named { name: I18n.tr("Hovered"); State { text: I18n.tr("Change"); color: Theme.raised } }
+                    Named { name: I18n.tr("Pressed"); State { text: I18n.tr("Change"); color: Theme.plate } }
+                    Named { name: I18n.tr("Main"); TextButton { text: I18n.tr("Apply"); on: true } }
+                    Named { name: I18n.tr("Focus"); State { text: I18n.tr("Change"); color: Theme.button; Corners {} } }
+                    Named { name: I18n.tr("Disabled"); TextButton { text: I18n.tr("Change"); enabled: false } }
+                    Named { name: I18n.tr("Long"); TextButton { text: I18n.tr("Choose a folder…") } }
+                    Named { name: I18n.tr("Quiet, with a sign"); Row { spacing: 2; GlyphButton { quiet: true; icon: "find" } GlyphButton { quiet: true; icon: "split"; chosen: true } GlyphButton { quiet: true; icon: "side-details" } } }
                 }
                 Row { spacing: 24
-                    Named { name: "Значок"; IconButton { fallback: "firefox"; value: "firefox" } }
-                    Named { name: "Пусто"; IconButton { } }
-                    Named { name: "Метка"; Row { spacing: 8; Tag { text: "Новое" } Tag { text: "Вкл"; on: true } Tag { text: "Ошибка"; danger: true } } }
-                    Named { name: "Цвет"; Row { spacing: 8; ColorButton { value: "#d8d8d8" } ColorButton { value: "#f0544a" } ColorButton { value: "#3b82f680"; alpha: true } } }
-                    Named { name: "Шрифт"; FontButton { width: 220; value: "Onest" } }
+                    Named { name: I18n.tr("Icon"); IconButton { fallback: "firefox"; value: "firefox" } }
+                    Named { name: I18n.tr("Empty"); IconButton { } }
+                    Named { name: I18n.tr("Tag"); Row { spacing: 8; Tag { text: I18n.tr("New") } Tag { text: I18n.tr("On"); on: true } Tag { text: I18n.tr("Error"); danger: true } } }
+                    Named { name: I18n.tr("Colour"); Row { spacing: 8; ColorButton { value: "#d8d8d8" } ColorButton { value: "#f0544a" } ColorButton { value: "#3b82f680"; alpha: true } } }
+                    Named { name: I18n.tr("Font"); FontButton { width: 220; value: "Onest" } }
                     Named { name: "HitArea (Tab)"; Surface { width: 28; height: 28; color: ha.pressed ? Theme.plate : ha.hovered ? Theme.raised : "transparent"
                                                              Icon { anchors.centerIn: parent; size: 16; name: "edit-copy" }
-                                                             HitArea { id: ha; anchors.fill: parent; name: "Копировать"; tip: name } } }
-                    Named { name: "Клетки (Tab, стрелки)"; CellGrid { width: 200; count: 28; columns: 7; mark: 9; interactive: true; name: "Дни" } }
+                                                             HitArea { id: ha; anchors.fill: parent; name: I18n.tr("Copy"); tip: name } } }
+                    Named { name: I18n.tr("Cells (Tab, arrows)"); CellGrid { width: 200; count: 28; columns: 7; mark: 9; interactive: true; name: I18n.tr("Days") } }
                 }
-                SectionHead { title: "Переключатели"; note: "02 / 04" }
+                SectionHead { title: I18n.tr("Switches"); note: "02 / 04" }
                 Row { spacing: 24
-                    Named { name: "Выкл"; Toggle { } }
-                    Named { name: "Вкл"; Toggle { checked: true } }
-                    Named { name: "Фокус"; Toggle { checked: true; Corners {} } }
-                    Named { name: "Нельзя"; Toggle { enabled: false } }
-                    Named { name: "Нельзя, вкл"; Toggle { enabled: false; checked: true } }
-                    Named { name: "С рамкой"; Toggle { framed: true } }
-                    Named { name: "Один из нескольких"; Segmented { width: 380; current: "b"; options: [{ id: "a", text: "Экономия" }, { id: "b", text: "Баланс" }, { id: "c", text: "Мощность" }] } }
+                    Named { name: I18n.tr("Off"); Toggle { } }
+                    Named { name: I18n.tr("On"); Toggle { checked: true } }
+                    Named { name: I18n.tr("Focus"); Toggle { checked: true; Corners {} } }
+                    Named { name: I18n.tr("Disabled"); Toggle { enabled: false } }
+                    Named { name: I18n.tr("Disabled, on"); Toggle { enabled: false; checked: true } }
+                    Named { name: I18n.tr("Framed"); Toggle { framed: true } }
+                    Named { name: I18n.tr("One of several"); Segmented { width: 380; current: "b"; options: [{ id: "a", text: I18n.tr("Saving") }, { id: "b", text: I18n.tr("Balance") }, { id: "c", text: I18n.tr("Full power") }] } }
                 }
-                SectionHead { title: "Поля"; note: "03 / 04" }
+                SectionHead { title: I18n.tr("Fields"); note: "03 / 04" }
                 Row { spacing: 24
-                    Named { name: "Пустое"; Field { width: 220; placeholder: "Поиск настроек" } }
-                    Named { name: "Ввод"; Field { width: 220; text: "Панель задач"; Component.onCompleted: focusNow() } }
-                    Named { name: "Нельзя"; Field { width: 220; text: "192.168.0.1"; enabled: false } }
+                    Named { name: I18n.tr("Empty"); Field { width: 220; placeholder: I18n.tr("Search settings") } }
+                    Named { name: I18n.tr("Typing"); Field { width: 220; text: I18n.tr("Taskbar"); Component.onCompleted: focusNow() } }
+                    Named { name: I18n.tr("Disabled"); Field { width: 220; text: "192.168.0.1"; enabled: false } }
                 }
-                SectionHead { title: "Уровни"; note: "04 / 04" }
+                SectionHead { title: I18n.tr("Levels"); note: "04 / 04" }
                 Row { spacing: 32
-                    Named { name: "Громкость"; LevelSlider { width: 280; value: 0.64; onMoved: v => value = v } }
-                    Named { name: "Без звука"; LevelSlider { width: 280; value: 0.4; dim: true } }
-                    Named { name: "Нельзя"; LevelSlider { width: 280; value: 0.4; enabled: false } }
+                    Named { name: I18n.tr("Volume"); LevelSlider { width: 280; value: 0.64; onMoved: v => value = v } }
+                    Named { name: I18n.tr("Muted"); LevelSlider { width: 280; value: 0.4; dim: true } }
+                    Named { name: I18n.tr("Disabled"); LevelSlider { width: 280; value: 0.4; enabled: false } }
                 }
                 Row { spacing: 32
-                    Named { name: "Ход"; ProgressBar { width: 280; value: 0.7 } }
-                    Named { name: "Плеер"; Row { spacing: 8; MediaButtons { } } }
+                    Named { name: I18n.tr("Progress"); ProgressBar { width: 280; value: 0.7 } }
+                    Named { name: I18n.tr("Player"); Row { spacing: 8; MediaButtons { } } }
                 }
             }
         }
         Component { id: rows
             Column { spacing: 20
-                Title { text: "Строки и списки" }
+                Title { text: I18n.tr("Rows and lists") }
                 Row { spacing: 24
                     Panel { width: 420
-                        SectionLabel { text: "Строки меню"; note: "05" }
+                        SectionLabel { text: I18n.tr("Rows of a menu"); note: "05" }
                         Column { width: parent.width; spacing: 2
-                            MenuRow { width: parent.width; text: "Наушники"; current: true }
-                            MenuRow { width: parent.width; text: "Колонки"; trail: "48 кГц" }
-                            Cut { width: parent.width; height: Theme.itemH; size: Theme.rCtl; fill: Theme.raised; MenuRow { width: parent.width; text: "HDMI (наведение)" } }
-                            MenuRow { width: parent.width; text: "Монитор отключён"; enabled: false }
-                            MenuRow { width: parent.width; text: "Удалить устройство…"; danger: true }
-                            MenuRow { width: parent.width; text: "Показывать скрытые"; checkable: true; checked: true }
-                            MenuRow { width: parent.width; text: "Не показывать"; checkable: true }
+                            MenuRow { width: parent.width; text: I18n.tr("Headphones"); current: true }
+                            MenuRow { width: parent.width; text: I18n.tr("Speakers"); trail: I18n.tr("48 kHz") }
+                            Cut { width: parent.width; height: Theme.itemH; size: Theme.rCtl; fill: Theme.raised; MenuRow { width: parent.width; text: I18n.tr("HDMI (hovered)") } }
+                            MenuRow { width: parent.width; text: I18n.tr("Screen switched off"); enabled: false }
+                            MenuRow { width: parent.width; text: I18n.tr("Remove the device…"); danger: true }
+                            MenuRow { width: parent.width; text: I18n.tr("Show hidden"); checkable: true; checked: true }
+                            MenuRow { width: parent.width; text: I18n.tr("Do not show"); checkable: true }
                         }
-                        SectionLabel { text: "Переключатели"; action: "Сбросить" }
-                        SwitchRow { width: parent.width; text: "Не беспокоить"; sub: "Уведомления копятся молча"; checked: true }
-                        SwitchRow { width: parent.width; text: "Ночной свет"; sub: "С 21:00 до 7:00" }
-                        ListField { width: parent.width; item: "text"; value: ["Москва", "Казань"]; onEdited: v => value = v }
-                        ChoiceRow { width: parent.width; text: "Микрофон"; current: "a"; options: [{ id: "a", text: "Встроенный" }, { id: "b", text: "Гарнитура" }] }
+                        SectionLabel { text: I18n.tr("Switches"); action: I18n.tr("Reset") }
+                        SwitchRow { width: parent.width; text: I18n.tr("Do not disturb"); sub: I18n.tr("Notifications gather quietly"); checked: true }
+                        SwitchRow { width: parent.width; text: I18n.tr("Night light"); sub: I18n.tr("From 21:00 to 7:00") }
+                        ListField { width: parent.width; item: "text"; value: [I18n.tr("Moscow"), I18n.tr("Kazan")]; onEdited: v => value = v }
+                        ChoiceRow { width: parent.width; text: I18n.tr("Microphone"); current: "a"; options: [{ id: "a", text: I18n.tr("Built in") }, { id: "b", text: I18n.tr("Headset") }] }
                     }
                     Column { spacing: 24
                         Panel { width: 420
-                            SectionLabel { text: "Сети"; note: "02" }
-                            ExpandRow { width: parent.width; title: "Kvartira 5G"; sub: "Подключено"; action: "Отключить"; actionAlways: true; current: true; opened: true
-                                Note { text: "IP 192.168.0.14, шлюз 192.168.0.1"; width: 340 } }
-                            ExpandRow { width: parent.width; title: "Guest"; sub: "Защищена, WPA3"; action: "Подключить" }
-                            SectionLabel { text: "Уровни" }
-                            LevelRow { width: parent.width; text: "Колонки"; icon: "audio-volume-high"; value: 0.64; big: true }
-                            LevelRow { width: parent.width; text: "Микрофон"; icon: "audio-input-microphone"; value: 0.3; dim: true }
+                            SectionLabel { text: I18n.tr("Networks"); note: "02" }
+                            ExpandRow { width: parent.width; title: "Kvartira 5G"; sub: I18n.tr("Connected"); action: I18n.tr("Disconnect"); actionAlways: true; current: true; opened: true
+                                Note { text: I18n.tr("IP 192.168.0.14, gateway 192.168.0.1"); width: 340 } }
+                            ExpandRow { width: parent.width; title: "Guest"; sub: I18n.tr("Protected, WPA3"); action: I18n.tr("Connect") }
+                            SectionLabel { text: I18n.tr("Levels") }
+                            LevelRow { width: parent.width; text: I18n.tr("Speakers"); icon: "audio-volume-high"; value: 0.64; big: true }
+                            LevelRow { width: parent.width; text: I18n.tr("Microphone"); icon: "audio-input-microphone"; value: 0.3; dim: true }
                         }
                         Panel { width: 420
-                            SectionLabel { text: "Декабрь"; note: "2026" }
+                            SectionLabel { text: I18n.tr("December"); note: "2026" }
                             Calendar { width: parent.width }
                         }
                     }
@@ -159,106 +175,115 @@ ShellRoot {
         }
         Component { id: shapes
             Column { spacing: 20
-                Title { text: "Плитки и украшения" }
-                SectionHead { title: "Плитки"; note: "01 / 04" }
+                Title { text: I18n.tr("Tiles and ornaments") }
+                SectionHead { title: I18n.tr("Tiles"); note: "01 / 04" }
                 Row { spacing: 16
                     Repeater {
-                        model: [["Графит", "Тёмная", "#191919"], ["Бумага", "Светлая", "#e8e6df"], ["Медь", "Тёмная", "#3a2418"], ["Лёд", "Недоступна", "#24303a"]]
+                        model: [[I18n.tr("Graphite"), I18n.tr("Dark"), "#191919"], [I18n.tr("Paper"), I18n.tr("Light"), "#e8e6df"], [I18n.tr("Copper"), I18n.tr("Dark"), "#3a2418"], [I18n.tr("Ice"), I18n.tr("Not available"), "#24303a"]]
                         Tile { required property var modelData; required property int index
                             title: modelData[0]; note: modelData[1]; chosen: index === 0; enabled: index < 3
                             Rectangle { anchors.fill: parent; color: modelData[2]
                                 Rectangle { x: 12; y: 12; width: 60; height: 4; color: "#808080" } Rectangle { x: 12; y: 22; width: 90; height: 4; color: "#606060" } } }
                     }
                 }
-                SectionHead { title: "Формы"; note: "02 / 04" }
+                SectionHead { title: I18n.tr("Shapes"); note: "02 / 04" }
                 Row { spacing: 24
-                    Named { name: "Панель"; Surface { width: 120; height: 80 } }
-                    Named { name: "Плитка"; Surface { width: 120; height: 80; radius: Theme.rTile; color: Theme.button } }
-                    Named { name: "Выбрано"; Surface { width: 120; height: 80; radius: Theme.rTile; color: Theme.raised; border.width: 2; border.color: Theme.accent } }
-                    Named { name: "Два угла"; Cut { width: 120; height: 80; corners: Cut.TopLeft | Cut.BottomRight; fill: Theme.button; line: Theme.line } }
-                    Named { name: "Вырез"; Item { width: 120; height: 80; Rectangle { anchors.fill: parent; color: "#7a4a30" } Cut { anchors.fill: parent; hole: true; fill: Theme.sheet; line: Theme.plate } } }
-                    Named { name: "Уголки"; Item { width: 120; height: 80; Corners { gap: 0; arm: 14 } } }
+                    Named { name: I18n.tr("Panel"); Surface { width: 120; height: 80 } }
+                    Named { name: I18n.tr("Tile"); Surface { width: 120; height: 80; radius: Theme.rTile; color: Theme.button } }
+                    Named { name: I18n.tr("Chosen"); Surface { width: 120; height: 80; radius: Theme.rTile; color: Theme.raised; border.width: 2; border.color: Theme.accent } }
+                    Named { name: I18n.tr("Two corners"); Cut { width: 120; height: 80; corners: Cut.TopLeft | Cut.BottomRight; fill: Theme.button; line: Theme.line } }
+                    Named { name: I18n.tr("Hole"); Item { width: 120; height: 80; Rectangle { anchors.fill: parent; color: "#7a4a30" } Cut { anchors.fill: parent; hole: true; fill: Theme.sheet; line: Theme.plate } } }
+                    Named { name: I18n.tr("Corner marks"); Item { width: 120; height: 80; Corners { gap: 0; arm: 14 } } }
                 }
-                SectionHead { title: "Украшения"; note: "03 / 04" }
+                SectionHead { title: I18n.tr("Ornaments"); note: "03 / 04" }
                 Row { spacing: 40
-                    Halftone { source: Qt.resolvedUrl("sphere.png"); caption: "Рис. 1"; width: 220; height: 244; framed: true }
+                    Halftone { source: Qt.resolvedUrl("sphere.png"); caption: I18n.tr("Fig. 1"); width: 220; height: 244; framed: true }
                     Column { spacing: 20; width: 360
-                        Label { text: "Линейка" }
+                        Label { text: I18n.tr("Ruler") }
                         TickRuler { width: 360; value: 0.64 }
                         TickRuler { width: 360; value: 0.7; from: 0.3; marked: false; color: Theme.ink }
-                        Label { text: "Цвета" }
+                        Label { text: I18n.tr("Colours") }
                         Row { spacing: 6; Repeater { model: [Theme.well, Theme.sheet, Theme.paper, Theme.button, Theme.raised, Theme.line, Theme.plate, Theme.faint, Theme.dim, Theme.ink, Theme.accent]
                             Cut { required property var modelData; width: 27; height: 27; size: Theme.rCtl; fill: modelData; line: Theme.plate } } }
                     }
                     TickRuler { vertical: true; height: 220; value: 0.4 }
                 }
-                SectionHead { title: "Файлы"; note: "04 / 04" }
+                SectionHead { title: I18n.tr("Files"); note: "04 / 04" }
                 Row { spacing: 24
-                    Named { name: "Папка"; FolderShape { count: 12; pictures: [Qt.resolvedUrl("sphere.png")] } }
-                    Named { name: "Текст"; FileSheet { width: 80; ext: "md"; lines: ["# План", "- коробки", "- ключи"] } }
-                    Named { name: "Звук"; FileSheet { width: 80; ext: "flac"; kind: "audio" } }
-                    Named { name: "Архив"; FileSheet { width: 80; ext: "zip"; kind: "archive" } }
-                    Named { name: "Состав"; ShareBar { width: 420; current: "a"; parts: [{ id: "a", text: "Изображения", note: "71 МБ", value: 71 }, { id: "b", text: "Видео", note: "24 МБ", value: 24 }, { id: "c", text: "Текст", note: "1 МБ", value: 1 }] } }
+                    Named { name: I18n.tr("Folder")
+                        Row { spacing: 12
+                            property url pic: Qt.resolvedUrl("sphere.png")
+                            FolderShape { width: 104 }
+                            FolderShape { width: 104; count: 7 }
+                            FolderShape { width: 104; count: 1; pictures: [parent.pic] }
+                            FolderShape { width: 104; count: 12; pictures: [parent.pic, parent.pic] }
+                            FolderShape { width: 104; count: 3; tint: Theme.gold }
+                        }
+                    }
+                    Named { name: I18n.tr("Text"); FileSheet { width: 80; ext: "md"; lines: [I18n.tr("# Plan"), I18n.tr("- boxes"), I18n.tr("- keys")] } }
+                    Named { name: I18n.tr("Sound"); FileSheet { width: 80; ext: "flac"; kind: "audio" } }
+                    Named { name: I18n.tr("Archive"); FileSheet { width: 80; ext: "zip"; kind: "archive" } }
                 }
+                Named { name: I18n.tr("What takes the space"); ShareBar { width: 420; current: "a"; parts: [{ id: "a", text: I18n.tr("Images"), note: I18n.tr("71 MB"), value: 71 }, { id: "b", text: I18n.tr("Video"), note: I18n.tr("24 MB"), value: 24 }, { id: "c", text: I18n.tr("Text"), note: I18n.tr("1 MB"), value: 1 }] } }
             }
         }
         Component { id: menus
             Column { spacing: 20
-                Title { text: "Меню" }
+                Title { text: I18n.tr("Menus") }
                 Row { spacing: 40
-                    Named { name: "Подсказка кнопки"; GlyphButton { icon: "edit-copy"; Tip { text: "Копировать"; shortcut: "Ctrl+C"; hovered: true } } }
-                    Named { name: "Сообщение с отменой"; Item { width: 380; height: 48; Notice { stay: 600000; anchors.centerIn: parent; Component.onCompleted: say("Перемещено 3 файла", "Отменить", "Ctrl+Z") } } }
-                    Named { name: "Заголовки таблицы"
+                    Named { name: I18n.tr("Tip of a button"); GlyphButton { icon: "edit-copy"; Tip { text: I18n.tr("Copy"); shortcut: "Ctrl+C"; hovered: true } } }
+                    Named { name: I18n.tr("Message with undo"); Item { width: 380; height: 48; Notice { stay: 600000; anchors.centerIn: parent; Component.onCompleted: say(I18n.tr("3 files moved"), I18n.tr("Undo"), "Ctrl+Z") } } }
+                    Named { name: I18n.tr("Heads of a table")
                         TableHead {
                             width: 460; height: 32; sort: "size"; descending: true
                             property var w: ({ size: 90, date: 120 })
-                            columns: [{ id: "name", title: "Название" }, { id: "size", title: "Размер", width: w.size, min: 60, max: 200, far: true }, { id: "date", title: "Изменён", width: w.date, min: 80, max: 200 }]
+                            columns: [{ id: "name", title: I18n.tr("Name") }, { id: "size", title: I18n.tr("Size"), width: w.size, min: 60, max: 200, far: true }, { id: "date", title: I18n.tr("Changed"), width: w.date, min: 80, max: 200 }]
                             onResized: (id, v) => w = Object.assign({}, w, { [id]: v })
                             onSorted: id => { descending = sort === id ? !descending : false; sort = id }
                         }
                     }
                 }
                 Row { spacing: 40
-                    Named { name: "Меню панели: звук"
+                    Named { name: I18n.tr("Panel menu: sound")
                         Surface { width: 340; height: 424
-                            MenuPane { anchors.fill: parent; title: "Звук"
+                            MenuPane { anchors.fill: parent; title: I18n.tr("Sound")
                                 actions: Component { Row { spacing: 4; Act { icon: "document-properties" } Act { icon: "pin" } } }
                                 content: Component { MenuColumn { spacing: 8
-                                    LevelRow { width: parent.width; text: "Наушники"; icon: "audio-volume-high"; value: 0.64; big: true }
-                                    SectionLabel { text: "Выход"; note: "01/03" }
-                                    MenuRow { width: parent.width; text: "Наушники"; current: true }
-                                    MenuRow { width: parent.width; text: "Колонки" }
+                                    LevelRow { width: parent.width; text: I18n.tr("Headphones"); icon: "audio-volume-high"; value: 0.64; big: true }
+                                    SectionLabel { text: I18n.tr("Output"); note: "01/03" }
+                                    MenuRow { width: parent.width; text: I18n.tr("Headphones"); current: true }
+                                    MenuRow { width: parent.width; text: I18n.tr("Speakers") }
                                     MenuRow { width: parent.width; text: "HDMI" }
-                                    SectionLabel { text: "Программы"; note: "02" }
+                                    SectionLabel { text: I18n.tr("Programs"); note: "02" }
                                     LevelRow { width: parent.width; text: "Firefox"; app: "firefox"; icon: "audio-volume-medium"; value: 0.48 }
                                     Rectangle { width: parent.width; height: 1; color: Theme.line }
-                                    MenuRow { width: parent.width; text: "Настройки звука…" }
+                                    MenuRow { width: parent.width; text: I18n.tr("Sound settings…") }
                                 } } } } }
-                    Named { name: "Контекстное меню"
+                    Named { name: I18n.tr("Context menu")
                         Item { width: 560; height: 430
                             PopupMenu { id: pm; anchors.fill: parent
                                 Component.onCompleted: Qt.callLater(() => show(0, 0, [
-                                    { heading: true, text: "Файл" },
-                                    { text: "Открыть", icon: "document-open", shortcut: "Enter" },
-                                    { text: "Открыть с помощью", icon: "applications-other", submenu: [{ text: "Текстовый редактор", icon: "accessories-text-editor" }, { text: "Выбрать…" }] },
+                                    { heading: true, text: I18n.tr("File") },
+                                    { text: I18n.tr("Open"), icon: "document-open", shortcut: "Enter" },
+                                    { text: I18n.tr("Open with"), icon: "applications-other", submenu: [{ text: I18n.tr("Text editor"), icon: "accessories-text-editor" }, { text: I18n.tr("Choose…") }] },
                                     { sep: true },
-                                    { text: "Копировать", icon: "edit-copy", shortcut: "Ctrl+C" },
-                                    { text: "Вставить", icon: "edit-paste", shortcut: "Ctrl+V", disabled: true },
-                                    { text: "Скрытые файлы", checked: true, shortcut: "Ctrl+H" },
+                                    { text: I18n.tr("Copy"), icon: "edit-copy", shortcut: "Ctrl+C" },
+                                    { text: I18n.tr("Paste"), icon: "edit-paste", shortcut: "Ctrl+V", disabled: true },
+                                    { text: I18n.tr("Hidden files"), checked: true, shortcut: "Ctrl+H" },
                                     { sep: true },
-                                    { text: "Удалить навсегда…", icon: "edit-delete", shortcut: "Shift+Del", danger: true }])) } } }
+                                    { text: I18n.tr("Delete for ever…"), icon: "edit-delete", shortcut: "Shift+Del", danger: true }])) } } }
                 }
             }
         }
         Component { id: fonts
             Column { spacing: 20
-                Title { text: "Шрифты" }
+                Title { text: I18n.tr("Fonts") }
                 Row { spacing: 24
                     Repeater {
-                        model: [["Вариант А", "Space Grotesk", "Space Mono", "Русские буквы: Onest и IBM Plex Mono"], ["Вариант Б", "Onest", "IBM Plex Mono", "Один шрифт на оба алфавита"]]
+                        model: [[I18n.tr("Variant A"), "Space Grotesk", "Space Mono", I18n.tr("Russian letters: Onest and IBM Plex Mono")], [I18n.tr("Variant B"), "Onest", "IBM Plex Mono", I18n.tr("One font for both alphabets")]]
                         Panel { id: v; required property var modelData; width: 456
                             component U: Text { color: Theme.ink; font.family: v.modelData[1]; font.pixelSize: 15; width: parent.width; wrapMode: Text.WordWrap }
-                            component M: Text { color: Theme.dim; font.family: v.modelData[2]; font.pixelSize: 11; font.letterSpacing: Theme.track; font.capitalization: Font.AllUppercase; width: parent.width; elide: Text.ElideRight }
+                            component M: Text { color: Theme.dim; font.family: v.modelData[2]; font.pixelSize: 11; font.letterSpacing: Theme.track; font.capitalization: Theme.caps; width: parent.width; elide: Text.ElideRight }
                             SectionLabel { text: v.modelData[0]; note: v.modelData[1] + " + " + v.modelData[2] }
                             U { text: "Цвета и Colors"; font.pixelSize: 34; font.weight: Font.Bold; color: Theme.inkBright }
                             U { text: "Панель задач Taskbar"; font.pixelSize: 20; font.weight: Font.Bold; color: Theme.inkBright }
@@ -273,5 +298,5 @@ ShellRoot {
                 }
             }
         }
-    }
+    } }
 }

@@ -15,6 +15,17 @@ PanelWindow {
     anchors { top: true; bottom: true; left: true; right: true }
     exclusionMode: ExclusionMode.Ignore
     color: Theme.well
+    readonly property bool glass: false         // the picture is in this window, there is nothing behind it to blur
+    // …so the widgets bend this small copy of it. Drawn again only when the picture changes, and only for a rice with glass cards
+    readonly property var glassPicture: small.item
+    Loader {
+        id: small
+        active: Glass.active && !!Style.matter.card?.glass && !win.held
+        sourceComponent: ShaderEffectSource {
+            sourceItem: pictures; visible: false; width: 0; height: 0
+            textureSize: Qt.size(Math.ceil(win.width / 4), Math.ceil(win.height / 4))
+        }
+    }
     // at session start the window comes with its picture, never empty: until then the login screen's last frame stays
     property bool held: true
     visible: !held
@@ -30,7 +41,10 @@ PanelWindow {
     Timer { id: comeBack; interval: 50; onTriggered: { win.visible = false; win.visible = true } }
 
     readonly property string chosen: String(Config.get("wallpaper.path", "", win.screen)).trim()
-    readonly property string effect: Config.get("wallpaper.transition", "fade")
+    readonly property string effect: {
+        const e = Config.get("wallpaper.transition", "fade")
+        return Anim.less && e !== "none" ? "fade" : e
+    }
     // ---- slideshow
     readonly property bool slideshow: Config.get("wallpaper.slideshow", false, win.screen)
     // the folder to go through: its own setting, else the folder of the chosen picture
@@ -62,11 +76,20 @@ PanelWindow {
         if (shuffle) { let i; do i = Math.floor(Math.random() * pics.count); while (i === index); index = i }
         else index = (index + 1) % pics.count
     }
-    onSlideshowChanged: start()
     Timer { interval: win.minutes * 60000; repeat: true; running: win.slideshow && pics.count > 1; onTriggered: win.next() }
 
     readonly property string target: slideshow && index >= 0 && index < pics.count ? pics.get(index, "filePath") : chosen
-    onTargetChanged: show(target)
+    onTargetChanged: { show(target); Qt.callLater(tellShown) }
+    // the theme may take its colours from the wallpaper (theme.wallpaper): only this window knows which picture a slideshow is at
+    // (the index too: a slideshow that begins at the chosen picture leaves `target` as it was)
+    onIndexChanged: Qt.callLater(tellShown)
+    onSlideshowChanged: { start(); Qt.callLater(tellShown) }
+    function tellShown() { if (slideshow && index >= 0 && win.screen) shownFile.setText(target) }
+    FileView {
+        id: shownFile
+        preload: false
+        path: win.screen ? (Quickshell.env("KVARTS_RUNTIME_DIR") || (Quickshell.env("XDG_RUNTIME_DIR") + "/kvarts")) + "/wallpaper/" + win.screen.name : ""
+    }
     Component.onCompleted: {
         show(target)
         if (!Config.get("anim.startup", true) || !Anim.on || Shell.revealed) {
@@ -101,8 +124,9 @@ PanelWindow {
         if (run.running) land()                                // a change in the middle of another: finish that one
         const cur = layers[top], nxt = layers[1 - top]
         if (url === cur.source.toString() && !pending) return
-        if (url === pending) return
-        if (cur.source.toString() === "" || effect === "none" || ms === 0) {
+        if (pending && url === pending) return
+        // (no picture is never "ready", so there is nothing to wait for: it is simply taken away)
+        if (cur.source.toString() === "" || url === "" || effect === "none" || ms === 0) {
             nxt.source = ""; pending = ""; cur.source = url; return
         }
         pending = url
@@ -187,6 +211,7 @@ PanelWindow {
 
         // both pictures, moved together by the parallax of the widget layer
         Item {
+            id: pictures
             anchors.fill: parent
             clip: stage.small > 0
             transform: Matrix4x4 { matrix: widgets.item ? widgets.item.sheetMatrix(0, 0, 0) : Qt.matrix4x4() }

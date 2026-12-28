@@ -50,6 +50,14 @@ Optional: `preview.svg` / `preview.png` (the card picture, about 240×124), and 
 a settings manifest (same format as `settings/*.toml`) that adds your package's own page to Settings.
 Read your options in QML with `Config.get("mypanel.size", 40)`.
 
+A package that is another look of an existing one does not repeat its settings: `settings_from = "kvarts"` in
+`kvarts.toml` names the package of the same kind whose settings it uses. They are shown for both, and the user's
+choices stay when they switch between the two.
+
+A panel on glass that repaints what lies on it when the glass turns light over something bright (`flip` of
+`[material.panel]`) says `turns_light = true`. The shared `Taskbar` does that by itself; a panel of your own gives its
+window a `GlassTone` and takes its colours through it. Without the key the glass of the panel stays dark.
+
 A user package with the same id as a built-in one replaces it. The built-ins in this folder are the
 best examples: copy one, change `id`, edit.
 

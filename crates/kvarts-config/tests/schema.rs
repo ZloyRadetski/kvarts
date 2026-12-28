@@ -449,7 +449,7 @@ fn unknown_keys_in_a_condition_are_an_error() {
 #[test]
 fn gate_with_a_single_value_and_with_a_list() {
     let mut s = Section::default();
-    s.gate = Some(Gate { key: "slot.panel".into(), value: "mine".into(), list: false });
+    s.gate = Some(Gate { key: "slot.panel".into(), values: vec!["mine".into()], list: false });
     assert!(s.shown(&getter(vec![("slot.panel", json!("mine"))])));
     assert!(!s.shown(&getter(vec![("slot.panel", json!("mine2"))])));
     assert!(!s.shown(&getter(vec![("slot.panel", json!("MINE"))])));
@@ -457,7 +457,10 @@ fn gate_with_a_single_value_and_with_a_list() {
     assert!(!s.shown(&getter(vec![])));
     assert!(!s.shown(&getter(vec![("slot.panel", json!(5))])), "not a string");
 
-    s.gate = Some(Gate { key: "layout".into(), value: "note".into(), list: true });
+    s.gate = Some(Gate { key: "slot.panel".into(), values: vec!["mine".into(), "glass".into()], list: false });
+    assert!(s.shown(&getter(vec![("slot.panel", json!("glass"))])), "a package that uses the settings of another");
+
+    s.gate = Some(Gate { key: "layout".into(), values: vec!["note".into()], list: true });
     assert!(s.shown(&getter(vec![("layout", json!("menu,|, note ,clock"))])));
     assert!(s.shown(&getter(vec![("layout", json!("note"))])));
     assert!(!s.shown(&getter(vec![("layout", json!("notes,xnote"))])), "whole names only");
@@ -467,7 +470,7 @@ fn gate_with_a_single_value_and_with_a_list() {
 #[test]
 fn a_failing_when_hides_a_gated_section_too() {
     let mut s = section("when = { key = \"adv\", is = true }");
-    s.gate = Some(Gate { key: "slot.panel".into(), value: "mine".into(), list: false });
+    s.gate = Some(Gate { key: "slot.panel".into(), values: vec!["mine".into()], list: false });
     let on = |adv: bool| getter(vec![("adv", json!(adv)), ("slot.panel", json!("mine"))]);
     assert!(s.shown(&on(true)));
     assert!(!s.shown(&on(false)));

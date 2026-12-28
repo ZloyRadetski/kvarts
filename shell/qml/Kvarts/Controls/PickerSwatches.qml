@@ -24,7 +24,7 @@ Column {
                 cursor = to
                 cells.itemAt(to).forceActiveFocus(Qt.TabFocusReason)
             }
-            Text { text: group.modelData.title; color: Theme.dim; font.family: Theme.fontMono; font.pixelSize: Theme.fMicro; font.letterSpacing: Theme.track; font.capitalization: Font.AllUppercase }
+            Text { text: group.modelData.title; color: Theme.dim; font.family: Theme.fontMono; font.pixelSize: Theme.fMicro; font.letterSpacing: Theme.track; font.capitalization: Theme.caps }
             Flow {
                 width: parent.width; spacing: 3
                 Repeater {

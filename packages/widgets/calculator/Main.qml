@@ -60,7 +60,7 @@ Item {
         id: screen
         anchors { left: parent.left; right: parent.right; top: parent.top; margins: 10 }
         height: 58
-        Cut { anchors.fill: parent; size: Theme.rCtl; fill: Theme.well; line: line.activeFocus ? Theme.inkBright : Theme.line }
+        Cut { anchors.fill: parent; size: Theme.radius * Style.field.radius; fill: Style.field.fill; line: line.activeFocus ? Style.field.focus.line : Theme.line }
         TextInput {
             id: line
             anchors { left: parent.left; right: parent.right; top: parent.top; margins: 10; topMargin: 6 }
@@ -87,12 +87,12 @@ Item {
                 readonly property bool digit: /[0-9.]/.test(modelData)
                 width: (parent.width - 3 * parent.spacing) / 4
                 height: (parent.height - 4 * parent.spacing) / 5
-                size: Theme.rCtl
-                fill: modelData === "=" ? Theme.accent : key.pressed ? Theme.plate : key.containsMouse ? Theme.raised : digit ? Theme.button : "transparent"
-                line: modelData === "=" ? Theme.accent : Theme.line
+                size: Theme.radius * Style.button.radius
+                fill: modelData === "=" ? Style.button.on.fill : key.pressed ? Style.button.press.fill : key.containsMouse ? Style.button.hover.fill : digit ? Style.button.fill : "transparent"
+                line: modelData === "=" ? Style.button.on.line : Style.button.line
                 Text {
                     anchors.centerIn: parent; text: parent.modelData
-                    color: parent.modelData === "=" ? Theme.paper : parent.digit ? Theme.inkBright : Theme.ink
+                    color: parent.modelData === "=" ? Style.button.on.text : parent.digit ? Theme.inkBright : Theme.ink
                     font.family: Theme.fontMono; font.pixelSize: Theme.fRow
                 }
                 Press { down: key.pressed }

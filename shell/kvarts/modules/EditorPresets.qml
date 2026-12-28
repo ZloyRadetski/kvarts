@@ -87,7 +87,7 @@ Column {
         }
         Repeater {
             model: { if (card.modelData.picture) return []; try { return JSON.parse(card.modelData.values["desktop.widgets"] || "[]") } catch (e) { return [] } }
-            Rectangle {
+            Rectangle {     // own: a small drawing of a widget
                 required property var modelData
                 readonly property rect at: page.host.rectOf(modelData)
                 x: at.x * shot.k; y: at.y * shot.k; width: at.width * shot.k; height: at.height * shot.k

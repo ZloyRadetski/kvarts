@@ -23,13 +23,16 @@ Item {
     signal canceled()
     signal iconClicked()
     readonly property alias dragging: slider.dragging
+    // the main level of a menu may be one thick bar with the icon in it, as the style says
+    readonly property bool bar: big && !app && Style.slider.big > 0 && !Style.slider.ticks
     width: parent ? parent.width : 0
-    implicitHeight: big ? 56 : 46
+    implicitHeight: big ? Theme.levelH : 46
 
     Cut {
         id: plate
-        width: root.big ? 40 : 32; height: width; size: Theme.rCtl; line: Theme.line; anchors.verticalCenter: parent.verticalCenter
-        fill: root.iconClicks && ima.pressed ? Theme.plate : root.iconClicks && ima.hovered ? Theme.raised : Theme.button
+        visible: !root.bar
+        width: root.bar ? 0 : root.big ? 40 : 32; height: root.big ? 40 : 32; size: Theme.rCtl; line: Theme.line; anchors.verticalCenter: parent.verticalCenter
+        fill: (root.iconClicks && ima.pressed ? Style.button.press : root.iconClicks && ima.hovered ? Style.button.hover : Style.button).fill
         Behavior on fill { ColorAnimation { duration: Anim.fast } }
         Icon { visible: !root.app; anchors.centerIn: parent; name: root.icon; fallback: root.fallback; size: root.big ? 20 : 16
                color: root.dim ? Theme.faint : Theme.inkBright; Behavior on color { ColorAnimation { duration: Anim.change } } }
@@ -43,23 +46,30 @@ Item {
                   checkable: true; checked: root.dim; onClicked: root.iconClicked() }
     }
     Item {
-        anchors { left: plate.right; leftMargin: 12; right: parent.right; rightMargin: 4; top: parent.top; bottom: parent.bottom }
+        anchors { left: plate.right; leftMargin: root.bar ? 4 : 12; right: parent.right; rightMargin: 4; top: parent.top; bottom: parent.bottom }
         Text {
-            y: root.big ? 9 : 6; width: parent.width - pct.width - 8; elide: Text.ElideRight
+            y: root.bar ? 2 : root.big ? 9 : 6; width: parent.width - pct.width - 8; elide: Text.ElideRight
             text: root.text; color: root.dim ? Theme.dim : Theme.inkBright
             font.family: Theme.fontUi; font.pixelSize: Theme.fBody; font.weight: root.big ? Font.DemiBold : Font.Normal
         }
         Text {
-            id: pct; anchors.right: parent.right; y: root.big ? 9 : 6
+            id: pct; anchors.right: parent.right; y: root.bar ? 2 : root.big ? 9 : 6
             text: root.label; color: root.dim ? Theme.faint : Theme.ink; font.family: Theme.fontMono; font.pixelSize: Theme.fLabel
         }
         LevelSlider {
             id: slider
-            anchors { left: parent.left; right: parent.right; bottom: parent.bottom; bottomMargin: root.big ? 6 : 3 }
+            anchors { left: parent.left; right: parent.right; bottom: parent.bottom; bottomMargin: root.bar ? 0 : root.big ? 6 : 3 }
+            height: root.bar ? Style.slider.big + 14 : 20; thick: root.bar ? Style.slider.big : 0; icon: root.bar ? root.icon : ""
             value: root.value; dim: root.dim; step: root.step; name: root.text
             onMoved: v => root.moved(v)
             onReleased: root.released()
             onCanceled: root.canceled()
+            HitArea {
+                visible: root.bar && root.iconClicks
+                width: height; height: parent.height; least: 0; gap: -4
+                name: root.iconName; description: root.text; tip: root.iconName
+                checkable: true; checked: root.dim; onClicked: root.iconClicked()
+            }
         }
     }
 }

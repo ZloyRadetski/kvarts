@@ -48,6 +48,7 @@ FloatingWindow {
     onClosed: finish("cancel")
 
     Surface {
+        material: "window"
         anchors.fill: parent
         Keys.onEscapePressed: win.finish("cancel")
         Keys.onUpPressed: win.moved(-1)

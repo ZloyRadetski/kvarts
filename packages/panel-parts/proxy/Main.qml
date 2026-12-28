@@ -22,7 +22,7 @@ Item {
     implicitWidth: shown ? (vertical ? slot : 36) : 0
     implicitHeight: shown ? (vertical ? 36 : slot) : 0
 
-    Cut { anchors.fill: parent; anchors.margins: 6; size: Theme.rCtl; fill: ma.pressed ? Theme.plate : ma.hovered || menu.open ? Theme.raised : "transparent" }
+    Cut { anchors.fill: parent; anchors.margins: 6; size: Theme.rCtl; fill: Glass.ink(part.bar, ma.pressed ? Style.quiet.press.fill : ma.hovered || menu.open ? Style.quiet.hover.fill : Style.quiet.fill) }
     Item {
         anchors.centerIn: parent; width: 18; height: 18
         opacity: part.px.enabled ? 1 : 0.4
@@ -30,7 +30,7 @@ Item {
         Canvas {
             id: globe
             anchors.fill: parent
-            readonly property color ink: Theme.inkBright
+            readonly property color ink: Glass.ink(part.bar, Theme.inkBright)
             onInkChanged: requestPaint()
             onPaint: {
                 const c = getContext("2d")
@@ -46,7 +46,7 @@ Item {
     // a failed check
     Rectangle {
         visible: part.failed
-        width: 7; height: 7; radius: 3.5; color: Theme.redBright     // own: a state dot is round
+        width: 7; height: 7; radius: 3.5; color: Glass.ink(part.bar, Theme.redBright)     // own: a state dot is round
         anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 9
     }
 

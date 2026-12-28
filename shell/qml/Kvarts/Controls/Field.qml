@@ -19,8 +19,11 @@ Item {
     readonly property alias inputFocus: input.activeFocus
     function focusNow() { input.forceActiveFocus() }
     function selectAll() { input.selectAll() }
-    implicitHeight: 28
-    Cut { anchors.fill: parent; size: Theme.rCtl; fill: Theme.well; line: input.activeFocus ? Theme.inkBright : hov.hovered ? Theme.dim : Theme.faint
+    implicitHeight: Theme.ctlH
+    readonly property var look: input.activeFocus ? Style.field.focus : hov.hovered ? Style.field.hover : Style.field
+    Skin { id: art; look: root.look }
+    Cut { anchors.fill: parent; size: Theme.radius * Style.field.radius; fill: art.drawn ? "transparent" : root.look.fill
+          line: art.drawn && !input.activeFocus ? "transparent" : root.look.line
           Behavior on line { ColorAnimation { duration: Anim.fast } } }
     HoverHandler { id: hov; cursorShape: Qt.IBeamCursor }
     Corners { shown: input.activeFocus && (input.focusReason === Qt.TabFocusReason || input.focusReason === Qt.BacktabFocusReason) }
@@ -28,7 +31,7 @@ Item {
     TextInput {
         id: input
         anchors { left: parent.left; right: parent.right; leftMargin: root.lead; rightMargin: root.canClear ? 30 : 8; verticalCenter: parent.verticalCenter }
-        clip: true; color: Theme.inkBright; selectionColor: Theme.accent; selectedTextColor: Theme.paper
+        clip: true; color: root.look.text; selectionColor: Theme.accent; selectedTextColor: Theme.paper
         font.family: Theme.fontUi; font.pixelSize: Theme.fBody
         activeFocusOnTab: true
         Accessible.role: Accessible.EditableText
@@ -37,8 +40,8 @@ Item {
         onTextEdited: root.edited()
     }
     Text { visible: input.text === ""; anchors.verticalCenter: parent.verticalCenter; x: root.lead; width: parent.width - x - 8; elide: Text.ElideRight
-           text: root.placeholder; color: Theme.faint; font.family: Theme.fontUi; font.pixelSize: Theme.fBody }
-    Icon { visible: root.icon !== ""; x: 8; anchors.verticalCenter: parent.verticalCenter; name: root.icon; size: 14; color: input.activeFocus ? Theme.inkBright : Theme.dim }
+           text: root.placeholder; color: Style.field.hint; font.family: Theme.fontUi; font.pixelSize: Theme.fBody }
+    Icon { visible: root.icon !== ""; x: 8; anchors.verticalCenter: parent.verticalCenter; name: root.icon; size: 14; color: input.activeFocus ? Style.field.text : Theme.dim }
     GlyphButton {
         visible: root.canClear
         anchors { right: parent.right; rightMargin: 2; verticalCenter: parent.verticalCenter }

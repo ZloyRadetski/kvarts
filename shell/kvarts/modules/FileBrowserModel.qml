@@ -115,6 +115,7 @@ QtObject {
 
     property int _browseSeq: 0
     property string _shownKey: ""
+    property bool _growing: false              // what is shown is the beginning of a search that still goes on
     property int _inspectSeq: 0
     property int _mkdirSeq: 0
     property int _renameSeq: 0
@@ -863,8 +864,12 @@ QtObject {
         if (msg.seq !== model._browseSeq) return
         const key = JSON.stringify([msg.dir || model.dir, model.query, model.order, model.sortDesc, model.dirsFirst, model.showHidden, model.scope, model.since, model.big])
         const again = key === model._shownKey
-        if (again && model.renamingPath !== "" && model.entryByPath(model.renamingPath)) { model._held = msg; model.loading = false; return }
-        model.loading = false
+        // a long search sends what it has found so far; a list that is already whole waits for the whole new one
+        const partial = msg.partial === true
+        if (partial && again && !model._growing) return
+        if (again && model.renamingPath !== "" && model.entryByPath(model.renamingPath)) { model._held = msg; model.loading = partial; return }
+        model.loading = partial
+        model._growing = partial
         model.error = msg.error || ""
         model.protectedDir = msg.protected === true
         model.archive = msg.archive || ""
@@ -922,8 +927,8 @@ QtObject {
         if (msg.select) model.pendingSelectPath = msg.select
         if (model.pendingSelectPath !== "") {
             const want = model.pendingSelectPath
-            model.pendingSelectPath = ""
             const i = model.entries.findIndex(e => e.path === want)
+            if (i >= 0 || !partial) model.pendingSelectPath = ""
             if (i >= 0) {
                 model.select([want], want, i)
                 model.revealRequested(i)

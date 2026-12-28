@@ -2,6 +2,8 @@
 id = "dock"
 group = "desktop"
 order = 10
+icon = "page-dock"
+tint = "grey"
 tag = "BAR"
 title = "Taskbar"
 subtitle = "Where it sits, how it looks and which parts it has — in what order."

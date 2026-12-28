@@ -11,10 +11,6 @@ msgid "Minimised"
 msgstr ""
 
 #: Main.qml
-msgid "Arrows choose · Delete closes · Esc cancels"
-msgstr ""
-
-#: Main.qml
 msgid "No open windows"
 msgstr ""
 

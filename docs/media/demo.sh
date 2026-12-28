@@ -11,7 +11,7 @@ W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 H=$W/home; D=$H/.local/share; mkdir -p "$D/kvarts" "$D/fonts" "$H/.config/fontconfig/conf.d" "$W/etc" "$W/bin"
 cp -r "$ROOT/packages" "$D/kvarts/builtin"; cp "$ROOT/slots.toml" "$D/kvarts/"; cp "$ROOT"/fonts/*.ttf "$D/fonts/"
 # the shelf and notifications hide from screen capture by their window type; here they may be seen
-sed -i 's/WlrLayershell.namespace: "utility"/WlrLayershell.namespace: "demo"/' "$D"/kvarts/builtin/{shelves,notifications}/*/*.qml
+sed -i 's/WlrLayershell.namespace: "utility"/WlrLayershell.namespace: "demo"/' "$D"/kvarts/builtin/{shelves,notifications}/*/*.qml "$D"/kvarts/qml/Kvarts/Controls/NotificationPopups.qml
 [ ! -d ~/.local/lib/kvarts/plugins ] || { mkdir -p "$H/.local/lib/kvarts"; cp -r ~/.local/lib/kvarts/plugins "$H/.local/lib/kvarts/"; }   # the window frame
 cp "$ROOT/session/fontconfig-kvarts.conf" "$H/.config/fontconfig/conf.d/"
 sed -i "/id: \"disks\"/s/(picker.places || \[\])/[]/" "$D/kvarts/builtin/file-pickers/kvarts/Side.qml"      # the sizes of the real drives

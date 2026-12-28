@@ -24,8 +24,8 @@ Item {
         Cut {
             id: plate
             anchors.verticalCenter: parent.verticalCenter
-            width: Theme.ctlH; height: Theme.ctlH; size: Theme.rCtl
-            fill: hit.pressed ? Theme.plate : hit.hovered ? Theme.raised : "transparent"
+            width: Theme.ctlH; height: Theme.ctlH; size: Theme.radius * Style.button.radius
+            fill: hit.pressed ? Style.quiet.press.fill : hit.hovered ? Style.quiet.hover.fill : Style.quiet.fill
             Icon { anchors.centerIn: parent; name: level.icon; size: 16; color: level.off ? Theme.faint : Theme.inkBright }
             Press { down: hit.pressed }
             HitArea { id: hit; anchors.fill: parent; enabled: level.tip !== ""; tabFocus: enabled; tip: level.tip; onClicked: level.pressed() }

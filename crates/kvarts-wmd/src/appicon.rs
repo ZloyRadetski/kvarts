@@ -5,22 +5,17 @@
 //! 2. Shared `.desktop` index + suffix normalization + `/proc/<pid>/exe` + case-insensitive theme lookup (`kvarts_config::icons`);
 //! 3. AppImage `.DirIcon` extraction from `/tmp/.mount_*` (cached under `~/.cache/kvarts/app-icons/`).
 //!
-//! Results are cached in memory and automatically invalidated when the icon theme or application directories change.
+//! Results are cached in memory until something changes on disk (`watch`); then open windows are resolved again too.
 use crate::{exeicon, Shared};
-use kvarts_config::icons::{self, DesktopIndex};
-use kvarts_proto::Window;
+use kvarts_config::{fswatch, icons::{self, DesktopIndex}};
+use kvarts_proto::{Event, Window};
 use std::{
     collections::HashMap,
     path::{Path, PathBuf},
     sync::{Arc, Mutex},
-    time::{Duration, Instant},
 };
 
-const STAMP_TTL: Duration = Duration::from_secs(5);
-
 struct Cache {
-    checked: Instant,
-    stamp: String,
     desktops: DesktopIndex,
     chain: Vec<String>,
     icon_dirs: Vec<PathBuf>,
@@ -30,31 +25,12 @@ struct Cache {
 
 impl Cache {
     fn new() -> Self {
-        let stamp = icons::cache_stamp();
         Cache {
-            checked: Instant::now(),
-            stamp,
             desktops: DesktopIndex::load(),
             chain: icons::theme_chain(),
             icon_dirs: icons::base_dirs(),
             pixmaps: icons::pixmap_dirs(),
             resolved: HashMap::new(),
-        }
-    }
-
-    fn maybe_refresh(&mut self) {
-        if self.checked.elapsed() < STAMP_TTL {
-            return;
-        }
-        self.checked = Instant::now();
-        let next = icons::cache_stamp();
-        if next != self.stamp {
-            self.stamp = next;
-            self.desktops = DesktopIndex::load();
-            self.chain = icons::theme_chain();
-            self.icon_dirs = icons::base_dirs();
-            self.pixmaps = icons::pixmap_dirs();
-            self.resolved.clear();
         }
     }
 }
@@ -63,6 +39,34 @@ static CACHE: Mutex<Option<Cache>> = Mutex::new(None);
 
 fn cache_key(w: &Window) -> String {
     format!("{}|{}|{}", w.app.to_ascii_lowercase(), w.wm_class.to_ascii_lowercase(), w.wm_name.to_ascii_lowercase())
+}
+
+/// Look again whenever an application's entry, an icon or the theme changes.
+pub fn watch(sh: Arc<Shared>) {
+    fswatch::watch("kvarts-wmd: icons", icons::watched, move || refresh(&sh));
+}
+
+fn refresh(sh: &Arc<Shared>) {
+    *CACHE.lock().unwrap() = None;
+    let windows = sh.state.lock().unwrap().windows.clone();
+    for mut w in windows {
+        // the icon out of a Windows program does not depend on what is watched
+        if w.app.to_ascii_lowercase().ends_with(".exe") {
+            continue;
+        }
+        let was = std::mem::take(&mut w.icon);
+        set(sh, &mut w);
+        if w.icon == was {
+            continue;
+        }
+        // only the icon: the rest may have changed while we looked
+        let mut st = sh.state.lock().unwrap();
+        if let Some(x) = st.windows.iter_mut().find(|x| x.id == w.id) {
+            x.icon = w.icon;
+            let _ = sh.events.send(Event::Upsert { window: x.clone() });
+        }
+    }
+    let _ = sh.events.send(Event::Icons {});
 }
 
 /// Populate `w.icon` with an absolute file path when one can be resolved.
@@ -85,7 +89,6 @@ pub fn set(sh: &Arc<Shared>, w: &mut Window) {
     let key = cache_key(w);
     let mut guard = CACHE.lock().unwrap();
     let cache = guard.get_or_insert_with(Cache::new);
-    cache.maybe_refresh();
 
     if let Some(hit) = cache.resolved.get(&key) {
         if let Some(path) = hit {

@@ -19,7 +19,7 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "kvarts-looks"
     WlrLayershell.keyboardFocus: opened ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-    color: Qt.rgba(0, 0, 0, Config.get("looks.dim", 60) / 100 * fx.p)
+    color: Qt.rgba(0, 0, 0, Config.get("looks.dim", 60) / 100 * fx.p)   // data: black, as dark as the user set
 
     property bool ready: false
     readonly property bool opened: ready && Shell.isOpen("looks")

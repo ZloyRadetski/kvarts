@@ -35,8 +35,8 @@ Column {
             readonly property int depth: modelData.rails.length
             readonly property bool here: modelData.it.id === root.current
             width: root.width; height: Theme.itemH
-            size: Theme.rCtl
-            fill: ma.pressed ? Theme.plate : here || ma.containsMouse ? Theme.raised : "transparent"
+            size: Theme.radius * Style.row.radius
+            fill: (ma.pressed ? Style.row.press : here ? Style.row.on : ma.containsMouse ? Style.row.hover : Style.row).fill
             activeFocusOnTab: true
             function act() { if (modelData.kids) root.turn(modelData.it.id); else root.picked(modelData.it.id) }
             Keys.onReturnPressed: act()
@@ -62,7 +62,7 @@ Column {
             Text {
                 anchors { left: num.right; leftMargin: 10; right: end.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
                 elide: Text.ElideRight; text: row.modelData.it.text; textFormat: Text.PlainText
-                color: row.here ? Theme.inkBright : Theme.ink
+                color: (row.here ? Style.row.on : Style.row).text
                 font.family: Theme.fontUi; font.pixelSize: Theme.fRow; font.weight: row.here || !row.depth ? Font.Bold : Font.Medium
             }
             Text {

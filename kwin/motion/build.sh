@@ -3,6 +3,8 @@
 # Also run before KWin starts (kvarts-kwin.service): an effect only loads into the KWin it was built for.
 HERE=$(cd "$(dirname "$0")" && pwd); OUT=${1:?output dir}
 DIR=$OUT/kwin/effects/plugins
+# liquid.h: beside this folder in the source tree and where it is installed
+GLASS=${HERE%/*}/glass; [ -f "$GLASS/liquid.h" ] || GLASS=${HERE%/*}/kwin-glass
 built_for=$(stat -L -c '%n %Y %s' /usr/lib/libkwin.so* /usr/lib/libQt6Core.so* 2>/dev/null)
 
 compile() {   # name build-dir
@@ -12,13 +14,14 @@ compile() {   # name build-dir
   I="-I/usr/include/kwin -I/usr/include/KF6"
   for m in KCoreAddons KConfig KConfigCore KConfigGui KWindowSystem; do I="$I -I/usr/include/KF6/$m"; done
   # shellcheck disable=SC2086  # the flag lists are meant to split
-  "$MOC" $I $(echo "$Q" | tr ' ' '\n' | grep '^-I') "$HERE/kvarts-$1.cpp" -o "$2/kvarts-$1.moc" &&
-  g++ -std=c++23 -O2 -fPIC -shared -Wl,--no-undefined -I"$2" -I"$HERE" $I $Q "$HERE/kvarts-$1.cpp" -o "$2/kvarts$1.so" \
-    -lkwin $(pkg-config --libs Qt6Core Qt6Gui Qt6DBus) -lKF6CoreAddons -lKF6ConfigCore
+  "$MOC" -I"$GLASS" $I $(echo "$Q" | tr ' ' '\n' | grep '^-I') "$HERE/kvarts-$1.cpp" -o "$2/kvarts-$1.moc" &&
+  g++ -std=c++23 -O2 -fPIC -shared -Wl,--no-undefined -I"$2" -I"$HERE" -I"$GLASS" $I $Q "$HERE/kvarts-$1.cpp" -o "$2/kvarts$1.so" \
+    -lkwin $(pkg-config --libs Qt6Core Qt6Gui Qt6DBus epoxy) -lKF6CoreAddons -lKF6ConfigCore
 }
-effect() {   # name header
+effect() {   # name headers…
   so=$DIR/kvarts$1.so; b=$OUT/.build-$1
-  want="$(cat "$HERE/kvarts-$1.cpp" "$HERE/$2" "$HERE/share.h" "$HERE/$1.json" | sha256sum) $built_for"
+  n=$1; shift
+  want="$(cd "$HERE" && cat "kvarts-$n.cpp" "$@" share.h "$n.json" | sha256sum) $built_for"; set -- "$n"
   if [ -f "$so" ] && [ "$(cat "$so.built-for" 2>/dev/null)" = "$want" ]; then return 0; fi
   mkdir -p "$b"
   if compile "$1" "$b"; then
@@ -30,6 +33,6 @@ effect() {   # name header
   fi
 }
 mkdir -p "$DIR"
-effect jelly jelly.h & one=$!
+effect jelly jelly.h drag-glass.h backs.h "$GLASS/liquid.h" "$GLASS/shell-window.h" & one=$!
 effect lamp genie.h; two=$?
 wait $one && [ $two = 0 ]

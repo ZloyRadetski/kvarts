@@ -71,7 +71,7 @@ Item {
                     job.win.kept = job.items
                     job.win.showToast(I18n.tr("Copied to the clipboard ✓"))
                 } else {
-                    if (Anim.on && Config.get("notifications.shots_fly", true))
+                    if (Anim.on && !Anim.less && Config.get("notifications.shots_fly", true))
                         ScreenPickerHost.flight = { screen: job.win.screen, path: at, x: job.x, y: job.y, w: job.w, h: job.h }
                     root.closeAll()
                 }
@@ -87,6 +87,7 @@ Item {
             required property var modelData
             screen: modelData
             color: "transparent"
+            readonly property bool glass: false     // the frozen screen is in this window, there is nothing behind it to blur
             WlrLayershell.namespace: "kvarts-shot-editor"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: (root.activeScreen === "" || win.isActive) ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
@@ -125,7 +126,7 @@ Item {
             readonly property bool whole: hasSelection && !toolChosen && items.length === 0 && past.length === 0
                 && selX === 0 && selY === 0 && selW === win.screen.width && selH === win.screen.height
             property bool fromWhole: false         // that drag is under way: a mere click keeps the whole screen
-            property string strokeColor: "#e2342a"
+            property string strokeColor: "#e2342a"     // data: a pen colour, one of the swatches
             property int strokeWidth: 4
             property bool styleOpen: false
             property var items: []
@@ -174,7 +175,7 @@ Item {
             property string pendingAction: ""      // "save", "copy" or "search"
             property string pendingOutPath: ""
 
-            readonly property var swatches: ["#e2342a", "#c9a25e", "#4ade80", "#60a5fa", "#f5f1ea", "#151517"]
+            readonly property var swatches: ["#e2342a", "#c9a25e", "#4ade80", "#60a5fa", "#f5f1ea", "#151517"]   // data: the pen colours
             readonly property var widths: [2, 4, 8]
             readonly property var tools: [
                 { id: "select", name: I18n.trc("shot tool", "Frame and editing"), hint: I18n.tr("Right click: new area · Delete: remove the mark"), key: "0" },
@@ -714,27 +715,27 @@ Item {
                 Rectangle {
                     visible: !win.hasSelection && !win.selecting && !win.aiming
                     anchors.fill: parent
-                    color: "#5c000000"
+                    color: "#5c000000"     // data: black over the taken picture, whatever the theme
                 }
                 Rectangle {
                     visible: win.hasSelection || win.selecting || win.aiming
                     x: 0; y: 0; width: parent.width; height: Math.max(0, win.selY)
-                    color: "#66000000"
+                    color: "#66000000"     // data: black over the taken picture, whatever the theme
                 }
                 Rectangle {
                     visible: win.hasSelection || win.selecting || win.aiming
                     x: 0; y: win.selY + win.selH; width: parent.width; height: Math.max(0, parent.height - (win.selY + win.selH))
-                    color: "#66000000"
+                    color: "#66000000"     // data: black over the taken picture, whatever the theme
                 }
                 Rectangle {
                     visible: win.hasSelection || win.selecting || win.aiming
                     x: 0; y: win.selY; width: Math.max(0, win.selX); height: Math.max(0, win.selH)
-                    color: "#66000000"
+                    color: "#66000000"     // data: black over the taken picture, whatever the theme
                 }
                 Rectangle {
                     visible: win.hasSelection || win.selecting || win.aiming
                     x: win.selX + win.selW; y: win.selY; width: Math.max(0, parent.width - (win.selX + win.selW)); height: Math.max(0, win.selH)
-                    color: "#66000000"
+                    color: "#66000000"     // data: black over the taken picture, whatever the theme
                 }
 
                 // 3. Visible canvas ABOVE scrim so annotations drawn on unselected territory are clearly visible!
@@ -1051,7 +1052,7 @@ Item {
                     visible: it !== null && win.hasSelection
                     anchors.fill: parent
                     z: 20
-                    Rectangle {
+                    Rectangle {     // own: an outline, not a plate
                         readonly property bool framed: !!pickedBox.it && (pickedBox.it.tool === "text" || Annot.isStroke(pickedBox.it) || pickedBox.it.tool === "blur")
                         visible: framed
                         x: pickedBox.box ? pickedBox.box.x : 0
@@ -1082,7 +1083,7 @@ Item {
                     width: win.selW
                     height: win.selH
 
-                    Rectangle {
+                    Rectangle {     // own: an outline, not a plate
                         anchors.fill: parent
                         color: "transparent"
                         border.color: Theme.accent
@@ -1142,10 +1143,10 @@ Item {
                         Surface {
                             anchors.fill: parent
                             radius: Theme.rCtl
-                            color: qrArea.containsMouse ? "#28c9a25e" : "#14c9a25e"
+                            color: Qt.rgba(Theme.gold.r, Theme.gold.g, Theme.gold.b, (qrArea.containsMouse ? 40 : 20) / 255)
                             border.color: Theme.gold
                             border.width: 1.5
-                            Behavior on color { ColorAnimation { duration: 90 } }
+                            Behavior on color { ColorAnimation { duration: Anim.fast } }
                         }
 
                         Surface {
@@ -1157,16 +1158,16 @@ Item {
                             color: qrArea.containsMouse ? Theme.raised : Theme.paper
                             border.color: Theme.gold
                             border.width: Theme.border
-                            Behavior on color { ColorAnimation { duration: 90 } }
+                            Behavior on color { ColorAnimation { duration: Anim.fast } }
 
                             Row {
                                 id: qrRow
                                 anchors.centerIn: parent
                                 spacing: 8
-                                Rectangle {
+                                Rectangle {     // own: the sign of a code
                                     width: qrTag.implicitWidth + 8
                                     height: 16
-                                    radius: 3
+                                    radius: Theme.rToggle
                                     color: Theme.gold
                                     anchors.verticalCenter: parent.verticalCenter
                                     Text {
@@ -1223,7 +1224,7 @@ Item {
                             width: modelData.w + 2
                             height: modelData.h + 2
                             radius: 2
-                            color: selected ? "#60c9a25e" : "#14f5f1ea"
+                            color: selected ? Qt.rgba(Theme.gold.r, Theme.gold.g, Theme.gold.b, 96 / 255) : "#14f5f1ea"   // data: a warm white wash over words of the picture
                             border.color: selected ? Theme.gold : "transparent"
                             border.width: selected ? 1 : 0
                         }
@@ -1269,10 +1270,9 @@ Item {
                     y: Math.min(win.height - height - 8, Math.max(8, win.textY - 6))
                     width: Math.max(180, textInput.implicitWidth + 20)
                     height: textInput.implicitHeight + 12
-                    radius: Theme.rCtl
-                    color: Theme.well
-                    border.color: Theme.inkBright
-                    border.width: Theme.border
+                    radius: Theme.radius * Style.field.radius
+                    color: Style.field.focus.fill
+                    border.color: Style.field.focus.line
                     z: 30
 
                     TextInput {
@@ -1292,15 +1292,13 @@ Item {
 
                 // 7. Initial top hint bar (Ryoku flat surface)
                 Surface {
+                    material: "menu"
                     visible: !win.hasSelection && !win.selecting && (root.activeScreen === "" || win.isActive)
                     anchors.top: parent.top
                     anchors.topMargin: 24
                     anchors.horizontalCenter: parent.horizontalCenter
                     z: 20
                     radius: Theme.rCtl
-                    color: Theme.paper
-                    border.color: Theme.line
-                    border.width: Theme.border
                     width: initRow.implicitWidth + 24
                     height: 48
 
@@ -1322,9 +1320,9 @@ Item {
                         }
 
                         Surface {
-                            height: Theme.ctlH; width: escLbl.implicitWidth + 14; radius: Theme.rCtl; border.width: 0
-                            color: escArea.containsMouse ? Theme.raised : "transparent"
-                            Behavior on color { ColorAnimation { duration: 90 } }
+                            height: Theme.ctlH; width: escLbl.implicitWidth + 14; radius: Theme.radius * Style.button.radius; border.width: 0
+                            color: escArea.containsMouse ? Style.quiet.hover.fill : Style.quiet.fill
+                            Behavior on color { ColorAnimation { duration: Anim.fast } }
                             anchors.verticalCenter: parent.verticalCenter
                             Text { id: escLbl; anchors.centerIn: parent; text: "ESC"; color: Theme.faint; font.family: Theme.fontMono; font.pixelSize: Theme.fLabel }
                             Press { down: escArea.pressed }
@@ -1375,6 +1373,7 @@ Item {
 
                     // Expandable Style popover (colors + stroke width) above the style capsule
                     Surface {
+                        material: "menu"
                         visible: win.styleOpen
                         anchors.bottom: parent.top
                         anchors.bottomMargin: 8
@@ -1382,9 +1381,6 @@ Item {
                         height: 40
                         width: stylePopRow.implicitWidth + 24
                         radius: Theme.rCtl
-                        color: Theme.paper
-                        border.color: Theme.line
-                        border.width: Theme.border
                         z: 28
 
                         Row {
@@ -1428,7 +1424,7 @@ Item {
                                         readonly property bool active: win.styleWidth === modelData
                                         width: 26; height: 26; quiet: true; chosen: active
                                         tip: I18n.tr("%1 px").arg(modelData)
-                                        Rectangle {
+                                        Rectangle {     // own: a dot of the width it sets
                                             anchors.centerIn: parent
                                             width: modelData + 3; height: modelData + 3; radius: (modelData + 3) / 2
                                             color: active ? Theme.inkBright : Theme.dim
@@ -1442,16 +1438,13 @@ Item {
 
                     // The engines of the OCR button (its right click). Not a PopupMenu: a popup lies under this overlay window
                     Surface {
+                        material: "menu"
                         visible: win.ocrMenuOpen
                         anchors.bottom: parent.top
                         anchors.bottomMargin: 8
                         x: win.ocrMenuOpen ? Math.min(ocrBtn.mapToItem(hud, 0, 0).x, hud.width - width) : 0
                         width: 250
                         height: ocrMenuCol.implicitHeight + 12
-                        radius: Theme.radius
-                        color: Theme.paper
-                        border.color: Theme.line
-                        border.width: Theme.border
                         z: 28
                         MouseArea { anchors.fill: parent }
 
@@ -1482,13 +1475,11 @@ Item {
 
                         // Island 1: Architectural numbered tool tiles, each with its key
                         Surface {
+                            material: "menu"
                             id: toolsIsland
                             height: 44
                             width: tilesRow.implicitWidth + 8
                             radius: Theme.rCtl
-                            color: Theme.paper
-                            border.color: Theme.line
-                            border.width: Theme.border
 
                             Row {
                                 id: tilesRow
@@ -1613,12 +1604,10 @@ Item {
 
                         // Island 2: Color/Width trigger + Undo/Redo
                         Surface {
+                            material: "menu"
                             height: 44
                             width: styleIslandRow.implicitWidth + 12
                             radius: Theme.rCtl
-                            color: Theme.paper
-                            border.color: Theme.line
-                            border.width: Theme.border
 
                             Row {
                                 id: styleIslandRow
@@ -1670,12 +1659,10 @@ Item {
 
                         // Island 3: OCR + Copy + Save + Close
                         Surface {
+                            material: "menu"
                             height: 44
                             width: actIslandRow.implicitWidth + 12
                             radius: Theme.rCtl
-                            color: Theme.paper
-                            border.color: Theme.line
-                            border.width: Theme.border
 
                             Row {
                                 id: actIslandRow
@@ -1687,7 +1674,7 @@ Item {
                                     id: ocrBtn
                                     height: 30; width: 34
                                     on: win.ocrBlocks.length > 0
-                                    color: on ? Theme.gold : (lit || win.ocrMenuOpen ? Theme.raised : Theme.button)
+                                    color: on ? Theme.gold : (lit || win.ocrMenuOpen ? Style.button.hover.fill : Style.button.fill)
                                     border.width: 0
                                     tip: I18n.tr("Recognize text · right click: engine")
                                     shortcut: "Ctrl+T"
@@ -1730,7 +1717,7 @@ Item {
                                         font.pixelSize: Theme.fLabel
                                         font.weight: Font.Bold
                                         font.letterSpacing: Theme.track
-                                        font.capitalization: Font.AllUppercase
+                                        font.capitalization: Theme.caps
                                     }
                                     onClicked: {
                                         const sel = win.ocrSelectedText()
@@ -1762,7 +1749,7 @@ Item {
                                 TextButton {
                                     height: 30
                                     on: true; border.width: 0
-                                    color: lit ? Theme.ink : Theme.accent
+                                    color: lit ? Theme.ink : Style.button.on.fill
                                     text: I18n.tr("Save"); labelFont: Theme.fontUi
                                     tip: I18n.tr("Save as PNG"); shortcut: "Ctrl+S"
                                     onClicked: win.exportSelection("save")
@@ -1771,7 +1758,7 @@ Item {
                                 // Close
                                 GlyphButton {
                                     height: 30; width: 30; quiet: true
-                                    color: lit ? Theme.red : "transparent"
+                                    color: lit ? Theme.red : Style.quiet.fill
                                     icon: "window-close"; tip: I18n.tr("Close"); shortcut: "Esc"
                                     onClicked: root.askClose()
                                 }

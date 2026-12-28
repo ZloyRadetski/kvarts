@@ -65,7 +65,7 @@ PopupWindow {
         if (!r) return
         r.forceActiveFocus(Qt.TabFocusReason)
         const y = r.mapToItem(col, 0, 0).y
-        flick.contentY = Math.max(0, Math.min(flick.contentHeight - flick.height, Math.max(y + r.height - flick.height, Math.min(y, flick.contentY))))
+        flick.contentY = fade.reveal(y, r.height)
     }
     // up | down | left | right | home | end; true = used
     function key(name) {
@@ -123,6 +123,7 @@ PopupWindow {
     Fx { id: fx; target: pane; shown: root.open; event: "menu"; edge: root.pos }
     Surface {
         id: pane
+        material: "menu"
         readonly property real shownH: fx.stagger ? Math.max(Theme.itemH + 8, Math.round(root.cardHeight * fx.revealFrac)) : root.cardHeight
         readonly property real baseY: root.pos === "top" ? 0
            : !root.side ? parent.height - root.cardHeight
@@ -212,5 +213,6 @@ PopupWindow {
             }
         }
         }
+        ScrollFade { id: fade; of: flick; scrolls: col.implicitHeight + 8 > root.tallest }
     }
 }

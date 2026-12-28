@@ -31,7 +31,7 @@ MenuColumn {
         readonly property bool typed: kind === "pin" || kind === "passkey"
         visible: !!ask
         width: parent.width; height: visible ? inside.implicitHeight + 24 : 0
-        fill: Theme.raised; line: Theme.accent
+        fill: Style.tile.on.fill; line: Style.tile.on.line
         onTypedChanged: if (typed) { code.text = ""; Qt.callLater(code.focusNow) }
         Component.onCompleted: if (typed) Qt.callLater(code.focusNow)
         Column {

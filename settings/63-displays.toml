@@ -2,6 +2,8 @@
 id = "displays"
 group = "hardware"
 order = 10
+icon = "video-display"
+tint = "blue"
 tag = "SCR"
 title = "Displays"
 subtitle = "Arrange the screens, then set each one's resolution, refresh rate, scale and orientation. Any number of screens."

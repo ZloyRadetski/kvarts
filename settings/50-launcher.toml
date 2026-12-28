@@ -2,6 +2,8 @@
 id = "launcher"
 group = "desktop"
 order = 20
+icon = "view-grid"
+tint = "purple"
 tag = "RUN"
 title = "App Launcher"
 subtitle = "Meta+Space or the K button."

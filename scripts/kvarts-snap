@@ -2,6 +2,7 @@
 # Stages a Kvarts snap-preview package into ~/.local/share/kvarts/snap/ and points KWin's Outline at it.
 # Usage: kvarts-snap [--stage] <id>
 set -eu
+PATH=$PATH:$(dirname "$0")   # kvarts-ctl lies beside the scripts
 stage_only=0
 if [ "${1:-}" = "--stage" ]; then
     stage_only=1
@@ -10,17 +11,8 @@ fi
 id="${1:-kvarts}"
 
 find_pkg() {
-    for base in \
-        "$HOME/.local/share/kvarts/snap" \
-        "$HOME/.local/share/kvarts/builtin/snap" \
-        "/usr/share/kvarts/snap"
-    do
-        if [ -f "$base/$1/Main.qml" ]; then
-            printf '%s\n' "$base/$1"
-            return 0
-        fi
-    done
-    return 1
+    d=$(kvarts-ctl pkg where snap "$1") && [ -f "$d/Main.qml" ] && printf '%s
+' "$d"
 }
 
 src=$(find_pkg "$id" || true)
@@ -41,6 +33,8 @@ if [ -n "$src" ]; then
         case "$b" in kvarts.toml|preview.*) continue ;; esac
         cp -a "$f" "$tmp/$b"
     done
+    # the shell's theme, animations and controls, for `import "kit"`
+    "$(dirname "$0")/kvarts-kwin-kit" "$tmp/kit"
     if [ -e "$dst" ] || [ -L "$dst" ]; then mv -T "$dst" "$old"; fi
     if mv -T "$tmp" "$dst"; then rm -rf "$old"; else [ ! -e "$old" ] || mv -T "$old" "$dst"; exit 1; fi
 fi

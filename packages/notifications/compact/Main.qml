@@ -31,6 +31,7 @@ PanelWindow {
         Repeater {
             model: Notifications.list
             delegate: Surface {
+                material: "notice"
                 id: pill
                 required property var modelData
                 readonly property bool expanded: win.opened[modelData.id] === true
@@ -39,7 +40,7 @@ PanelWindow {
                 readonly property bool wide: expanded || actions.length > 0
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: wide ? col.width : Math.min(col.width, row.implicitWidth + 2 * Theme.s3)
-                height: Math.max(36, inside.implicitHeight + Theme.s2); radius: Theme.rTile
+                height: Math.max(36, inside.implicitHeight + Theme.s2);
                 // a critical one is marked by a red hairline and says so in a word
                 readonly property bool urgent: modelData.urgency === 2
                 border.color: urgent ? Theme.red : Theme.line

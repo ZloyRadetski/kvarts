@@ -20,7 +20,7 @@ Item {
         anchors.centerIn: parent
         rotation: part.vertical ? 90 : 0
         text: part.text
-        color: part.text === "" ? Theme.dim : Theme.inkBright
+        color: Glass.ink(part.bar, part.text === "" ? Theme.dim : Theme.inkBright)
         font.family: Theme.fontUi
         font.pixelSize: Config.get("panel-parts.note.size", 13)
     }

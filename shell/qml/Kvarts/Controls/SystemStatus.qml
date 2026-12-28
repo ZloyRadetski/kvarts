@@ -17,7 +17,7 @@ Item {
         visible: Power.hasBattery
         anchors.centerIn: parent
         text: (Power.low ? "! " : "") + Power.percent + "%"     // low: a sign, not only the red
-        color: Power.low ? Theme.redBright : Theme.ink
+        color: Glass.ink(root.bar, Power.low ? Theme.redBright : Theme.ink)
         font.family: Theme.fontMono; font.pixelSize: Theme.fLabel
     }
     function span(sec) {

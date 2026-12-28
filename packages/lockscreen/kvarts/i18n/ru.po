@@ -45,6 +45,26 @@ msgid "Clock size"
 msgstr "Размер часов"
 
 #: settings.toml
+msgid "In a row"
+msgstr "В строку"
+
+#: settings.toml
+msgid "Hours over minutes"
+msgstr "Часы над минутами"
+
+#: settings.toml
+msgid "Clock form"
+msgstr "Форма часов"
+
+#: settings.toml
+msgid "The day as a ruler"
+msgstr "День линейкой"
+
+#: settings.toml
+msgid "Small labels in capitals"
+msgstr "Мелкие подписи заглавными"
+
+#: settings.toml
 msgid "Date"
 msgstr "Дата"
 
@@ -65,12 +85,36 @@ msgid "Position of the field"
 msgstr "Положение поля"
 
 #: settings.toml
+msgid "A line"
+msgstr "Линия"
+
+#: settings.toml
+msgid "A plate of glass"
+msgstr "Стеклянная плашка"
+
+#: settings.toml
+msgid "A solid plate"
+msgstr "Сплошная плашка"
+
+#: settings.toml
+msgid "Password field"
+msgstr "Поле пароля"
+
+#: settings.toml
 msgid "Sleep button"
 msgstr "Кнопка сна"
 
 #: settings.toml
 msgid "Lock screen"
 msgstr "Экран блокировки"
+
+#: settings.toml
+msgid "The background, the text and the clock take the colors of the theme. The colors below are not used then."
+msgstr "Фон, текст и часы берут цвета темы. Цвета ниже тогда не используются."
+
+#: settings.toml
+msgid "Colors of the theme"
+msgstr "Цвета темы"
 
 #: settings.toml
 msgid "Background picture"

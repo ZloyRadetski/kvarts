@@ -99,10 +99,10 @@ QtObject {
     // ---- places that are lists and not folders ----
 
     readonly property var tags: [      // own: the colours a person marks files with; the interface itself has none of them
-        { id: "red", text: I18n.trc("tag", "Red"), color: "#d9534a" }, { id: "orange", text: I18n.trc("tag", "Orange"), color: "#d98a3d" },
-        { id: "yellow", text: I18n.trc("tag", "Yellow"), color: "#cdb23f" }, { id: "green", text: I18n.trc("tag", "Green"), color: "#6aa84f" },
-        { id: "blue", text: I18n.trc("tag", "Blue"), color: "#4f8fd0" }, { id: "purple", text: I18n.trc("tag", "Purple"), color: "#9a6cc4" },
-        { id: "grey", text: I18n.trc("tag", "Grey"), color: "#8f8f8f" }
+        { id: "red", text: I18n.trc("tag", "Red"), color: "#d9534a" }, { id: "orange", text: I18n.trc("tag", "Orange"), color: "#d98a3d" },     // data: tag colours
+        { id: "yellow", text: I18n.trc("tag", "Yellow"), color: "#cdb23f" }, { id: "green", text: I18n.trc("tag", "Green"), color: "#6aa84f" },     // data: tag colours
+        { id: "blue", text: I18n.trc("tag", "Blue"), color: "#4f8fd0" }, { id: "purple", text: I18n.trc("tag", "Purple"), color: "#9a6cc4" },     // data: tag colours
+        { id: "grey", text: I18n.trc("tag", "Grey"), color: "#8f8f8f" }     // data: tag colours
     ]
     function tag(id) { return tags.find(t => t.id === id) || null }
 

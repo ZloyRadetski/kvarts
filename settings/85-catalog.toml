@@ -2,6 +2,8 @@
 id = "catalog"
 group = "system"
 order = 80
+icon = "folder-download"
+tint = "blue"
 tag = "PKG"
 title = "Package catalog"
 subtitle = "Install Kvarts packages from a git catalog (index.toml) or directly by git URL."

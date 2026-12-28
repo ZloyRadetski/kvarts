@@ -12,8 +12,8 @@ Item {
     implicitHeight: code === "" ? 0 : slot
     visible: code !== ""
     readonly property string code: Keyboard.code
-    Cut { anchors.fill: parent; anchors.margins: root.slot < 36 ? 2 : 6; size: Theme.rCtl; fill: ma.pressed ? Theme.plate : ma.hovered || menu.open ? Theme.raised : "transparent" }
-    Text { id: label; anchors.centerIn: parent; text: root.code; color: Theme.ink
+    Cut { anchors.fill: parent; anchors.margins: root.slot < 36 ? 2 : 6; size: Theme.rCtl; fill: Glass.ink(root.bar, ma.pressed ? Style.quiet.press.fill : ma.hovered || menu.open ? Style.quiet.hover.fill : Style.quiet.fill) }
+    Text { id: label; anchors.centerIn: parent; text: root.code; color: Glass.ink(root.bar, Theme.ink)
            font.family: Theme.fontMono; font.pixelSize: Theme.fBody }
     HitArea {
         id: ma; anchors.fill: parent; least: 0; gap: -5

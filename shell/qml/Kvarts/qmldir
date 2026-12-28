@@ -4,6 +4,9 @@ module Kvarts
 # never the shell's sockets or files.
 singleton Config 1.0 Config.qml
 singleton Theme 1.0 Theme.qml
+singleton Style 1.0 Style.qml
+singleton OwnCode 1.0 OwnCode.qml
+singleton Glass 1.0 Glass.qml
 singleton Anim 1.0 Anim.qml
 singleton Windows 1.0 Windows.qml
 singleton Apps 1.0 Apps.qml

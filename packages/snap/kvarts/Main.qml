@@ -1,15 +1,15 @@
-// Kvarts snap preview: a rounded card in the accent colour that grows out of the window to where it will land.
-// Loaded by KWin via kwinrc [Outline] QmlPath (staged by `kvarts-snap`). Pure QtQuick + Kirigami.
+// Kvarts snap preview: a card in the accent colour, with the corners of a window, that grows out of the window to where
+// it will land. KWin draws it (kwinrc [Outline] QmlPath, put in place by `kvarts-snap`) and reads this file once, on the
+// first drag of the session. Theme, Anim and the controls come from `kit` (scripts/kvarts-kwin-kit).
 import QtQuick
 import QtQuick.Window as QuickWindow
-import org.kde.kirigami as Kirigami
+import "kit"
 
 QuickWindow.Window {
     id: window
 
-    // follows the user's animation speed; 0 with animations off
-    readonly property int duration: Math.round(Kirigami.Units.longDuration * 1.6)
-    readonly property int inset: 8
+    readonly property int duration: Anim.ms(320)
+    readonly property int inset: Theme.s2
     property bool animate: false
 
     flags: Qt.BypassWindowManagerHint | Qt.FramelessWindowHint
@@ -31,6 +31,7 @@ QuickWindow.Window {
 
     onVisibleChanged: {
         if (!visible) return
+        Config.refresh()
         const from = outline.visualParentGeometry
         if (from.width > 0 && from.height > 0) {
             jump(from, 0)
@@ -46,12 +47,11 @@ QuickWindow.Window {
         function onUnifiedGeometryChanged() { if (window.visible) window.jump(outline.geometry, window.inset) }
     }
 
-    Rectangle {
+    Surface {
         id: card
-        radius: 12
-        antialiasing: true
-        color: Qt.alpha(Kirigami.Theme.highlightColor, 0.18)
-        border { width: 2; color: Qt.alpha(Kirigami.Theme.highlightColor, 0.85) }
+        radius: Theme.radius
+        color: Qt.alpha(Theme.accent, 0.18)
+        border { width: 2; color: Qt.alpha(Theme.accent, 0.85) }
 
         NumberAnimation on opacity { id: appear; from: 0; to: 1; duration: window.duration / 2; easing.type: Easing.OutCubic }
         Behavior on x { enabled: window.animate; NumberAnimation { duration: window.duration; easing.type: Easing.OutExpo } }

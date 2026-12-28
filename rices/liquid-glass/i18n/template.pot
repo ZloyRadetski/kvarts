@@ -1,0 +1,15 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: kvarts.toml
+msgid "Rounded plates of glass that bend the wallpaper at their edges."
+msgstr ""
+
+#: kvarts.toml theme.toml
+msgid "Liquid Glass"
+msgstr ""
+
+#: theme.toml
+msgid "Calm greys with a touch of blue, large round corners."
+msgstr ""

@@ -1,0 +1,11 @@
+# One colour from the wallpaper for the whole desktop; parts differ by tone, not by lines. How it is drawn: docs/facet/tone.md.
+id = "tone"
+version = "0.1.0"
+api = 1
+kind = "rice"
+name = "Tone"
+description = "The whole desktop in one colour of the wallpaper, with large round shapes."
+author = "Kvarts"
+license = "GPL-3.0-or-later"
+order = 30
+wallpaper = "Hills.png"

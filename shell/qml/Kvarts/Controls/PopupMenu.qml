@@ -213,7 +213,7 @@ Item {
         function rowY(i) { const r = rep.itemAt(i); return r ? r.mapToItem(root, 0, 0).y : y }
         function reveal(i) {
             const r = rep.itemAt(i)
-            if (r) flick.contentY = Math.max(0, Math.min(flick.contentHeight - flick.height, Math.max(r.y + r.height - flick.height, Math.min(r.y, flick.contentY))))
+            if (r) flick.contentY = fade.reveal(r.y, r.height)
         }
 
         visible: cardFx.active
@@ -224,7 +224,7 @@ Item {
         width: Math.min(Math.ceil(Math.max(least, Math.min(root.maxWidth, wish))), root.width > 100 ? root.width - 16 : least)
         height: shownH
         clip: true
-        color: Theme.sheet
+        material: "popup"
 
         HoverHandler { id: pointer }
         Fx {
@@ -305,6 +305,7 @@ Item {
                 }
             }
         }
+        ScrollFade { id: fade; of: flick; scrolls: col.implicitHeight + 10 > card.calcH }
     }
 
     // an icon of the icon theme, in its own colours
@@ -313,7 +314,7 @@ Item {
         width: 16; height: 16
         sourceSize: Qt.size(32, 32)
         fillMode: Image.PreserveAspectFit
-        asynchronous: true
+        asynchronous: Icons.apart(source)
         readonly property string viaTheme: name ? Icons.path(name) : ""
         source: viaTheme ? FilePick.url(viaTheme) : (name ? Quickshell.iconPath(name, true) : "")
     }
@@ -365,8 +366,8 @@ Item {
         Cut {
             visible: !mi.isSep
             anchors.fill: parent
-            size: Theme.rCtl
-            fill: !mi.isDisabled && rowMa.pressed ? Theme.plate : !mi.isDisabled && (mi.isFocused || mi.isSubOpen) ? Theme.raised : "transparent"
+            size: Theme.radius * Style.row.radius
+            fill: (mi.isDisabled ? Style.row : rowMa.pressed ? Style.row.press : mi.isFocused || mi.isSubOpen ? Style.row.hover : Style.row).fill
 
             // Leading icon (symbolic Icon, appIcon Image, or checked mark)
             Item {
@@ -388,17 +389,9 @@ Item {
                     name: mi.itemData.appIcon || ""
                 }
 
-                Cut {
-                    visible: mi.isBox
-                    anchors.centerIn: parent
-                    width: 14; height: 14
-                    size: Math.min(3, Theme.radius)
-                    fill: "transparent"
-                    line: mi.itemData.checked === true ? Theme.inkBright : Theme.faint
-                    lineWidth: 1
-                }
+                CheckBox { visible: mi.isBox; checked: mi.itemData.checked === true; anchors.centerIn: parent }
                 Icon {
-                    visible: mi.itemData.checked === true && (mi.isBox || (!mi.itemData.icon && !mi.itemData.appIcon))
+                    visible: mi.itemData.checked === true && !mi.isBox && !mi.itemData.icon && !mi.itemData.appIcon
                     anchors.centerIn: parent
                     size: 14; name: "object-select"; color: Theme.inkBright
                 }
@@ -418,7 +411,7 @@ Item {
                 color: mi.fg
                 font.family: mi.isHeading ? Theme.fontMono : Theme.fontUi
                 font.pixelSize: mi.isHeading ? Theme.fMicro : Theme.fBody
-                font.capitalization: mi.isHeading ? Font.AllUppercase : Font.MixedCase
+                font.capitalization: mi.isHeading ? Theme.caps : Font.MixedCase
                 font.letterSpacing: mi.isHeading ? Theme.track : 0
             }
 
@@ -473,7 +466,7 @@ Item {
                         readonly property bool current: mi.isFocused && root.stripAt === index
                         width: 28; height: 26
                         size: Theme.rTag
-                        fill: current ? Theme.raised : "transparent"
+                        fill: current ? Style.row.hover.fill : Style.row.fill
                         opacity: modelData.disabled === true ? 0.4 : 1
                         line: current ? Theme.accent : "transparent"
                         ThemeImage { anchors.centerIn: parent; name: btn.modelData.appIcon || "" }

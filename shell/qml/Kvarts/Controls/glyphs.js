@@ -70,6 +70,8 @@ const PATHS = {
     "edit-delete": "<path d='M3.5 3.5l9 9M12.5 3.5l-9 9'/>",
     "document-properties": "<circle cx='8' cy='8' r='5.5'/><path d='M8 7.2v3.6M8 5.1h.01'/>",
     "document-new": "<path d='M4 2.5h5.2L12.5 5.8V13.5H4z'/><path d='M9 2.5V6h3.5'/>",
+    "go-next": "<path d='M6 3.5L10.5 8 6 12.5'/>",
+    "go-previous": "<path d='M10 3.5L5.5 8 10 12.5'/>",
     "edit-undo": "<path d='M4 6.5h5.5a3.5 3.5 0 1 1 0 7H6.5'/><path d='M6.5 4L3.8 6.5 6.5 9'/>",
     "edit-redo": "<path d='M12 6.5H6.5a3.5 3.5 0 1 0 0 7h3'/><path d='M9.5 4l2.7 2.5L9.5 9'/>",
     "view-refresh": "<path d='M12.5 6.5A5 5 0 1 0 12.8 9.8'/><path d='M12.8 3.3v3.3H9.5'/>",
@@ -95,6 +97,7 @@ const PATHS = {
     "audio-volume-low": "<path d='M2.5 6.2h2.6l3.4-2.7v9L5.1 9.8H2.5z'/><path d='M11 7.2v1.6'/>",
     "microphone-sensitivity-muted": "<path d='M5.8 5.4v1.2a2.2 2.2 0 0 0 3.5 1.8M10.2 6.6V4.4a2.2 2.2 0 0 0-4-1.3M3.8 7.6a4.2 4.2 0 0 0 6.7 3.4M12.2 7.6a4.2 4.2 0 0 1-.4 1.8M8 11.8v2M5.8 13.8h4.4M2.6 2.4l10.8 10.8'/>",
     "audio-volume-muted": "<path d='M2.5 6.2h2.6l3.4-2.7v9L5.1 9.8H2.5z'/><path d='M11 6.4l3 3.2M14 6.4l-3 3.2'/>",
+    "night-light": "<path d='M4.6 10.2a3.4 3.4 0 0 1 6.8 0M1.6 12.6h12.8M8 3v1.6M2.9 5.2l1.1 1.1M13.1 5.2l-1.1 1.1'/>",
     "display-brightness": "<circle cx='8' cy='8' r='2.6'/><path d='M8 1.8v1.4M8 12.8v1.4M1.8 8h1.4M12.8 8h1.4M3.6 3.6l1 1M11.4 11.4l1 1M3.6 12.4l1-1M11.4 4.6l1-1'/>",
     "privacy": "<path d='M8 1.6l5.4 2v3.9c0 3.2-2.2 5.6-5.4 6.9-3.2-1.3-5.4-3.7-5.4-6.9V3.6z'/><path d='M4.9 7.7S6 5.8 8 5.8s3.1 1.9 3.1 1.9S10 9.6 8 9.6 4.9 7.7 4.9 7.7z' stroke-width='1.1'/><circle cx='8' cy='7.7' r='0.5' stroke-width='1'/>",
     "video-display-brightness": "<circle cx='8' cy='8' r='2.6'/><path d='M8 1.8v1.4M8 12.8v1.4M1.8 8h1.4M12.8 8h1.4M3.6 3.6l1 1M11.4 11.4l1 1M3.6 12.4l1-1M11.4 4.6l1-1'/>",
@@ -118,7 +121,21 @@ const PATHS = {
     "power-profile-performance": "<path d='M3.6 12.6a6 6 0 1 1 8.8 0'/><path d='M8 9l2.6-2.6M8 9h.01'/>",
     "system-suspend-inhibited": "<path d='M3 6.2h8v4.3a2.7 2.7 0 0 1-2.7 2.7H5.7A2.7 2.7 0 0 1 3 10.5zM11 7.2h1a1.6 1.6 0 0 1 0 3.2h-1'/><path d='M5.4 2.4v1.6M8.4 2.4v1.6'/>",
     "system-suspend-uninhibited": "<path d='M3 6.2h8v4.3a2.7 2.7 0 0 1-2.7 2.7H5.7A2.7 2.7 0 0 1 3 10.5zM11 7.2h1a1.6 1.6 0 0 1 0 3.2h-1'/>",
-    "notifications-disabled": "<path d='M4.4 6.4v3L3 11.6h8.4M5.6 3.9A3.6 3.6 0 0 1 11.6 6.4v2.8M6.8 13.6h2.4'/><path d='M2.6 2.6l10.8 10.8'/>"
+    "notifications-disabled": "<path d='M4.4 6.4v3L3 11.6h8.4M5.6 3.9A3.6 3.6 0 0 1 11.6 6.4v2.8M6.8 13.6h2.4'/><path d='M2.6 2.6l10.8 10.8'/>",
+    // pages of settings; names of their own, so that no icon of the theme is replaced by them
+    "page-wifi": "<path d='M1.8 6.2a9 9 0 0 1 12.4 0M4 8.7a5.8 5.8 0 0 1 8 0M6.1 11.1a2.8 2.8 0 0 1 3.8 0M8 13.2h.01'/>",
+    "page-battery": "<rect x='1.6' y='4.8' width='11' height='6.4' rx='1.6'/><path d='M14.4 7v2'/><path d='M3.8 7h4.4v2H3.8z' fill='@'/>",
+    "page-bell": "<path d='M4.4 9.4V6.4a3.6 3.6 0 0 1 7.2 0v3L13 11.6H3zM6.8 13.6h2.4'/>",
+    "page-colors": "<path d='M8 2.2a5.8 5.8 0 1 0 0 11.6c1.2 0 1.5-.8 1.2-1.6-.4-1 .2-1.9 1.3-1.9h1.4c1.2 0 1.9-.9 1.9-2.2C13.8 4.7 11.2 2.2 8 2.2z'/><path d='M5 8.6h.01M6 5.5h.01M9.4 5h.01' stroke-width='2'/>",
+    "page-rice": "<path d='M7 2.2l1.3 3.5 3.5 1.3-3.5 1.3L7 11.8 5.7 8.3 2.2 7l3.5-1.3zM12.2 10.2v3.6M10.4 12h3.6'/>",
+    "page-brush": "<path d='M13.6 2.4L7.4 8.6M7.4 8.6a2.4 2.4 0 0 0-3.4 0c-1 1-.6 2.9-2 4 2 1 4.4.8 5.4-.6a2.4 2.4 0 0 0 0-3.4z'/>",
+    "page-motion": "<path d='M2 12.6C5.6 12.6 5.4 3.8 9 3.8M10.6 3.8h3.2M2 7h2.6M2 4h3.8'/><circle cx='9.6' cy='3.8' r='1.3' fill='@'/>",
+    "page-snow": "<path d='M8 1.8v12.4M2.6 4.9l10.8 6.2M13.4 4.9L2.6 11.1M6.4 2.8L8 4.4l1.6-1.6M6.4 13.2L8 11.6l1.6 1.6'/>",
+    "page-dock": "<rect x='1.8' y='3' width='12.4' height='10' rx='1.5'/><path d='M4.6 10.4h6.8' stroke-width='2.2'/>",
+    "page-command": "<path d='M6 6V4.2A1.8 1.8 0 1 0 4.2 6h7.6A1.8 1.8 0 1 0 10 4.2v7.6a1.8 1.8 0 1 0 1.8-1.8H4.2A1.8 1.8 0 1 0 6 11.8z'/>",
+    "page-record": "<circle cx='8' cy='8' r='5.8'/><circle cx='8' cy='8' r='2.2' fill='@'/>",
+    "page-bolt": "<path d='M9 1.9L3.6 9h4L7 14.1 12.4 7h-4z'/>",
+    "page-mouse": "<rect x='4.2' y='1.8' width='7.6' height='12.4' rx='3.8'/><path d='M8 4.6v2.2'/>"
 }
 
 function url(name, color, weight) {

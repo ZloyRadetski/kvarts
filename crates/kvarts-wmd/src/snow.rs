@@ -2,7 +2,7 @@
 //! KWin effect `kwin/snow` loaded only while it is on. The effect is never enabled in kwinrc: switched off, there is
 //! nothing of it in KWin. Off is written first and the effect unloaded a moment later, so the snow can melt.
 
-use crate::EffectsProxy;
+use crate::effect::{Bus, Kwin, TRIES};
 use kvarts_config::weather::{self, Look};
 use serde_json::{json, Value};
 use std::{path::{Path, PathBuf}, sync::OnceLock, time::Duration};
@@ -14,8 +14,6 @@ const MELT: Duration = Duration::from_secs(4);
 /// The longest wait for the next day: sleep does not count while the computer is suspended, and the clock or the time
 /// zone may be changed.
 const LOOK_AGAIN: Duration = Duration::from_secs(600);
-/// KWin may still be starting. After this many seconds only its script (`kwin_is_back`) or a setting starts another try
-const TRIES: u32 = 30;
 
 /// (month, day)
 type Day = (u32, u32);
@@ -91,32 +89,6 @@ fn today() -> (Day, Duration) {
     ((tm.tm_mon as u32 + 1, tm.tm_mday as u32), Duration::from_secs((86_401 - gone).max(1) as u64))
 }
 
-/// what is asked of KWin; a trait so the order of things can be tested without it
-trait Kwin {
-    /// `None`: KWin does not answer
-    async fn loaded(&self) -> Option<bool>;
-    async fn load(&self) -> bool;
-    async fn reconfigure(&self);
-    async fn unload(&self);
-}
-
-struct Bus(zbus::Connection);
-
-impl Bus {
-    /// KWin that hangs must not hang us
-    async fn ask<T>(&self, call: impl AsyncFnOnce(&EffectsProxy<'_>) -> zbus::Result<T>) -> Option<T> {
-        let go = async { call(&EffectsProxy::new(&self.0).await?).await };
-        tokio::time::timeout(Duration::from_secs(5), go).await.ok()?.ok()
-    }
-}
-
-impl Kwin for Bus {
-    async fn loaded(&self) -> Option<bool> { self.ask(async |fx| fx.is_effect_loaded(EFFECT).await).await }
-    async fn load(&self) -> bool { self.ask(async |fx| fx.load_effect(EFFECT).await).await.unwrap_or(false) }
-    async fn reconfigure(&self) { self.ask(async |fx| fx.reconfigure_effect(EFFECT).await).await; }
-    async fn unload(&self) { self.ask(async |fx| fx.unload_effect(EFFECT).await).await; }
-}
-
 static WISH: OnceLock<watch::Sender<Option<Wish>>> = OnceLock::new();
 
 pub fn start(conn: zbus::Connection) {
@@ -126,7 +98,7 @@ pub fn start(conn: zbus::Connection) {
     }
     let (tx, rx) = watch::channel(None);
     if WISH.set(tx).is_ok() {
-        tokio::spawn(work(Bus(conn), rx, kvarts_ipc::runtime_dir().join("snow.json"), today));
+        tokio::spawn(work(Bus(conn, EFFECT), rx, kvarts_ipc::runtime_dir().join("snow.json"), today));
     }
 }
 
@@ -230,37 +202,8 @@ async fn work(kwin: impl Kwin, mut wish: watch::Receiver<Option<Wish>>, file: Pa
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::effect::mock::Mock;
     use std::{cell::RefCell, rc::Rc};
-
-    #[derive(Default)]
-    struct Fake { loaded: bool, silent: u32, missing: bool, log: Vec<&'static str> }
-
-    #[derive(Clone, Default)]
-    struct Mock(Rc<RefCell<Fake>>);
-
-    impl Mock {
-        fn log(&self) -> Vec<&'static str> { std::mem::take(&mut self.0.borrow_mut().log) }
-    }
-
-    impl Kwin for Mock {
-        async fn loaded(&self) -> Option<bool> {
-            let mut f = self.0.borrow_mut();
-            if f.silent > 0 { f.silent -= 1; return None }
-            Some(f.loaded)
-        }
-        async fn load(&self) -> bool {
-            let mut f = self.0.borrow_mut();
-            f.log.push("load");
-            f.loaded = !f.missing;
-            f.loaded
-        }
-        async fn reconfigure(&self) { self.0.borrow_mut().log.push("reconfigure") }
-        async fn unload(&self) {
-            let mut f = self.0.borrow_mut();
-            f.log.push("unload");
-            f.loaded = false;
-        }
-    }
 
     struct Rig { kwin: Mock, tx: watch::Sender<Option<Wish>>, file: PathBuf, day: Rc<RefCell<Day>> }
 

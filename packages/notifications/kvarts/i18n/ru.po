@@ -4,30 +4,6 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: Main.qml
-msgid "Urgent"
-msgstr "Срочное"
-
-#: Main.qml
-msgid "Show less"
-msgstr "Свернуть"
-
-#: Main.qml
-msgid "Show all"
-msgstr "Показать всё"
-
-#: Main.qml
-msgid "Fold"
-msgstr "Свернуть"
-
-#: Main.qml
-msgid "%1 more"
-msgstr "Ещё %1"
-
-#: Main.qml
-msgid "Close"
-msgstr "Закрыть"
-
 #: kvarts.toml
 msgid "Cards with the app icon and action buttons, in a corner of your choice."
 msgstr "Карточки со значком приложения и кнопками действий, в выбранном углу."
@@ -123,3 +99,21 @@ msgstr "Кривая"
 #: settings.toml
 msgid "Popup animation"
 msgstr "Анимация уведомлений"
+
+#~ msgid "Urgent"
+#~ msgstr "Срочное"
+
+#~ msgid "Show less"
+#~ msgstr "Свернуть"
+
+#~ msgid "Show all"
+#~ msgstr "Показать всё"
+
+#~ msgid "Fold"
+#~ msgstr "Свернуть"
+
+#~ msgid "%1 more"
+#~ msgstr "Ещё %1"
+
+#~ msgid "Close"
+#~ msgstr "Закрыть"

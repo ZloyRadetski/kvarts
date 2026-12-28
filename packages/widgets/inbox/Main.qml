@@ -49,6 +49,7 @@ Item {
             }
         }
     }
+    ScrollFade { of: list }
     Text {
         anchors.centerIn: list; visible: root.items.length === 0
         text: I18n.tr("Nothing new"); color: Theme.dim; font.family: Theme.fontUi; font.pixelSize: Theme.fNote

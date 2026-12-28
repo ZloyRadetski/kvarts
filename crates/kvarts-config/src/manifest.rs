@@ -87,6 +87,13 @@ pub fn permission_list(permissions: &[String], lang: &str) -> String {
     permissions.iter().map(|p| t.tr(permission_label(p))).collect::<Vec<_>>().join(", ")
 }
 
+/// the lines of the question before installing: one package on each, with what it asks for
+pub fn consent_text(asking: &[(String, Vec<String>)], lang: &str) -> String {
+    let nothing = crate::i18n::catalog(lang).tr(crate::i18n::tr_noop("runs its own code, asks for nothing more"));
+    let line = |(name, p): &(String, Vec<String>)| format!("{name}: {}", if p.is_empty() { nothing.to_string() } else { permission_list(p, lang) });
+    asking.iter().map(line).collect::<Vec<_>>().join("\n")
+}
+
 /// Package folder kind → the slot its packages fill.
 pub fn slot_of_kind(kind: &str) -> Option<&'static str> {
     Some(match kind {
@@ -172,6 +179,12 @@ pub struct Manifest {
     #[serde(default)]
     pub requires: Vec<String>,
     pub order: Option<i64>,
+    /// the package of the same kind whose settings this one uses (`settings_from = "kvarts"`): a panel with another
+    /// look on the same shared part keeps the user's choices and does not repeat their description
+    pub settings_from: Option<String>,
+    /// a panel that repaints what lies on it when its glass turns light (`GlassTone`); the glass of any other stays dark
+    #[serde(default)]
+    pub turns_light: bool,
     /// an icon name for lists of packages (the panel's editor); a glyph of `Icon` or one of the icon theme
     pub icon: Option<String>,
     /// tables and keys the slot defines itself (`[frame]` of a decoration, …)
@@ -189,10 +202,13 @@ pub struct Manifest {
 }
 
 /// what in QML needs which permission: a package that uses the left one has to declare the right one
-pub const USES: [(&str, &str); 18] = [
+pub const USES: [(&str, &str); 21] = [
     ("Windows.", "windows.read"),
     ("Windows.close(", "windows.control"),
     ("TaskMenu", "windows.control"),
+    ("Taskbar {", "windows.control"),
+    ("Launcher {", "session"),
+    ("Launcher {", "files.home"),
     ("Windows.hide", "privacy"),
     ("hideable: true", "privacy"),
     ("Session.", "session"),

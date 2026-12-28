@@ -32,6 +32,19 @@ General rules:
 | `CrossGrid` | crosses on empty background, large windows only | `cell`, `arm`, `color` |
 | `Calendar` | a month | `month`, `today`, `turned()` |
 
+### How a rice reaches the parts
+
+A control draws its plate by the style of the rice (`docs/RICE-GUIDE.md`). A new shared control does the same, with these
+parts and not with a plate of its own:
+
+| Part | For | Properties and signals |
+|---|---|---|
+| `GlassPlate` | the plate of a floating surface when the rice asks for glass | see the file |
+| `GlassOver` | glass inside a window that paints its own picture; `GlassPlate` makes it by itself | `art`, `matter`, `radius` |
+| `GlassTone` | the colours of a window whose glass turns light or dark with what is behind; in a part of a panel: `Glass.ink(bar, colour)` | `scope`, `screen`, `light`, `of(colour)` |
+| `Skin` | the picture a rice gave for the plate of a part | `look`, `drawn` (leave the own plate out) |
+| `PartCode` | the QML a rice gave for one part; pointer, keys and speech stay with the control | `code`, `api`, `drawn` |
+
 ## Actions and choices
 
 | Part | For | Properties and signals |
@@ -41,7 +54,8 @@ General rules:
 | `Tile` | one of several, chosen by its looks; the sample goes inside | `title`, `note`, `chosen`, `sample`, `clicked()` |
 | `Segmented` | one of a few, all visible; an option may be a word, a glyph or both; how it moves: [motion.md](motion.md) | `options` (`id`, `text`, `icon`, `tip`, `shortcut`), `current`, `name` (spoken), `picked()` |
 | `ChoiceRow` | one of a list too long for Segmented | `text`, `options`, `current`, `opened`, `picked()` |
-| `Toggle` | the bare switch | `checked`, `name`, `description` (spoken), `framed` (a frame when off), `toggled()` |
+| `ThumbDrag` | a `MouseArea` for a thing that is clicked or pulled sideways (`Toggle`, `Segmented`) | `along`, `dragging`, `from`, `to`, `tapped()`, `pulled()`, `dropped()`, `settled()` |
+| `Toggle` | the bare switch; clicked, or its knob pulled across | `checked`, `name`, `description` (spoken), `framed` (a frame when off), `toggled()` |
 | `SwitchRow` | a named setting that is on or off | `text`, `sub`, `icon`, `checked`, `toggled()` |
 | `ExpandRow` | a row that opens into its details | `title`, `sub`, `action`, `actionAlways`, `opened`, `current`, `lead`, `details`, `act()`, `expand()` |
 | `Field` | a line of text | `text`, `name`, `echoMode`, `placeholder`, `icon`, `clearable`, `accepted()`, `edited()` |
@@ -71,6 +85,8 @@ General rules:
 | `SpeedGraph` | a graph of live samples | `samples`, `maxPoints`, `limit`, `paused`, `speedLabel`, `lineColor` |
 | `Figure` | digits that fill their box | `text`, `sample`, `color`, `family`, `weight`, `align` |
 | `Picture` | a picture with the theme's corners | `source`, `sourceSize`, `status`, `whole`, `disc`, `turn`, `radius` |
+| `Knob` | what is held and moved: dense at rest, a drop of glass while held if the style wants it | `color`, `radius`, `lens`, `held`, `over` (the track), `swell` |
+| `Lens` | a drop of clear glass over a part of the same window | `over` (must not contain the lens), `radius`, `force` (0 changes nothing), `zoom`, `edge`, `light`, `follow` |
 | `FolderShape` | a folder as a thing, its pictures look out of the pocket | `pictures`, `count`, `lit`, `tint` |
 | `FileSheet` | a file without a picture: a sheet with its first lines and extension | `ext`, `kind`, `lines` |
 | `Halftone` | a picture of dots with a caption | `source`, `caption`, `color`, `framed` |
@@ -85,6 +101,8 @@ General rules:
 | `MenuPane` | its head and scrolling body | `title`, `content`, `actions`, `live` |
 | `MenuRow` | a row of it | `text`, `sub`, `trail`, `current`, `danger`, `indent`, `checkable`, `checked`, `radio`, `branch`, `hovered`, `fg`, `lead`, `clicked()`, `pointed()` |
 | `MenuNote` | what it says when empty | `text`, `icon` |
+| `ScrollFade` | beside a `Flickable`: what goes on past an edge melts there instead of being cut, if the style says (`fade` of `[part.scroll]`); `reveal` scrolls a row clear of it | `of`, `scrolls`, `size`, `on`, `reveal(y, height, room)` |
+| `ScrollMark` | beside a `Flickable`: a thin bar while there is more than fits | `of` |
 | `PopupMenu` | a right-click menu inside a window | `open`, `anchorX`, `anchorY`, `anchorHeight`, `items`, `menuWidth`, `subMenuWidth`, `maxWidth`, `levels`, `focused`, `stripAt`, `waiting`, `up`, `closed()`, `unfolding()` |
 | `ContextMenu` | a right-click menu of a thing on the panel; keys as in `PopupMenu`. A row may be words only (`note`, `strong`), keep the menu open (`stay`: a question asked in place) or take the keyboard (`focus`) | `item`, `bar`, `rows`, `handle`, `menuWidth`, `shownRows`, `unfolded`, `open`, `closedAt`, `cardHeight`, `itemAt` |
 | `Tip` | the hint of a button inside a window: what it does and its shortcut. `TextButton`, `GlyphButton` and `Segmented` have one already | `item`, `text`, `shortcut`, `hovered`, `delay`, `show()`, `dismiss()` |
@@ -120,6 +138,16 @@ from the keyboard: Tab between them, arrows within.
 `TreeGroup`, `TreePage`, `TreeSection`, `Tile`, `Btn`, `SmallBtn`, `ResetBtn`, `Ask`, `ToggleCtl`, `Segmented`, `Dropdown`,
 `Stepper`, `SliderCtl`, `TextCtl`, `SearchCtl`, `Press` and
 `Folding` (folds what is in it away and back smoothly: `open`, `grow`, `live`).
+
+For windows with settings, these follow `part.section`, `part.nav`, `part.page` and `part.tint` of the style:
+
+| Part | For | Properties |
+|---|---|---|
+| `Panel` | the rows of one section; a card when the style wants cards, else nothing | |
+| `NavPage` | one page in a flat sidebar | `title`, `glyph`, `tint`, `here`, `before` (the gap above a new group), `clicked()` |
+| `Glyph` | a picture of the shell's own set by its name in `glyphs.js`; the window calls `draw_glyphs!` once | `name`, `color` |
+| `GlyphPlate` | a glyph on a coloured plate | `name`, `tint`, `tall` |
+| `ScrollMark` | how far a page is scrolled | `scrolled`, `content` |
 
 ## Known gaps
 

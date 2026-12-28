@@ -51,7 +51,7 @@ Item {
                     anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 8 }
                     text: root.loc.dayName(cell.day.getDay(), Locale.ShortFormat)
                     color: cell.now ? Theme.paper : cell.weekend ? Theme.redBright : Theme.dim
-                    font.family: Theme.fontMono; font.pixelSize: Theme.fLabel; font.weight: Font.DemiBold; font.capitalization: Font.AllUppercase; font.letterSpacing: Theme.track
+                    font.family: Theme.fontMono; font.pixelSize: Theme.fLabel; font.weight: Font.DemiBold; font.capitalization: Theme.caps; font.letterSpacing: Theme.track
                 }
                 Figure {
                     anchors { left: parent.left; right: parent.right; top: name.bottom; bottom: parent.bottom; margins: 8 }

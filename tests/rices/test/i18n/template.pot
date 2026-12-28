@@ -1,0 +1,11 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: kvarts.toml
+msgid "A theme, a thin taskbar at the bottom and a wallpaper."
+msgstr ""
+
+#: kvarts.toml theme.toml
+msgid "Test rice"
+msgstr ""

@@ -1,0 +1,256 @@
+# How the parts look with glass. What is not here is as in the rice Kvarts.
+#
+# Glass is as clear as the picture behind it is dark: `dim` holds back only what is bright, so that text is readable at 4.5:1
+# even over a white picture (tests in crates/kvarts-config count it). `tint` with `opacity` is a breath of colour on top.
+# How clear all this is, the user decides: Settings, Colours, "Transparency of glass".
+
+[material.panel]
+kind = "glass"
+tint = "well"
+opacity = 0.06
+line = "ink-bright@8"
+radius = 1.3
+rim = 0.8
+blur = 0.2
+refraction = 0.8
+edge = 40
+dim = 0.62
+saturation = 1.35
+shadow = 0.5
+spill = 0.5
+depth = 1
+glow = 0.3
+flip = 0.55
+
+[material.menu]
+kind = "glass"
+tint = "well"
+opacity = 0.06
+line = "ink-bright@8"
+radius = 1.4
+rim = 0.8
+blur = 0.3
+refraction = 0.8
+edge = 40
+dim = 0.62
+saturation = 1.35
+shadow = 0.6
+spill = 0.5
+depth = 1
+glow = 0.3
+
+[material.popup]
+kind = "glass"
+tint = "well"
+opacity = 0.06
+line = "ink-bright@8"
+radius = 0.9
+rim = 0.8
+blur = 0.3
+refraction = 0.7
+edge = 26
+dim = 0.62
+saturation = 1.35
+shadow = 0.6
+spill = 0.45
+depth = 1
+glow = 0.3
+
+[material.card]
+kind = "glass"
+tint = "well"
+opacity = 0.06
+line = "ink-bright@8"
+radius = 1.3
+rim = 0.8
+blur = 0.2
+refraction = 0.8
+edge = 40
+dim = 0.62
+saturation = 1.35
+shadow = 0.4
+spill = 0.5
+depth = 1
+glow = 0.3
+
+[material.tip]
+kind = "translucent"
+tint = "well"
+opacity = 0.88
+line = "ink-bright@16"
+
+[material.notice]
+kind = "glass"
+tint = "well"
+opacity = 0.06
+line = "ink-bright@8"
+radius = 1.2
+rim = 0.8
+blur = 0.25
+refraction = 0.8
+edge = 36
+dim = 0.62
+saturation = 1.35
+shadow = 0.55
+spill = 0.5
+depth = 1
+glow = 0.3
+
+# what is held swells and does not shrink; the light of the press is the material's `glow`
+[part.press]
+swell = 1
+
+# on glass the parts are light and an edge, never a second glass
+[part.button]
+fill = "ink-bright@12"
+line = "ink-bright@10"
+radius = 99
+[part.button.hover]
+fill = "ink-bright@20"
+[part.button.press]
+fill = "ink-bright@28"
+[part.quiet.hover]
+fill = "ink-bright@14"
+[part.quiet.press]
+fill = "ink-bright@24"
+
+[part.toggle]
+width = 46
+height = 22
+radius = 99
+fill = "ink-bright@22"
+knob = 18
+knob_width = 28
+lens = true
+knob_radius = 99
+knob_color = "ink-bright"
+[part.toggle.on]
+fill = "accent"
+knob_color = "ink-bright"
+
+[part.check]
+size = 16
+radius = 99
+
+[part.tabs]
+fill = "ink-bright@8"
+line = "none"
+radius = 99
+plate_width = 1
+plate_radius = 99
+lens = true
+[part.tabs.hover]
+plate = "ink-bright@10"
+[part.tabs.press]
+plate = "ink-bright@20"
+[part.tabs.on]
+plate_line = "ink-bright@14"
+plate = "ink-bright@22"
+
+[part.field]
+fill = "well@28"
+line = "ink-bright@14"
+radius = 99
+hint = "dim"
+[part.field.hover]
+line = "ink-bright@30"
+[part.field.focus]
+line = "accent"
+
+[part.row]
+radius = 0.6
+[part.row.hover]
+fill = "ink-bright@12"
+[part.row.press]
+fill = "ink-bright@22"
+[part.row.on]
+fill = "ink-bright@16"
+
+[part.tile]
+fill = "ink-bright@8"
+line = "none"
+radius = 1
+[part.tile.hover]
+fill = "ink-bright@14"
+[part.tile.press]
+fill = "ink-bright@24"
+[part.tile.on]
+line = "none"
+fill = "ink-bright@18"
+
+[part.tag]
+fill = "ink-bright@10"
+line = "none"
+radius = 99
+
+[part.scroll]
+track = 4
+fill = "ink-bright@50"
+round = true
+fade = 24
+
+[part.slider]
+track = 6
+ticks = false
+round = true
+line = "ink-bright@24"
+thumb = "pill"
+thumb_size = 18
+thumb_width = 28
+lens = true
+
+[part.folder]
+back = "ink-bright@20"
+# frosted: the paper shows faintly through the pocket
+front = "plate@80"
+line = "ink-bright@26"
+radius = 1.2
+
+[part.folder.hover]
+front = "ash@80"
+
+[part.progress]
+track = 6
+round = true
+line = "ink-bright@24"
+
+# windows with settings: every page in one list with a coloured picture, groups of rows in cards, no drawing marks
+[part.section]
+form = "card"
+fill = "ink-bright@5"
+line = "ink-bright@6"
+radius = 0.8
+side = 16
+pad = 11
+gap = 24
+
+[part.nav]
+form = "list"
+plate = "ink-bright@6"
+plate_line = "ink-bright@8"
+plate_radius = 1
+radius = 0.6
+text = "ink-bright"
+[part.nav.hover]
+fill = "ink-bright@8"
+[part.nav.press]
+fill = "ink-bright@16"
+[part.nav.on]
+fill = "accent"
+text = "well"
+
+[part.page]
+form = "plain"
+
+[part.tint]
+blue = "#2f7cf6"
+green = "#2fa84f"
+orange = "#e8822a"
+yellow = "#c99a12"
+red = "#e5484d"
+pink = "#e0457b"
+purple = "#8e5bd9"
+teal = "#1f97a8"
+grey = "#6f7480"
+text = "#ffffff"
+radius = 0.4

@@ -23,6 +23,7 @@ mod shelf;
 mod thumbs;
 mod trash;
 mod udisks;
+mod walk;
 
 use anyhow::Result;
 use kvarts_ipc::Client;
@@ -358,35 +359,41 @@ impl Core {
                 let (cancel_flag, my_gen) = self.browses.next(from.id, &pane);
                 let args = fs::BrowseArgs { dir, query, filter, only_dirs, show_hidden, sort, sort_desc, dirs_first, recursive, archives, narrow };
                 tokio::task::spawn_blocking(move || {
-                    let out = fs::browse_cancelable(&args, Some((&cancel_flag, my_gen)));
-                    if out.aborted {
-                        return;
-                    }
-                    if watch && out.error.is_empty() {
-                        let _ = watch_tx.send(WatchCmd::Set { key: "__picker__".into(), dir: out.dir.clone() });
-                    }
-                    if let Some((archive, wrong)) = out.locked {
-                        let fs::BrowseArgs { dir, query, filter, only_dirs, show_hidden, sort, sort_desc, dirs_first, recursive, archives, narrow } = args;
-                        let again = FileCommand::Browse { seq, dir, query, filter, only_dirs, show_hidden, sort, sort_desc, dirs_first, watch, recursive, archives, narrow, pane };
-                        core.ask_password(archive, wrong, again, &client);
-                    }
-                    client.send(FileEvent::DirListing {
+                    let listing = |out: fs::BrowseOut| FileEvent::DirListing {
                         seq,
                         dir: out.dir,
                         select: out.select,
                         entries: out.entries,
                         total: out.total,
                         truncated: out.truncated,
+                        partial: out.partial,
                         error: out.error,
                         protected: out.protected,
                         beside: archive::split(std::path::Path::new(&out.archive)).and_then(|(f, _)| Some(f.parent()?.display().to_string())).unwrap_or_default(),
                         archive: out.archive,
-                    });
+                    };
+                    let mut out = fs::browse_cancelable(&args, Some((&cancel_flag, my_gen)), &mut |part| client.send(listing(part)));
+                    if out.aborted {
+                        return;
+                    }
+                    if watch && out.error.is_empty() {
+                        let _ = watch_tx.send(WatchCmd::Set { key: "__picker__".into(), dir: out.dir.clone() });
+                    }
+                    if let Some((archive, wrong)) = out.locked.take() {
+                        let fs::BrowseArgs { dir, query, filter, only_dirs, show_hidden, sort, sort_desc, dirs_first, recursive, archives, narrow } = args;
+                        let again = FileCommand::Browse { seq, dir, query, filter, only_dirs, show_hidden, sort, sort_desc, dirs_first, watch, recursive, archives, narrow, pane };
+                        core.ask_password(archive, wrong, again, &client);
+                    }
+                    client.send(listing(out));
                 });
             }
             FileCommand::Watch { key, dir } => {
                 if !self.require_browse(from, "watch") {
                     return;
+                }
+                if dir.is_empty() {
+                    // the list is closed: nobody waits for its search
+                    self.browses.next(from.id, &key);
                 }
                 let scoped = format!("c{}:{key}", from.id);
                 let _ = self.watch_tx.send(WatchCmd::Set { key: scoped, dir });

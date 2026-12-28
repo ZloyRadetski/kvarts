@@ -9,6 +9,8 @@ Item {
     id: root
     property var bar: null               // the panel's `bar` (slot = thickness, vertical)
     property string icon: ""             // freedesktop icon name
+    property var icons: icon ? [icon] : []   // or several in one button
+    property bool filled: false          // on a plate of its own, also when nobody points at it
     property string text: ""
     property bool dim: false
     property bool shown: true
@@ -24,15 +26,23 @@ Item {
     readonly property int slot: bar && bar.slot ? bar.slot : 40
     // sizes follow `shown`, never `visible`: a hidden part's child reads "not visible" and would stay hidden
     visible: shown
-    implicitWidth: !shown ? 0 : vertical ? slot : (text ? row.implicitWidth + 16 : 36)
-    implicitHeight: shown ? slot : 0
+    implicitWidth: !shown ? 0 : vertical ? slot : (text || filled || icons.length > 1 ? row.implicitWidth + (filled ? 36 : 16) : 36)
+    implicitHeight: !shown ? 0 : vertical && icons.length > 1 ? row.implicitHeight + 28 : slot
 
-    Cut { anchors.fill: parent; anchors.margins: root.slot < 36 ? 2 : 6; size: Theme.rCtl; fill: ma.pressed ? Theme.plate : ma.hovered || context.open ? Theme.raised : "transparent" }
-    Row {
+    Cut { anchors.fill: parent; anchors.margins: root.slot < 36 ? 2 : 6; size: root.filled ? Theme.radius * Style.button.radius : Theme.rCtl
+          readonly property var look: root.filled ? Style.button : Style.quiet
+          fill: Glass.ink(root.bar, (ma.pressed ? look.press : ma.hovered || context.open ? look.hover : look).fill)
+          line: Glass.ink(root.bar, look.line === undefined ? "transparent" : look.line) }
+    Grid {
         id: row
-        anchors.centerIn: parent; spacing: 4
-        Icon { name: root.icon; opacity: root.dim ? 0.5 : 1; anchors.verticalCenter: parent.verticalCenter }
-        Text { visible: root.text !== "" && !root.vertical; anchors.verticalCenter: parent.verticalCenter; text: root.text; color: Theme.ink; font.family: Theme.fontMono; font.pixelSize: Theme.fLabel }
+        anchors.centerIn: parent; spacing: root.icons.length > 1 ? 10 : 4
+        // as many cells as there are things: an empty one would add its gap
+        readonly property int cells: Math.max(1, root.icons.length + (root.text !== "" && !root.vertical ? 1 : 0))
+        rows: root.vertical ? cells : 1; columns: root.vertical ? 1 : cells
+        verticalItemAlignment: Grid.AlignVCenter; horizontalItemAlignment: Grid.AlignHCenter
+        Repeater { model: root.icons; Icon { required property string modelData; name: modelData; color: Glass.ink(root.bar, Theme.ink); opacity: root.dim ? 0.5 : 1 } }
+        Text { visible: root.text !== "" && !root.vertical; height: Math.ceil(implicitHeight / 2) * 2     // even, or it stands on half a pixel
+               text: root.text; color: Glass.ink(root.bar, Theme.ink); font.family: Theme.fontMono; font.pixelSize: Theme.fLabel }
     }
     property int turned: 0
     Press { down: ma.pressed; amount: 0.88 }

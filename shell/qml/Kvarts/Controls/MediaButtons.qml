@@ -21,7 +21,7 @@ Row {
         width: Math.round(root.size * 0.8); height: width
         anchors.verticalCenter: parent ? parent.verticalCenter : undefined
         opacity: usable ? 1 : 0.35
-        Cut { anchors.fill: parent; size: Theme.rCtl; fill: ma.pressed ? Theme.plate : ma.hovered && b.usable ? Theme.raised : "transparent"
+        Cut { anchors.fill: parent; size: Theme.rCtl; fill: ma.pressed ? Style.quiet.press.fill : ma.hovered && b.usable ? Style.quiet.hover.fill : Style.quiet.fill
                     Behavior on fill { ColorAnimation { duration: Anim.fast } } }
         Icon { anchors.centerIn: parent; name: b.icon; size: Math.round(root.size * 0.4); color: b.on ? Theme.accent : Theme.inkBright }
         Rectangle { visible: b.on; anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; width: 4; height: 4; radius: 2; color: Theme.accent }
@@ -36,7 +36,7 @@ Row {
         id: play
         width: root.size; height: width; size: Theme.rTile
         anchors.verticalCenter: parent.verticalCenter
-        fill: pma.hovered ? Qt.lighter(Theme.accent, 1.08) : Theme.accent
+        fill: pma.hovered ? Qt.lighter(Style.button.on.fill, 1.08) : Style.button.on.fill
         Behavior on fill { ColorAnimation { duration: Anim.fast } }
         // the two signs turn into each other
         Icon { anchors.centerIn: parent; name: "media-playback-start-symbolic"; size: Math.round(root.size * 0.42); color: Theme.paper

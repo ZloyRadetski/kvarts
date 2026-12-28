@@ -1,5 +1,6 @@
 /*
  Kvarts window switcher (Alt+Tab): one row of live thumbnails on a sheet, the chosen one larger in a frame that glides.
+ Under the line each has its icon, the chosen one also its name; nothing else is written under the row.
  KWin draws it: Theme, Anim, I18n and the controls come from `kit` (scripts/kvarts-kwin-kit), there is no Quickshell here.
  */
 
@@ -39,8 +40,8 @@ KWin.TabBoxSwitcher {
             FocusScope {
                 id: sheet
                 focus: true
-                readonly property int wide: Math.round(Math.max(row.wide, Math.min(row.room, 440)) + 2 * Theme.s4)
-                readonly property int high: Math.round(Theme.s4 + row.tall + Theme.s2 + icons.height + Theme.s1 + rule.height + Theme.s3 + foot.height + Theme.s2 + keys.height + Theme.s3)
+                readonly property int wide: Math.round(Math.max(row.wide, Math.min(row.room, 240)) + 2 * Theme.s4)
+                readonly property int high: Math.round(Theme.s4 + row.tall + Theme.s2 + rule.height + Theme.s2 + names.height + Theme.s3)
                 onWideChanged: win.wide = Math.max(win.wide, wide)
                 onHighChanged: win.high = Math.max(win.high, high)
                 width: wide; height: high
@@ -75,7 +76,7 @@ KWin.TabBoxSwitcher {
                     event.accepted = true
                 }
 
-                Cut { anchors.fill: parent; fill: Theme.paper; line: Theme.line; size: Theme.radius }
+                Surface { anchors.fill: parent; material: "window" }
 
                 // ---- the row ----
                 Item {
@@ -91,9 +92,10 @@ KWin.TabBoxSwitcher {
                     readonly property int current: tabBox.currentIndex
                     // where everything stands: [{x, y, w, h}], and what follows from it
                     property var spots: []
+                    property var picked: null   // the chosen one's spot: written by place(), so the frame reads one thing
                     property real tall: full
                     property real shift: 0
-                    property real wide: 440
+                    property real wide: 240
                     clip: scrolls
                     property bool scrolls: false
 
@@ -102,7 +104,7 @@ KWin.TabBoxSwitcher {
                     function place() {
                         const n = tiles.count, r = []
                         for (let i = 0; i < n; i++) { const t = tiles.itemAt(i); r.push(t ? t.ratio : 1.6) }
-                        if (!n) { spots = []; tall = Math.round(full * 0.5); wide = Math.min(room, 440); scrolls = false; return }
+                        if (!n) { spots = []; picked = null; tall = Math.round(full * 0.5); wide = Math.min(room, 240); scrolls = false; return }
                         const sum = r.reduce((a, b) => a + b, 0), most = Math.max(...r)
                         const need = (sum * rest + most * (1 - rest)) * full, gaps = gap * (n - 1)
                         const f = Math.max(0.55, Math.min(1, (room - gaps) / need))
@@ -124,7 +126,7 @@ KWin.TabBoxSwitcher {
                             s = Math.max(fit - all, Math.min(0, s))
                         }
                         scrolls = need * f + gaps > room + 1
-                        tall = h; wide = fit; shift = Math.round(s); spots = out
+                        tall = h; wide = fit; shift = Math.round(s); spots = out; picked = out[current] || null
                     }
                     onCurrentChanged: place()
                     onFullChanged: place()
@@ -137,6 +139,16 @@ KWin.TabBoxSwitcher {
                         if (was.x >= 0 && Math.abs(p.x - was.x) + Math.abs(p.y - was.y) < 3) return
                         pointer = p
                         if (was.x >= 0) tabBox.currentIndex = index
+                    }
+
+                    // another window of the same program is in the row: the name alone would not tell them apart
+                    function twin(index) {
+                        const me = tiles.itemAt(index)
+                        for (let i = 0; me && i < tiles.count; i++) {
+                            const other = tiles.itemAt(i)
+                            if (i !== index && other && other.program === me.program) return true
+                        }
+                        return false
                     }
 
                     Repeater {
@@ -157,7 +169,16 @@ KWin.TabBoxSwitcher {
                                 ? Math.max(0.5, Math.min(2.4, client.width / client.height)) : 1.6
                             readonly property string program: {
                                 const c = client ? String(client.resourceClass || "").split(".").pop() : ""
-                                return c.charAt(0).toUpperCase() + c.slice(1)
+                                return c.split(/[-_ ]+/).filter(w => w).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ")
+                            }
+                            // what tells it from its twin: the title without the program's name at its end
+                            readonly property string brief: {
+                                if (secret) return ""
+                                const name = program.toLowerCase()
+                                let t = String(model.caption || "").replace(/\s+/g, " ").trim()
+                                const end = t.match(/^(.*\S) [—–-] ([^—–]+)$/)
+                                if (name && end && end[2].toLowerCase().includes(name)) t = end[1]
+                                return t.toLowerCase() === name ? "" : t
                             }
                             readonly property bool closeable: model.closeable === true && typeof tabBox.model.close !== "undefined"
                             onRatioChanged: Qt.callLater(row.place)
@@ -248,11 +269,11 @@ KWin.TabBoxSwitcher {
                     // the frame of the choice: one thing that moves, over all of them
                     Cut {
                         id: frame
-                        readonly property var spot: row.spots[row.current] || null
+                        readonly property var spot: row.picked
                         visible: spot !== null
                         x: spot ? spot.x + row.shift : 0; y: spot ? spot.y : 0
                         width: spot ? spot.w : 0; height: spot ? spot.h : 0
-                        fill: "transparent"; line: Theme.accent; lineWidth: 2; size: Theme.rTile
+                        fill: "transparent"; line: Style.tile.on.line; lineWidth: Style.tile.on.line_width; size: Theme.radius * Style.tile.radius
                         Behavior on x { enabled: sheet.ready; Glide {} }
                         Behavior on y { enabled: sheet.ready; Glide {} }
                         Behavior on width { enabled: sheet.ready; Glide {} }
@@ -260,85 +281,69 @@ KWin.TabBoxSwitcher {
                     }
                 }
 
-                // ---- the icons, each under its window, and the line the choice slides along ----
-                Item {
-                    id: icons
-                    x: row.x; y: row.y + row.height + Theme.s2; width: row.width; height: 32
-                    clip: row.scrolls
-                    Repeater {
-                        model: tiles.count
-                        Kirigami.Icon {
-                            required property int index
-                            readonly property Item tile: { tiles.count; row.spots; return tiles.itemAt(index) }
-                            width: 24; height: 24; y: 2
-                            x: tile ? tile.x + (tile.width - width) / 2 : 0
-                            source: tile ? tile.model.icon : ""
-                            opacity: index === row.current ? 1 : 0.5
-                            Behavior on opacity { enabled: sheet.ready; Glide {} }
-                        }
-                    }
-                }
+                // ---- the line the choice slides along ----
                 Item {
                     id: rule
-                    x: Theme.s4; y: icons.y + icons.height + Theme.s1; width: sheet.width - 2 * Theme.s4; height: 2
+                    x: Theme.s4; y: row.y + row.height + Theme.s2; width: sheet.width - 2 * Theme.s4; height: 2
+                    visible: tiles.count > 0
                     clip: true
                     Rectangle { width: parent.width; height: 1; color: Theme.line }
                     Rectangle { x: frame.x + row.x - rule.x; width: frame.width; height: 2; color: Theme.accent; visible: frame.visible }
                 }
 
-                // ---- the keys, quietly ----
-                Text {
-                    id: keys
-                    x: Theme.s4; y: foot.y + foot.height + Theme.s2; width: sheet.width - 2 * Theme.s4
-                    elide: Text.ElideRight; textFormat: Text.PlainText
-                    text: I18n.tr("Arrows choose · Delete closes · Esc cancels")
-                    color: Theme.dim; font.family: Theme.fontUi; font.pixelSize: Theme.fNote
+                // ---- under it each window's icon, and the name of the chosen one ----
+                Item {
+                    id: names
+                    x: row.x; y: rule.y + rule.height + Theme.s2; width: row.width
+                    height: Math.max(24, Math.ceil(Theme.fBody * 1.6))
+                    clip: row.scrolls
+                    Repeater {
+                        model: tiles.count
+                        Item {
+                            id: label
+                            required property int index
+                            readonly property Item tile: { tiles.count; row.spots; return tiles.itemAt(index) }
+                            readonly property bool twin: { tiles.count; row.spots; return row.twin(index) }
+                            // 0 → 1: the name grows out of the icon
+                            property real open: index === row.current ? 1 : 0
+                            Behavior on open { enabled: sheet.ready; Glide {} }
+                            // as wide as it can be without covering the icons beside it
+                            readonly property real most: {
+                                const s = row.spots, c = s[index]
+                                let half = row.wide / 2
+                                for (const n of [s[index - 1], s[index + 1]])
+                                    if (c && n) half = Math.min(half, Math.abs(n.x + n.w / 2 - c.x - c.w / 2) - 12 - Theme.s2)
+                                return 2 * half
+                            }
+                            readonly property real room: Math.max(0, Math.min(Math.ceil(name.implicitWidth), 360, most - 24 - Theme.s2))
+                            readonly property real middle: tile ? tile.x + (tile.width - width) / 2 : 0
+                            width: Math.round(24 + open * (Theme.s2 + room)); height: names.height
+                            // under the middle of its window; the chosen one also stays inside the row
+                            x: Math.round(middle + open * (Math.max(0, Math.min(names.width - width, middle)) - middle))
+                            clip: true
+
+                            Kirigami.Icon {
+                                width: 24; height: 24; anchors.verticalCenter: parent.verticalCenter
+                                source: label.tile ? label.tile.model.icon : ""
+                                opacity: 0.5 + 0.5 * label.open
+                            }
+                            Text {
+                                id: name
+                                x: 24 + Theme.s2; width: label.room; anchors.verticalCenter: parent.verticalCenter
+                                elide: Text.ElideRight; textFormat: Text.PlainText; maximumLineCount: 1
+                                text: !label.tile ? "" : label.twin && label.tile.brief ? label.tile.program + "  ·  " + label.tile.brief : label.tile.program
+                                opacity: label.open
+                                color: Theme.inkBright; font.family: Theme.fontUi; font.pixelSize: Theme.fBody; font.weight: Font.Medium
+                            }
+                        }
+                    }
                 }
 
-                // ---- what is chosen, in words ----
-                Item {
-                    id: foot
-                    x: Theme.s4; y: rule.y + rule.height + Theme.s3; width: sheet.width - 2 * Theme.s4; height: 46
-                    readonly property Item tile: { tiles.count; row.spots; return tiles.itemAt(row.current) }
-                    readonly property string title: !tile ? "" : tile.secret ? tile.program : tile.model.caption
-                    readonly property string note: !tile ? "" : [tile.secret ? I18n.tr("Hidden from recording") : tile.program,
-                                                                 tile.model.desktopName || ""].filter(s => s).join("  ·  ")
-                    property int last: -1
-                    property real slide: 0          // 1 → 0: the words come from the side the choice went to
-                    property int side: 1
-                    function turn() {
-                        if (last >= 0 && last !== row.current && sheet.ready && Anim.on) {
-                            side = row.current > last ? 1 : -1
-                            come.restart()
-                        }
-                        last = row.current
-                    }
-                    Component.onCompleted: turn()
-                    Connections { target: row; function onCurrentChanged() { foot.turn() } }
-                    NumberAnimation { id: come; target: foot; property: "slide"; from: 1; to: 0; duration: Anim.change; easing.type: Easing.OutCubic }
-
-                    Column {
-                        x: Math.round(foot.slide * foot.side * Theme.s3); opacity: 1 - foot.slide
-                        width: parent.width - counter.width - Theme.s4
-                        spacing: Theme.s1
-                        Text {
-                            width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; maximumLineCount: 1
-                            text: tiles.count ? foot.title.replace(/\s+/g, " ") : I18n.tr("No open windows")
-                            color: Theme.inkBright; font.family: Theme.fontUi; font.pixelSize: Theme.fTitle; font.weight: Font.Medium
-                        }
-                        Text {
-                            width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText
-                            text: foot.note; color: Theme.dim; font.family: Theme.fontUi; font.pixelSize: Theme.fNote
-                        }
-                    }
-                    Text {
-                        id: counter
-                        anchors { right: parent.right; top: parent.top; topMargin: 5 }
-                        readonly property int digits: Math.max(2, String(tiles.count).length)
-                        visible: tiles.count > 0
-                        text: String(row.current + 1).padStart(digits, "0") + " / " + String(tiles.count).padStart(digits, "0")
-                        color: Theme.dim; font.family: Theme.fontMono; font.pixelSize: Theme.fBody
-                    }
+                Text {
+                    anchors.centerIn: parent
+                    visible: tiles.count === 0
+                    text: I18n.tr("No open windows"); color: Theme.dim
+                    font.family: Theme.fontUi; font.pixelSize: Theme.fBody
                 }
             }
         }

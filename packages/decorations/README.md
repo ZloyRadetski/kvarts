@@ -44,6 +44,9 @@ What this means for your style:
 
 `pal` holds the theme colours for the window's current state — `bg fg line accent red hover well` —
 plus `act` (active window), `max` (maximised), `radius border titleHeight buttonSize gap icons`.
+`pal.style` is the style of the parts of the rice in use, the same tree as `Style.data` in the shell
+(`pal.style.button.hover.fill`, `pal.style.material.window.line`; keys in `rices/kvarts/style.toml`). It is null
+with `engine = "qml1"`: ask before you use it.
 Hard-code colours instead where your style wants its own (see `retro/`).
 
 KDE Store window decorations (Aurorae SVG themes) work too: install the archive in Settings,

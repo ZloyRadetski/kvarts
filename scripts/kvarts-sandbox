@@ -21,6 +21,8 @@ ARGS=(--dev-bind / / --unshare-pid --proc /proc --die-with-parent --setenv KVART
 [ -S "$RUN/bus" ] && ARGS+=(--ro-bind /dev/null "$RUN/bus")
 [ -d "$RUN/systemd" ] && ARGS+=(--tmpfs "$RUN/systemd")
 [ -d "$RUN/kvarts" ] && ARGS+=(--tmpfs "$RUN/kvarts")
+# Quickshell finds a running copy by its process number, and those begin anew in every sandbox
+[ -d "$RUN/quickshell" ] && ARGS+=(--tmpfs "$RUN/quickshell")
 if [ "${KVARTS_SANDBOX_AUDIO:-0}" != 1 ]; then
   [ -d "$RUN/pulse" ] && ARGS+=(--tmpfs "$RUN/pulse")
   for f in "$RUN"/pipewire-0 "$RUN"/pipewire-0-manager; do [ -S "$f" ] && ARGS+=(--ro-bind /dev/null "$f"); done

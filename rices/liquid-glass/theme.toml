@@ -1,0 +1,46 @@
+[theme]
+id = "liquid-glass"
+name = "Liquid Glass"
+description = "Calm greys with a touch of blue, large round corners."
+author = "Kvarts"
+variant = "dark"
+
+[colors]
+well = "#0b0d12"
+sheet = "#12151b"
+paper = "#171a21"
+button = "#22262f"
+raised = "#2d323d"
+line = "#3a404d"
+plate = "#474e5d"
+ink-bright = "#ffffff"
+ink = "#f4f5f9"
+dim = "#e2e5eb"
+faint = "#d3d7df"
+accent = "#8fc2ff"
+red = "#ff6961"
+gold = "#ffcf5c"
+ink-soft = "#d3d7e0"
+ash = "#6d7484"
+neutral = "#4a505d"
+red-bright = "#ff8a84"
+gold-bright = "#ffdd8a"
+green = "#6fd08c"
+green-bright = "#93e0a9"
+teal = "#63cdc8"
+teal-bright = "#8fdfdb"
+blue = "#6eb0ff"
+blue-bright = "#9ccaff"
+violet = "#b79bff"
+violet-bright = "#cfbcff"
+
+[fonts]
+ui = "Inter Variable"
+mono = "Inter Variable"
+
+[shape]
+radius = 18
+border = 1
+cut = 0
+continuous = 1
+latin = 0

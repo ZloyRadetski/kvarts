@@ -16,7 +16,7 @@ They are loaded by the pure-QtQuick host (`shell/lockscreen`, `org.kvarts.locksc
 | `lock.info` | What the system said (kept over a refusal: show it instead of your own "wrong password"), or that the check is not answering |
 | `lock.prompt` | Non-secret PAM prompt, if any |
 | `lock.canSuspend` | `true` when suspend-to-RAM is supported |
-| `lock.theme` | Resolved theme tokens (`well`, `sheet`, `paper`, `line`, `ink`, `dim`, `accent`, `red`, `redBright` (text of an error), `fontUi`, `fontMono`, `radius`, `border`, `cut` (true: corners are cut, false: rounded)) |
+| `lock.theme` | Resolved theme tokens (`well`, `sheet`, `paper`, `line`, `ink`, `inkBright`, `button`, `dim`, `accent`, `red`, `redBright` (text of an error), `fontUi`, `fontMono`, `radius`, `border`, `cut` (true: corners are cut, false: rounded)) |
 | `lock.cfg(key, fallback)` | Read `lockscreen.<key>` from user settings |
 | `lock.tr(text)` | Translate a UI string |
 | `lock.ms(duration)` | A duration scaled by Settings → Animations; 0 while they are off |
@@ -32,3 +32,5 @@ They are loaded by the pure-QtQuick host (`shell/lockscreen`, `org.kvarts.locksc
 (see its first lines). It is pure QtQuick, so another package may use it too: `import "../../greeter/kvarts"`.
 The clock and everything else one reads is ordinary type. Dots belong only to the answer to a key: a wave that runs over
 the screen from the password line and is gone (`wave.frag`, its first lines say how to compile it).
+With `field = "glass"` the password line lies on a plate that bends the picture of this very window (`glass.frag`): nothing
+that lies under the lock screen can be seen through it.

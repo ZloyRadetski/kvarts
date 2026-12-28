@@ -186,7 +186,7 @@ fn is_color(s: &str) -> bool {
     s.strip_prefix('#').is_some_and(|h| matches!(h.len(), 3 | 4 | 6 | 8) && h.chars().all(|c| c.is_ascii_hexdigit()))
 }
 
-/// the package folders below `dir`: each is translated on its own
+/// the package folders below `dir`: each is translated on its own, those that a rice carries too
 fn packages(dir: &Path, out: &mut Vec<PathBuf>) {
     let Ok(rd) = std::fs::read_dir(dir) else { return };
     let mut v: Vec<_> = rd.flatten().map(|e| e.path()).filter(|p| p.is_dir()).collect();
@@ -196,7 +196,13 @@ fn packages(dir: &Path, out: &mut Vec<PathBuf>) {
         if SKIP_DIRS.contains(&name) || name.starts_with('.') {
             continue;
         }
-        if p.join("kvarts.toml").is_file() { out.push(p) } else { packages(&p, out) }
+        if p.join("kvarts.toml").is_file() {
+            let carried = p.join("packages");
+            out.push(p);
+            packages(&carried, out);
+        } else {
+            packages(&p, out)
+        }
     }
 }
 

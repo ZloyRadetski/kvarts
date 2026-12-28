@@ -2,43 +2,6 @@ msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
-#: Main.qml
-msgid "Apps"
-msgstr ""
-
-#: Main.qml
-msgid "No sound"
-msgstr ""
-
-#: Main.qml
-msgid "Needs attention"
-msgstr ""
-
-#: Main.qml
-msgctxt "dock parts"
-msgid "App menu"
-msgstr ""
-
-#: Main.qml
-msgctxt "dock parts"
-msgid "Window list"
-msgstr ""
-
-#: Main.qml
-msgctxt "dock parts"
-msgid "Status"
-msgstr ""
-
-#: Main.qml
-msgctxt "dock parts"
-msgid "Keyboard layout"
-msgstr ""
-
-#: Main.qml
-msgctxt "dock parts"
-msgid "Clock"
-msgstr ""
-
 #: kvarts.toml
 msgid "Floating island that stretches when a window touches it. Every detail is on this page."
 msgstr ""

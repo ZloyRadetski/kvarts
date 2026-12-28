@@ -73,11 +73,11 @@ Item {
         Tip { item: record; text: I18n.tr("A click plays or pauses; the wheel changes the track"); hovered: over.containsMouse }
         Cut {
             anchors.centerIn: parent
-            width: 44; height: 44; size: Theme.radius; fill: Theme.accent
+            width: 44; height: 44; size: Theme.radius; fill: Style.button.on.fill
             opacity: Media.active && (over.containsMouse || !Media.playing) ? 1 : 0
             visible: opacity > 0
             Behavior on opacity { NumberAnimation { duration: Anim.ms(150) } }
-            Icon { anchors.centerIn: parent; name: Media.playing ? "media-playback-pause-symbolic" : "media-playback-start-symbolic"; size: 18; color: Theme.paper }
+            Icon { anchors.centerIn: parent; name: Media.playing ? "media-playback-pause-symbolic" : "media-playback-start-symbolic"; size: 18; color: Style.button.on.text }
         }
     }
     Column {

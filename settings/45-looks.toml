@@ -1,5 +1,5 @@
-# The look switcher: chooses themes and profiles, so it lives on the Themes page
-extends = "themes"
+# The look switcher: chooses themes and profiles, so it lives on the Rices page
+extends = "rices"
 
 [[section]]
 id = "cards"

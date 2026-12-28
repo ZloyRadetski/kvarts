@@ -12,7 +12,7 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "kvarts-polkit"
     WlrLayershell.keyboardFocus: Auth.active ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-    color: Qt.rgba(0, 0, 0, Config.get("polkit.kvarts.dim", 55) / 100 * fx.p)
+    color: Theme.scrim(Config.get("polkit.kvarts.dim", 55) / 100 * fx.p)
     visible: Auth.active || fx.active
 
     function submit() { if (!Auth.waiting) return; Auth.submit(field.text); field.text = "" }
@@ -39,6 +39,7 @@ PanelWindow {
     MouseArea { anchors.fill: parent }   // a click beside the card does nothing, on purpose
 
     Surface {
+        material: "window"
         id: card
         anchors.centerIn: parent
         anchors.horizontalCenterOffset: shake.offset
@@ -80,8 +81,8 @@ PanelWindow {
                 onClicked: { win.nextUser(); field.forceActiveFocus() }
             }
             Surface {
-                width: parent.width; height: 36; radius: Theme.rCtl
-                color: Theme.well; border.color: Auth.failed ? Theme.red : field.activeFocus ? Theme.inkBright : Theme.line
+                width: parent.width; height: 36; radius: Theme.radius * Style.field.radius
+                color: Style.field.fill; border.color: Auth.failed ? Theme.red : field.activeFocus ? Style.field.focus.line : Theme.line
                 TextInput {
                     id: field
                     anchors { fill: parent; leftMargin: 10; rightMargin: layout.visible ? layout.width + 8 : 10 }

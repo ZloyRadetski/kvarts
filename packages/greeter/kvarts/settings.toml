@@ -42,6 +42,13 @@ title = "Login screen"
   choices = [{ value = "left", label = "Left" }, { value = "center", label = "Centre" }, { value = "right", label = "Right" }]
 
   [[section.field]]
+  key = "greeter.kvarts.field"
+  kind = "choice"
+  default = "line"
+  title = "Password field"
+  choices = [{ value = "line", label = "A line" }, { value = "glass", label = "A plate of glass" }]
+
+  [[section.field]]
   key = "greeter.kvarts.power"
   kind = "toggle"
   default = true

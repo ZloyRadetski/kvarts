@@ -2,6 +2,8 @@
 id = "bluetooth"
 group = "network"
 order = 20
+icon = "network-bluetooth"
+tint = "blue"
 tag = "BT"
 title = "Bluetooth"
 subtitle = "Power, pairing and connection of devices."

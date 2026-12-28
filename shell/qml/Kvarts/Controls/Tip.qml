@@ -50,8 +50,7 @@ Item {
             property bool up: false
             z: 1000
             enabled: false
-            radius: Theme.rCtl
-            color: Theme.sheet
+            material: "tip"
             width: Math.min(360, words.implicitWidth + 20); height: words.implicitHeight + 12
             onUpChanged: if (!up) Qt.callLater(pane.leave)
             function leave() { if (!fx.active) pane.destroy() }

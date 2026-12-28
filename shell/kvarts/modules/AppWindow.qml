@@ -33,9 +33,9 @@ PickWindow {
             required property var modelData
             readonly property bool on: modelData.id === win.current
             width: list.width; height: Theme.itemH
-            size: Theme.rCtl
-            fill: on || hit.containsMouse ? Theme.raised : "transparent"
-            lineWidth: 2; line: on ? Theme.accent : "transparent"
+            size: Theme.radius * Style.row.radius
+            fill: (on ? Style.row.on : hit.containsMouse ? Style.row.hover : Style.row).fill
+            lineWidth: Style.tile.on.line_width; line: on ? Style.tile.on.line : "transparent"
             AppIcon { id: pic; x: 8; anchors.verticalCenter: parent.verticalCenter; size: 20; icon: entry.modelData.icon; app: entry.modelData.id }
             Text {
                 anchors { left: pic.right; leftMargin: 10; right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }

@@ -1,0 +1,17 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: kvarts.toml
+msgid "Rounded plates of glass that bend the wallpaper at their edges."
+msgstr "Скруглённые стеклянные пластины, у края которых преломляются обои."
+
+#: kvarts.toml theme.toml
+msgid "Liquid Glass"
+msgstr "Liquid Glass"
+
+#: theme.toml
+msgid "Calm greys with a touch of blue, large round corners."
+msgstr "Спокойные серые тона с каплей синего, крупные скругления."

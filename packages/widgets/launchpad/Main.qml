@@ -47,7 +47,7 @@ Item {
                     id: plate
                     anchors.centerIn: parent
                     width: Math.min(parent.width, parent.height) - 4; height: width; size: Theme.rTile
-                    fill: hit.pressed ? Theme.plate : hit.containsMouse ? Theme.raised : "transparent"
+                    fill: hit.pressed ? Style.quiet.press.fill : hit.containsMouse ? Style.quiet.hover.fill : Style.quiet.fill
                     line: hit.containsMouse ? Theme.line : "transparent"
                     Behavior on fill { ColorAnimation { duration: Anim.ms(90) } }
                     AppIcon { anchors.centerIn: parent; app: tile.modelData; size: Math.max(12, Math.min(64, plate.width * 0.7)) }

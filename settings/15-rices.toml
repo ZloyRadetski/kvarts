@@ -1,0 +1,66 @@
+# Rices: a whole look in one folder (docs/RICES.md)
+[page]
+aliases = ["themes", "looks#cards"]
+id = "rices"
+group = "look"
+order = 10
+icon = "page-rice"
+tint = "purple"
+tag = "RICE"
+title = "Rices"
+subtitle = "A rice is a whole look in one folder: the taskbar, menus, notifications, controls, colours, sounds and wallpaper. Anything you change on the other pages stays yours."
+
+[[section]]
+id = "gallery"
+column = 2
+title = "Rice"
+
+  [[section.field]]
+  key = "rice.name"
+  kind = "packages"
+  source = "rices"
+  default = "kvarts"
+  title = "Installed rices"
+  desc = "Pick one to put on all of it at once."
+
+[[section]]
+id = "rice-tools"
+column = 0
+title = "Your rices"
+
+  [[section.field]]
+  key = "rice.action.show"
+  kind = "action"
+  button = "Open"
+  apply = "kvarts-ctl rice show"
+  title = "Every part"
+  desc = "Buttons, sliders, menus and lists in every state, as the look in use draws them."
+
+  [[section.field]]
+  key = "rice.action.rollback"
+  kind = "action"
+  button = "Bring back"
+  title = "Previous version"
+  desc = "The version of the chosen rice from before its last update."
+
+  [[section.field]]
+  key = "rice.save_name"
+  kind = "text"
+  default = ""
+  transient = true
+  title = "Name"
+  desc = "Keep the look you have now as a rice of your own. Your files, programs and screens do not go into it."
+
+  [[section.field]]
+  key = "rice.save_wallpaper"
+  kind = "toggle"
+  default = false
+  transient = true
+  title = "With the wallpaper"
+  desc = "A copy of the picture goes into the rice, for everyone you give it to."
+
+  [[section.field]]
+  key = "rice.action.save"
+  kind = "action"
+  button = "Save as a rice"
+  title = "Save my look"

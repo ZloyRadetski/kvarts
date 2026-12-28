@@ -102,15 +102,29 @@ pub fn start() -> Option<Tx> {
     std::thread::Builder::new()
         .name("lamp".into())
         .spawn(move || {
-            if let Err(e) = run(conn, rx, wake) {
-                eprintln!("kvarts-wmd: minimise targets stopped: {e:#}");
-            }
+            let mut conn = Some(conn);
+            keep(|| conn.take().map_or_else(|| Connection::connect_to_env().map_err(Into::into), Ok), &rx, &wake)
         })
         .ok()?;
     Some(tx)
 }
 
-fn run(conn: Connection, rx: Receiver<Msg>, wake: Arc<OwnedFd>) -> anyhow::Result<()> {
+/// The daemon outlives a KWin that crashed, so the connection is made again with the next one. The dock starts anew
+/// then too; what it reports in between waits in `rx`. The targets of before are dropped: a new KWin gives its
+/// windows new ids.
+fn keep(mut connect: impl FnMut() -> anyhow::Result<Connection>, rx: &Receiver<Msg>, wake: &OwnedFd) -> ! {
+    let mut said = String::new();
+    loop {
+        if let Err(e) = connect().and_then(|conn| run(conn, rx, wake)) {
+            let e = format!("{e:#}");
+            if e != said { eprintln!("kvarts-wmd: minimise targets lost KWin, connecting again: {e}"); }
+            said = e;
+        }
+        std::thread::sleep(std::time::Duration::from_secs(1));
+    }
+}
+
+fn run(conn: Connection, rx: &Receiver<Msg>, wake: &OwnedFd) -> anyhow::Result<()> {
     let (globals, mut queue) = registry_queue_init::<St>(&conn)?;
     let qh = queue.handle();
     let missing = |what: &str| anyhow::anyhow!("KWin does not offer {what}");
@@ -331,3 +345,31 @@ ignore!(
     zwlr_layer_shell_v1::ZwlrLayerShellV1,
     org_kde_plasma_window_management::OrgKdePlasmaWindowManagement,
 );
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::os::unix::net::UnixStream;
+
+    #[test]
+    fn a_lost_compositor_is_connected_to_again() {
+        let (_tx, rx) = pair().unwrap();
+        let wake = _tx.wake.clone();
+        let (seen, tries) = channel();
+        std::thread::spawn(move || {
+            keep(
+                || {
+                    // a compositor that dies at once: its end of the socket is closed
+                    let (ours, _) = UnixStream::pair()?;
+                    let _ = seen.send(());
+                    Ok(Connection::from_socket(ours)?)
+                },
+                &rx,
+                &wake,
+            )
+        });
+        for _ in 0..3 {
+            tries.recv_timeout(std::time::Duration::from_secs(5)).expect("it gave up");
+        }
+    }
+}

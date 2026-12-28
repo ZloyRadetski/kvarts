@@ -12,6 +12,7 @@
 //! kvarts-deco src=PKG out=THEME_DIR name=ID title_h=30 border=1 radius=10 btn_size=18 btn_gap=4
 //!             align=left show_title=true icons=always cut=0 buttons=menu||minimize,maximize,close grab=8
 //!             p_paper=#.. p_well=#.. p_ink=#.. p_faint=#.. p_line=#.. p_accent=#.. p_red=#.. p_raised=#..
+//!             parts=slider.track=8:…   (the style of the rice, `Style::to_line`; packages read it as pal.style)
 //!             [renderer=DIR]   (folder with render.qml and stub/; default: next to the Kvarts data)
 //! ```
 use anyhow::{bail, Context, Result};
@@ -85,6 +86,28 @@ fn svg(items: &[(String, u32, u32, PathBuf)], hints: &[String]) -> Result<String
     Ok(format!(
         "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"{width}\" height=\"{y}\" viewBox=\"0 0 {width} {y}\">\n{body}</svg>\n"
     ))
+}
+
+/// the one-line style of the parts → the tree QML packages know as `Style.data`, colours as Qt writes them (`#aarrggbb`)
+fn parts(line: &str) -> Json {
+    let mut out = serde_json::Map::new();
+    'values: for (key, v) in line.split(':').filter_map(|p| p.split_once('=')) {
+        let v = match v.strip_prefix('#') {
+            Some(h) if h.len() == 8 && h.is_ascii() => json!(format!("#{}{}", &h[6..], &h[..6])),
+            _ => serde_json::from_str(v).unwrap_or_else(|_| json!(v)),
+        };
+        let mut path: Vec<&str> = key.split('.').collect();
+        let name = path.pop().unwrap_or_default();
+        let mut at = &mut out;
+        for p in path {
+            match at.entry(p).or_insert_with(|| json!({})).as_object_mut() {
+                Some(m) => at = m,
+                None => continue 'values,
+            }
+        }
+        at.insert(name.into(), v);
+    }
+    Json::Object(out)
 }
 
 /// `#rrggbb` → `r,g,b` for KConfig (alpha 0 when hidden)
@@ -237,6 +260,7 @@ fn run(a: &Args) -> Result<()> {
             "line": p("line", "#34343a"), "accent": p("accent", "#e2342a"), "red": p("red", "#e2342a"), "raised": p("raised", "#27272b"),
             "radius": if cut { 0 } else { radius }, "border": side, "titleHeight": th, "buttonSize": btn, "gap": gap, "icons": a.s("icons", "always")
         },
+        "style": a.0.get("parts").filter(|l| !l.is_empty()).map(|l| parts(l)),
         "frames": frames, "buttons": buttons,
     });
     let jobs_file = tmp.join("jobs.json");
@@ -334,6 +358,13 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_style_line_becomes_a_tree() {
+        let t = parts("button.radius=0.6:quiet.hover.fill=#24242480:slider.thumb=round:slider.ticks=true");
+        assert_eq!(t, json!({ "button": { "radius": 0.6 }, "quiet": { "hover": { "fill": "#80242424" } }, "slider": { "thumb": "round", "ticks": true } }));
+        assert_eq!(parts("a=1:a.b=2"), json!({ "a": 1 }));
+    }
 
     #[test]
     fn nine_slices_cover_the_frame() {

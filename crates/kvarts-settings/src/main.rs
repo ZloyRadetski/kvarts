@@ -51,6 +51,14 @@ enum Question {
     ForgetWifi(String),
     ForgetBt(String),
     DropProfile(String),
+    /// a rice that is in use
+    DropRice(String),
+}
+
+/// one line of the question before putting on a rice: settings of the user (several for colours, fonts and shape together)
+struct OwnRow {
+    keys: Vec<String>,
+    item: OwnItem,
 }
 
 /// a battery of the machine itself; a mouse or a headset reports scope "Device"
@@ -117,6 +125,8 @@ struct App {
     /// install picker: package kind, folder shown, field to select the result in
     /// the package file waiting for the answer to its permissions
     asking: RefCell<Option<String>>,
+    /// the user's settings that cover the rice about to be saved, while the question is open
+    own: RefCell<Vec<OwnRow>>,
     fp: RefCell<(String, String)>,
     /// Mouse page: KWin's mice (read when first needed, forgotten on a page change) and the picked one
     mice: RefCell<Option<Vec<kvarts_config::mice::Mouse>>>,
@@ -171,6 +181,7 @@ fn card_dims(source: &str) -> (f32, f32) {
         "colorschemes" => (200.0, 30.0),
         "themes" => (230.0, 34.0),
         "wallpapers" => (200.0, 112.0),
+        "rices" => (236.0, 148.0),         // the shape of a preview.png: 960 by 600
         _ => (220.0, 80.0),
     }
 }
@@ -204,13 +215,7 @@ fn split_mouse_key(k: &str) -> Option<(&str, &str)> {
 }
 
 /// `pending` key of an edit that goes to one monitor's layer
-fn mon_key(monitor: &str, key: &str) -> String {
-    format!("@{monitor}/{key}")
-}
-
-fn split_mon_key(k: &str) -> Option<(&str, &str)> {
-    k.strip_prefix('@')?.split_once('/')
-}
+use kvarts_config::store::{monitor_key as mon_key, split_monitor_key as split_mon_key};
 
 fn same_value(a: &Json, b: &Json) -> bool {
     match (a.as_f64(), b.as_f64()) {
@@ -313,6 +318,11 @@ fn page_words(id: &str) -> String {
 
 fn page_def_fields(p: Option<&kvarts_config::PageDef>) -> Vec<&Field> {
     p.map(|p| p.sections.iter().flat_map(|s| s.field.iter()).collect()).unwrap_or_default()
+}
+
+/// the picture of a page; one that names none (a page of an extension) gets a common one
+fn page_icon(p: &kvarts_config::Page) -> &str {
+    p.icon.as_deref().unwrap_or("applications-other")
 }
 
 /// Bring the sidebar tree to `new`. A row keeps its place by what it is, not by its number: what stays keeps its focus and
@@ -494,7 +504,12 @@ impl App {
     }
 
     fn resolved(&self) -> Resolved {
-        self.themes.borrow().resolve_with(&|k| self.lookup(k))
+        self.themes.borrow().resolve_with(&|k| self.kept(k))
+    }
+
+    /// the unsaved or the stored value and nothing else, on all monitors or (`mon_key`) on one: what a theme is made from
+    fn kept(&self, key: &str) -> Option<Json> {
+        self.pending.borrow().get(key).cloned().or_else(|| self.store.borrow().look(key)).filter(|v| !v.is_null())
     }
 
     /// what the value is when the user has not overridden it
@@ -508,8 +523,8 @@ impl App {
         }
         if is_theme_override(&f.key) {
             let t = self.themes.borrow();
-            let id = self.lookup("theme.name").and_then(|v| v.as_str().map(str::to_owned)).unwrap_or_else(|| "kvarts".into());
-            let base = t.resolve_with(&|k| if k == "theme.name" { Some(json!(id)) } else { None });
+            // the wallpaper's colours are what a colour goes back to, when the theme takes them
+            let base = t.resolve_with(&|k| if is_theme_override(k) { None } else { self.kept(k) });
             let rest = f.key.trim_start_matches("theme.");
             let (group, name) = rest.split_once('.').unwrap_or(("", ""));
             return match group {
@@ -526,9 +541,8 @@ impl App {
         if f.kind == Kind::Shortcut && (f.default.is_none() || !f.shortcut.as_deref().is_some_and(|s| s.starts_with("kvarts/"))) {
             return self.present_keys(f);
         }
-        // the chosen global theme may give this setting its own default
-        let id = self.lookup("theme.name").and_then(|v| v.as_str().map(str::to_owned)).unwrap_or_else(|| "kvarts".into());
-        self.themes.borrow().setting(&id, &f.key).unwrap_or_else(|| Registry::default_of(f))
+        // the chosen rice and theme may give this setting their own default
+        self.themes.borrow().default_of(&|k| self.kept(k), &f.key).unwrap_or_else(|| Registry::default_of(f))
     }
 
     fn value(&self, f: &Field) -> Json {
@@ -657,6 +671,7 @@ impl App {
                 let cards: Vec<Card> = themes
                     .list
                     .iter()
+                    .filter(|t| !themes.is_light_half(&t.id))
                     .map(|t| {
                         let r = themes.resolve_with(&|k| if k == "theme.name" { Some(json!(t.id)) } else { None });
                         let sw: Vec<slint::Color> = ["well", "paper", "plate", "ink", "accent", "red", "gold"].iter().map(|k| parse_color(r.color(k))).collect();
@@ -1184,13 +1199,17 @@ impl App {
         let Some(f) = self.reg.field(key) else { return };
         let kind = Self::pkg_kind(f);
         if let Some(id) = op.strip_prefix("del:") {
+            let used = if kind == "rices" { kvarts_config::rice_switch::used_in(&self.store.borrow().dir, id) } else { vec![] };
+            if !used.is_empty() {
+                self.ask_drop_rice(id, &used);
+                return;
+            }
             match kvarts_config::packages::remove(&kind, id) {
                 Ok(()) => {
                     if self.value(f).as_str() == Some(id) {
-                        let d = if kind == "themes" { json!("kvarts") } else { Registry::default_of(f) };
-                        self.set_pending(key, d);
+                        self.set_pending(key, self.default_for(f));
                     }
-                    if kind == "themes" {
+                    if kind == "themes" || kind == "rices" {
                         *self.themes.borrow_mut() = Themes::load();
                     }
                     self.say(format!("{} · {id}", tr("Removed")));
@@ -1292,6 +1311,9 @@ impl App {
     fn git_installed(&self, source: &str, res: anyhow::Result<kvarts_config::exchange::InstallReport>) {
         match res {
             Ok(r) => {
+                if r.kind == "rices" {
+                    *self.themes.borrow_mut() = Themes::load();
+                }
                 self.images.borrow_mut().clear();
                 self.say(format!("{} · {}/{} {}", tr("Installed"), r.kind, r.id, r.version));
                 self.rebuild();
@@ -1299,14 +1321,10 @@ impl App {
             Err(e) => match e.downcast_ref::<kvarts_config::packages::NeedsConsent>() {
                 Some(asking) => {
                     let lang = self.lang.borrow().clone();
-                    let lines: Vec<String> = asking
-                        .0
-                        .iter()
-                        .map(|(name, p)| format!("{name}: {}", kvarts_config::manifest::permission_list(p, &lang)))
-                        .collect();
+                    let text = kvarts_config::manifest::consent_text(&asking.0, &lang);
                     *self.asking.borrow_mut() = Some(format!("git:{source}"));
                     if let Some(ui) = self.ui.upgrade() {
-                        ui.set_consent(ss(lines.join("\n")));
+                        ui.set_consent(ss(text));
                     }
                 }
                 None => self.say(format!("{}: {e:#}", tr("Install failed"))),
@@ -1318,7 +1336,7 @@ impl App {
         let (kind, key) = self.fp.borrow().clone();
         match kvarts_config::packages::install(&kind, std::path::Path::new(path), accepted) {
             Ok(ids) => {
-                if kind == "themes" {
+                if kind == "themes" || kind == "rices" {
                     *self.themes.borrow_mut() = Themes::load();
                 }
                 self.images.borrow_mut().clear();
@@ -1332,10 +1350,10 @@ impl App {
             Err(e) => match e.downcast_ref::<kvarts_config::packages::NeedsConsent>() {
                 Some(asking) => {
                     let lang = self.lang.borrow().clone();
-                    let lines: Vec<String> = asking.0.iter().map(|(name, p)| format!("{name}: {}", kvarts_config::manifest::permission_list(p, &lang))).collect();
+                    let text = kvarts_config::manifest::consent_text(&asking.0, &lang);
                     *self.asking.borrow_mut() = Some(path.to_string());
                     if let Some(ui) = self.ui.upgrade() {
-                        ui.set_consent(ss(lines.join("\n")));
+                        ui.set_consent(ss(text));
                     }
                 }
                 None => self.say(format!("{}: {e:#}", tr("Install failed"))),
@@ -1344,7 +1362,9 @@ impl App {
     }
 
     fn visible(&self, f: &Field) -> bool {
-        self.scope.borrow().is_empty() || f.per_monitor()
+        // light or dark is a choice only where the theme has both
+        let one_look = f.key == "theme.mode" && { let t = self.themes.borrow(); t.light_of(&t.picked(&|k| self.lookup(k))).is_none() };
+        !one_look && (self.scope.borrow().is_empty() || f.per_monitor())
     }
 
     /// the key an edit of `key` is kept under in `pending`
@@ -1519,8 +1539,117 @@ impl App {
                     .map(|_| format!("{} «{name}»", tr("Profile deleted")));
                 self.profile_done(done);
             }
+            (Question::DropRice(id), 1) => match kvarts_config::packages::remove("rices", &id) {
+                Ok(()) => {
+                    *self.themes.borrow_mut() = Themes::load();
+                    self.say(format!("{} · {id}", tr("Removed")));
+                    self.rebuild();
+                }
+                Err(e) => self.say(format!("{e}")),
+            },
             _ => {}
         }
+    }
+
+    /// removing a rice somebody uses: say where, and what comes in its place
+    fn ask_drop_rice(&self, id: &str, used: &[(String, String)]) {
+        let many = kvarts_config::store::profiles(&self.store.borrow().dir).len() > 1;
+        let mut places: Vec<String> = used
+            .iter()
+            .map(|(profile, key)| {
+                let what = if key == "rice.name" { tr("the whole rice") } else { self.own_title(key) };
+                if many { format!("{profile}: {what}") } else { what }
+            })
+            .collect();
+        places.dedup();
+        let text = format!("{}\n{}", fill(&tr("In use: {list}."), &[("list", &places.join(", "))]), tr("The standard look takes its place."));
+        self.ask(Question::DropRice(id.into()), fill(&tr("Remove the rice “{name}”?"), &[("name", &id)]), text, tr("Remove"), tr("Cancel"));
+    }
+
+    /// the name of a setting for a question that stands apart from its page; `key` may carry a monitor
+    fn own_title(&self, key: &str) -> String {
+        let (monitor, key) = kvarts_config::store::split_monitor_key(key).map(|(m, k)| (Some(m), k)).unwrap_or((None, key));
+        let title = self.reg.field(key).map(|f| f.title.get(&self.lang.borrow())).filter(|t| !t.is_empty()).unwrap_or_else(|| key.to_string());
+        monitor.map(|m| format!("{title} · {m}")).unwrap_or(title)
+    }
+
+    /// a value as its own page would name it
+    fn own_value(&self, key: &str, v: &Json) -> String {
+        let key = kvarts_config::store::split_monitor_key(key).map(|(_, k)| k).unwrap_or(key);
+        let f = self.reg.field(key);
+        match v {
+            Json::Bool(on) => tr(if *on { "On" } else { "Off" }),
+            Json::Number(n) => format!("{n} {}", f.and_then(|f| f.unit.clone()).unwrap_or_default()).trim().to_string(),
+            Json::String(s) => {
+                let lang = self.lang.borrow().clone();
+                let choice = f.and_then(|f| f.choices.iter().find(|c| c.value == *s)).map(|c| c.label.get(&lang));
+                let package = || f.and_then(|f| f.source.clone()).and_then(|src| kvarts_config::packages::cards(&src).into_iter().find(|c| c.id == *s)).map(|c| c.name);
+                choice.or_else(package).filter(|n| !n.is_empty()).unwrap_or_else(|| if s.is_empty() {
+                    tr("as in the theme")
+                } else if s.starts_with('/') {
+                    // a picture or a sound: its name says it, the folder only takes the room
+                    s.rsplit('/').next().unwrap_or(s).to_string()
+                } else {
+                    s.clone()
+                })
+            }
+            Json::Null => tr("as in the rice"),
+            _ => tr("your own"),
+        }
+    }
+
+    /// Another rice is about to be saved and settings of the user cover it: ask which to keep. False: nothing to ask.
+    fn ask_own(&self, rice: &str) -> bool {
+        let pending: Vec<String> = self.pending.borrow().keys().cloned().collect();
+        let own = kvarts_config::rice_switch::covering(&self.store.borrow(), &self.reg, &self.themes.borrow(), rice);
+        let mut rows: Vec<OwnRow> = vec![];
+        let mut by_hand: Vec<String> = vec![];
+        // what was changed in this very window is meant for the new rice
+        for o in own.into_iter().filter(|o| !pending.contains(&o.key)) {
+            if o.theirs.is_null() {
+                by_hand.push(o.key);
+                continue;
+            }
+            // the user's own picture stays unless they say otherwise
+            let on = o.field() != "wallpaper.path";
+            let item = OwnItem { title: ss(self.own_title(&o.key)), mine: ss(self.own_value(&o.key, &o.mine)), theirs: ss(self.own_value(&o.key, &o.theirs)), on };
+            rows.push(OwnRow { keys: vec![o.key], item });
+        }
+        if !by_hand.is_empty() {
+            let mine = fill(&tr("changed by hand: {n}"), &[("n", &by_hand.len().to_string())]);
+            let item = OwnItem { title: ss(tr("Colours, shape and fonts")), mine: ss(mine), theirs: ss(tr("as in the rice")), on: true };
+            rows.insert(0, OwnRow { keys: by_hand, item });
+        }
+        let any = !rows.is_empty();
+        *self.own.borrow_mut() = rows;
+        self.show_own();
+        any
+    }
+
+    fn show_own(&self) {
+        if let Some(ui) = self.ui.upgrade() {
+            let items: Vec<OwnItem> = self.own.borrow().iter().map(|r| r.item.clone()).collect();
+            ui.set_own(ModelRc::from(Rc::new(VecModel::from(items))));
+        }
+    }
+
+    fn own_toggled(&self, i: i32, on: bool) {
+        if let Some(r) = usize::try_from(i).ok().and_then(|i| self.own.borrow_mut().get_mut(i).map(|r| { r.item.on = on; r.item.clone() })) {
+            if let Some(ui) = self.ui.upgrade() {
+                ui.get_own().set_row_data(i as usize, r);
+            }
+        }
+    }
+
+    fn own_answer(&self, n: i32) {
+        let rows = std::mem::take(&mut *self.own.borrow_mut());
+        self.show_own();
+        let take = match n {
+            1 => vec![],
+            2 => rows.into_iter().filter(|r| r.item.on).flat_map(|r| r.keys).collect(),
+            _ => return,
+        };
+        self.save_with(&take);
     }
 
     /// Ctrl+W and the window's close button: true when the window may go now
@@ -1720,6 +1849,8 @@ impl App {
         let credit = page_art::hero_name(&hero);
         ui.set_hero_name(ss(if credit.is_empty() { String::new() } else { tr(credit) }));
         ui.set_page_hero(ss(hero));
+        ui.set_page_icon(ss(if searching { "find" } else { page.map(page_icon).unwrap_or_default() }));
+        ui.set_page_tint(ss(page.filter(|_| !searching).and_then(|p| p.tint.as_deref()).unwrap_or_default()));
         ui.set_page_word(ss(page.map(|p| page_art::page_word(&p.id, &p.group)).unwrap_or_default()));
         // the About, Wi-Fi and Bluetooth pages are drawn as live views of their own
         // their live view stands for the sections of only `info` fields; other sections (the proxy) follow it
@@ -1799,8 +1930,8 @@ impl App {
             spots.clear();
         }
         *self.spots.borrow_mut() = spots.into_iter().map(|s| (s.1, s.2)).collect();
-        self.refresh_tree();
         self.apply_pal();
+        self.refresh_tree();
         self.refresh_status();
     }
 
@@ -1842,7 +1973,7 @@ impl App {
 
     /// packages came or went in a watched folder: redraw their rows only, so the page stays put
     fn packages_changed(&self, c: watch::Changed) {
-        if c.kinds.contains("themes") {
+        if c.kinds.contains("themes") || c.kinds.contains("rices") {
             *self.themes.borrow_mut() = Themes::load();
         }
         // a preview picture may have been replaced under the same path
@@ -1857,7 +1988,7 @@ impl App {
         for k in keys {
             self.update_row(&k);
         }
-        if c.kinds.contains("themes") {
+        if c.kinds.contains("themes") || c.kinds.contains("rices") {
             self.apply_pal();
         }
     }
@@ -1877,6 +2008,8 @@ impl App {
         } else {
             self.message.borrow().clone()
         };
+        ui.set_quiet(n == 0 && msg == tr("All saved"));
+        ui.set_passing(n > 0 || ["Saved · live on your desktop", "Changes discarded"].iter().any(|m| tr(m) == msg));
         ui.set_status(ss(msg));
     }
 
@@ -1888,7 +2021,13 @@ impl App {
     /// paint the app itself with the previewed theme
     fn apply_pal(&self) {
         let Some(ui) = self.ui.upgrade() else { return };
-        kvarts_ui::apply_look!(ui, self.resolved(), |k: &str| self.shown_value(k));
+        let theme = self.resolved();
+        let style = self.themes.borrow().style_with(&|k| self.kept(k), &theme);
+        let list = ui.global::<Style>().get_nav_list();
+        kvarts_ui::apply_look!(ui, theme, style, |k: &str| self.shown_value(k));
+        if ui.global::<Style>().get_nav_list() != list {
+            self.refresh_tree();
+        }
     }
 
     /// groups that have pages, in the order of the sidebar: (id, title, page ids)
@@ -1917,6 +2056,8 @@ impl App {
         let open = self.open_groups.borrow().clone();
         let sections = self.spots.borrow();
         let total = self.reg.pages.len();
+        // a flat list has every page of every group in it, and neither groups nor sections
+        let flat = ui.global::<Style>().get_nav_list();
         let mut n = 0;
         let mut items = vec![];
         for (gi, (gid, gtitle, pages)) in self.groups().into_iter().enumerate() {
@@ -1930,7 +2071,7 @@ impl App {
                 count: ss(pages.len().to_string()),
                 open: is_open,
                 here,
-                shown: true,
+                shown: !flat,
                 ..Default::default()
             });
             let shown = pages.iter().filter(|p| is_open || p.id == current).count();
@@ -1949,11 +2090,11 @@ impl App {
                         ui.set_place(ss(format!("{:02}/{total:02}", n + pi + 1)));
                     }
                 }
-                let seen = is_open || here;
+                let seen = is_open || here || flat;
                 row += usize::from(seen);
                 let last = if seen { row == shown } else { pi + 1 == pages.len() };
-                items.push(TreeItem { kind: 1, id: ss(&p.id), title: ss(p.title.get(&lang)), numeral: ss(format!("{}.{}", roman(gi + 1), pi + 1)), here: here && !searching, last, shown: seen, ..Default::default() });
-                if here {
+                items.push(TreeItem { kind: 1, id: ss(&p.id), title: ss(p.title.get(&lang)), numeral: ss(format!("{}.{}", roman(gi + 1), pi + 1)), here: here && !searching, first: pi == 0 && gi > 0, last, shown: seen, icon: ss(page_icon(p)), tint: ss(p.tint.as_deref().unwrap_or_default()), ..Default::default() });
+                if here && !flat {
                     for (si, (title, spot)) in sections.iter().enumerate() {
                         items.push(TreeItem { kind: 2, id: ss(&p.id), shown: true, title: ss(title), spot: *spot, first: si == 0, last: si + 1 == sections.len(), trunk: !last, ..Default::default() });
                     }
@@ -2234,6 +2375,10 @@ impl App {
             t.set_consent_title(ss(tr("This package asks for")));
             t.set_consent_note(ss(tr("Kvarts cannot lock a package in: install only what you trust.")));
             t.set_consent_ok(ss(tr("Allow and install")));
+            t.set_own_title(ss(tr("Some settings are your own")));
+            t.set_own_note(ss(tr("They cover what the rice brings. What you take from the rice is put away and comes back with the rice you leave now.")));
+            t.set_own_keep(ss(tr("Keep mine")));
+            t.set_own_take(ss(tr("Take from the rice")));
             t.set_d_enabled(ss(tr("Enabled")));
             t.set_d_primary(ss(tr("Primary")));
             t.set_d_primary_hint(ss(tr("The panel and new windows go here first")));
@@ -2323,8 +2468,7 @@ impl App {
     }
 
     fn reload_store(&self) {
-        let dir = self.store.borrow().dir.clone();
-        let st = Store::load_in(&dir);
+        let st = self.store.borrow().reload();
         self.store_stamp.set(st.mtime());
         *self.store.borrow_mut() = st;
     }
@@ -2363,7 +2507,8 @@ impl App {
     }
 
     fn sync_lang(&self) {
-        let v = self.lookup("locale.lang").and_then(|v| v.as_str().map(str::to_owned));
+        // only a language that was chosen: the field's default is not the language the session runs in
+        let v = self.kept("locale.lang").and_then(|v| v.as_str().map(str::to_owned));
         kvarts_config::i18n::set_lang(&kvarts_config::i18n::ui_lang(v.as_deref()));
         self.translate();
     }
@@ -2374,13 +2519,28 @@ impl App {
             self.reload_store();
             self.refresh_profiles();
         }
+        let rice = self.pending.borrow().get("rice.name").and_then(|v| v.as_str().map(str::to_owned));
+        if rice.is_some_and(|r| r != kvarts_config::rice_switch::chosen(&self.store.borrow()) && self.ask_own(&r)) {
+            return;
+        }
+        self.save_with(&[]);
+    }
+
+    /// `take`: settings of the user that make way for the rice being put on
+    fn save_with(&self, take: &[String]) {
         let pending: Vec<(String, Json)> = self.pending.borrow().iter().map(|(k, v)| (k.clone(), v.clone())).collect();
         // equal to what the (new) theme or schema gives anyway: store nothing, so it keeps following the theme
         let defaults: HashMap<String, Json> = pending.iter().filter_map(|(k, _)| self.reg.field(k).map(|f| (k.clone(), self.default_for(f)))).collect();
         let mut refused = false;
         {
             let mut st = self.store.borrow_mut();
-            for (k, v) in &pending {
+            let rice = pending.iter().find(|(k, _)| k == "rice.name").and_then(|(_, v)| v.as_str());
+            if let Some(Err(e)) = rice.map(|r| kvarts_config::rice_switch::switch(&mut st, &self.reg, r, take)) {
+                drop(st);
+                self.say(format!("{}: {e:#}", tr("Save failed")));
+                return;
+            }
+            for (k, v) in pending.iter().filter(|(k, _)| k != "rice.name") {
                 if let Some((mouse, prop)) = split_mouse_key(k) {
                     refused |= !self.live_save(mouse, prop, v);
                     continue;
@@ -2407,6 +2567,9 @@ impl App {
                 return;
             }
             self.store_stamp.set(st.mtime());
+            if let Some(r) = rice {
+                kvarts_config::rice_switch::forget_kept(&st, r);
+            }
         }
         self.pending.borrow_mut().clear();
         *self.message.borrow_mut() = if refused { tr("Mouse settings not applied") } else { tr("Saved · live on your desktop") };
@@ -2436,7 +2599,7 @@ impl App {
         for k in keys {
             let Some(f) = self.reg.field(&k) else { continue };
             let blank = is_theme_override(&k) && matches!(f.kind, Kind::Color | Kind::Text);
-            let v = if self.on_monitor(&k).is_some() { self.value_everywhere(f) } else if blank { json!("") } else if k == "theme.name" { json!("kvarts") } else { self.default_for(f) };
+            let v = if self.on_monitor(&k).is_some() { self.value_everywhere(f) } else if blank { json!("") } else { self.default_for(f) };
             self.stage(&k, v);
         }
         self.rebuild();
@@ -2490,7 +2653,24 @@ impl App {
                 let url = self.lookup("catalog.git_url").and_then(|v| v.as_str().map(str::to_owned)).unwrap_or_default();
                 self.install_git(&url, false);
             }
+            "rice.action.rollback" => {
+                let id = self.lookup("rice.name").and_then(|v| v.as_str().map(str::to_owned)).unwrap_or_else(|| "kvarts".into());
+                if !kvarts_config::rice::has_previous(&id) {
+                    self.say(tr("This rice has no previous version"));
+                    return;
+                }
+                match kvarts_config::rice::rollback(&id) {
+                    Ok(()) => {
+                        *self.themes.borrow_mut() = Themes::load();
+                        self.images.borrow_mut().clear();
+                        self.say(format!("{} · {id}", tr("The previous version is back")));
+                        self.rebuild();
+                    }
+                    Err(e) => self.say(format!("{e:#}")),
+                }
+            }
             "theme.action.open" => open_folder(&kvarts_config::theme::user_dir()),
+            "rice.action.save" => self.save_rice(),
             "theme.action.export" => {
                 let name = self.lookup("theme.export_name").and_then(|v| v.as_str().map(str::to_owned)).unwrap_or_default();
                 if name.trim().is_empty() {
@@ -2533,6 +2713,43 @@ impl App {
                     }
                 }
             }
+        }
+    }
+
+    /// "Save as a rice": the look as it is on the screen, what is not yet applied included
+    fn save_rice(&self) {
+        let name = self.lookup("rice.save_name").and_then(|v| v.as_str().map(str::trim).map(str::to_owned)).unwrap_or_default();
+        if name.is_empty() {
+            self.field_error("rice.save_name", tr("Name your rice first"));
+            return;
+        }
+        let wallpaper = self.lookup("rice.save_wallpaper").and_then(|v| v.as_bool()).unwrap_or(false);
+        let mut st = self.store.borrow().clone();
+        for (k, v) in self.pending.borrow().iter().filter(|(k, _)| split_mon_key(k).is_none() && split_mouse_key(k).is_none()) {
+            if v.is_null() {
+                st.remove(k);
+            } else {
+                st.set(k, v);
+            }
+        }
+        let id = kvarts_config::rice_make::id_of(&name);
+        let saved = kvarts_config::rice_make::save(&id, &name, wallpaper, &self.reg, &self.themes.borrow(), &st);
+        match saved {
+            Ok(saved) => {
+                *self.themes.borrow_mut() = Themes::load();
+                self.transient.borrow_mut().remove("rice.save_name");
+                let said = std::iter::once(format!("{} · {id}", tr("Rice saved"))).chain(saved.left).collect::<Vec<_>>().join(" · ");
+                self.rebuild();
+                // its picture for the gallery; a rice without one is as good
+                self.in_background(said.clone(), move || {
+                    let _ = kvarts_config::rice_make::shoot(&id);
+                    Box::new(move |app| {
+                        app.say(said);
+                        app.rebuild();
+                    })
+                });
+            }
+            Err(e) => self.field_error("rice.save_name", format!("{e:#}")),
         }
     }
 
@@ -2605,6 +2822,7 @@ fn main() -> Result<(), slint::PlatformError> {
     let lang = kvarts_config::i18n::ui_lang(store.get("locale.lang").as_ref().and_then(|v| v.as_str()));
     kvarts_config::i18n::set_lang(&lang);
     let ui = MainWindow::new()?;
+    kvarts_ui::draw_glyphs!(ui);
     let (tx, rx) = std::sync::mpsc::channel::<String>();
     let (jtx, jrx) = std::sync::mpsc::channel::<Finish>();
     let (ptx, prx) = std::sync::mpsc::channel::<(String, kvarts_dialog::DialogOutcome)>();
@@ -2661,6 +2879,7 @@ fn main() -> Result<(), slint::PlatformError> {
         only_changed: Cell::new(false),
         fp: RefCell::new(Default::default()),
         asking: Default::default(),
+        own: Default::default(),
     });
     *app.message.borrow_mut() = tr("All saved");
 
@@ -2781,6 +3000,14 @@ fn main() -> Result<(), slint::PlatformError> {
     {
         let app = app.clone();
         ui.on_revert(move || app.revert());
+    }
+    {
+        let app = app.clone();
+        ui.on_own_toggled(move |i, on| app.own_toggled(i, on));
+    }
+    {
+        let app = app.clone();
+        ui.on_own_answer(move |n| app.own_answer(n));
     }
     {
         let app = app.clone();
@@ -3062,6 +3289,19 @@ mod helper_tests {
             assert!(w > 0.0 && h >= 0.0, "{s}");
         }
         assert_eq!(card_dims("zzz"), (220.0, 80.0));
+    }
+
+    #[test]
+    fn every_page_has_a_picture_and_a_known_tint() {
+        let reg = Registry::load_from(&[std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../settings")]);
+        assert!(!reg.pages.is_empty());
+        for p in reg.pages.iter().map(|p| &p.page) {
+            assert!(p.icon.as_deref().is_some_and(|i| kvarts_ui::glyph(i).is_some()), "{}: icon {:?}", p.id, p.icon);
+            assert!(p.tint.as_deref().is_some_and(|t| kvarts_config::style::TINTS.contains(&t)), "{}: tint {:?}", p.id, p.tint);
+        }
+        for name in ["applications-other", "find"] {
+            assert!(kvarts_ui::glyph(name).is_some(), "{name}");
+        }
     }
 
     #[test]

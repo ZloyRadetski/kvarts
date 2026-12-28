@@ -192,6 +192,7 @@ FloatingWindow {
     Binding { target: look.obj; when: look.obj !== null; property: "height"; value: pkgHolder.height }
 
     Surface {
+        material: "window"
         id: card
         anchors.fill: parent
         focus: true
@@ -239,7 +240,7 @@ FloatingWindow {
                 font.pixelSize: Theme.fLabel
                 font.weight: Font.Bold
                 font.letterSpacing: Theme.track
-                font.capitalization: Font.AllUppercase
+                font.capitalization: Theme.caps
             }
             TextButton {
                 id: closeBtn
@@ -312,7 +313,7 @@ FloatingWindow {
                         font.family: Theme.fontUi
                         font.pixelSize: Theme.fLabel
                         font.letterSpacing: Theme.track
-                        font.capitalization: Font.AllUppercase
+                        font.capitalization: Theme.caps
                     }
                     Field {
                         id: saveField
@@ -437,6 +438,7 @@ FloatingWindow {
 
         // Filter dropdown menu anchored above filterBtn
         Surface {
+            material: "menu"
             visible: win.filterMenuOpen
             z: 80
             anchors { left: foot.left; leftMargin: 16; bottom: foot.top; bottomMargin: 4 }
@@ -454,13 +456,13 @@ FloatingWindow {
                         readonly property bool active: modelData.id === model.currentFilter
                         width: parent.width
                         height: Theme.itemH
-                        radius: Theme.rCtl; border.width: 0
-                        color: active ? Theme.raised : (fMa.containsMouse ? Theme.raised : "transparent")
+                        radius: Theme.radius * Style.row.radius; border.width: 0
+                        color: (active ? Style.row.on : fMa.containsMouse ? Style.row.hover : Style.row).fill
                         Text {
                             anchors { left: parent.left; leftMargin: 10; right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
                             text: fItem.modelData.label
                             elide: Text.ElideRight
-                            color: fItem.active ? Theme.inkBright : Theme.ink
+                            color: (fItem.active ? Style.row.on : Style.row).text
                             font.family: Theme.fontUi
                             font.pixelSize: Theme.fBody
                         }

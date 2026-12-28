@@ -15,7 +15,7 @@ MenuColumn {
         visible: Power.hasBattery
         width: parent.width; height: 64
         Cut {
-            id: cell; width: 40; height: 40; size: Theme.rCtl; fill: Theme.button; line: Theme.line; anchors.verticalCenter: parent.verticalCenter
+            id: cell; width: 40; height: 40; size: Theme.rCtl; fill: Style.tile.fill; line: Style.tile.line; anchors.verticalCenter: parent.verticalCenter
             Icon { anchors.centerIn: parent; name: root.batteryIcon; size: 20; color: Theme.inkBright }
         }
         Column {

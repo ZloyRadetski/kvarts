@@ -11,7 +11,7 @@ Item {
     property date now: new Date()
 
     Cut { z: -1; anchors.fill: parent; anchors.margins: 3; size: Theme.rCtl
-                fill: hit.pressed ? Theme.plate : hit.hovered || calendar.open ? Theme.raised : "transparent" }
+                fill: Glass.ink(root.bar, hit.pressed ? Style.quiet.press.fill : hit.hovered || calendar.open ? Style.quiet.hover.fill : Style.quiet.fill) }
     BarTip {
         id: tip
         item: root; bar: root.bar

@@ -40,11 +40,11 @@ Item {
             spacing: 1
             Text { width: parent.width; elide: Text.ElideRight; text: Media.title
                    color: Theme.inkBright; font.family: Theme.fontUi; font.pixelSize: Theme.fLabel; font.bold: true }
-            Text { width: parent.width; elide: Text.ElideRight; text: Media.artist.toUpperCase()
+            Text { width: parent.width; elide: Text.ElideRight; text: Style.label.caps ? Media.artist.toUpperCase() : Media.artist
                    color: Theme.dim; font.family: Theme.fontMono; font.pixelSize: Theme.fMicro; font.letterSpacing: 1 }
             // whole pixels, without a glide: a line that creeps all the time redraws the panel at every frame
-            Rectangle { width: parent.width; height: 2; color: Theme.line
-                Rectangle { height: parent.height; color: Theme.accent
+            Rectangle { width: parent.width; height: 2; color: Style.progress.line
+                Rectangle { height: parent.height; color: Style.progress.fill
                             width: Math.round(parent.width * Media.progress) } }
         }
         HitArea {
@@ -55,7 +55,7 @@ Item {
             onClicked: Media.playPause()
             onWheel: w => root.skip(w)
             Cut { anchors.centerIn: parent; width: 28; height: 28; size: Theme.rCtl
-                        fill: playArea.hovered ? Theme.raised : "transparent"
+                        fill: playArea.hovered ? Style.quiet.hover.fill : Style.quiet.fill
                         Behavior on fill { ColorAnimation { duration: Anim.fast } } }
             PlaySign { anchors.centerIn: parent; size: 16; color: playArea.hovered ? Theme.accent : Theme.inkBright }
             BarTip { item: playArea; bar: root.bar; title: root.playName; sub: root.skipHint; hovered: playArea.hovered || playArea.activeFocus }
@@ -70,10 +70,10 @@ Item {
         CoverArt {
             anchors.centerIn: parent; width: Math.min(parent.width, parent.height) - 4; height: width
             source: Media.art; playing: Media.playing
-            Cut { anchors.fill: parent; size: parent.radius; fill: "#000"
+            Cut { anchors.fill: parent; size: parent.radius; fill: "#000"     // data: black over the cover picture
                         opacity: miniMa.hovered ? 0.45 : (Media.playing ? 0 : 0.35)
                         Behavior on opacity { NumberAnimation { duration: Anim.fast } } }
-            PlaySign { anchors.centerIn: parent; size: 14; color: "#ffffff"
+            PlaySign { anchors.centerIn: parent; size: 14; color: "#ffffff"     // data: white on the darkened cover
                        opacity: miniMa.hovered || !Media.playing ? 1 : 0
                        Behavior on opacity { NumberAnimation { duration: Anim.fast } } }
         }
@@ -119,6 +119,7 @@ Item {
         color: "transparent"
         Fx { id: cardFx; target: cardPane; shown: root.cardShown; event: "menu"; edge: root.side }
         Surface {
+            material: "menu"
             id: cardPane
             x: root.side === "right" ? 0 : 8; width: root.cardWidth; height: 60
             HoverHandler { id: cardHover }
@@ -130,10 +131,10 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter; spacing: 1
                     Text { width: parent.width; elide: Text.ElideRight; text: Media.title
                            color: Theme.inkBright; font.family: Theme.fontUi; font.pixelSize: Theme.fLabel; font.bold: true }
-                    Text { width: parent.width; elide: Text.ElideRight; text: Media.artist.toUpperCase()
+                    Text { width: parent.width; elide: Text.ElideRight; text: Style.label.caps ? Media.artist.toUpperCase() : Media.artist
                            color: Theme.dim; font.family: Theme.fontMono; font.pixelSize: Theme.fMicro; font.letterSpacing: 1 }
-                    Rectangle { width: parent.width; height: 2; color: Theme.line
-                        Rectangle { height: parent.height; color: Theme.accent
+                    Rectangle { width: parent.width; height: 2; color: Style.progress.line
+                        Rectangle { height: parent.height; color: Style.progress.fill
                                     width: Math.round(parent.width * Media.progress) } }
                 }
             }

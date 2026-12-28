@@ -27,8 +27,9 @@ Surface {
     signal pointed()
     width: parent ? parent.width : 0
     implicitHeight: sub !== "" ? Theme.rowH : Theme.itemH
-    radius: Theme.rCtl; border.width: 0
-    color: enabled && ma.pressed ? Theme.plate : current || enabled && ma.containsMouse ? Theme.raised : "transparent"
+    readonly property var look: enabled && ma.pressed ? Style.row.press : current ? Style.row.on : enabled && ma.containsMouse ? Style.row.hover : Style.row
+    radius: Theme.radius * Style.row.radius; border.width: 0
+    color: look.fill
     activeFocusOnTab: true
     Accessible.role: radio ? Accessible.RadioButton : checkable ? Accessible.CheckBox : Accessible.MenuItem
     Accessible.name: text
@@ -44,12 +45,10 @@ Surface {
     Behavior on fg { ColorAnimation { duration: Anim.ms(120) } }
     Behavior on color { ColorAnimation { duration: Anim.ms(120) } }
     Item { id: leadBox; x: 8 + root.indent; width: 20; height: 20; anchors.verticalCenter: parent.verticalCenter; opacity: root.enabled ? 1 : 0.4 }
-    Cut {
-        visible: root.checkable
+    CheckBox {
+        visible: root.checkable; checked: root.checked
         x: 11 + root.indent; anchors.verticalCenter: parent.verticalCenter
-        width: 14; height: 14; size: Math.min(3, Theme.radius); fill: "transparent"
-        line: root.checked ? Theme.inkBright : Theme.faint; opacity: root.enabled ? 1 : 0.4
-        Icon { visible: root.checked; anchors.centerIn: parent; size: 14; name: "object-select"; color: Theme.inkBright }
+        opacity: root.enabled ? 1 : 0.4
     }
     Column {
         anchors.verticalCenter: parent.verticalCenter

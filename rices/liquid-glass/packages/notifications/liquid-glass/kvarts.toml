@@ -1,0 +1,9 @@
+id = "liquid-glass"
+version = "1.0.0"
+api = 1
+slot = "notifications"
+name = "Liquid Glass"
+description = "Cards of glass with a large picture of the program."
+author = "Kvarts"
+settings_from = "kvarts"
+permissions = ["notifications.read", "windows.read", "windows.control"]

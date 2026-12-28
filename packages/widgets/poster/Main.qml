@@ -46,7 +46,7 @@ Item {
             horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
             text: root.now.toLocaleDateString(Qt.locale(I18n.lang), "dddd  d MMMM")
             color: root.ink; font.family: Theme.fontMono; font.pixelSize: Math.max(9, root.strip * 0.5); minimumPixelSize: 6; fontSizeMode: Text.HorizontalFit
-            font.capitalization: Font.AllUppercase; font.letterSpacing: Theme.track * 1.5
+            font.capitalization: Theme.caps; font.letterSpacing: Theme.track * 1.5
         }
     }
 }

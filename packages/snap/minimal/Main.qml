@@ -17,7 +17,7 @@ QuickWindow.Window {
     height: outline.unifiedGeometry.height
     visible: outline.active
 
-    Rectangle {
+    Rectangle {     // own: drawn inside KWin, where the shared parts are not
         x: outline.geometry.x - outline.unifiedGeometry.x + window.inset
         y: outline.geometry.y - outline.unifiedGeometry.y + window.inset
         width: Math.max(0, outline.geometry.width - 2 * window.inset)

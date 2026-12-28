@@ -4,6 +4,8 @@
 id = "weather"
 group = "look"
 order = 75
+icon = "page-snow"
+tint = "teal"
 tag = "SNOW"
 title = "Snow"
 subtitle = "Flakes fall over the wallpaper and pile up on windows and the taskbar."

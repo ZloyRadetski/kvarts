@@ -32,6 +32,7 @@ build() {
   "$startdir/../../kwin/corners/build.sh" "$srcdir/plugins"
   "$startdir/../../kwin/snow/build.sh" "$srcdir/plugins"
   "$startdir/../../kwin/veil/build.sh" "$srcdir/plugins"
+  "$startdir/../../kwin/glass/build.sh" "$srcdir/plugins"
   "$startdir/../../kwin/shake/build.sh" "$srcdir/plugins"
   "$startdir/../../kwin/password/build.sh" "$srcdir/plugins"
   "$startdir/../../kwin/curtain/build.sh" "$srcdir/plugins"
@@ -68,9 +69,10 @@ package() {
   cp -a "$root/gtk" "$pkgdir/usr/share/kvarts/gtk"
   cp -a "$root/i18n" "$pkgdir/usr/share/kvarts/i18n.d"
   cp -a "$root/packages" "$pkgdir/usr/share/kvarts/builtin"
+  cp -a "$root/rices" "$pkgdir/usr/share/kvarts/builtin/rices"
   cp -a "$root/shell/deco" "$pkgdir/usr/share/kvarts/deco"
+  cp -a "$root/shell/showcase" "$pkgdir/usr/share/kvarts/showcase"
   cp -a "$root/shell/greeter" "$pkgdir/usr/share/kvarts/greeter-host"
-  cp -a "$root/kwin/outline" "$pkgdir/usr/share/kvarts/outline"
   cp -a "$root/session/fastfetch" "$pkgdir/usr/share/kvarts/fastfetch"
   install -m644 "$root/slots.toml" "$pkgdir/usr/share/kvarts/slots.toml"
 
@@ -82,6 +84,7 @@ package() {
   cp -a "$root/kwin/corners" "$pkgdir/usr/share/kvarts/src/kwin-corners"
   cp -a "$root/kwin/snow" "$pkgdir/usr/share/kvarts/src/kwin-snow"
   cp -a "$root/kwin/veil" "$pkgdir/usr/share/kvarts/src/kwin-veil"
+  cp -a "$root/kwin/glass" "$pkgdir/usr/share/kvarts/src/kwin-glass"
   cp -a "$root/kwin/shake" "$pkgdir/usr/share/kvarts/src/kwin-shake"
   cp -a "$root/kwin/password" "$pkgdir/usr/share/kvarts/src/kwin-password"
   cp -a "$root/kwin/curtain" "$pkgdir/usr/share/kvarts/src/kwin-curtain"
@@ -120,6 +123,7 @@ EOF
 EOF
   install -dm755 "$pkgdir/usr/share/kvarts/snap-active"
   cp "$root/packages/snap/kvarts/Main.qml" "$pkgdir/usr/share/kvarts/snap-active/Main.qml"
+  "$root/scripts/kvarts-kwin-kit" "$pkgdir/usr/share/kvarts/snap-active/kit" "$root/shell/qml" "$root/kwin/kit"
 
   # 6. Fonts & fontconfig
   install -dm755 "$pkgdir/usr/share/fonts/kvarts" "$pkgdir/etc/fonts/conf.d"

@@ -41,7 +41,7 @@ Item {
                 anchors.bottom: parent.bottom
                 width: parent.width; height: parent.height * 0.36; verticalAlignment: Text.AlignBottom
                 text: root.loc.standaloneMonthName(root.now.getMonth()) + " " + root.now.getFullYear(); color: root.ink; opacity: 0.8
-                font.family: Theme.fontMono; font.capitalization: Font.AllUppercase; font.letterSpacing: Theme.track
+                font.family: Theme.fontMono; font.capitalization: Theme.caps; font.letterSpacing: Theme.track
                 font.pixelSize: Math.max(8, root.height * 0.19); minimumPixelSize: 7; fontSizeMode: Text.Fit
             }
         }

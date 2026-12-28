@@ -1,4 +1,5 @@
 // The checks of the wobbly windows' physics and of the lamp's shape: test.sh builds and runs them.
+#include "backs.h"
 #include "genie.h"
 #include "share.h"
 #include "jelly.h"
@@ -176,6 +177,25 @@ static void quietMove()
     CHECK(after < before * 0.05, "%g → %g after 0.3 s", before, after);
 }
 
+// a window that is maximised from a drag arrives flat, and one long picture is as good as many short ones
+static void rests()
+{
+    Sheet s;
+    const Box b{100, 100, 800, 600};
+    s.grab(b, {500, 110});
+    s.place({400, 0, 800, 600}, true);
+    s.step(1.0 / 60);
+    CHECK(!s.still(), "it swings after the move");
+    s.rest();
+    s.step(0);
+    CHECK(s.still() && s.shift(N - 1, N - 1).x == 0 && s.shift(N - 1, N - 1).y == 0, "flat at once");
+    s.grab(b, {500, 110});
+    s.place({400, 0, 800, 600}, true);
+    s.step(1.0 / 60);
+    s.step(1.0);
+    CHECK(s.still(), "settled after a picture a second long");
+}
+
 static void lamp()
 {
     using namespace genie;
@@ -237,12 +257,44 @@ static void bend()
     CHECK(!motion::Bend::unpack(nullptr, 0), "nothing is no bend");
 }
 
+static void backgrounds()
+{
+    std::vector<uint8_t> p;
+    const auto put = [&](int n, int r, int g, int b, int a = 255) {
+        for (int i = 0; i < n; ++i) {
+            for (int v : {r, g, b, a}) {
+                p.push_back(v);
+            }
+        }
+    };
+    CHECK(backs::find(nullptr, 0).empty(), "nothing has no background");
+    put(600, 20, 20, 24);
+    put(250, 250, 250, 250);
+    put(100, 23, 21, 24); // the same dark for the eye
+    put(30, 200, 0, 0); // a button
+    put(500, 0, 0, 0, 0); // outside
+    const auto found = backs::find(p.data(), p.size() / 4);
+    CHECK(found.size() == 2 && found[0][0] < 0.1f && found[1][0] > 0.9f, "%zu colours", found.size());
+    p.clear();
+    put(100, 60, 60, 60, 128);
+    const auto half = backs::find(p.data(), p.size() / 4);
+    CHECK(half.size() == 1 && std::abs(half[0][0] - 60 / 128.f) < 0.01f, "a see-through one counts as its own colour");
+    p.clear();
+    std::mt19937 rng(3);
+    for (int i = 0; i < 20000; ++i) {
+        put(1, rng() % 256, rng() % 256, rng() % 256);
+    }
+    CHECK(backs::find(p.data(), p.size() / 4).empty(), "a photo has none");
+}
+
 int main()
 {
+    backgrounds();
     neverFolds();
     tinyResize();
     sameAtAnyRate();
     settles();
+    rests();
     quietMove();
     lamp();
     bend();

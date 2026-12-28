@@ -50,7 +50,7 @@ Item {
                 required property int index
                 readonly property int face: root.faces[index] || 1
                 width: table.cell; height: table.cell; size: Theme.rTile
-                fill: Theme.button; line: Theme.line
+                fill: Style.tile.fill; line: Style.tile.line
                 Repeater {
                     model: root.sides === 6 ? 9 : 0
                     Rectangle {

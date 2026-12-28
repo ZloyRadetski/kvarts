@@ -91,7 +91,7 @@ Item {
         Keys.onReturnPressed: clicked()
         Keys.onEnterPressed: clicked()
         Keys.onSpacePressed: clicked()
-        Cut { anchors.fill: parent; size: Theme.rCtl; fill: ma.pressed ? Theme.plate : ma.containsMouse ? Theme.raised : "transparent" }
+        Cut { anchors.fill: parent; size: Theme.rCtl; fill: ma.pressed ? Style.quiet.press.fill : ma.containsMouse ? Style.quiet.hover.fill : Style.quiet.fill }
         Text {
             visible: part.text !== ""
             anchors { fill: parent; leftMargin: 7; rightMargin: 7 }
@@ -254,7 +254,7 @@ Item {
         visible: root.picker.loading && Anim.on
         anchors.bottom: parent.bottom
         height: 2; width: Math.max(80, parent.width * 0.28)
-        color: Theme.accent
+        color: Style.progress.fill
         NumberAnimation on x { running: root.picker.loading && Anim.on; loops: Animation.Infinite; from: 0; to: root.width * 0.72; duration: Anim.ms(900); easing.type: Easing.InOutQuad }
     }
 }

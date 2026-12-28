@@ -2,6 +2,8 @@
 id = "locale"
 group = "system"
 order = 20
+icon = "folder-remote"
+tint = "blue"
 tag = "LANG"
 title = "Language & region"
 subtitle = "One setting for the whole system: apps, shell and terminals follow it from the next login."

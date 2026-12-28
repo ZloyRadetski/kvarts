@@ -1,0 +1,79 @@
+# Options of the quick settings. They appear on the Taskbar page while "quick" is in the layout.
+extends = "dock"
+
+[[section]]
+id = "quick"
+column = 1
+collapsed = true
+title = "Quick settings"
+
+  [[section.field]]
+  key = "panel-parts.quick.width"
+  kind = "slider"
+  default = 420
+  min = 380
+  max = 560
+  step = 10
+  unit = "px"
+  title = "Menu width"
+
+  [[section.field]]
+  key = "panel-parts.quick.filled"
+  kind = "toggle"
+  default = true
+  title = "The button has a plate"
+
+  [[section.field]]
+  key = "panel-parts.quick.network"
+  kind = "toggle"
+  default = true
+  title = "Tile: network"
+
+  [[section.field]]
+  key = "panel-parts.quick.bluetooth"
+  kind = "toggle"
+  default = true
+  title = "Tile: Bluetooth"
+
+  [[section.field]]
+  key = "panel-parts.quick.dnd"
+  kind = "toggle"
+  default = true
+  title = "Tile: do not disturb"
+
+  [[section.field]]
+  key = "panel-parts.quick.dark"
+  kind = "toggle"
+  default = true
+  title = "Tile: dark look"
+  desc = "Shown when the theme has a light half too"
+
+  [[section.field]]
+  key = "panel-parts.quick.night"
+  kind = "toggle"
+  default = true
+  title = "Tile: night light"
+
+  [[section.field]]
+  key = "panel-parts.quick.awake"
+  kind = "toggle"
+  default = true
+  title = "Tile: keep awake"
+
+  [[section.field]]
+  key = "panel-parts.quick.profile"
+  kind = "toggle"
+  default = true
+  title = "Tile: power profile"
+
+  [[section.field]]
+  key = "panel-parts.quick.airplane"
+  kind = "toggle"
+  default = false
+  title = "Tile: airplane mode"
+
+  [[section.field]]
+  key = "panel-parts.quick.mic"
+  kind = "toggle"
+  default = false
+  title = "Tile: microphone"

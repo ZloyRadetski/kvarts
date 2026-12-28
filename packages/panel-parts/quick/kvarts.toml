@@ -1,0 +1,10 @@
+id = "quick"
+version = "1.0.0"
+api = 1
+slot = "panel-part"
+name = "Quick settings"
+description = "Network, sound and battery in one button. Click for tiles that switch things on and off, the volume and the brightness."
+author = "Kvarts"
+icon = "preferences-system"
+order = 9
+permissions = ["network", "bluetooth", "audio", "power", "idle.inhibit", "notifications.read", "session"]

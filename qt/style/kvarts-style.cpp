@@ -1,15 +1,19 @@
 // The Kvarts widget style for Qt programs (their dialogs, buttons, fields): Fusion with flat, rounded, hairline
 // controls. Dialogs look like the shell's own cards: no icons, capital button labels, the default one filled.
 // It has no colours of its own — everything is mixed from the palette, which kvarts-look writes from
-// the theme. The shape of the corners comes the same way: [Kvarts] Cut and Radius in kdeglobals.
+// the theme. The shape of the corners comes the same way: [Kvarts] Cut and Radius in kdeglobals; the numbers and colours
+// of the parts (a slider, a progress bar) in Style, one word made by crates/kvarts-config/src/style.rs, to_line.
 #include <QAbstractButton>
 #include <QAbstractItemView>
 #include <QAbstractScrollArea>
 #include <QAbstractSlider>
 #include <QAbstractSpinBox>
+#include <QApplication>
 #include <QComboBox>
 #include <QDateTime>
 #include <QDialogButtonBox>
+#include <QFileSystemWatcher>
+#include <QHash>
 #include <QLabel>
 #include <QMenu>
 #include <QPointer>
@@ -26,14 +30,64 @@
 namespace {
 qreal Radius = 6;
 bool Cut = false;
+QHash<QString, QString> Parts;      // "slider.hover.thumb_size" → "18"; empty under a colour scheme that is not ours
 
 void readShape()
 {
     const QSettings s(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/kdeglobals"),
                       QSettings::IniFormat);
     Cut = s.value(QStringLiteral("Kvarts/Cut"), 0).toDouble() > 0;
-    Radius = qBound(0.0, s.value(QStringLiteral("Kvarts/Radius"), 6).toDouble(), 12.0);
+    Radius = qBound(0.0, s.value(QStringLiteral("Kvarts/Radius"), 6).toDouble(), 40.0);
+    // a comma would come as a list, but the word has none
+    Parts.clear();
+    const QStringList parts = s.value(QStringLiteral("Kvarts/Style")).toString().split(QLatin1Char(':'), Qt::SkipEmptyParts);
+    for (const QString &p : parts)
+        Parts.insert(p.section(QLatin1Char('='), 0, 0), p.section(QLatin1Char('='), 1));
 }
+
+// A value of the style in use, or what the part looked like before there were styles.
+QString part(const char *key) { return Parts.value(QLatin1String(key)); }
+bool flag(const char *key, bool otherwise)
+{
+    const QString v = part(key);
+    return v.isEmpty() ? otherwise : v == QLatin1String("true");
+}
+int number(const char *key, int otherwise)
+{
+    bool ok = false;
+    const double v = part(key).toDouble(&ok);
+    return ok ? qBound(0, qRound(v), 200) : otherwise;
+}
+QColor colour(const char *key, const QColor &otherwise)
+{
+    const QString v = part(key);        // #rrggbbaa; Qt reads #aarrggbb
+    if (v.size() != 9)
+        return otherwise;
+    const QColor c(QLatin1Char('#') + v.mid(7, 2) + v.mid(1, 6));
+    return c.isValid() ? c : otherwise;
+}
+
+qreal real(const char *key, qreal otherwise)
+{
+    bool ok = false;
+    const double v = part(key).toDouble(&ok);
+    return ok ? v : otherwise;
+}
+// The corner of a part: its share of the theme's radius.
+qreal corner(const char *key, qreal otherwise)
+{
+    const qreal share = real(key, -1);
+    return share < 0 ? otherwise : share * Radius;
+}
+// "button.fill" as it is while pointed at, pressed, on…: "button.hover.fill". An empty state is the part at rest.
+QColor look(const char *key, const char *state, const QColor &otherwise)
+{
+    QByteArray k(key);
+    if (*state)
+        k.insert(k.indexOf('.'), QByteArray(".") + state);
+    return colour(k.constData(), otherwise);
+}
+const char *stateOf(bool on, bool down, bool hover) { return on ? "on" : down ? "press" : hover ? "hover" : ""; }
 
 QColor mix(const QColor &a, const QColor &b, qreal t)
 {
@@ -41,20 +95,23 @@ QColor mix(const QColor &a, const QColor &b, qreal t)
                             a.blueF() * (1 - t) + b.blueF() * t);
 }
 
-void box(QPainter *p, const QRect &r, const QColor &fill, const QColor &edge, qreal radius = Radius, bool round = false)
+void box(QPainter *p, const QRect &r, const QColor &fill, const QColor &edge, qreal radius = Radius, bool round = false, int width = 1)
 {
     p->save();
     p->setRenderHint(QPainter::Antialiasing);
-    p->setPen(edge.isValid() ? QPen(edge, 1) : QPen(Qt::NoPen));
+    p->setPen(edge.isValid() && edge.alpha() && width > 0 ? QPen(edge, width) : QPen(Qt::NoPen));
     p->setBrush(fill.isValid() ? QBrush(fill) : QBrush(Qt::NoBrush));
-    const QRectF f = QRectF(r).adjusted(.5, .5, -.5, -.5);
+    const qreal in = qMax(1, width) / 2.0;
+    const QRectF f = QRectF(r).adjusted(in, in, -in, -in);
     const qreal c = qMin(radius, qMin(f.width(), f.height()) / 3);
-    if (!Cut || round || c <= 0)
-        p->drawRoundedRect(f, radius, radius);
-    else
+    if (!Cut || round || c <= 0) {
+        const qreal most = qMin(radius, qMin(f.width(), f.height()) / 2);   // Qt makes an ellipse of more
+        p->drawRoundedRect(f, most, most);
+    } else {
         p->drawPolygon(QPolygonF({{f.left() + c, f.top()}, {f.right() - c, f.top()}, {f.right(), f.top() + c},
                                   {f.right(), f.bottom() - c}, {f.right() - c, f.bottom()}, {f.left() + c, f.bottom()},
                                   {f.left(), f.bottom() - c}, {f.left(), f.top() + c}}));
+    }
     p->restore();
 }
 
@@ -86,12 +143,32 @@ enum { MenuRowHeight = 32, MenuLineHeight = 9, MenuPad = 6, MenuEdge = 10, MenuL
 
 enum { BarThick = 4, ScrollThick = 12, FieldPad = 5, FieldHeight = 28 };
 
+int rowHeight() { return qMax(20, number("size.item", MenuRowHeight)); }
+
 bool inButtonBox(const QWidget *w) { return w && qobject_cast<const QDialogButtonBox *>(w->parentWidget()); }
 
 class KvartsStyle : public QProxyStyle
 {
 public:
-    KvartsStyle() : QProxyStyle(QStyleFactory::create(QStringLiteral("Fusion"))) { readShape(); }
+    KvartsStyle() : QProxyStyle(QStyleFactory::create(QStringLiteral("Fusion")))
+    {
+        readShape();
+        // another rice, theme or style: a program that runs already follows. The file is written several times in a row.
+        const QString file = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/kdeglobals");
+        auto *watch = new QFileSystemWatcher({file}, this);
+        auto *soon = new QTimer(this);
+        soon->setSingleShot(true);
+        soon->setInterval(200);
+        connect(watch, &QFileSystemWatcher::fileChanged, soon, [soon] { soon->start(); });
+        connect(soon, &QTimer::timeout, this, [watch, file] {
+            watch->addPath(file);       // it is replaced, not written over
+            const auto before = std::tuple(Cut, Radius, Parts);
+            readShape();
+            if (before != std::tuple(Cut, Radius, Parts))
+                for (QWidget *w : QApplication::allWidgets())
+                    w->update();
+        });
+    }
 
     void drawPrimitive(PrimitiveElement el, const QStyleOption *o, QPainter *p, const QWidget *w) const override
     {
@@ -106,27 +183,41 @@ public:
         case PE_PanelButtonCommand: {
             const auto *b = qstyleoption_cast<const QStyleOptionButton *>(o);
             const bool main = b && (b->features & QStyleOptionButton::DefaultButton);
-            if (b && (b->features & QStyleOptionButton::Flat) && !down && !hover)
-                return;
-            if (main && on && inButtonBox(w)) {
-                box(p, o->rect, down ? mix(ink, win, .2) : hover ? mix(ink, win, .1) : ink, ink);
+            const qreal round = corner("button.radius", Radius);
+            const char *state = stateOf(false, down, hover);
+            if (b && (b->features & QStyleOptionButton::Flat)) {
+                if (down || hover)
+                    box(p, o->rect, look("quiet.fill", state, mix(button, ink, down ? .14 : .07)), look("quiet.line", state, line), round);
                 return;
             }
-            box(p, o->rect, down ? mix(button, ink, .14) : hover ? mix(button, ink, .07) : button,
-                focus || main ? strong : line);
+            const qreal before = p->opacity();
+            p->setOpacity(before * (on ? real("button.opacity", 1) : 1 - (1 - real("button.off.opacity", 1)) / 2));   // the words have the colour of the disabled already
+            if (main && on && inButtonBox(w)) {
+                const QColor fill = colour("button.on.fill", ink);
+                box(p, o->rect, down ? mix(fill, win, .2) : hover ? mix(fill, win, .1) : fill, colour("button.on.line", ink), round);
+            } else {
+                const bool marked = focus || main;
+                box(p, o->rect, look("button.fill", state, down ? mix(button, ink, .14) : hover ? mix(button, ink, .07) : button),
+                    marked ? colour("button.mark", strong) : look("button.line", state, line), round, false,
+                    marked ? number("button.mark_width", 1) : 1);
+            }
+            p->setOpacity(before);
             return;
         }
         case PE_PanelButtonTool:
             if (down || hover)
-                box(p, o->rect, mix(button, ink, down ? .14 : .07), line);
+                box(p, o->rect, look("quiet.fill", stateOf(false, down, hover), mix(button, ink, down ? .14 : .07)),
+                    look("quiet.line", stateOf(false, down, hover), line), corner("button.radius", Radius));
             return;
         case PE_PanelMenu:
-            box(p, o->rect, win, line, Radius / .6);
+            box(p, o->rect, colour("material.menu.tint", win), colour("material.menu.line", line), corner("material.menu.radius", Radius / .6));
             return;
         case PE_FrameMenu:
             return;
         case PE_PanelTipLabel:
-            box(p, o->rect, pal.color(QPalette::ToolTipBase), mix(pal.color(QPalette::ToolTipBase), pal.color(QPalette::ToolTipText), .25));
+            box(p, o->rect, colour("material.tip.tint", pal.color(QPalette::ToolTipBase)),
+                colour("material.tip.line", mix(pal.color(QPalette::ToolTipBase), pal.color(QPalette::ToolTipText), .25)),
+                corner("material.tip.radius", Radius));
             return;
         case PE_FrameGroupBox:
             box(p, o->rect, QColor(), line);
@@ -162,9 +253,9 @@ public:
             if (v->backgroundBrush.style() != Qt::NoBrush)
                 p->fillRect(o->rect, v->backgroundBrush);
             if (chosen)
-                box(p, o->rect, pal.color(o->state & State_Active ? QPalette::Active : QPalette::Inactive, QPalette::Highlight), QColor());
+                box(p, o->rect, pal.color(o->state & State_Active ? QPalette::Active : QPalette::Inactive, QPalette::Highlight), QColor(), corner("row.radius", Radius));
             else if (hover)
-                box(p, o->rect, mix(pal.color(QPalette::Base), pal.color(QPalette::Text), .08), QColor());
+                box(p, o->rect, look("row.fill", "hover", mix(pal.color(QPalette::Base), pal.color(QPalette::Text), .08)), QColor(), corner("row.radius", Radius));
             return;
         }
         case PE_FrameDefaultButton:
@@ -174,24 +265,27 @@ public:
         case PE_IndicatorRadioButton: {
             const bool radio = el == PE_IndicatorRadioButton;
             const QRect r = o->rect.adjusted(1, 1, -1, -1);
-            const qreal round = radio ? r.width() / 2.0 : Cut ? 2.5 : 4;
+            const qreal round = radio ? r.width() / 2.0 : corner("check.radius", Cut ? 2.5 : 4);
             const bool set = o->state & (State_On | State_NoChange);
-            box(p, r, set ? ink : pal.color(QPalette::Base), set ? ink : hover || focus ? strong : mix(win, ink, .3), round, radio);
+            const char *state = stateOf(set, false, hover || focus);
+            const QColor mark = look("check.mark", state, win);
+            box(p, r, look("check.fill", state, set ? ink : pal.color(QPalette::Base)),
+                look("check.line", state, set ? ink : hover || focus ? strong : mix(win, ink, .3)), round, radio);
             if (!set)
                 return;
             p->save();
             p->setRenderHint(QPainter::Antialiasing);
-            p->setPen(QPen(win, 2, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+            p->setPen(QPen(mark, 2, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
             const QRectF f(r);
             auto at = [&f](qreal x, qreal y) { return QPointF(f.x() + f.width() * x, f.y() + f.height() * y); };
             if (radio) {
                 p->setPen(Qt::NoPen);
-                p->setBrush(win);
+                p->setBrush(mark);
                 p->drawEllipse(f.center(), f.width() * .2, f.height() * .2);
             } else if (o->state & State_NoChange) {
                 p->drawLine(at(.27, .5), at(.73, .5));
             } else {
-                tick(p, f, win);
+                tick(p, f, mark);
             }
             p->restore();
             return;
@@ -199,11 +293,20 @@ public:
         case PE_PanelLineEdit: {
             const auto *f = qstyleoption_cast<const QStyleOptionFrame *>(o);
             const bool framed = f && f->lineWidth > 0;
-            box(p, o->rect, pal.color(QPalette::Base), framed ? (focus ? strong : line) : QColor(), framed ? Radius : 0);
+            const char *state = focus ? "focus" : hover ? "hover" : "";
+            // the text inside a number field or a list: the frame around it is painted already
+            if (!framed && w && w->parentWidget()) {
+                const auto *spin = qobject_cast<const QAbstractSpinBox *>(w->parentWidget());
+                const auto *list = qobject_cast<const QComboBox *>(w->parentWidget());
+                if ((spin && spin->hasFrame()) || (list && list->hasFrame()))
+                    return;
+            }
+            box(p, o->rect, framed ? look("field.fill", state, pal.color(QPalette::Base)) : pal.color(QPalette::Base),
+                framed ? look("field.line", state, focus ? strong : line) : QColor(), framed ? corner("field.radius", Radius) : 0);
             return;
         }
         case PE_FrameLineEdit:
-            box(p, o->rect, QColor(), focus ? strong : line);
+            box(p, o->rect, QColor(), look("field.line", focus ? "focus" : hover ? "hover" : "", focus ? strong : line), corner("field.radius", Radius));
             return;
         default:
             break;
@@ -215,11 +318,18 @@ public:
     void drawControl(ControlElement el, const QStyleOption *o, QPainter *p, const QWidget *w) const override
     {
         const auto *b = qstyleoption_cast<const QStyleOptionButton *>(o);
-        if (el == CE_PushButtonLabel && b && inButtonBox(w)) {
+        if (el == CE_PushButtonLabel && b) {
             QStyleOptionButton own = *b;
-            own.icon = QIcon();
-            if ((b->features & QStyleOptionButton::DefaultButton) && (b->state & State_Enabled))
-                own.palette.setColor(QPalette::ButtonText, b->palette.color(QPalette::Window));
+            const bool answer = inButtonBox(w);
+            if (answer)
+                own.icon = QIcon();
+            if (b->state & State_Enabled) {
+                const QColor words = b->palette.color(QPalette::ButtonText);
+                const char *state = stateOf(false, b->state & (State_Sunken | State_On), b->state & State_MouseOver);
+                own.palette.setColor(QPalette::ButtonText, answer && (b->features & QStyleOptionButton::DefaultButton)
+                                         ? colour("button.on.text", b->palette.color(QPalette::Window))
+                                         : b->features & QStyleOptionButton::Flat ? look("quiet.text", state, words) : look("button.text", state, words));
+            }
             QProxyStyle::drawControl(el, &own, p, w);
             return;
         }
@@ -228,8 +338,17 @@ public:
         if (el == CE_TabBarTabShape && t) {
             const QColor win = o->palette.color(QPalette::Window), ink = o->palette.color(QPalette::WindowText);
             const bool chosen = o->state & State_Selected, hover = (o->state & State_Enabled) && (o->state & State_MouseOver);
-            if (chosen || hover)
-                box(p, o->rect.adjusted(1, 1, -1, -1), mix(win, ink, chosen ? .12 : .06), chosen ? mix(win, ink, .3) : QColor());
+            const char *state = stateOf(chosen, false, hover);
+            box(p, o->rect.adjusted(1, 1, -1, -1), look("tabs.plate", state, chosen || hover ? mix(win, ink, chosen ? .12 : .06) : QColor()),
+                look("tabs.plate_line", state, chosen ? mix(win, ink, .3) : QColor()), corner("tabs.plate_radius", Radius), false,
+                number("tabs.plate_width", 1));
+            return;
+        }
+        if (el == CE_TabBarTabLabel && t && (o->state & State_Enabled)) {
+            QStyleOptionTab own = *t;
+            const QColor words = o->palette.color(QPalette::WindowText);
+            own.palette.setColor(QPalette::WindowText, look("tabs.text", stateOf(o->state & State_Selected, false, o->state & State_MouseOver), words));
+            QProxyStyle::drawControl(el, &own, p, w);
             return;
         }
         const auto *m = qstyleoption_cast<const QStyleOptionMenuItem *>(o);
@@ -263,7 +382,15 @@ public:
             }
             return;
         } else if (bar && el == CE_ProgressBarGroove) {
-            p->fillRect(thin(o), mix(win, ink, .17));
+            QRect rest = thin(o);
+            const int split = number("progress.split", 0);
+            if (const int done = part(bar, rest).second; split > 0 && done > 0 && bar->maximum > bar->minimum) {
+                if (!(o->state & State_Horizontal))
+                    backward(bar) ? rest.setBottom(rest.bottom() - done - split) : rest.setTop(rest.top() + done + split);
+                else
+                    backward(bar) ? rest.setRight(rest.right() - done - split) : rest.setLeft(rest.left() + done + split);
+            }
+            strip(p, rest, colour("progress.line", mix(win, ink, .17)), flag("progress.round", false));
             return;
         } else if (bar && el == CE_ProgressBarContents) {
             drawProgress(bar, p, w);
@@ -281,7 +408,8 @@ public:
             if (el == CE_MenuBarEmptyArea || !m)
                 return;
             if ((m->state & State_Selected) && (m->state & State_Enabled))
-                box(p, o->rect.adjusted(1, 2, -1, -2), mix(win, ink, m->state & State_Sunken ? .2 : .12), QColor());
+                box(p, o->rect.adjusted(1, 2, -1, -2), look("row.fill", m->state & State_Sunken ? "press" : "hover", mix(win, ink, m->state & State_Sunken ? .2 : .12)),
+                    QColor(), corner("row.radius", Radius));
             proxy()->drawItemText(p, o->rect, Qt::AlignCenter | Qt::TextHideMnemonic | Qt::TextSingleLine, o->palette,
                                   m->state & State_Enabled, m->text, QPalette::WindowText);
             return;
@@ -289,40 +417,79 @@ public:
         QProxyStyle::drawControl(el, o, p, w);
     }
 
+    // a solid track or the filled part of one
+    // `flat`: the side that looks at a gap, its corners are only a little round
+    static void strip(QPainter *p, const QRect &r, const QColor &c, bool round, Qt::Edges flat = {})
+    {
+        if (r.isEmpty())
+            return;
+        if (round && flat) {
+            const int more = qMax(0, qMin(r.width(), r.height()) / 2 - 2);
+            p->save();
+            p->setClipRect(r, Qt::IntersectClip);
+            strip(p, r.adjusted(flat & Qt::LeftEdge ? -more : 0, flat & Qt::TopEdge ? -more : 0, flat & Qt::RightEdge ? more : 0, flat & Qt::BottomEdge ? more : 0), c, true);
+            p->restore();
+            return;
+        }
+        if (!round)
+            return p->fillRect(r, c);
+        p->save();
+        p->setRenderHint(QPainter::Antialiasing);
+        p->setPen(Qt::NoPen);
+        p->setBrush(c);
+        const qreal half = qMin(r.width(), r.height()) / 2.0;
+        p->drawRoundedRect(r, half, half);
+        p->restore();
+    }
+
     static QRect thin(const QStyleOption *o)
     {
         const QRect r = o->rect;
-        return o->state & State_Horizontal ? QRect(r.left(), r.center().y() - BarThick / 2 + 1, r.width(), BarThick)
-                                           : QRect(r.center().x() - BarThick / 2 + 1, r.top(), BarThick, r.height());
+        const int thick = number("progress.track", BarThick);
+        return o->state & State_Horizontal ? QRect(r.left(), r.center().y() - thick / 2 + 1, r.width(), thick)
+                                           : QRect(r.center().x() - thick / 2 + 1, r.top(), thick, r.height());
+    }
+
+    // from the left, or from the bottom; the other way round when the bar says so
+    static bool backward(const QStyleOptionProgressBar *o)
+    {
+        return o->state & State_Horizontal ? (o->direction == Qt::RightToLeft) != o->invertedAppearance : !o->invertedAppearance;
+    }
+
+    // the room along the track and how much of it is done
+    static std::pair<int, int> part(const QStyleOptionProgressBar *o, const QRect &track)
+    {
+        const int room = o->state & State_Horizontal ? track.width() : track.height();
+        const bool known = o->maximum > o->minimum;
+        return {room, known ? int(room * qBound(0.0, (double(o->progress) - o->minimum) / (double(o->maximum) - o->minimum), 1.0)) : 0};
     }
 
     void drawProgress(const QStyleOptionProgressBar *o, QPainter *p, const QWidget *w) const
     {
         const bool lying = o->state & State_Horizontal;
         const QRect track = thin(o);
-        const int room = lying ? track.width() : track.height();
-        // from the left, or from the bottom; the other way round when the bar says so
-        const bool back = lying ? (o->direction == Qt::RightToLeft) != o->invertedAppearance : !o->invertedAppearance;
-        int from = 0, size = 0;
+        const auto [room, done] = part(o, track);
+        const bool back = backward(o);
+        int from = 0, size = done;
         if (o->minimum == 0 && o->maximum == 0) {
             size = qMax(qMin(32, room), room * 28 / 100);
             const bool moves = proxy()->styleHint(SH_Widget_Animation_Duration, o, w) > 0;
             from = moves ? int((QDateTime::currentMSecsSinceEpoch() % 1400) / 1400.0 * (room + size)) - size : (room - size) / 2;
             if (moves && w)     // drawn again only as long as it is drawn: a hidden bar costs nothing
                 QTimer::singleShot(33, w, [w = QPointer<QWidget>(const_cast<QWidget *>(w))] { if (w) w->update(); });
-        } else if (o->maximum > o->minimum) {
-            size = int(room * qBound(0.0, (double(o->progress) - o->minimum) / (double(o->maximum) - o->minimum), 1.0));
         }
         const int end = qMin(room, from + size);
         from = qMax(0, from);
         if (end <= from)
             return;
         const int at = back ? room - end : from;
-        p->fillRect(lying ? QRect(track.left() + at, track.top(), end - from, BarThick) : QRect(track.left(), track.top() + at, BarThick, end - from),
-                    o->palette.color(o->state & State_Enabled ? QPalette::Active : QPalette::Disabled, QPalette::WindowText));
+        const bool on = o->state & State_Enabled;
+        const QColor ink = o->palette.color(on ? QPalette::Active : QPalette::Disabled, QPalette::WindowText);
+        strip(p, lying ? QRect(track.left() + at, track.top(), end - from, track.height()) : QRect(track.left(), track.top() + at, track.width(), end - from),
+              on ? colour("progress.fill", ink) : ink, flag("progress.round", false));
     }
 
-    // a ruler, as the shell's sliders are (TickRuler): the ticks up to the mark are lit
+    // as the shell's sliders are (TickRuler): where the values are few, a tick for each, else a solid track
     void drawSlider(const QStyleOptionSlider *o, QPainter *p, const QWidget *w) const
     {
         const QColor win = o->palette.color(QPalette::Window), ink = o->palette.color(QPalette::WindowText);
@@ -333,15 +500,49 @@ public:
         const int half = (lying ? handle.width() : handle.height()) / 2;
         const int mark = lying ? handle.center().x() : handle.center().y(), mid = lying ? handle.center().y() : handle.center().x();
         const int begin = (lying ? r.left() : r.top()) + half, end = (lying ? r.right() : r.bottom()) - half;
-        const auto bar = [&](int at, int thick, int tall, const QColor &c) {
-            p->fillRect(lying ? QRect(at, mid - tall / 2, thick, tall) : QRect(mid - tall / 2, at, tall, thick), c);
+        const int room = lying ? r.height() : r.width();
+        const auto place = [&](int at, int thick, int tall) {
+            return lying ? QRect(at, mid - tall / 2, thick, tall) : QRect(mid - tall / 2, at, tall, thick);
         };
+        const int track = qMin(room, number("slider.track", 8));
+        const QString thumb = Parts.value(QStringLiteral("slider.thumb"), QStringLiteral("bar"));
+        const bool bar = thumb == QLatin1String("bar"), pill = thumb == QLatin1String("pill");
+        const bool narrow = bar || pill;    // as long along the track as thumb_width says
+        const QColor lit = on ? colour("slider.fill", ink) : colour("slider.off.fill", mix(win, ink, .4));
+        const QColor rest = on ? colour("slider.line", mix(win, ink, .22)) : colour("slider.off.line", mix(win, ink, .22));
         if (o->subControls & SC_SliderGroove && groove.isValid()) {
-            for (int at = begin, i = 0; at <= end; at += 6, i++)
-                bar(at, 1, i % 5 ? 5 : 8, (at <= mark) != o->upsideDown ? mix(win, ink, on ? 1 : .4) : mix(win, ink, .22));
+            const bool ruled = flag("slider.ticks", true);
+            const int range = o->maximum - o->minimum;
+            const int steps = o->singleStep > 0 && range % o->singleStep == 0 ? range / o->singleStep : 0;
+            if (ruled && steps > 0 && (end - begin) / steps >= qMax(2, number("slider.gap", 8))) {
+                for (int i = 0; i <= steps; i++) {
+                    const int at = begin + qRound(i * double(end - begin) / steps);
+                    p->fillRect(place(at, 1, track), (at <= mark) != o->upsideDown ? lit : rest);
+                }
+            } else {
+                const int thick = ruled ? qMax(2, qRound(track / 2.0)) : track;
+                const bool round = flag("slider.round", false);
+                const int split = thumb == QLatin1String("none") ? 0 : number("slider.split", 0);
+                if (split > 0) {
+                    const int away = ((narrow ? number("slider.thumb_width", 3) : number("slider.thumb_size", 14)) + 1) / 2 + split;
+                    const Qt::Edges before = lying ? Qt::RightEdge : Qt::BottomEdge, after = lying ? Qt::LeftEdge : Qt::TopEdge;
+                    strip(p, place(begin, mark - away - begin + 1, thick), o->upsideDown ? rest : lit, round, before);
+                    strip(p, place(mark + away, end - mark - away + 1, thick), o->upsideDown ? lit : rest, round, after);
+                } else {
+                    strip(p, place(begin, end - begin + 1, thick), rest, round);
+                    const int from = o->upsideDown ? mark : begin, to = o->upsideDown ? end : mark;
+                    strip(p, place(from, to - from + 1, thick), lit, round);
+                }
+            }
         }
-        if (o->subControls & SC_SliderHandle)
-            bar(mark - 1, 3, lively ? 18 : 14, on ? ink : mix(win, ink, .4));
+        if (o->subControls & SC_SliderHandle && thumb != QLatin1String("none")) {
+            const int tall = qMin(room, lively ? number("slider.hover.thumb_size", 18) : number("slider.thumb_size", 14));
+            const QColor c = on ? colour("slider.thumb_color", ink) : colour("slider.off.thumb_color", mix(win, ink, .4));
+            const int thick = narrow ? number("slider.thumb_width", 3) : tall;
+            // a pill fills its handle's rectangle: centred on the mark it would be a pixel out at the ends
+            const int from = pill ? (lying ? handle.left() : handle.top()) : mark - thick / 2;
+            strip(p, place(from, thick, tall), c, bar ? flag("slider.round", false) : pill || thumb == QLatin1String("round"));
+        }
     }
 
     void drawScrollBar(const QStyleOptionSlider *o, QPainter *p, const QWidget *w) const
@@ -355,11 +556,22 @@ public:
             return;
         const bool held = (o->activeSubControls & SC_ScrollBarSlider) && (o->state & State_Sunken);
         const bool hover = o->state & State_MouseOver;
-        const int thick = held || hover ? 6 : 4;
+        const int rest = number("scroll.track", 4), thick = qMin<int>(ScrollThick, held || hover ? rest + 2 : rest);
         const QRect r = proxy()->subControlRect(CC_ScrollBar, o, SC_ScrollBarSlider, w);
-        p->fillRect(o->orientation == Qt::Horizontal ? QRect(r.left(), r.center().y() - thick / 2 + 1, r.width(), thick)
-                                                     : QRect(r.center().x() - thick / 2 + 1, r.top(), thick, r.height()),
-                    mix(under, ink, held ? .8 : hover ? .55 : .3));
+        const QColor fill = colour("scroll.fill", ink);
+        strip(p, o->orientation == Qt::Horizontal ? QRect(r.left(), r.center().y() - thick / 2 + 1, r.width(), thick)
+                                                  : QRect(r.center().x() - thick / 2 + 1, r.top(), thick, r.height()),
+              mix(under, fill, held ? .8 : hover ? .55 : .3), flag("scroll.round", false));
+    }
+
+    // the frame of what is typed into, where Qt does not ask for PE_PanelLineEdit
+    static void drawField(const QStyleOption *o, QPainter *p)
+    {
+        const QColor win = o->palette.color(QPalette::Window), ink = o->palette.color(QPalette::WindowText);
+        const bool focus = o->state & State_HasFocus, hover = (o->state & State_Enabled) && (o->state & State_MouseOver);
+        const char *state = focus ? "focus" : hover ? "hover" : "";
+        box(p, o->rect, look("field.fill", state, o->palette.color(QPalette::Base)), look("field.line", state, mix(win, ink, focus ? .45 : .17)),
+            corner("field.radius", Radius));
     }
 
     void drawSpinBox(const QStyleOptionSpinBox *o, QPainter *p, const QWidget *w) const
@@ -367,7 +579,7 @@ public:
         const QColor win = o->palette.color(QPalette::Window), ink = o->palette.color(QPalette::WindowText);
         const bool on = o->state & State_Enabled;
         if (o->frame)
-            box(p, o->rect, o->palette.color(QPalette::Base), mix(win, ink, o->state & State_HasFocus ? .45 : .17));
+            drawField(o, p);
         if (o->buttonSymbols == QAbstractSpinBox::NoButtons)
             return;
         for (const SubControl c : {SC_SpinBoxUp, SC_SpinBoxDown}) {
@@ -462,7 +674,8 @@ public:
             return;
         }
         if (on && (m->state & State_Selected))
-            box(p, list ? r.adjusted(MenuPad, 0, -MenuPad, 0) : r, mix(win, ink, m->state & State_Sunken ? .2 : .12), QColor());
+            box(p, list ? r.adjusted(MenuPad, 0, -MenuPad, 0) : r, look("row.fill", m->state & State_Sunken ? "press" : "hover", mix(win, ink, m->state & State_Sunken ? .2 : .12)),
+                QColor(), corner("row.radius", Radius));
         // the lead: a mark or a picture; with both, the mark is the frame of the picture
         const bool marked = !list && m->checkType != QStyleOptionMenuItem::NotCheckable;
         int x = r.left() + MenuEdge + (list ? MenuPad : 0);
@@ -502,7 +715,7 @@ public:
         if (list && m->checked)
             tick(p, at(QRect(end - 13, r.center().y() - 6, 13, 13)), ink);
         p->setFont(f);
-        p->setPen(on ? ink : faint);
+        p->setPen(on ? look("row.text", stateOf(list && m->checked, false, m->state & State_Selected), ink) : faint);
         p->drawText(at(words), side | Qt::AlignVCenter | Qt::TextSingleLine | Qt::TextHideMnemonic, m->text.left(tab));
         if (sub)
             chevron(p, QRectF(at(QRect(end - 8, r.top(), 8, r.height()))).center(), on ? dim : faint, rtl ? 90 : -90);
@@ -526,8 +739,13 @@ public:
         const QColor win = pal.color(QPalette::Window), ink = pal.color(QPalette::WindowText), button = pal.color(QPalette::Button);
         const bool on = o->state & State_Enabled, hover = on && (o->state & State_MouseOver);
         const bool down = o->state & (State_Sunken | State_On);
-        box(p, o->rect, b->editable ? pal.color(QPalette::Base) : down ? mix(button, ink, .14) : hover ? mix(button, ink, .07) : button,
-            mix(win, ink, o->state & State_HasFocus ? .45 : .17));
+        const char *state = stateOf(false, down, hover);
+        if (b->editable)
+            drawField(o, p);
+        else
+            box(p, o->rect, look("button.fill", state, down ? mix(button, ink, .14) : hover ? mix(button, ink, .07) : button),
+                o->state & State_HasFocus ? colour("button.mark", mix(win, ink, .45)) : look("button.line", state, mix(win, ink, .17)),
+                corner("button.radius", Radius));
         const QPointF m = QRectF(proxy()->subControlRect(CC_ComboBox, o, SC_ComboBoxArrow, w)).center();
         chevron(p, m, pal.color(QPalette::ButtonText));
     }
@@ -547,13 +765,17 @@ public:
         case PM_MenuHMargin:
             return MenuPad;
         case PM_MenuVMargin:        // Qt paints the rows of a combo box edge to edge: they begin where the corner ends
-            return w && (w->inherits("QComboBoxPrivateContainer") || w->inherits("QComboBox")) ? qMax<int>(MenuPad, qCeil(Radius / .6)) : MenuPad;
+            return w && (w->inherits("QComboBoxPrivateContainer") || w->inherits("QComboBox")) ? qMax<int>(MenuPad, qCeil(qMin(16.0, corner("material.menu.radius", Radius / .6)))) : MenuPad;
         case PM_SubMenuOverlap:
             return -2;
         case PM_ScrollBarExtent:
             return ScrollThick;
         case PM_ScrollBarSliderMin:
             return 32;
+        case PM_SliderLength:       // a pill is wider than Fusion's handle: the groove, the value and the pointer have to count it
+            if (Parts.value(QStringLiteral("slider.thumb")) == QLatin1String("pill"))
+                return number("slider.thumb_width", 3);
+            break;
         case PM_ButtonShiftHorizontal:
         case PM_ButtonShiftVertical:
             return 0;
@@ -561,7 +783,7 @@ public:
         case PM_IndicatorHeight:
         case PM_ExclusiveIndicatorWidth:
         case PM_ExclusiveIndicatorHeight:
-            return 18;
+            return qBound(10, number("check.size", 16), 32) + 2;
         default:
             break;
         }
@@ -572,12 +794,12 @@ public:
     {
         if (const auto *m = qstyleoption_cast<const QStyleOptionMenuItem *>(o); t == CT_MenuItem && m) {
             if (m->menuItemType == QStyleOptionMenuItem::Separator)
-                return QSize(m->text.isEmpty() ? 1 : m->fontMetrics.horizontalAdvance(m->text) + 60, m->text.isEmpty() ? MenuLineHeight : MenuRowHeight - 6);
+                return QSize(m->text.isEmpty() ? 1 : m->fontMetrics.horizontalAdvance(m->text) + 60, m->text.isEmpty() ? MenuLineHeight : rowHeight() - 6);
             // the column of the shortcuts is added by QMenu itself; what is left at the end parts them, or holds the chevron
             const bool lead = m->menuHasCheckableItems || m->maxIconWidth > 0;
             const QFontMetrics fm(m->font);
             const int words = fm.boundingRect(QRect(), Qt::TextSingleLine | Qt::TextHideMnemonic, m->text.section(QLatin1Char('\t'), 0, 0)).width();
-            return QSize(2 * MenuEdge + (lead ? MenuLead : 0) + words + 28, MenuRowHeight);
+            return QSize(2 * MenuEdge + (lead ? MenuLead : 0) + words + 28, rowHeight());
         }
         if (t == CT_MenuBarItem)
             return QSize(s.width() + 18, qMax(s.height() + 10, 28));
@@ -587,7 +809,7 @@ public:
             size.rwidth() -= b->iconSize.width();
         const auto *f = qstyleoption_cast<const QStyleOptionFrame *>(o);
         if (t == CT_ComboBox || t == CT_SpinBox || (t == CT_LineEdit && f && f->lineWidth > 0))
-            size = QSize(size.width() + (t == CT_LineEdit ? 2 : 1) * FieldPad, qMax<int>(size.height(), FieldHeight));
+            size = QSize(size.width() + (t == CT_LineEdit ? 2 : 1) * FieldPad, qMax<int>(size.height(), number("size.control", FieldHeight)));
         if (t == CT_PushButton)
             size = QSize(size.width() + 12, qMax(size.height(), 32));
         return size;

@@ -1,0 +1,11 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: kvarts.toml
+msgid "A search field on a plate of glass that grows with what it finds."
+msgstr ""
+
+#: kvarts.toml
+msgid "Liquid Glass"
+msgstr ""

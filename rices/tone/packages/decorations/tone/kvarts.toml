@@ -1,0 +1,18 @@
+id = "tone"
+version = "1.0.0"
+api = 1
+slot = "decoration"
+name = "Tone"
+description = "A calm title bar in the tone of the window with large round buttons."
+author = "Kvarts"
+
+[frame]
+layout = "menu||minimize,maximize,close"
+title_h = 42
+border = 1
+radius = -1
+btn_size = 32
+btn_gap = 4
+align = "left"
+show_title = true
+icons = "always"

@@ -401,6 +401,13 @@ async fn main() -> anyhow::Result<()> {
         };
         query(&w, job.0, &job.1, &job.2, job.3);
     });
+    // an application installed, removed or given another icon is found as it is now, not a minute later
+    let w = sh.clone();
+    kvarts_config::fswatch::watch("kvarts-searchd: applications", kvarts_config::icons::watched_entries, move || {
+        let _b = w.building.lock().unwrap();
+        let apps = index::apps(&Lang::load());
+        w.index.lock().unwrap().apps = apps;
+    });
     // the first index before the socket opens: a query must not find an empty one
     *sh.index.lock().unwrap() = build();
     let snapshot: kvarts_ipc::Snapshot<SearchEvent> = Arc::new(|| SearchEvent::Snapshot {});

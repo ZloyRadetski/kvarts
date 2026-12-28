@@ -17,6 +17,7 @@ import "optionSource.js" as OptionSource
 //   preview: { key: value } tried while the user drags or types, not stored: the owner lays it over `values`.
 // Rows are built once for a list of options: a new value only shows or hides them (`when`), so a drag goes on.
 Surface {
+    material: "menu"
     id: root
     property var options: []
     property var values: ({})
@@ -135,6 +136,8 @@ Surface {
                     readonly property real hi: row.o.max === null ? 1 : row.o.max
                     value: hi > lo ? (Number(row.v) - lo) / (hi - lo) : 0
                     step: row.o.step ? row.o.step / (hi - lo) : 0.05
+                    readonly property real notches: row.o.step ? (hi - lo) / row.o.step : 0
+                    steps: Math.abs(notches - Math.round(notches)) < 0.01 ? Math.round(notches) : 0
                     onMoved: v => {
                         let x = lo + v * (hi - lo)
                         if (row.o.step) x = lo + Math.round((x - lo) / row.o.step) * row.o.step
@@ -298,7 +301,7 @@ Surface {
 
     Rectangle {
         visible: flick.contentHeight > flick.height
-        x: root.width - 5; width: 2
+        x: root.width - 5; width: Style.scroll.track
         y: flick.y + flick.height * flick.visibleArea.yPosition
         height: flick.height * flick.visibleArea.heightRatio
         color: Theme.dim

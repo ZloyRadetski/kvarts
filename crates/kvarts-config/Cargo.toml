@@ -10,4 +10,6 @@ serde.workspace = true
 serde_json.workspace = true
 toml.workspace = true
 anyhow.workspace = true
-image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "rayon"] }
+libc = "0.2"
+roxmltree = "0.21"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "bmp", "rayon"] }

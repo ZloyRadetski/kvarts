@@ -16,7 +16,7 @@ Item {
     component Word: Text {
         color: Theme.faint; textFormat: Text.PlainText
         anchors.verticalCenter: parent ? parent.verticalCenter : undefined
-        font.family: Theme.fontMono; font.pixelSize: Theme.fMicro; font.letterSpacing: Theme.track; font.capitalization: Font.AllUppercase
+        font.family: Theme.fontMono; font.pixelSize: Theme.fMicro; font.letterSpacing: Theme.track; font.capitalization: Theme.caps
     }
     Row {
         x: Theme.s3; height: parent.height; spacing: Theme.s2

@@ -16,6 +16,7 @@ const NOTICEABLE = 24;   // px: a terminal rounding its size to whole letters is
 const NEWBORN = 400;     // ms: a new window takes its place at once, the opening animation is not ours
 const PULL = 150;        // ms: changes closer together than this are one pull at an edge, not jumps
 const PULLED = 2;        // so many of them in a row: a tile may take two steps to its place, a hand makes dozens
+const HAND = 200;        // px: the most a pulled edge goes in one change; farther than that is a jump, however soon
 
 class Stretch {
     constructor() {
@@ -40,9 +41,10 @@ class Stretch {
         if (!window.managed || !(window.normalWindow || window.dialog)) {
             return;
         }
-        this.windows.set(window, { born: born, full: window.fullScreen, fade: null, glide: null, run: 0, changed: 0 });
+        this.windows.set(window, { born: born, full: window.fullScreen, fade: null, glide: null, run: 0, changed: 0, placed: false });
         window.windowFrameGeometryAboutToChange.connect(w => this.before(w));
         window.windowFrameGeometryChanged.connect((w, old) => this.after(w, old));
+        window.windowMaximizedStateAboutToChange.connect(w => this.maximizing(w));
     }
 
     wanted(window, state) {
@@ -54,6 +56,14 @@ class Stretch {
     // started by one of them would hold the window at an old size and let its still corner drift.
     pulled(state) {
         return state.run >= PULLED && Date.now() - state.changed < PULL;
+    }
+
+    // Maximised or restored: the next change of its frame is that, not a pull, even from Super + wheel spun fast.
+    maximizing(window) {
+        const state = this.windows.get(window);
+        if (state) {
+            state.placed = true;
+        }
     }
 
     // the old picture is taken while it is still there; it melts into the new one on the way
@@ -78,11 +88,15 @@ class Stretch {
             return;
         }
         const time = Date.now();
-        state.run = !window.move && time - state.changed < PULL ? state.run + 1 : 0;
+        const now = window.geometry;
+        const jump = state.placed || Math.max(
+            Math.abs(now.x - old.x), Math.abs(now.x + now.width - old.x - old.width),
+            Math.abs(now.y - old.y), Math.abs(now.y + now.height - old.y - old.height)) > HAND;
+        state.placed = false;
+        state.run = !window.move && !jump && time - state.changed < PULL ? state.run + 1 : 0;
         state.changed = window.move ? 0 : time;   // a drag that ends in a tile still glides into it
         const wanted = this.wanted(window, state);
         state.full = window.fullScreen;
-        const now = window.geometry;
         const resized = Math.abs(now.width - old.width) >= NOTICEABLE || Math.abs(now.height - old.height) >= NOTICEABLE;
         const moved = Math.abs(now.x - old.x) >= NOTICEABLE || Math.abs(now.y - old.y) >= NOTICEABLE;
         // a window in the hand follows the hand; only its size (dragged out of a half) changes smoothly

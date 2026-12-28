@@ -59,6 +59,10 @@ pub struct Page {
     pub order: i32,
     /// the picture in the page header, overriding the group's (see Group::hero)
     pub hero: Option<String>,
+    /// its picture in a flat list of pages: a name from shell/qml/Kvarts/Controls/glyphs.js
+    pub icon: Option<String>,
+    /// the plate behind it: one of `style::TINTS`
+    pub tint: Option<String>,
     /// older ids that still open this page (`kvarts-settings proxy`); `id#section` also opens that section
     #[serde(default)]
     pub aliases: Vec<String>,
@@ -271,12 +275,12 @@ pub struct Section {
 }
 
 /// A package's settings are shown only while the package is in use: the setting `key` (e.g.
-/// `slot.panel`) must hold `value` (the package id), or, for a package that is one of several (`list`,
-/// a panel part), the comma-separated list in `key` must name it.
+/// `slot.panel`) must hold one of `values` (the package and those that use its settings), or, for a package
+/// that is one of several (`list`, a panel part), the comma-separated list in `key` must name it.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Gate {
     pub key: String,
-    pub value: String,
+    pub values: Vec<String>,
     pub list: bool,
 }
 
@@ -289,7 +293,7 @@ impl Section {
         match &self.gate {
             None => true,
             Some(g) => get(&g.key)
-                .and_then(|v| v.as_str().map(|s| if g.list { s.split(',').any(|p| p.trim() == g.value) } else { s == g.value }))
+                .and_then(|v| v.as_str().map(|s| if g.list { s.split(',').any(|p| g.values.iter().any(|v| v == p.trim())) } else { g.values.iter().any(|v| v == s) }))
                 .unwrap_or(false),
         }
     }
@@ -423,6 +427,7 @@ impl Registry {
         if m.page.is_some() {
             anyhow::bail!("a package's settings extend a page (extends = \"…\"); they do not define one");
         }
+        let values: Vec<String> = std::iter::once(id.clone()).chain(crate::packages::sharing_settings(&kind, &id)).collect();
         let target = m.extends.take().context("a package's settings need extends = \"<page>\"")?;
         // the animations the slot plays keep their shared keys (`anim.<event>…`), themes set them too
         let events = crate::slots::Slots::load().by_kind(&kind).map(|s| s.animations.clone()).unwrap_or_default();
@@ -445,7 +450,7 @@ impl Registry {
                 }
                 true
             });
-            s.gate = Some(Gate { key: key.clone(), value: id.clone(), list });
+            s.gate = Some(Gate { key: key.clone(), values: values.clone(), list });
         }
         Self::inherit_scope(&mut m.section);
         extra.push((target, m.section));

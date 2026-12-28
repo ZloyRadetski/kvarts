@@ -46,8 +46,8 @@ Column {
                 Rectangle {
                     anchors.fill: parent; anchors.margins: 1
                     color: parent.modelData
-                    border.width: parent.on ? 2 : 0; border.color: "white"
-                    Rectangle { visible: parent.parent.on; anchors.fill: parent; anchors.margins: 2; color: "transparent"; border.color: "black" }
+                    border.width: parent.on ? 2 : 0; border.color: "white"     // data: the mark, seen over any colour
+                    Rectangle { visible: parent.parent.on; anchors.fill: parent; anchors.margins: 2; color: "transparent"; border.color: "black" }     // data: the mark, seen over any colour
                     Corners { shown: parent.parent.on && grid.activeFocus; gap: 1 }
                 }
                 MouseArea { anchors.fill: parent; onClicked: root.picker.choose(parent.modelData) }

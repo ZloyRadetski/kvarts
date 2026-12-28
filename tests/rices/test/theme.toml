@@ -1,0 +1,12 @@
+[theme]
+id = "test"
+name = "Test rice"
+variant = "dark"
+
+[colors]
+accent = "#7fd1ae"
+well = "#0c1821"
+paper = "#1b2a41"
+
+[shape]
+radius = 14

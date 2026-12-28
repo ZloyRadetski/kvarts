@@ -32,6 +32,6 @@ Item {
     }
     Icon {
         visible: root.has && root.note.kind === "recording"
-        anchors.centerIn: parent; name: "media-playback-start-symbolic"; size: root.size * 0.5; color: "#ffffff"
+        anchors.centerIn: parent; name: "media-playback-start-symbolic"; size: root.size * 0.5; color: "#ffffff"     // data: white on a picture
     }
 }

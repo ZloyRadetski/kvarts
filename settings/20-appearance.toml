@@ -2,6 +2,8 @@
 id = "appearance"
 group = "look"
 order = 30
+icon = "wallpaper"
+tint = "teal"
 tag = "LOOK"
 title = "Wallpaper"
 subtitle = "The desktop background. Colours, shape and fonts are on the Colours & fonts page."

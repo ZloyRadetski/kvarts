@@ -1,5 +1,8 @@
 //! Filesystem browsing, filtering, sorting, places, bookmarks, mkdir, stat, and lightweight inotify watch.
-use crate::archive::{self, Fail};
+use crate::{
+    archive::{self, Fail},
+    walk,
+};
 use kvarts_proto::{FileEntry, FileFilter, Narrow, PlaceItem};
 use std::{
     cmp::Ordering,
@@ -8,10 +11,10 @@ use std::{
     os::unix::ffi::OsStrExt,
     path::{Path, PathBuf},
     sync::{
-        atomic::{AtomicU64, Ordering as AtomicOrdering},
-        Arc,
+        atomic::{AtomicBool, AtomicU64, Ordering as AtomicOrdering},
+        Arc, Mutex,
     },
-    time::UNIX_EPOCH,
+    time::{Duration, Instant, UNIX_EPOCH},
 };
 
 /// Upper bound per directory listing so a 100k-entry folder never stalls QML
@@ -262,6 +265,8 @@ pub struct BrowseOut {
     pub error: String,
     pub protected: bool,
     pub aborted: bool,
+    /// the search still goes on
+    pub partial: bool,
     pub archive: String,
     /// the archive that needs a password, and whether the one given was wrong
     pub locked: Option<(PathBuf, bool)>,
@@ -325,65 +330,81 @@ fn push_entry(path: PathBuf, display_name: String, hidden: bool, args: &BrowseAr
     });
 }
 
-/// Fast BFS recursive search using `DirEntry::file_type()` (zero extra stat() syscalls on non-matching files)
-/// and early cancellation when a newer browse request supersedes `my_seq`.
-fn browse_recursive(
-    base: &Path,
-    q: &str,
-    args: &BrowseArgs,
-    cancel: Option<(&Arc<AtomicU64>, u64)>,
-    entries: &mut Vec<FileEntry>,
-) -> bool {
-    let mut queue = std::collections::VecDeque::new();
-    queue.push_back((base.to_path_buf(), 0usize));
-    let mut budget = 25_000usize;
+/// Whether a file name has the lower-case `q` in it, whatever the case of its letters
+fn name_has(name: &str, q: &str) -> bool {
+    if q.is_ascii() && name.is_ascii() {
+        // the usual name: no copy of it is made
+        return q.is_empty() || name.as_bytes().windows(q.len()).any(|w| w.eq_ignore_ascii_case(q.as_bytes()));
+    }
+    name.to_lowercase().contains(q)
+}
 
-    while let Some((cur, depth)) = queue.pop_front() {
-        if depth > 8 || budget == 0 || entries.len() >= MAX_ENTRIES {
-            break;
-        }
-        if let Some((latest, my_seq)) = cancel
-            && latest.load(AtomicOrdering::Relaxed) != my_seq
-        {
-            return true;
-        }
-        let Ok(rd) = std::fs::read_dir(&cur) else { continue };
-        for item in rd.flatten() {
-            if budget == 0 || entries.len() >= MAX_ENTRIES {
-                break;
+/// Looks through everything below `roots` with several threads, near folders first, until `MAX_ENTRIES` are found.
+/// `found` gets what there is so far, seldom enough to be cheap. None = a newer request took over.
+fn search(roots: &[PathBuf], q: &str, args: &BrowseArgs, cancel: Option<(&Arc<AtomicU64>, u64)>, found: &mut dyn FnMut(&[FileEntry])) -> Option<Vec<FileEntry>> {
+    let superseded = || cancel.is_some_and(|(latest, mine)| latest.load(AtomicOrdering::Relaxed) != mine);
+    let all = Mutex::new(Vec::new());
+    let dirs = roots.iter().map(|r| walk::Dir { path: r.clone(), depth: 0, dev: 0 }).collect();
+    let visit = |dir: &walk::Dir, list: std::io::Result<std::fs::ReadDir>, stop: &AtomicBool, into: &mut Vec<walk::Dir>| {
+        let Ok(list) = list else { return };
+        let mut mine = vec![];
+        for (n, item) in list.flatten().enumerate() {
+            if n % 256 == 0 && (stop.load(AtomicOrdering::Relaxed) || superseded()) {
+                stop.store(true, AtomicOrdering::Relaxed);
+                return;
             }
-            budget -= 1;
-            let name = item.file_name().to_string_lossy().into_owned();
+            let file_name = item.file_name();
+            let name = file_name.to_string_lossy();
             let hidden = name.starts_with('.');
             if hidden && !args.show_hidden {
                 continue;
             }
-            let path = item.path();
-            if name.to_lowercase().contains(q) {
-                let rel = path.strip_prefix(base).map(|p| p.display().to_string()).unwrap_or_else(|_| name.clone());
-                push_entry(path.clone(), rel, hidden, args, entries);
+            if name_has(&name, q) {
+                let path = item.path();
+                let rel = roots.iter().find_map(|r| path.strip_prefix(r).ok()).map_or_else(|| name.to_string(), |p| p.display().to_string());
+                push_entry(path, rel, hidden, args, &mut mine);
             }
-            if depth < 8
-                && let Ok(ft) = item.file_type()
-                && ft.is_dir()
-                && !ft.is_symlink()
-            {
-                let s = path.to_string_lossy();
-                if s != "/proc" && s != "/sys" && s != "/dev" {
-                    queue.push_back((path, depth + 1));
+            if item.file_type().is_ok_and(|t| t.is_dir()) {
+                let path = item.path();
+                if !["/proc", "/sys", "/dev"].iter().any(|p| path == Path::new(p)) {
+                    into.push(walk::Dir { path, depth: dir.depth + 1, dev: 0 });
                 }
             }
         }
-    }
-    false
+        if !mine.is_empty() {
+            let mut all = all.lock().unwrap();
+            all.append(&mut mine);
+            if all.len() >= MAX_ENTRIES {
+                stop.store(true, AtomicOrdering::Relaxed);
+            }
+        }
+    };
+    // every list is drawn anew, so they come ever more seldom
+    let (start, mut next, mut shown) = (Instant::now(), Duration::from_millis(150), 0);
+    walk::walk(dirs, Duration::from_millis(50), visit, || {
+        if superseded() {
+            return false;
+        }
+        if start.elapsed() >= next {
+            next = start.elapsed() * 2;
+            let now = all.lock().unwrap().clone();
+            if now.len() > shown {
+                shown = now.len();
+                found(&now);
+            }
+        }
+        true
+    });
+    if superseded() { None } else { Some(all.into_inner().unwrap()) }
 }
 
 #[cfg(test)]
 pub fn browse(args: &BrowseArgs) -> BrowseOut {
-    browse_cancelable(args, None)
+    browse_cancelable(args, None, &mut |_| {})
 }
 
-pub fn browse_cancelable(args: &BrowseArgs, cancel: Option<(&Arc<AtomicU64>, u64)>) -> BrowseOut {
+/// `partly` gets what a long search has found so far, with `partial` on
+pub fn browse_cancelable(args: &BrowseArgs, cancel: Option<(&Arc<AtomicU64>, u64)>, partly: &mut dyn FnMut(BrowseOut)) -> BrowseOut {
     if let Some(out) = browse_made(args) {
         return out;
     }
@@ -412,14 +433,24 @@ pub fn browse_cancelable(args: &BrowseArgs, cancel: Option<(&Arc<AtomicU64>, u64
 
     let q = args.query.trim().to_lowercase();
     let mut entries = Vec::new();
-    if args.narrow.everywhere && (!q.is_empty() || args.narrow.picks()) {
-        let home = home_dir();
-        if browse_recursive(&home, &q, args, cancel, &mut entries) {
-            return BrowseOut { aborted: true, ..BrowseOut::default() };
-        }
-    } else if args.recursive && (!q.is_empty() || args.narrow.picks()) {
-        if std::iter::once(&dir).chain(&others).any(|d| browse_recursive(d, &q, args, cancel, &mut entries)) {
-            return BrowseOut { aborted: true, ..BrowseOut::default() };
+    let everywhere = args.narrow.everywhere;
+    if (everywhere || args.recursive) && (!q.is_empty() || args.narrow.picks()) {
+        let roots = if everywhere { vec![home_dir()] } else { std::iter::once(dir.clone()).chain(others).collect() };
+        let found = search(&roots, &q, args, cancel, &mut |now| {
+            let mut entries = now.to_vec();
+            sort(&mut entries, args);
+            entries.truncate(MAX_ENTRIES);
+            let total = entries.len();
+            partly(BrowseOut { dir: dir_str.clone(), select: select.clone(), entries, total, protected, partial: true, ..BrowseOut::default() });
+        });
+        match found {
+            Some(mut found) => {
+                // the threads may have brought a little more than asked for
+                sort(&mut found, args);
+                found.truncate(MAX_ENTRIES);
+                entries = found;
+            }
+            None => return BrowseOut { aborted: true, ..BrowseOut::default() },
         }
     } else {
         let more = others.iter().filter_map(|d| std::fs::read_dir(d).ok()).flatten();
@@ -1169,5 +1200,40 @@ mod tests {
         assert!(!out.truncated);
         assert!(took < std::time::Duration::from_secs(2), "browse of 1500 files took {took:?}");
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn search_reaches_the_deepest_folder_and_stops_when_it_is_not_needed() {
+        let dir = std::env::temp_dir().join(format!("kvarts-search-{}", std::process::id()));
+        let deep = dir.join("1/2/3/4/5/6/7/8/9/10/11/12");
+        std::fs::create_dir_all(&deep).unwrap();
+        std::fs::create_dir_all(dir.join(".hid")).unwrap();
+        for f in [deep.join("Report.TXT"), deep.join("Отчёт report"), dir.join("report"), dir.join(".hid/report"), dir.join("other")] {
+            std::fs::write(f, "x").unwrap();
+        }
+        std::os::unix::fs::symlink(&dir, dir.join("loop")).unwrap();
+        let mut args = BrowseArgs { dir: dir.display().to_string(), query: "REPORT".into(), filter: None, only_dirs: false, show_hidden: false, sort: "name".into(), sort_desc: false, dirs_first: true, recursive: true, archives: false, narrow: Narrow::default() };
+        let names = |out: BrowseOut| out.entries.into_iter().map(|e| e.name).collect::<Vec<_>>();
+        let found = names(browse(&args));
+        assert_eq!(found, ["1/2/3/4/5/6/7/8/9/10/11/12/Report.TXT", "1/2/3/4/5/6/7/8/9/10/11/12/Отчёт report", "report"]);
+        args.query = "ОТЧЁТ".into();
+        assert_eq!(names(browse(&args)).len(), 1, "the case of other letters does not matter either");
+        let latest = Arc::new(AtomicU64::new(2));
+        assert!(browse_cancelable(&args, Some((&latest, 1)), &mut |_| {}).aborted);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Searches a real folder: KVARTS_FIND=/home/me:text cargo test --release -- --ignored search_live --nocapture
+    #[test]
+    #[ignore]
+    fn search_live() {
+        let what = std::env::var("KVARTS_FIND").unwrap();
+        let (dir, query) = what.split_once(':').unwrap();
+        let args = BrowseArgs { dir: dir.into(), query: query.into(), filter: None, only_dirs: false, show_hidden: std::env::var_os("KVARTS_HIDDEN").is_some(), sort: "name".into(), sort_desc: false, dirs_first: true, recursive: true, archives: false, narrow: Narrow::default() };
+        for _ in 0..3 {
+            let t = std::time::Instant::now();
+            let out = browse(&args);
+            println!("{query:?}: {} found, cut {}, {:?}", out.total, out.truncated, t.elapsed());
+        }
     }
 }

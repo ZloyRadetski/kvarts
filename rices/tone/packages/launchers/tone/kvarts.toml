@@ -1,0 +1,9 @@
+id = "tone"
+version = "1.0.0"
+api = 1
+slot = "launcher"
+name = "Tone"
+description = "A search field over a grid of your programs."
+author = "Kvarts"
+settings_from = "kvarts"
+permissions = ["session", "files.home"]

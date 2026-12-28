@@ -167,7 +167,7 @@ ShellRoot {
         FloatingWindow {
             title: I18n.tr("Login screen preview")
             implicitWidth: 1280; implicitHeight: 720
-            color: "black"
+            color: "black"     // data: a screen before anything is shown
             Page { id: page; greeter: backend }
             Timer {
                 running: root.shot !== ""; interval: 1500

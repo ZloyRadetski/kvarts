@@ -7,23 +7,27 @@ import Kvarts 1.0
 // `content` and `actions` exist only while `live` is true.
 Surface {
     id: root
+    material: "menu"
     property string title: ""
     property Component content: null
     property Component actions: null
     property bool live: true
+    property bool inner: false          // a page of the menu lies open: an arrow before the title leads back
+    signal back()
     readonly property Item body: bodyLoader.item
 
     Item {
         id: head
         width: parent.width; height: Theme.headH
         Text {
-            x: 16; anchors.verticalCenter: parent.verticalCenter
-            width: Math.min(implicitWidth, parent.width - 32 - (acts.item ? acts.item.width + 8 : 0)); elide: Text.ElideRight
+            x: root.inner ? 46 : 16; anchors.verticalCenter: parent.verticalCenter
+            width: Math.min(implicitWidth, parent.width - x - 16 - (acts.item ? acts.item.width + 8 : 0)); elide: Text.ElideRight
             text: root.title; color: Theme.inkBright
-            font.family: Theme.fontUi; font.pixelSize: Theme.fRow; font.weight: Font.Bold; font.letterSpacing: Theme.track; font.capitalization: Font.AllUppercase
+            font.family: Theme.fontUi; font.pixelSize: Theme.fRow; font.weight: Font.Bold; font.letterSpacing: Theme.track; font.capitalization: Theme.caps
         }
+        AppletButton { visible: root.inner; shown: root.inner; x: 8; anchors.verticalCenter: parent.verticalCenter; bar: ({ slot: 30, vertical: false }); icon: "go-previous-symbolic"; tip: I18n.tr("Back"); onClicked: root.back() }
         Loader { id: acts; anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter } active: root.live; sourceComponent: root.actions }
-        Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.line }
+        Rectangle { visible: Style.label.rule; anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.line }
     }
     Flickable {
         id: flick
@@ -39,17 +43,9 @@ Surface {
             while (i && i !== bodyLoader) i = i.parent
             if (!i) return
             const y = focused.mapToItem(contentItem, 0, 0).y
-            const to = Math.min(y - 8, Math.max(contentY, y + focused.height + 8 - height))
-            contentY = Math.max(0, Math.min(to, contentHeight - height))
+            contentY = fade.reveal(y, focused.height, 8)
         }
     }
-    // a thin bar while there is more than fits: brighter while it moves
-    Rectangle {
-        readonly property real k: flick.height / Math.max(1, flick.contentHeight)
-        visible: k < 1
-        anchors.right: parent.right; anchors.rightMargin: 3
-        y: flick.y + flick.contentY * k; width: 2; height: Math.max(24, flick.height * k)
-        color: Theme.ink; opacity: flick.moving ? 0.7 : 0.25
-        Behavior on opacity { NumberAnimation { duration: Anim.appear } }
-    }
+    ScrollFade { id: fade; of: flick }
+    ScrollMark { of: flick }
 }

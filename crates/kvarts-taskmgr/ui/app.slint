@@ -1,9 +1,9 @@
 import { ListView } from "std-widgets.slint";
 import { Tr } from "common.slint";
-import { Pal, Motion, Size, Cut, Btn, Ask } from "../../kvarts-ui/ui/kit.slint";
+import { Pal, Motion, Size, Style, Cut, Btn, Ask } from "../../kvarts-ui/ui/kit.slint";
 import { Menu, MenuItem, Properties, Prop } from "menu.slint";
 import { NowPage, Page, Block, Mark } from "now.slint";
-export { Pal, Motion, Size, Tr, MenuItem, Prop, Page, Block, Mark }
+export { Pal, Motion, Size, Style, Tr, MenuItem, Prop, Page, Block, Mark }
 // Kvarts Task Manager — flat, mono numbers (docs/facet/look.md). Rust sets Pal and Tr.
 export struct ProcRow { kind: int, expandable: bool, expanded: bool, sel: bool, pid: string, name: string, icon: image, has-icon: bool, state: string, prio: string, user: string, threads: string, cpu: string, mem: string, disk: string, cmd: string, heat: float, gpu: string, vram: string }
 export struct Cpu { label: string, on: bool }
@@ -22,12 +22,12 @@ component Tab inherits Cut {
     in property <bool> on;
     callback clicked;
     height: 28px;
-    size: Pal.r-ctl;
-    fill: ta.pressed ? Pal.plate : on || ta.has-hover ? Pal.raised : transparent;
+    size: Pal.radius * Style.tabs-plate-radius;
+    fill: ta.pressed ? Style.tabs-press-plate : on ? Style.tabs-on-plate : ta.has-hover ? Style.tabs-hover-plate : Style.tabs-plate;
     Text {
-        text: root.text.to-uppercase();
-        color: root.on ? Pal.ink-bright : Pal.dim;
-        font-family: Pal.mono; font-size: Size.label; letter-spacing: 1.2px;
+        text: Style.cap(root.text);
+        color: root.on ? Style.tabs-on-text : Style.tabs-text;
+        font-family: Pal.mono; font-size: Size.label; letter-spacing: Style.label-caps ? 1.2px : 0px;
         horizontal-alignment: center; vertical-alignment: center;
     }
     ta := TouchArea { clicked => { root.clicked(); } }
@@ -79,7 +79,7 @@ component Search inherits Cut {
         }
     }
     height: 28px;
-    size: Pal.r-ctl; fill: Pal.well; line: input.has-focus ? Pal.ink-bright : Pal.line;
+    size: Pal.radius * Style.field-radius; fill: Style.field-fill; line: input.has-focus ? Style.field-focus-line : Style.field-line;
     input := TextInput {
         x: 10px; width: parent.width - 20px; height: parent.height;
         vertical-alignment: center; single-line: true;
@@ -338,8 +338,8 @@ export component MainWindow inherits Window {
                     height: r.kind == 0 ? 34px : 28px;
                     background: r.sel ? Pal.raised : (r.kind != 0 && prow-ta.has-hover) ? Pal.raised : transparent;
                     if r.kind == 0: Text {
-                        x: 12px; y: 8px; text: r.name.to-uppercase(); color: Pal.dim;
-                        font-family: Pal.mono; font-size: Size.label; letter-spacing: 1.2px; vertical-alignment: center;
+                        x: 12px; y: 8px; text: Style.cap(r.name); color: Pal.dim;
+                        font-family: Pal.mono; font-size: Size.label; letter-spacing: Style.label-caps ? 1.2px : 0px; vertical-alignment: center;
                     }
                     if r.kind == 0: Rectangle { y: parent.height - Pal.border; height: Pal.border; background: Pal.line; }
                     if r.kind != 0: Rectangle {

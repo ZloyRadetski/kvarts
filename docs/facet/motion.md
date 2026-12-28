@@ -56,9 +56,14 @@ The model for every "one of a few". `Segmented` is made this way twice, in `kit.
 6. **The pressed part shrinks** (`Press`, 0.95), a part under the pointer gets a `Theme.raised` ground and a bright word,
    both in `Anim.fast`.
 
+**A plate one can see through** (`[part.tabs] lens = true`, as in Liquid Glass) cannot cover the words, they would show
+double. There the plate is a window onto a second, bright row of the same words, and the ordinary words are drawn only
+beside it: every word is seen once, and lights up as the plate passes. On its way the plate stretches like a drop, the
+front edge arrives first, and a `Lens` lies on it; at rest there is no lens. Rules 3 to 6 hold as they are.
+
 In QML the plate alone is `SlidePlate`: give it `host` and `item`, and it goes to that item. Put the words in it as
 children if it lies above the parts. Leave them out if it lies under them, as in the session menu, where the tiles
-carry large icons.
+carry large icons. `drop: true` gives it the stretch.
 
 ## Waiting
 

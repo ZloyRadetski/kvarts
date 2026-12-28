@@ -26,8 +26,8 @@ Item {
         Rectangle {
             visible: root.cfg.plate !== false
             anchors.fill: parent; radius: width / 2
-            color: Qt.rgba(Theme.paper.r, Theme.paper.g, Theme.paper.b, 0.92)
-            border.width: 1; border.color: Theme.line
+            color: Style.matter.card.fill
+            border.width: 1; border.color: Style.matter.card.line
         }
         component Ring: TickRing {
             property real inset: 0.05
