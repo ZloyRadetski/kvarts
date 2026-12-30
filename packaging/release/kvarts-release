@@ -34,7 +34,7 @@ prepare() {
   # what an early version brings stays under Unreleased until the full one
   early || for f in CHANGELOG.md CHANGELOG.ru.md; do
     sed -i "s/^## \[Unreleased\]\$/&\n\n## [$V] - $(date +%F)/" "$ROOT/$f"
-    grep -qF "## [$V]" "$ROOT/$f" || die "$f has no Unreleased heading."
+    grep -q "^## \[${V//./\\.}\]" "$ROOT/$f" || die "$f has no Unreleased heading."
   done
   g diff --stat
   say "Look at it and commit it. When it is on main at GitHub: $0 tag $V"
@@ -70,34 +70,46 @@ pack() {
   tar -C "$tmp" --sort=name --owner=0 --group=0 --numeric-owner --mtime="@$(g log -1 --format=%ct)" -cf - "$name" |
     zstd -q -19 -T0 -o "$out/$file"
   rm -rf "$tmp"
-  # signed later, and all an update has to trust: it names the archive by its contents
-  cat > "$out/kvarts-$V.toml" <<END
-format = 1
-version = "$V"
-commit = "$commit"
-date = "$(g log -1 --format=%cs)"
-arch = "x86_64"
-file = "$file"
-size = $(stat -c %s "$out/$file")
-sha256 = "$(sha256sum "$out/$file" | cut -d' ' -f1)"
-END
+  describe "$out" "$commit" > "$out/kvarts-$V.toml"
   cat "$out/kvarts-$V.toml"
 }
 
-# the part of the list of changes that is about this version; an early one takes what is not released yet
+# describe DIR COMMIT: the description of the archive in DIR. It is signed later, and is all an update has to trust
+# (crates/kvarts-update/src/source.rs): it names the archive by its contents, and what is new is told in its words
+describe() {
+  local file=kvarts-$V-x86_64.tar.zst en ru
+  en=$(notes "$2" CHANGELOG.md); ru=$(notes "$2" CHANGELOG.ru.md)
+  [[ $en$ru != *"'''"* ]] || die "The lists of changes must not contain '''."
+  cat <<END
+format = 1
+version = "$V"
+commit = "$2"
+date = "$(g log -1 --format=%cs "$2")"
+arch = "x86_64"
+file = "$file"
+size = $(stat -c %s "$1/$file")
+sha256 = "$(sha256sum "$1/$file" | cut -d' ' -f1)"
+notes_en = '''
+$en
+'''
+notes_ru = '''
+$ru
+'''
+END
+}
+
+# notes COMMIT FILE: the part of a list of changes about this version; an early one takes what is not released yet
 notes() {
-  local head="## [$V]"; grep -qF "$head" "$ROOT/CHANGELOG.md" || head='## [Unreleased]'
-  awk -v h="$head" 'index($0, h) == 1 { on = 1; next } /^## / { on = 0 } on' "$ROOT/CHANGELOG.md" | sed '/./,$!d'
+  local text head="## [$V]"
+  text=$(g show "$1:$2")
+  grep -q "^## \[${V//./\\.}\]" <<<"$text" || head='## [Unreleased]'
+  awk -v h="$head" 'index($0, h) == 1 { on = 1; next } /^## / { on = 0 } on' <<<"$text" | sed '/./,$!d'
 }
 
 # is DIR what the tag says: description, archive, and every file in it except the programs
 check_build() {
-  local dir=$1 commit=$2 info=$1/kvarts-$V.toml file=kvarts-$V-x86_64.tar.zst k want
-  for k in "format 1" "version $V" "commit $commit" "arch x86_64" "file $file" \
-    "size $(stat -c %s "$dir/$file")" "sha256 $(sha256sum "$dir/$file" | cut -d' ' -f1)"; do
-    want=${k#* }; k=${k%% *}
-    [ "$(field "$k" < "$info")" = "$want" ] || die "The description says another $k than $want."
-  done
+  local dir=$1 commit=$2 file=kvarts-$V-x86_64.tar.zst
+  diff <(describe "$dir" "$commit") "$dir/kvarts-$V.toml" || die "The description is not what the tag and the archive give."
   mkdir "$dir/built" "$dir/ours"
   tar --zstd -xf "$dir/$file" -C "$dir/built"
   [ "$(ls -A "$dir/built")" = "kvarts-$V" ] || die "The archive holds something else than kvarts-$V."
@@ -143,7 +155,7 @@ case $1 in
   tag) tag "${3:-}";;
   check-tag) check_tag;;
   pack) pack "${3:?a folder is needed}";;
-  notes) notes;;
+  notes) notes HEAD CHANGELOG.md;;
   sign) sign;;
   *) die "unknown command: $1";;
 esac

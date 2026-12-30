@@ -105,15 +105,6 @@ pub fn cached() -> Option<Rates> {
     serde_json::from_str(&std::fs::read_to_string(cache_file()).ok()?).ok()
 }
 
-/// the session's proxy as kvarts-netd wrote it (this daemon may be older than the setting)
-fn proxy_env() -> Vec<(String, String)> {
-    let text = std::fs::read_to_string(kvarts_ipc::runtime_dir().join("proxy.env")).unwrap_or_default();
-    text.lines()
-        .filter_map(|l| l.strip_prefix("export ")?.split_once('='))
-        .map(|(k, v)| (k.to_string(), v.trim_matches('\'').replace("'\\''", "'")))
-        .collect()
-}
-
 /// only finite, positive rates are kept
 fn sane(mut rates: BTreeMap<String, f64>) -> BTreeMap<String, f64> {
     rates.retain(|_, v| v.is_finite() && *v > 0.0);
@@ -121,15 +112,8 @@ fn sane(mut rates: BTreeMap<String, f64>) -> BTreeMap<String, f64> {
 }
 
 pub fn fetch() -> Result<Rates, String> {
-    let out = std::process::Command::new("curl")
-        .args(["-q", "-sS", "--fail", "--max-time", "10", "--proto", "=https", "--max-filesize", "1000000", URL])
-        .envs(proxy_env())
-        .output()
-        .map_err(|e| format!("curl: {e}"))?;
-    if !out.status.success() {
-        return Err(String::from_utf8_lossy(&out.stderr).trim().to_string());
-    }
-    let v: serde_json::Value = serde_json::from_slice(&out.stdout).map_err(|e| e.to_string())?;
+    let out = kvarts_config::net::get(URL, 1_000_000, std::time::Duration::from_secs(10)).map_err(|e| e.to_string())?;
+    let v: serde_json::Value = serde_json::from_slice(&out).map_err(|e| e.to_string())?;
     let rates: BTreeMap<String, f64> = serde_json::from_value(v["rates"].clone()).map_err(|e| e.to_string())?;
     let rates = sane(rates);
     if rates.is_empty() {

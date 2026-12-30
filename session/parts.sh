@@ -3,7 +3,7 @@
 
 # every program built by cargo (crates/*); session/build.sh refuses to go on if one is missing here
 bins=(wmd notifyd sessiond authd searchd netd configd shelld ctl settings taskmgr deco i18n cutout clipd filed recordd
-  record-engine spectrum equalizer)
+  record-engine spectrum equalizer update)
 
 # what session/install.sh reads from the repository, next to the programs
 tree=(cursors fonts gtk i18n kwin menu-client packages packaging qt restore rices scripts session settings shell themes

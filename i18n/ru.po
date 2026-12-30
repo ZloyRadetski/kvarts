@@ -693,7 +693,7 @@ msgstr "Сохранить"
 msgid "Select folder"
 msgstr "Выбрать папку"
 
-#: crates/kvarts-filed/src/queue.rs crates/kvarts-settings/src/main.rs crates/kvarts-settings/src/net.rs crates/kvarts-wmd/src/reopen.rs settings/15-rices.toml settings/62-sound.toml shell/kvarts/modules/FileManagerWindow.qml shell/kvarts/modules/FileWindow.qml shell/qml/Kvarts/Controls/TrayItem.qml shell/qml/Kvarts/Notifications.qml shell/showcase/shell.qml
+#: crates/kvarts-filed/src/queue.rs crates/kvarts-settings/src/main.rs crates/kvarts-settings/src/net.rs crates/kvarts-update/src/notice.rs crates/kvarts-wmd/src/reopen.rs settings/15-rices.toml settings/62-sound.toml shell/kvarts/modules/FileManagerWindow.qml shell/kvarts/modules/FileWindow.qml shell/qml/Kvarts/Controls/TrayItem.qml shell/qml/Kvarts/Notifications.qml shell/showcase/shell.qml
 msgid "Open"
 msgstr "Открыть"
 
@@ -753,7 +753,7 @@ msgstr "На {name} отображается код {code}?"
 msgid "Pair"
 msgstr "Связать"
 
-#: crates/kvarts-netd/src/bt.rs crates/kvarts-settings/src/main.rs crates/kvarts-taskmgr/src/main.rs crates/kvarts-wmd/src/reopen.rs shell/kvarts/modules/ColorWindow.qml shell/kvarts/modules/EditorDepth.qml shell/kvarts/modules/FileManagerWindow.qml shell/kvarts/modules/FileWindow.qml shell/kvarts/modules/PickWindow.qml shell/kvarts/modules/ShotEditorWindow.qml shell/kvarts/modules/TransferPopover.qml shell/qml/Kvarts/Controls/Launcher.qml shell/qml/Kvarts/Controls/TaskMenu.qml shell/showcase/Preview.qml
+#: crates/kvarts-netd/src/bt.rs crates/kvarts-settings/src/main.rs crates/kvarts-settings/src/updates.rs crates/kvarts-taskmgr/src/main.rs crates/kvarts-wmd/src/reopen.rs shell/kvarts/modules/ColorWindow.qml shell/kvarts/modules/EditorDepth.qml shell/kvarts/modules/FileManagerWindow.qml shell/kvarts/modules/FileWindow.qml shell/kvarts/modules/PickWindow.qml shell/kvarts/modules/ShotEditorWindow.qml shell/kvarts/modules/TransferPopover.qml shell/qml/Kvarts/Controls/Launcher.qml shell/qml/Kvarts/Controls/TaskMenu.qml shell/showcase/Preview.qml
 msgid "Cancel"
 msgstr "Отмена"
 
@@ -1160,6 +1160,10 @@ msgstr "Не удалось сохранить"
 #: crates/kvarts-settings/src/main.rs shell/kvarts/modules/ShotEditorWindow.qml
 msgid "Don't save"
 msgstr "Не сохранять"
+
+#: crates/kvarts-settings/src/main.rs
+msgid "Go back with old settings"
+msgstr "Вернуться со старыми настройками"
 
 #: crates/kvarts-settings/src/main.rs
 msgid "Profile deleted"
@@ -1650,6 +1654,14 @@ msgid "Its password is removed; you will have to type it again."
 msgstr "Пароль сети будет удалён, его придётся ввести заново."
 
 #: crates/kvarts-settings/src/main.rs
+msgid "Go back to Kvarts {version}?"
+msgstr "Вернуться на Kvarts {version}?"
+
+#: crates/kvarts-settings/src/main.rs
+msgid "The panel disappears for a moment, your windows stay. You can keep the settings you have now, or bring back those from before the update."
+msgstr "Панель на мгновение исчезнет, окна останутся. Настройки можно оставить нынешние или вернуть те, что были до обновления."
+
+#: crates/kvarts-settings/src/main.rs
 msgid "Forget the device “{name}”?"
 msgstr "Забыть устройство «{name}»?"
 
@@ -1758,6 +1770,10 @@ msgstr "экран монитор дисплей разрешение часто
 #: crates/kvarts-settings/src/main.rs
 msgid "network internet wireless Wi-Fi password"
 msgstr "сеть интернет беспроводная вайфай пароль"
+
+#: crates/kvarts-settings/src/main.rs
+msgid "version upgrade new release packages rollback GitHub"
+msgstr "версия обновить новый выпуск пакеты откат GitHub"
 
 #: crates/kvarts-settings/src/main.rs
 msgid "headphones speaker keyboard mouse pairing devices"
@@ -1958,6 +1974,289 @@ msgstr "Введите дату и время так: 2026-12-21 14:05"
 #: crates/kvarts-settings/src/state.rs settings/52-autostart.toml
 msgid "Autostart"
 msgstr "Автозапуск"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "GitHub cannot be reached. Check the connection and try again."
+msgstr "GitHub недоступен. Проверь соединение и попробуй ещё раз."
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "The download is damaged, so nothing was installed. Try again."
+msgstr "Загруженный файл повреждён, поэтому ничего не установлено. Попробуй ещё раз."
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "The release is not signed by the makers of Kvarts, so it was not installed."
+msgstr "Выпуск не подписан авторами Kvarts, поэтому он не установлен."
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "The release cannot be read, so nothing was installed. Try again later."
+msgstr "Выпуск не удалось прочитать, поэтому ничего не установлено. Попробуй позже."
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "There is not enough free space for the update. Free some and try again."
+msgstr "Для обновления не хватает места. Освободи его и попробуй ещё раз."
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "The files could not be written. Check the free space and try again."
+msgstr "Не удалось записать файлы. Проверь свободное место и попробуй ещё раз."
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "Another program is installing packages now. Try again when it is done."
+msgstr "Сейчас пакеты ставит другая программа. Попробуй, когда она закончит."
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "The packages could not be installed. Update the whole system first, then try again."
+msgstr "Не удалось установить пакеты. Сначала обнови всю систему, потом попробуй ещё раз."
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "This version needs a newer system. Update the whole system first, then try again."
+msgstr "Этой версии нужна более новая система. Сначала обнови всю систему, потом попробуй ещё раз."
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "The password was not given, so nothing was changed."
+msgstr "Пароль не введён, поэтому ничего не изменилось."
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "Kvarts did not run steadily after the update."
+msgstr "После обновления Kvarts работал неустойчиво."
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "The installation failed."
+msgstr "Установка не удалась."
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "There is nothing to install."
+msgstr "Устанавливать нечего."
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "An update is running already."
+msgstr "Обновление уже идёт."
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "The update stopped. See the details."
+msgstr "Обновление остановилось. Причина — в подробностях."
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "just now"
+msgstr "только что"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "{m} min ago"
+msgstr "{m} мин назад"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "{h} h ago"
+msgstr "{h} ч назад"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "Check now"
+msgstr "Проверить сейчас"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "Update"
+msgstr "Обновить"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "Log out…"
+msgstr "Выйти из сеанса…"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "Go back…"
+msgstr "Вернуться…"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "Log out and in again to finish"
+msgstr "Чтобы закончить, войди в сеанс заново"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "The window manager still runs its old parts. Everything else is new already"
+msgstr "Оконный менеджер ещё работает со старыми частями. Всё остальное уже новое"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "Packages are missing"
+msgstr "Не хватает пакетов"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "The version before is still on this computer"
+msgstr "Прежняя версия ещё есть на этом компьютере"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "Built from the sources, {commit}"
+msgstr "Собран из исходников, {commit}"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "Installed by pacman"
+msgstr "Установлен через pacman"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "Reading…"
+msgstr "Читаю…"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "Downloading Kvarts {version}"
+msgstr "Загружается Kvarts {version}"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "You can go on working"
+msgstr "Можно продолжать работу"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "Installing packages"
+msgstr "Устанавливаются пакеты"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "Asks for your password"
+msgstr "Понадобится пароль"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "Installing Kvarts {version}"
+msgstr "Устанавливается Kvarts {version}"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "This takes some minutes. The panel disappears for a moment at the end, your windows stay"
+msgstr "Это займёт несколько минут. В конце панель на мгновение исчезнет, окна останутся"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "Checking that everything runs"
+msgstr "Проверяется, всё ли работает"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "If it does not, the version before comes back by itself"
+msgstr "Если нет, прежняя версия вернётся сама"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "Going back to Kvarts {version}"
+msgstr "Возвращается Kvarts {version}"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "This takes some minutes. Your windows stay"
+msgstr "Это займёт несколько минут. Окна останутся"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "Looking for a new version…"
+msgstr "Ищу новую версию…"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "The last update broke off"
+msgstr "Последнее обновление прервалось"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "Update again to finish it, or go back to the version before"
+msgstr "Обнови ещё раз, чтобы закончить, или вернись на прежнюю версию"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "Downloaded"
+msgstr "Загружено"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "{n} MB to download"
+msgstr "Загрузить: {n} МБ"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "works at once, no new login"
+msgstr "заработает сразу, входить заново не нужно"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "open programs take it when you start them again"
+msgstr "открытые программы подхватят её после перезапуска"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "needs a new login at the end"
+msgstr "в конце нужно войти в сеанс заново"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "if a new login is needed, you will be told here"
+msgstr "если нужно будет войти заново, это появится здесь"
+
+#: crates/kvarts-settings/src/updates.rs crates/kvarts-update/src/notice.rs
+msgid "Kvarts {version} is available"
+msgstr "Доступен Kvarts {version}"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "Not looked for updates yet"
+msgstr "Обновления ещё не проверялись"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "No newer version"
+msgstr "Более новой версии нет"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "Last look: {when}"
+msgstr "Последняя проверка: {when}"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "The packages are installed"
+msgstr "Пакеты установлены"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "Kvarts {version} is back"
+msgstr "Kvarts {version} снова на месте"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "Open this window again to see its Settings"
+msgstr "Открой это окно заново, чтобы увидеть настройки этой версии"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "Kvarts {version} is installed"
+msgstr "Kvarts {version} установлен"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "Programs that are open take the changes when you start them again"
+msgstr "Открытые программы подхватят изменения после перезапуска"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "This Kvarts was built from the sources. Update it there, or run install.sh for the finished builds"
+msgstr "Этот Kvarts собран из исходников. Обнови его там или запусти install.sh, чтобы перейти на готовые сборки"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "It comes with the updates of the system"
+msgstr "Она придёт вместе с обновлениями системы"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "The last installation did not finish. Run install.sh again"
+msgstr "Последняя установка не закончилась. Запусти install.sh ещё раз"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "Also installs packages: {list}"
+msgstr "Также установит пакеты: {list}"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "Go back to Kvarts {version}"
+msgstr "Вернуться на Kvarts {version}"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "Kvarts {version} is in place again."
+msgstr "Kvarts {version} снова на месте."
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "What is new in {version}"
+msgstr "Что нового в {version}"
+
+#: crates/kvarts-settings/src/updates.rs
+msgctxt "changelog"
+msgid "New"
+msgstr "Новое"
+
+#: crates/kvarts-settings/src/updates.rs
+msgctxt "changelog"
+msgid "Changed"
+msgstr "Изменено"
+
+#: crates/kvarts-settings/src/updates.rs
+msgctxt "changelog"
+msgid "Fixed"
+msgstr "Исправлено"
+
+#: crates/kvarts-settings/src/updates.rs
+msgctxt "button"
+msgid "Install"
+msgstr "Установить"
+
+#: crates/kvarts-settings/src/updates.rs shell/qml/Kvarts/Controls/CalendarMenu.qml
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] "{n} день назад"
+msgstr[1] "{n} дня назад"
+msgstr[2] "{n} дней назад"
 
 #: crates/kvarts-shelld/src/main.rs
 msgid "exit code {n}"
@@ -2598,6 +2897,18 @@ msgstr "Сигнал"
 msgctxt "task manager"
 msgid "Power"
 msgstr "Мощность"
+
+#: crates/kvarts-update/src/notice.rs
+msgid "See what is new, and install it when it suits you."
+msgstr "Посмотри, что нового, и установи, когда будет удобно."
+
+#: crates/kvarts-update/src/notice.rs
+msgid "Some functions do not work without them: {list}."
+msgstr "Без них работает не всё: {list}."
+
+#: crates/kvarts-update/src/notice.rs
+msgid "Packages for Kvarts are missing"
+msgstr "Kvarts не хватает пакетов"
 
 #: crates/kvarts-wmd/src/keys.rs
 msgid "Windows and desktops"
@@ -4895,7 +5206,7 @@ msgstr "После верного пароля экран блокировки �
 msgid "Open the lock screen into the desktop"
 msgstr "Плавно открывать рабочий стол из экрана блокировки"
 
-#: settings/71-animations.toml themes/default.toml
+#: settings/71-animations.toml settings/86-updates.toml themes/default.toml
 msgid "Kvarts"
 msgstr "Kvarts"
 
@@ -6313,6 +6624,46 @@ msgstr "Каталог"
 msgid "Available packages"
 msgstr "Доступные пакеты"
 
+#: settings/86-updates.toml
+msgid "New versions of Kvarts and the packages it needs."
+msgstr "Новые версии Kvarts и пакеты, которые ему нужны."
+
+#: settings/86-updates.toml
+msgid "Updates"
+msgstr "Обновления"
+
+#: settings/86-updates.toml
+msgid "Installed version"
+msgstr "Установленная версия"
+
+#: settings/86-updates.toml
+msgid "Packages that Kvarts needs"
+msgstr "Пакеты, нужные Kvarts"
+
+#: settings/86-updates.toml
+msgid "Go back to the version before"
+msgstr "Вернуться на прежнюю версию"
+
+#: settings/86-updates.toml
+msgid "Kvarts asks GitHub for a new version and tells you. It installs nothing by itself"
+msgstr "Kvarts спросит у GitHub о новой версии и сообщит о ней. Сам он ничего не ставит"
+
+#: settings/86-updates.toml
+msgid "Look once a day"
+msgstr "Проверять раз в день"
+
+#: settings/86-updates.toml
+msgid "Also offers versions that are still being tested. An early version offers the next one in any case"
+msgstr "Предлагать и версии, которые ещё проверяются. Ранняя версия предлагает следующую в любом случае"
+
+#: settings/86-updates.toml
+msgid "Early versions"
+msgstr "Ранние версии"
+
+#: settings/86-updates.toml
+msgid "Looking for updates"
+msgstr "Проверка обновлений"
+
 #: settings/90-about.toml
 msgid "What this computer and its software are."
 msgstr "Что за компьютер и какие на нём программы."
@@ -7563,13 +7914,6 @@ msgid_plural "in {n} days"
 msgstr[0] "через {n} день"
 msgstr[1] "через {n} дня"
 msgstr[2] "через {n} дней"
-
-#: shell/qml/Kvarts/Controls/CalendarMenu.qml
-msgid "{n} day ago"
-msgid_plural "{n} days ago"
-msgstr[0] "{n} день назад"
-msgstr[1] "{n} дня назад"
-msgstr[2] "{n} дней назад"
 
 #: shell/qml/Kvarts/Controls/CellGrid.qml
 msgid "%1 of %2"

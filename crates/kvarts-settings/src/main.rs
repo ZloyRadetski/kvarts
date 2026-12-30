@@ -23,6 +23,7 @@ mod preview;
 mod displays;
 mod shortcuts;
 mod state;
+mod updates;
 mod watch;
 
 /// a section of the main area; `fold` = (what a click on the title toggles, is it open)
@@ -50,6 +51,8 @@ enum Question {
     Close,
     ForgetWifi(String),
     ForgetBt(String),
+    /// to the version of Kvarts before
+    GoBack,
     DropProfile(String),
     /// a rice that is in use
     DropRice(String),
@@ -94,6 +97,7 @@ struct App {
     /// the folders behind the galleries on screen
     watch: watch::Watch,
     net: Rc<net::NetBridge>,
+    updates: updates::Updates,
     pick: pick::Pick,
     /// values the system keeps (`state` fields), as last read
     states: RefCell<HashMap<String, Json>>,
@@ -310,6 +314,7 @@ fn page_words(id: &str) -> String {
     let words = match id {
         "displays" => tr_noop("screen monitor display resolution refresh rate scale rotation brightness HDR"),
         "wifi" => tr_noop("network internet wireless Wi-Fi password"),
+        "updates" => tr_noop("version upgrade new release packages rollback GitHub"),
         "bluetooth" => tr_noop("headphones speaker keyboard mouse pairing devices"),
         _ => return String::new(),
     };
@@ -1503,9 +1508,12 @@ impl App {
     /// put a question over the window; its answer comes to `answer`
     fn ask(&self, q: Question, title: String, text: String, yes: String, no: String) {
         let Some(ui) = self.ui.upgrade() else { return };
-        let close = matches!(q, Question::Close);
-        ui.set_ask_extra(ss(if close { tr("Don't save") } else { String::new() }));
-        ui.set_ask_calm(close);
+        ui.set_ask_extra(ss(match q {
+            Question::Close => tr("Don't save"),
+            Question::GoBack => tr("Go back with old settings"),
+            _ => String::new(),
+        }));
+        ui.set_ask_calm(matches!(q, Question::Close | Question::GoBack));
         ui.set_ask_title(ss(title));
         ui.set_ask_text(ss(text));
         ui.set_ask_yes(ss(yes));
@@ -1532,6 +1540,7 @@ impl App {
             }
             (Question::ForgetWifi(ssid), 1) => self.net.forget_wifi(&ssid),
             (Question::ForgetBt(address), 1) => self.net.forget_bt(&address),
+            (Question::GoBack, 1 | 2) => self.updates.go_back(n == 2),
             (Question::DropProfile(name), 1) => {
                 let dir = self.store.borrow().dir.clone();
                 let done = kvarts_config::store::switch_profile(&dir, kvarts_config::store::DEFAULT_PROFILE, None)
@@ -1852,15 +1861,18 @@ impl App {
         ui.set_page_icon(ss(if searching { "find" } else { page.map(page_icon).unwrap_or_default() }));
         ui.set_page_tint(ss(page.filter(|_| !searching).and_then(|p| p.tint.as_deref()).unwrap_or_default()));
         ui.set_page_word(ss(page.map(|p| page_art::page_word(&p.id, &p.group)).unwrap_or_default()));
-        // the About, Wi-Fi and Bluetooth pages are drawn as live views of their own
+        // the About, Wi-Fi, Bluetooth and Updates pages are drawn as live views of their own
         // their live view stands for the sections of only `info` fields; other sections (the proxy) follow it
         let is_about = id == "about" && !searching;
         let is_wifi = id == "wifi" && !searching && !filtered;
         let is_bt = id == "bluetooth" && !searching && !filtered;
-        let live = is_wifi || is_bt;
+        let is_upd = id == "updates" && !searching && !filtered;
+        let live = is_wifi || is_bt || is_upd;
         ui.set_about_page(is_about);
         ui.set_wifi_page(is_wifi);
         ui.set_bt_page(is_bt);
+        ui.set_upd_page(is_upd);
+        self.updates.set_page(is_upd);
         self.net.set_page(&id, searching);
         if is_about {
             let lang = self.lang.borrow().clone();
@@ -2842,6 +2854,7 @@ fn main() -> Result<(), slint::PlatformError> {
         catalog_stamp: Cell::new(catalog_stamp()),
         watch: watch::Watch::start(),
         net: net::NetBridge::start(&ui),
+        updates: updates::Updates::start(&ui),
         pick: Default::default(),
         states: Default::default(),
         preview: Default::default(),
@@ -3036,6 +3049,14 @@ fn main() -> Result<(), slint::PlatformError> {
         ui.global::<NetUi>().on_forget(move |ssid| {
             let title = fill(&tr("Forget the network “{name}”?"), &[("name", &ssid)]);
             app.ask(Question::ForgetWifi(ssid.to_string()), title, tr("Its password is removed; you will have to type it again."), tr("Forget"), tr("Cancel"));
+        });
+    }
+    {
+        let app = app.clone();
+        ui.global::<UpdUi>().on_go_back(move |version| {
+            let title = fill(&tr("Go back to Kvarts {version}?"), &[("version", &version)]);
+            let text = tr("The panel disappears for a moment, your windows stay. You can keep the settings you have now, or bring back those from before the update.");
+            app.ask(Question::GoBack, title, text, tr("Go back"), tr("Cancel"));
         });
     }
     {

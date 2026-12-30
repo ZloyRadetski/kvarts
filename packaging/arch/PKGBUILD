@@ -134,7 +134,8 @@ EOF
 
   # 7. Systemd user units (rewritten for system paths /usr/bin, /usr/share/kvarts, /usr/lib/kvarts)
   install -dm755 "$pkgdir/usr/lib/systemd/user"
-  for f in "$root"/session/systemd/*.service "$root"/session/systemd/*.target; do
+  for f in "$root"/session/systemd/*.service "$root"/session/systemd/*.target \
+    "$root"/session/systemd/*.path "$root"/session/systemd/*.timer; do
     sed -e 's|%h/.local/bin|/usr/bin|g' \
         -e 's|%h/.local/share/kvarts|/usr/share/kvarts|g' \
         -e 's|%h/.local/lib/kvarts/plugins|/usr/lib/kvarts/plugins|g' \

@@ -703,7 +703,11 @@ Item {
                         }
                     }
                     if (paths.length > 0) {
-                        root.picker.dropOnto(paths, root.picker.dir, true)
+                        // our own drag that went out (over the shelf, say) and came back: what lies here already stays
+                        // as it is, a second one only with Ctrl
+                        const here = root.picker.dir.replace(/\/+$/, "") + "/"
+                        const news = extDrag.busy && !extDrag.copy ? paths.filter(p => p !== here + p.split("/").pop()) : paths
+                        if (news.length > 0) root.picker.dropOnto(news, root.picker.dir, true)
                         drop.accept(Qt.CopyAction)
                     }
                 }

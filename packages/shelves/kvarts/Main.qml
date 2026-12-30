@@ -114,6 +114,13 @@ PanelWindow {
             py = Math.max(0, Math.min(s.height - 72, v.y))
         }
     }
+    // where a drop is taken: a window under the shelf that draws its drag itself gives it over to the system there
+    Binding {
+        target: Shelf; property: "area"
+        value: !win.v.open ? null
+            : win.folded ? { output: win.output, x: tab.margins.left, y: tab.margins.top, w: tab.implicitWidth, h: tab.implicitHeight }
+            : { output: win.output, x: card.x, y: card.y, w: card.width, h: card.height }
+    }
     function keep(fold) { Shelf.place({ open: true, folded: fold, x: px, y: py, output }) }
 
     // called and then not used: it goes by itself

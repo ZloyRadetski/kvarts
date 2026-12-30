@@ -16,12 +16,16 @@ use std::{collections::BTreeMap, path::PathBuf, time::SystemTime};
 /// slot id → package id → why
 pub type List = BTreeMap<String, BTreeMap<String, String>>;
 
-pub fn path() -> PathBuf {
-    let dir = std::env::var_os("KVARTS_STATE_DIR").map(PathBuf::from).unwrap_or_else(|| {
+/// where Kvarts keeps what is neither a setting nor a cache
+pub fn state_dir() -> PathBuf {
+    std::env::var_os("KVARTS_STATE_DIR").map(PathBuf::from).unwrap_or_else(|| {
         let home = std::env::var_os("HOME").map(PathBuf::from).unwrap_or_default();
         std::env::var_os("XDG_STATE_HOME").map(|d| PathBuf::from(d).join("kvarts")).unwrap_or_else(|| home.join(".local/state/kvarts"))
-    });
-    dir.join("disabled.toml")
+    })
+}
+
+pub fn path() -> PathBuf {
+    state_dir().join("disabled.toml")
 }
 
 pub fn load() -> List {

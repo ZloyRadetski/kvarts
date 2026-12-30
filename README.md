@@ -109,9 +109,9 @@ One command, on Arch, CachyOS and their relatives:
 curl -fsSL https://raw.githubusercontent.com/ZloyRadetski/kvarts/main/install.sh | bash
 ```
 
-It shows the missing packages and asks before installing them, all from the official repositories. Then it builds Kvarts and
-puts it into your home folder. Log out and choose **Kvarts** on the login screen. Your other desktops stay as they are.
-**To update, run the same command again.**
+It shows the missing packages and asks before installing them, all from the official repositories. Then it downloads the
+last version, checks its signature and puts it into your home folder. Log out and choose **Kvarts** on the login screen. Your other desktops stay as they are.
+**To update, open Settings → Updates** or run `kvarts-update apply`; [how updates work](docs/UPDATES.md).
 
 <details>
 <summary><b>By hand, and the details</b></summary>
@@ -127,6 +127,8 @@ cd kvarts
 
 - `./install.sh --check` only names the missing packages, `--yes` installs them without a question
 - the packages, and what the optional ones add: [packaging/arch/packages.sh](packaging/arch/packages.sh)
+- `./install.sh` builds the sources you cloned; the command above does so with `| bash -s -- --source`, or while no version is released
+- once a day Kvarts asks GitHub for a new version and sends nothing about you; `updates.check = false` stops it
 - the sources stay in `~/.local/src/kvarts`; `KVARTS_SRC=…` chooses another folder
 - network settings work through NetworkManager and Bluetooth through BlueZ: the script installs both but does not switch them on
 - `KVARTS_NO_ROOT=1 ./session/install.sh` updates only your own files, without a password

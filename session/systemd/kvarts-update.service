@@ -1,0 +1,8 @@
+[Unit]
+Description=Kvarts: look for a new version (installs nothing)
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/kvarts-update check --timer
+Nice=10
+Slice=background.slice

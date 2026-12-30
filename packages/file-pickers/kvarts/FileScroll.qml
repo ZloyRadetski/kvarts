@@ -208,7 +208,9 @@ Item {
             if (!carrying) return
             const win = root.Window.window
             // other programs cannot take a file out of an archive: it stays in the window
-            if (win && !fromArchive && carried.length > 0 && (wp.x < 0 || wp.y < 0 || wp.x > win.width || wp.y > win.height)) {
+            // and the shelf over the window is another window too
+            if (win && !fromArchive && carried.length > 0
+                && (wp.x < 0 || wp.y < 0 || wp.x > win.width || wp.y > win.height || Shelf.under(win, wp.x, wp.y))) {
                 const thumbs = (root.picker.dragItems || []).slice()
                 const cp = root.picker.dragCopy
                 root.picker.endDrag()

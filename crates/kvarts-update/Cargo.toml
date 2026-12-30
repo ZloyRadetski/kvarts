@@ -1,0 +1,12 @@
+[package]
+name = "kvarts-update"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Updates of Kvarts: finds, checks and installs signed releases, and goes back to the one before"
+
+[dependencies]
+kvarts-config = { path = "../kvarts-config" }
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true

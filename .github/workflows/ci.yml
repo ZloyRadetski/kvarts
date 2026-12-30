@@ -44,7 +44,7 @@ jobs:
       - name: Check the scripts
         shell: bash
         run: |
-          bash -n install.sh; for f in session/*.sh; do bash -n "$f"; done
+          bash -n install.sh; bash -n packaging/release/kvarts-release; for f in session/*.sh; do bash -n "$f"; done
           for f in scripts/kvarts-*; do
             if head -1 "$f" | grep -q python3; then python3 -m py_compile "$f"; else bash -n "$f"; fi
           done

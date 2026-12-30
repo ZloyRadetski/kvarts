@@ -13,11 +13,14 @@ needed=(
   gstreamer gst-plugin-pipewire gst-plugins-base gst-plugins-good gst-plugins-bad gst-plugins-ugly
   gst-libav gst-plugin-va                                         # screen recording
   networkmanager bluez upower                                     # network, Bluetooth, battery (installed, not switched on)
-  ffmpeg libarchive 7zip unzip curl git python python-pillow pciutils
+  ffmpeg libarchive 7zip unzip curl openssh tar zstd git python python-pillow pciutils
 )
 
 # to build it; KWin loads our plugins only if they were built against the same KWin, so the compiler stays installed
 build=(rust clang gcc pkgconf libpipewire libxcb libdrm libepoxy mesa wayland vulkan-headers)
+
+# wants: what an installed Kvarts needs, one name in a line (kvarts-update looks for it); Rust is only for building it
+wants() { printf '%s\n' "${needed[@]}" "${build[@]}" | grep -vx -e rust -e clang; }
 
 # more functions, by choice: "package: what it adds"
 optional=(

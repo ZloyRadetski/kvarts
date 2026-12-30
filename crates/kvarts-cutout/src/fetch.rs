@@ -1,12 +1,12 @@
-//! Downloads: ONNX Runtime (once, for all models) and the models. `curl` does the transfer; a file takes its
-//! name only after its checksum matched.
+//! Downloads: ONNX Runtime (once, for all models) and the models. A file takes its name only after its
+//! checksum matched (`kvarts_config::net`).
 
 use crate::{Model, models_dir};
 use anyhow::{Context, Result, bail};
+use kvarts_config::net;
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command, ExitStatus};
+use std::process::Command;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::Duration;
 
 const RUNTIME: &str = "onnxruntime-linux-x64-1.24.4";
 const RUNTIME_URL: &str = "https://github.com/microsoft/onnxruntime/releases/download/v1.24.4/onnxruntime-linux-x64-1.24.4.tgz";
@@ -26,22 +26,6 @@ fn listen() {
             CANCELED.store(true, Ordering::Relaxed);
         }
     });
-}
-
-/// Waits for `child`, calling `tick` meanwhile; `None` when it was stopped by `stop`.
-fn wait(child: &mut Child, stop: &AtomicBool, mut tick: impl FnMut()) -> std::io::Result<Option<ExitStatus>> {
-    loop {
-        if stop.load(Ordering::Relaxed) {
-            child.kill()?;
-            child.wait()?;
-            return Ok(None);
-        }
-        if let Some(status) = child.try_wait()? {
-            return Ok(Some(status));
-        }
-        tick();
-        std::thread::sleep(Duration::from_millis(300));
-    }
 }
 
 pub fn fetch(model: &Model) -> Result<()> {
@@ -93,39 +77,11 @@ pub fn fetch(model: &Model) -> Result<()> {
 }
 
 fn download(url: &str, sha256: &str, to: &Path, before: u64, total: u64) -> Result<()> {
-    if sha256.len() != 64 {
-        bail!("checksum");
-    }
-    let part = to.with_extension("part");
-    let mut curl = Command::new("curl")
-        .args(["--fail", "--location", "--silent", "--proto", "=https", "--proto-redir", "=https", "--connect-timeout", "20"])
-        // a transfer that stalls is given up on, however long the whole may take
-        .args(["--speed-limit", "1000", "--speed-time", "60", "--output"])
-        .arg(&part)
-        .arg(url)
-        .spawn()
-        .context("network")?;
-    let status = wait(&mut curl, &CANCELED, || {
-        let have = std::fs::metadata(&part).map_or(0, |m| m.len());
+    // the sizes known here are for the progress; the checksum decides
+    net::download(url, sha256, 4 * total.max(1), to, || CANCELED.load(Ordering::Relaxed), |have| {
         println!("{}", serde_json::json!({ "progress": ((before + have) as f64 / total.max(1) as f64).min(0.99) }));
     })
-    .context("network")?;
-    let Some(status) = status else {
-        let _ = std::fs::remove_file(&part);
-        bail!("canceled");
-    };
-    if !status.success() {
-        let _ = std::fs::remove_file(&part);
-        bail!("network");
-    }
-    let sum = Command::new("sha256sum").arg(&part).output().context("disk")?;
-    let text = String::from_utf8_lossy(&sum.stdout);
-    let got: String = text.chars().take(64).collect();
-    if !sum.status.success() || got != sha256 {
-        let _ = std::fs::remove_file(&part);
-        bail!("checksum");
-    }
-    std::fs::rename(&part, to).context("disk")
+    .map_err(|e| anyhow::anyhow!(e.code()))
 }
 
 #[cfg(test)]
@@ -153,15 +109,5 @@ mod tests {
             assert!(m.file.ends_with(".onnx"));
             assert!(m.bytes > 1_000_000);
         }
-    }
-
-    #[test]
-    fn a_canceled_download_is_stopped() {
-        use super::*;
-        let mut child = Command::new("sleep").arg("30").spawn().unwrap();
-        let stop = AtomicBool::new(false);
-        let status = wait(&mut child, &stop, || stop.store(true, Ordering::Relaxed)).unwrap();
-        assert!(status.is_none());
-        assert!(child.try_wait().unwrap().is_some());
     }
 }

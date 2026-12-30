@@ -189,6 +189,16 @@ Singleton {
     // where a task's icon is on `output` (pixels from its corner): minimising windows fly there
     function iconAt(ids, output, x, y, w, h) { if (ids.length && output) send({ cmd: "icon", ids, output, x, y, w, h }) }
 
+    // Where the inside of one of our own windows is, over all screens: {x, y}; null = not known. Wayland tells a window
+    // only where the pointer is in it. The frame has the title bar on top and the same edge on the other sides.
+    function placeOf(win) {
+        if (!win) return null
+        const own = reported.filter(w => w.pid === Quickshell.processId && w.title === win.title && !w.minimized)
+        const w = own.find(o => o.id === active) || own[0]
+        if (!w) return null
+        const edge = Math.max(0, (w.w - win.width) / 2)
+        return { x: w.x + edge, y: w.y + w.h - win.height - edge }
+    }
     // click on a task group: focus it, cycle if several, minimize if it is the only active one
     function toggleGroup(g) {
         Shell.close("launcher")      // a click on the taskbar under an open launcher

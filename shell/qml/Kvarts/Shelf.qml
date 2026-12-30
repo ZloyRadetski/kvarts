@@ -18,11 +18,17 @@ import QtQuick
 //     Shelf.act(ids, what)   "reveal", "open", "copy", "archive", "edit", "save"
 //     Shelf.show(on)         true, false; without an argument the other way round
 //     Shelf.view             {open, folded, near, keys (called by its shortcut), x, y, output}, Shelf.place(view) what the user has made of it (a shelf package)
+//     Shelf.area             {output, x, y, w, h}: where a drop is taken now, null = nowhere (a shelf package sets it)
+//     Shelf.under(win, x, y) is that place of our own window covered by it, or almost? A drag the window draws itself has to become
+//                            one of the system there (ExternalDrag), or the shelf never hears of it
 //     Shelf.refused(why)     something was not put there
 Singleton {
     id: root
     property var items: []
     property var view: ({ open: false, folded: false, near: false, keys: false, x: 0, y: 0, output: "" })
+    property var area: null
+    // asked early: the list of windows comes a moment after the first question, too late for a drag under way
+    readonly property bool placed: Windows.connected && area !== null
     readonly property bool open: view.open
     readonly property bool connected: sock.connected
     signal refused(string why)
@@ -38,6 +44,15 @@ Singleton {
     function place(v) {
         view = Object.assign({}, view, v, { near: false })
         send({ cmd: "shelf_place", view })
+    }
+    function under(win, x, y) {
+        if (!placed) return false
+        const s = Quickshell.screens.find(o => o.name === area.output), at = s ? Windows.placeOf(win) : null
+        if (!at) return false
+        const gx = at.x + x - s.x - area.x, gy = at.y + y - s.y - area.y
+        // a little before its edge: KWin tells the shelf about a drag only when the pointer moves after it has begun
+        const early = 48
+        return gx >= -early && gy >= -early && gx <= area.w + early && gy <= area.h + early
     }
     function taken(ids) {
         if (Config.get("shelf.after", "remove") !== "remove") return

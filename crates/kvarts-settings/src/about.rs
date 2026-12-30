@@ -1,5 +1,6 @@
 //! Values of the read-only `info` fields (the About page), by key.
 use kvarts_config::i18n::{fill, tr};
+use kvarts_config::release::Release;
 use std::process::Command;
 
 fn file(path: &str) -> String {
@@ -53,28 +54,21 @@ pub fn gib_text(bytes: u64) -> String {
     gib(bytes)
 }
 
-/// release.toml of the installed Kvarts (session/parts.sh writes it): the user's own install, then the package of pacman
-fn release() -> String {
-    let own = kvarts_config::packages::data_home().join("kvarts/release.toml");
-    std::fs::read_to_string(own).or_else(|_| std::fs::read_to_string("/usr/share/kvarts/release.toml")).unwrap_or_default()
-}
-
 /// "0.2.0" for a published build; one built from the sources also names its commit: "0.2.0 (378708b)", "+" with changes
-fn version(release: &str) -> String {
+fn version(release: Option<Release>) -> String {
     let own = env!("CARGO_PKG_VERSION");
-    let Ok(info) = release.parse::<toml::Table>() else { return own.into() };
-    let get = |k: &str| info.get(k).and_then(|v| v.as_str()).unwrap_or("");
-    let commit: String = get("commit").chars().take(7).collect();
-    if get("how") == "release" || commit.is_empty() {
+    let Some(info) = release else { return own.into() };
+    let commit: String = info.commit.chars().take(7).collect();
+    if info.how == "release" || commit.is_empty() {
         return own.into();
     }
-    format!("{own} ({commit}{})", if get("commit").ends_with("-dirty") { "+" } else { "" })
+    format!("{own} ({commit}{})", if info.commit.ends_with("-dirty") { "+" } else { "" })
 }
 
 pub fn value(key: &str) -> String {
     let v = match key {
         "about.os" => entry(&file("/etc/os-release"), "PRETTY_NAME", '=').unwrap_or("").to_string(),
-        "about.kvarts" => version(&release()),
+        "about.kvarts" => version(Release::installed()),
         "about.kwin" => output("kwin_wayland", &["--version"]).trim_start_matches("kwin ").to_string(),
         "about.kernel" => file("/proc/sys/kernel/osrelease"),
         "about.host" => file("/proc/sys/kernel/hostname"),
@@ -220,13 +214,12 @@ mod more_tests {
     #[test]
     fn the_version_names_the_commit_only_of_a_build_from_sources() {
         let own = env!("CARGO_PKG_VERSION");
-        let info = |commit: &str, how: &str| version(&format!("version = \"x\"\ncommit = \"{commit}\"\nhow = \"{how}\"\n"));
+        let info = |commit: &str, how: &str| version(Some(Release { commit: commit.into(), how: how.into(), ..Default::default() }));
         assert_eq!(info("378708b9aa", "source"), format!("{own} (378708b)"));
         assert_eq!(info("378708b9aa-dirty", "source"), format!("{own} (378708b+)"));
         assert_eq!(info("378708b9aa", "release"), own);
         assert_eq!(info("", "source"), own);
-        assert_eq!(version(""), own);
-        assert_eq!(version("not toml at all"), own);
+        assert_eq!(version(None), own);
     }
 
     #[test]

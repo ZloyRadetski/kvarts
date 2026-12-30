@@ -24,7 +24,7 @@ pub(crate) const NO_CHOICE_SLOTS: [&str; 2] = ["greeter", "boot-splash"];
 pub(crate) const SYSTEM_KEYS: &[&str] = &[
     "about.", "autostart.", "bluetooth.", "capture.", "catalog.", "clipboard.", "defaults.", "display.", "file_picker.", "general.", "keyboard.", "keys.", "locale.",
     "looks.", "mouse.", "notifications.", "picker.", "polkit.", "power.", "privacy.", "proxy.", "record.", "rice.", "session.", "shelf.", "sound.", "taskbar.",
-    "text.", "time.", "wifi.", "wm.",
+    "text.", "time.", "updates.", "wifi.", "wm.",
 ];
 pub(crate) const LOOK_KEYS: &[&str] = &["wm.deco_radius", "wm.pin_border", "notifications.time_line", "looks.card_width", "looks.tilt", "looks.dim", "looks.visible"];
 

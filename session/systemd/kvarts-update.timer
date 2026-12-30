@@ -1,0 +1,9 @@
+[Unit]
+Description=Kvarts: look for a new version once a day
+PartOf=graphical-session.target
+
+[Timer]
+OnCalendar=daily
+# not everybody at once, and not in the first minutes of a login
+RandomizedDelaySec=2h
+Persistent=true

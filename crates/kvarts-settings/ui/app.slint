@@ -220,6 +220,45 @@ export global BtUi {
     callback clear-error();
 }
 
+export struct NoteLine { text: string, head: bool, point: bool }
+// the Updates page (updates.rs); an empty text takes its row away
+export global UpdUi {
+    in property <string> version;
+    in property <string> origin;        // built from the sources, or the date of the release
+    in property <string> state;
+    in property <string> hint;
+    in property <bool> busy: true;
+    in property <float> progress: -1;   // 0..1 while something is downloaded
+    in property <bool> can-cancel;
+    in property <bool> can-update;
+    in property <string> adds;
+    in property <string> missing;
+    in property <bool> login;
+    in property <string> back;          // the version to go back to
+    in property <string> back-title;
+    in property <string> problem;
+    in property <string> details;
+    in property <[NoteLine]> notes;
+    in property <string> t-check;
+    in property <string> t-update;
+    in property <string> t-cancel;
+    in property <string> t-install;
+    in property <string> t-log-out;
+    in property <string> t-go-back;
+    in property <string> t-login;
+    in property <string> t-login-hint;
+    in property <string> t-missing;
+    in property <string> t-back-hint;
+    in property <string> t-notes;
+    callback check();
+    callback update();
+    callback cancel();
+    callback add-packages();
+    callback log-out();
+    callback go-back(string);
+    callback dismiss();
+}
+
 // the colour picker is the shell's window (pick.rs): a swatch asks for it, and what happens there comes back
 export global Picker {
     callback show(string);
@@ -1288,6 +1327,83 @@ component NetDetailRow inherits HorizontalLayout {
     Text { horizontal-stretch: 1; min-width: 0px; text: root.value; color: Pal.ink-bright; font-family: Pal.mono; font-size: Size.note; overflow: elide; vertical-alignment: center; }
 }
 
+// what went wrong, at the top of a live page; the service's own words stand under "Details"
+component ErrorBanner inherits Cut {
+    in property <string> text;
+    in property <string> details;
+    callback closed();
+    property <bool> more;
+    fill: Pal.paper; line: Pal.red-bright; size: Pal.r-tile;
+    height: err.preferred-height;
+    err := VerticalLayout {
+        padding: 14px; spacing: 8px;
+        HorizontalLayout {
+            spacing: 12px;
+            Text { horizontal-stretch: 1; min-width: 0px; text: root.text; color: Pal.red-bright; font-size: Size.body; wrap: word-wrap; vertical-alignment: center; }
+            if root.details != "": VerticalLayout { alignment: center; Btn { text: Tr.details; clicked => { root.more = !root.more; } } }
+            SmallBtn { text: "×"; tip: Tr.tip-dismiss; clicked => { root.closed(); } }
+        }
+        if root.more: Text { text: root.details; color: Pal.dim; font-family: Pal.mono; font-size: Size.label; wrap: char-wrap; min-width: 0px; }
+    }
+}
+
+// versions of Kvarts and its packages (updates.rs): what is installed, then one row for each thing that can be done
+component UpdatesView inherits VerticalLayout {
+    spacing: Style.section-gap;
+    alignment: start;
+    if UpdUi.problem != "": ErrorBanner { text: UpdUi.problem; details: UpdUi.details; closed => { UpdUi.dismiss(); } }
+    VerticalLayout {
+        spacing: Size.s1;
+        Text { text: UpdUi.version; overflow: elide; color: Pal.ink-bright; font-size: Size.hero; font-weight: 700; }
+        if UpdUi.origin != "": Text { text: UpdUi.origin; overflow: elide; color: Pal.dim; font-family: Pal.mono; font-size: Size.note; }
+    }
+    VerticalLayout {
+        Panel {
+            DRow {
+                first: true; title: UpdUi.state; hint: UpdUi.hint;
+                HorizontalLayout {
+                    spacing: Size.s2;
+                    if UpdUi.can-cancel: Btn { text: UpdUi.t-cancel; clicked => { UpdUi.cancel(); } }
+                    if !UpdUi.can-cancel: Btn { text: UpdUi.t-check; enabled: !UpdUi.busy; clicked => { UpdUi.check(); } }
+                    if UpdUi.can-update: Btn { text: UpdUi.t-update; primary: true; clicked => { UpdUi.update(); } }
+                }
+            }
+            if UpdUi.progress >= 0: VerticalLayout {
+                padding-bottom: Style.section-pad;
+                TickRuler { to: UpdUi.progress; accessible-role: progress-indicator; accessible-label: UpdUi.state; accessible-value: round(UpdUi.progress * 100) + " %"; }
+            }
+            if UpdUi.adds != "": VerticalLayout {
+                padding-bottom: Style.section-pad;
+                Text { text: UpdUi.adds; color: Pal.dim; font-size: Size.note; wrap: word-wrap; min-width: 0px; }
+            }
+            if UpdUi.login: DRow {
+                title: UpdUi.t-login; hint: UpdUi.t-login-hint;
+                Btn { text: UpdUi.t-log-out; primary: !UpdUi.can-update; clicked => { UpdUi.log-out(); } }
+            }
+            if UpdUi.missing != "": DRow {
+                title: UpdUi.t-missing; hint: UpdUi.missing;
+                Btn { text: UpdUi.t-install; enabled: !UpdUi.busy; primary: !UpdUi.can-update && !UpdUi.login; clicked => { UpdUi.add-packages(); } }
+            }
+            if UpdUi.back-title != "": DRow {
+                title: UpdUi.back-title; hint: UpdUi.t-back-hint;
+                Btn { text: UpdUi.t-go-back; clicked => { UpdUi.go-back(UpdUi.back); } }
+            }
+        }
+        if !Style.section-card: Rectangle { height: 1px; background: Pal.line; }
+    }
+    if UpdUi.t-notes != "": VerticalLayout {
+        GroupHead { title: UpdUi.t-notes; }
+        Panel { VerticalLayout {
+            padding-top: Style.section-pad; padding-bottom: Style.section-pad; spacing: Size.s2;
+            for l in UpdUi.notes: HorizontalLayout {
+                spacing: Size.s2;
+                if l.point: Text { text: "·"; color: Pal.dim; font-size: Size.body; }
+                Text { horizontal-stretch: 1; min-width: 0px; text: l.text; wrap: word-wrap; color: l.head ? Pal.ink-bright : Pal.ink; font-size: Size.body; font-weight: l.head ? 600 : 400; }
+            }
+        } }
+    }
+}
+
 component WifiView inherits VerticalLayout {
     out property <length> part2: nets.y;
     spacing: Style.section-gap;
@@ -1303,21 +1419,7 @@ component WifiView inherits VerticalLayout {
     Text { text: Tr.net-note; color: Pal.dim; font-size: Size.note; wrap: word-wrap; }
 
     // ---- error banner
-    if NetUi.error != "": banner := Cut {
-        fill: Pal.paper; line: Pal.red-bright; size: Pal.r-tile;
-        property <bool> more;
-        height: err.preferred-height;
-        err := VerticalLayout {
-            padding: 14px; spacing: 8px;
-            HorizontalLayout {
-                spacing: 12px;
-                Text { horizontal-stretch: 1; min-width: 0px; text: NetUi.error; color: Pal.red-bright; font-size: Size.body; wrap: word-wrap; vertical-alignment: center; }
-                if NetUi.error-details != "": VerticalLayout { alignment: center; Btn { text: Tr.details; clicked => { banner.more = !banner.more; } } }
-                SmallBtn { text: "×"; tip: Tr.tip-dismiss; clicked => { NetUi.clear-error(); } }
-            }
-            if banner.more: Text { text: NetUi.error-details; color: Pal.dim; font-family: Pal.mono; font-size: Size.label; wrap: char-wrap; min-width: 0px; }
-        }
-    }
+    if NetUi.error != "": ErrorBanner { text: NetUi.error; details: NetUi.error-details; closed => { NetUi.clear-error(); } }
 
     // ---- unavailable state
     if !NetUi.daemon-ok || !NetUi.available: HorizontalLayout {
@@ -1618,21 +1720,7 @@ component BluetoothView inherits VerticalLayout {
     Text { text: Tr.net-note; color: Pal.dim; font-size: Size.note; wrap: word-wrap; }
 
     // ---- error banner
-    if BtUi.error != "": banner := Cut {
-        fill: Pal.paper; line: Pal.red-bright; size: Pal.r-tile;
-        property <bool> more;
-        height: err.preferred-height;
-        err := VerticalLayout {
-            padding: 14px; spacing: 8px;
-            HorizontalLayout {
-                spacing: 12px;
-                Text { horizontal-stretch: 1; min-width: 0px; text: BtUi.error; color: Pal.red-bright; font-size: Size.body; wrap: word-wrap; vertical-alignment: center; }
-                if BtUi.error-details != "": VerticalLayout { alignment: center; Btn { text: Tr.details; clicked => { banner.more = !banner.more; } } }
-                SmallBtn { text: "×"; tip: Tr.tip-dismiss; clicked => { BtUi.clear-error(); } }
-            }
-            if banner.more: Text { text: BtUi.error-details; color: Pal.dim; font-family: Pal.mono; font-size: Size.label; wrap: char-wrap; min-width: 0px; }
-        }
-    }
+    if BtUi.error != "": ErrorBanner { text: BtUi.error; details: BtUi.error-details; closed => { BtUi.clear-error(); } }
 
     // ---- unavailable state
     if !BtUi.daemon-ok || !BtUi.available: HorizontalLayout {
@@ -1834,6 +1922,7 @@ export component MainWindow inherits Window {
     in property <bool> about-page;
     in property <bool> wifi-page;
     in property <bool> bt-page;
+    in property <bool> upd-page;
     in property <[AboutItem]> about-items;
     in property <[AboutStat]> about-stats;
     in property <string> status;
@@ -1913,7 +2002,7 @@ export component MainWindow inherits Window {
     property <length> pane-w: root.width - root.side-w - (Style.page-plain ? 0px : 12px);
     property <length> content-w: max(300px, min(root.pane-w - 56px, Style.page-plain ? 780px : 960px));
     property <length> page-pad: max(28px, (root.pane-w - root.content-w) / 2);
-    property <bool> live-page: root.wifi-page || root.bt-page;
+    property <bool> live-page: root.wifi-page || root.bt-page || root.upd-page;
 
     // ---- the open section. `mark` is the line in the page that decides it: near the top while the page is at its
     // top, near the bottom at its end, so the last short section gets its turn too
@@ -2125,6 +2214,7 @@ export component MainWindow inherits Window {
                         if root.about-page: AboutView { items: root.about-items; stats: root.about-stats; }
                         if root.wifi-page: WifiView { changed part2 => { root.part2 = self.part2; } }
                         if root.bt-page: BluetoothView { changed part2 => { root.part2 = self.part2; } }
+                        if root.upd-page: UpdatesView { }
                     }
                     if root.found-pages.length > 0: FlexboxLayout {
                         padding-left: Size.s3; spacing: Size.s2;

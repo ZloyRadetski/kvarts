@@ -13,6 +13,9 @@ The same list in Russian: [CHANGELOG.ru.md](CHANGELOG.ru.md); both change togeth
 - The menus of the panel are drawn anew, and menus open with movement
 - Holding a file over a tab of the file manager opens that tab
 - The desktop opens out of the dark after the password
+- Updates, with a page of their own in Settings: a new version is found and its signature checked, you install it when you
+  like, you are told when a new login is needed, and you can go back
+- Kvarts notices when a package it needs is missing, tells you, and installs it after your password
 
 ### Changed
 - Settings have one page per thing, in the group where it is looked for

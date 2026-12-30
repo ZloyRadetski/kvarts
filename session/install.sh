@@ -1,8 +1,8 @@
 #!/bin/bash
-# Installs the Kvarts session for the current user (+ one pkexec step for /usr/share and /usr/local).
+# Installs the Kvarts session for the current user (+ one pkexec step for /usr/share and /usr/local, when files there change).
 # From a copy of the repository it builds first (session/build.sh); a finished tree (release.toml, bin/) is only installed.
 # KVARTS_PREBUILT=1  no cargo build, the binaries are already in ~/.local/bin (vm/deploy.sh copies them)
-# KVARTS_NO_ROOT=1   skip the pkexec step (the system files do not change between deploys)
+# KVARTS_NO_ROOT=1   skip the pkexec step
 set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 U=~/.config/systemd/user
@@ -25,6 +25,27 @@ elif [ -z "${KVARTS_PREBUILT:-}" ]; then "$ROOT/session/build.sh"; fi
 [ -n "${KVARTS_PREBUILT:-}" ] || for b in "${bins[@]}"; do
   [ -x "$BIN/kvarts-$b" ] || { echo "error: $BIN/kvarts-$b is missing" >&2; exit 1; }; done
 for p in "${tree[@]}"; do [ -e "$ROOT/$p" ] || { echo "error: $ROOT/$p is missing" >&2; exit 1; }; done
+# The files outside the home folder: the session entry and the portal descriptors. "from to", from in session/
+system_files="kvarts-session /usr/local/bin/kvarts-session
+kvarts.desktop /usr/share/wayland-sessions/kvarts.desktop
+kvarts-portals.conf /usr/share/xdg-desktop-portal/kvarts-portals.conf
+kvarts.portal /usr/share/xdg-desktop-portal/portals/kvarts.portal
+kvarts-settings.portal /usr/share/xdg-desktop-portal/portals/kvarts-settings.portal
+kvarts-screen.portal /usr/share/xdg-desktop-portal/portals/kvarts-screen.portal
+org.freedesktop.impl.portal.desktop.kvarts.service /usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.kvarts.service
+org.freedesktop.impl.portal.desktop.kvarts.settings.service /usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.kvarts.settings.service
+org.freedesktop.impl.portal.desktop.kvarts.screen.service /usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.kvarts.screen.service"
+if [ -z "${KVARTS_NO_ROOT:-}" ]; then
+  changed=''
+  while read -r from to; do cmp -s "$ROOT/session/$from" "$to" || changed=1; done <<<"$system_files"
+  # one password prompt, only when one of them changed, and before anything else: if it is refused, nothing has changed
+  # (77 tells kvarts-update so; with KVARTS_ROOT_OPTIONAL=1 the rest is installed all the same)
+  # shellcheck disable=SC2016  # the inner shell expands it
+  [ -z "$changed" ] || ${ELEVATE:-pkexec} sh -c 'set -e; printf "%s\n" "$2" | while read -r from to; do
+      mode=644; [ "$from" != kvarts-session ] || mode=755
+      install -D -m"$mode" "$1/session/$from" "$to"; done' sh "$ROOT" "$system_files" ||
+    { echo "error: the system files were not installed" >&2; [ -n "${KVARTS_ROOT_OPTIONAL:-}" ] || exit 77; }
+fi
 mkdir -p ~/.local/bin ~/.config/quickshell ~/.local/share/kwin/scripts "$U"
 # what is installed (session/parts.sh); it is away until the files are all in place, so without it an install broke off
 rm -f ~/.local/share/kvarts/release.toml
@@ -40,6 +61,7 @@ put "$ROOT/shell/qml" ~/.local/share/kvarts/qml
 put "$ROOT/shell/kvarts" ~/.config/quickshell/kvarts
 mkdir -p ~/.local/share/kvarts ~/.local/share/applications
 put "$ROOT/settings" ~/.local/share/kvarts/settings.d
+put "$ROOT/packaging/arch/packages.sh" ~/.local/share/kvarts/packages.sh   # kvarts-update looks whether one is missing
 put "$ROOT/themes" ~/.local/share/kvarts/themes
 put "$ROOT/restore" ~/.local/share/kvarts/restore.d
 put "$ROOT/gtk" ~/.local/share/kvarts/gtk   # the look of GTK windows (kvarts-look gtk)
@@ -155,7 +177,7 @@ if [ -L "$U/kvarts-polkit.service" ]; then
   systemctl --user stop kvarts-polkit.service 2>/dev/null || true
   rm -f "$U/kvarts-polkit.service"
 fi
-for f in "$ROOT"/session/systemd/*.service "$ROOT"/session/systemd/*.target "$ROOT"/session/systemd/*.path; do put "$f" "$U/$(basename "$f")"; done
+for f in "$ROOT"/session/systemd/*.service "$ROOT"/session/systemd/*.target "$ROOT"/session/systemd/*.path "$ROOT"/session/systemd/*.timer; do put "$f" "$U/$(basename "$f")"; done
 mkdir -p ~/.local/share/dbus-1/services
 put "$ROOT/session/org.freedesktop.impl.portal.desktop.kvarts.service" ~/.local/share/dbus-1/services/org.freedesktop.impl.portal.desktop.kvarts.service
 put "$ROOT/session/org.freedesktop.impl.portal.desktop.kvarts.settings.service" ~/.local/share/dbus-1/services/org.freedesktop.impl.portal.desktop.kvarts.settings.service
@@ -178,25 +200,32 @@ for s in kvarts-tasks-helper kvarts-tray-helper kvarts-panel-sync; do
   mkdir -p "$U/$s.service.d"
   printf '[Unit]\nConditionPathExists=!%%t/kvarts/session-active\n' > "$U/$s.service.d/kvarts-session.conf"
 done
-if [ -e "$ROOT/release.toml" ]; then put "$ROOT/release.toml" ~/.local/share/kvarts/release.toml
+if [ -e "$ROOT/release.toml" ]; then
+  # kvarts-update compares the next version with this one, and can come back to it
+  if grep -q '^how = "release"' "$ROOT/release.toml"; then
+    keep=${XDG_STATE_HOME:-$HOME/.local/state}/kvarts/update/builds
+    keep=$keep/$(sed -n 's/^version = "\(.*\)"/\1/p' "$ROOT/release.toml")
+    [ "$ROOT" -ef "$keep" ] || { mkdir -p "$(dirname "$keep")"; put "$ROOT" "$keep"; }
+  fi
+  put "$ROOT/release.toml" ~/.local/share/kvarts/release.toml
 else release_info "$ROOT" source > ~/.local/share/kvarts/release.toml; fi
 systemctl --user daemon-reload
 # a running Kvarts session moves to the new build at once (not KWin: restarting it would end the session)
 if systemctl --user is-active --quiet kvarts-session.target; then
   systemctl --user try-restart kvarts-{configd,shelld,wmd,notifyd,sessiond,authd,searchd,netd,clipd,filed,recordd,equalizer}.service 'kvarts-slot@*.service'
   systemctl --user start kvarts-session.target
+  # what this version adds to the parts that come later in a login
+  ! systemctl --user is-active --quiet kvarts-late.target || systemctl --user start --no-block kvarts-late.target
   # kvarts-wmd remembers windows only after this has run in the session
   systemctl --user start --no-block kvarts-reopen.service
 fi
-if [ -n "${KVARTS_NO_ROOT:-}" ]; then echo "Kvarts session files updated (system files skipped)."; exit 0; fi
-# one password prompt for the system files (session entry + portal descriptor)
-${ELEVATE:-pkexec} sh -c 'install -D -m755 "$1/session/kvarts-session" /usr/local/bin/kvarts-session &&
-  install -D -m644 "$1/session/kvarts.desktop" /usr/share/wayland-sessions/kvarts.desktop &&
-  install -D -m644 "$1/session/kvarts-portals.conf" /usr/share/xdg-desktop-portal/kvarts-portals.conf &&
-  install -D -m644 "$1/session/kvarts.portal" /usr/share/xdg-desktop-portal/portals/kvarts.portal &&
-  install -D -m644 "$1/session/kvarts-settings.portal" /usr/share/xdg-desktop-portal/portals/kvarts-settings.portal &&
-  install -D -m644 "$1/session/kvarts-screen.portal" /usr/share/xdg-desktop-portal/portals/kvarts-screen.portal &&
-  install -D -m644 "$1/session/org.freedesktop.impl.portal.desktop.kvarts.service" /usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.kvarts.service &&
-  install -D -m644 "$1/session/org.freedesktop.impl.portal.desktop.kvarts.settings.service" /usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.kvarts.settings.service &&
-  install -D -m644 "$1/session/org.freedesktop.impl.portal.desktop.kvarts.screen.service" /usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.kvarts.screen.service' sh "$ROOT"
-echo "Kvarts session installed. Log out and pick 'Kvarts' on the login screen."
+# the packages this version needs; none is missing when kvarts-update or the installer above runs this
+lacks=$(~/.local/bin/kvarts-update packages 2>/dev/null) || lacks=
+if [ -n "$lacks" ]; then
+  echo "Packages are missing: $lacks"
+  [ -z "${KVARTS_NO_ROOT:-}${KVARTS_ROOT_OPTIONAL:-}" ] && ~/.local/bin/kvarts-update packages install ||
+    echo "Install them with: kvarts-update packages install"
+fi
+if [ -n "${KVARTS_NO_ROOT:-}" ]; then echo "Kvarts session files updated (system files skipped)."
+elif systemctl --user is-active --quiet kvarts-session.target; then echo "Kvarts is installed."
+else echo "Kvarts session installed. Log out and pick 'Kvarts' on the login screen."; fi
