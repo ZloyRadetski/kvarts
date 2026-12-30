@@ -1,0 +1,149 @@
+#!/bin/bash
+# Makes a release of Kvarts (docs/RELEASING.md). VERSION is 0.2.0, or 0.2.0-beta.1 for an early one.
+#   prepare VERSION          writes the version into Cargo.toml and, for a full release, into the lists of changes
+#   tag VERSION [COMMIT]     signs the tag vVERSION on COMMIT (origin/main by default); pushing it starts the build
+#   sign VERSION             checks what GitHub built, signs it with your key and publishes the draft
+# and for .github/workflows/release.yml:
+#   check-tag VERSION        is the tag signed by one of ours, and is it the version of the sources
+#   pack VERSION DIR         builds, and puts the archive and its description into DIR
+#   notes VERSION            what is new, for the page of the release
+# KVARTS_RELEASE_KEY=FILE signs with another key than ~/.ssh/kvarts-release (the spare one).
+set -euo pipefail
+HERE=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$HERE/../.." && pwd)
+. "$ROOT/session/parts.sh"
+REPO=${KVARTS_RELEASE_REPO:-ZloyRadetski/kvarts}
+KEY=${KVARTS_RELEASE_KEY:-$HOME/.ssh/kvarts-release}
+SIGNERS=$HERE/allowed_signers
+say() { printf '· %s\n' "$*"; }
+die() { printf '× %s\n' "$*" >&2; exit 1; }
+g() { git -C "$ROOT" -c gpg.format=ssh -c gpg.ssh.allowedSignersFile="$SIGNERS" "$@"; }
+early() { [[ $V == *-* ]]; }
+clean() { [ -z "$(g status --porcelain)" ] || die "There are changes that are not committed."; }
+# field NAME < description: one value of the archive's description
+field() { sed -n "s/^$1 = \"\{0,1\}\([^\"]*\)\"\{0,1\}\$/\1/p"; }
+# the version the sources of a commit say they are
+version_at() { local d; d=$(mktemp -d); g show "$1:Cargo.toml" > "$d/Cargo.toml"; kvarts_version "$d"; rm -rf "$d"; }
+
+prepare() {
+  clean
+  ! g rev-parse -q --verify "refs/tags/$TAG" >/dev/null || die "$TAG exists already."
+  local f
+  sed -i "/^\[workspace\.package\]/,/^\[/s/^version *= *\".*\"/version = \"$V\"/" "$ROOT/Cargo.toml"
+  [ "$(kvarts_version "$ROOT")" = "$V" ] || die "Cargo.toml did not take the version."
+  (cd "$ROOT" && cargo update --workspace --offline)
+  # what an early version brings stays under Unreleased until the full one
+  early || for f in CHANGELOG.md CHANGELOG.ru.md; do
+    sed -i "s/^## \[Unreleased\]\$/&\n\n## [$V] - $(date +%F)/" "$ROOT/$f"
+    grep -qF "## [$V]" "$ROOT/$f" || die "$f has no Unreleased heading."
+  done
+  g diff --stat
+  say "Look at it and commit it. When it is on main at GitHub: $0 tag $V"
+}
+
+tag() {
+  local at has
+  g fetch -q origin main
+  at=$(g rev-parse "${1:-origin/main}^{commit}")
+  g merge-base --is-ancestor "$at" origin/main || die "$at is not on main at GitHub yet."
+  has=$(version_at "$at"); [ "$has" = "$V" ] || die "The sources of ${at:0:7} say they are $has, not $V."
+  g log -1 --format='· %h %ad %s' --date=short "$at"
+  g -c user.signingkey="$KEY" tag -s "$TAG" -m "Kvarts $V" "$at"
+  g verify-tag "$TAG" || { g tag -d "$TAG"; die "That key is not in $SIGNERS."; }
+  say "Signed. To start the build: git push origin $TAG"
+}
+
+check_tag() {
+  [ "$(g cat-file -t "refs/tags/$TAG")" = tag ] || die "$TAG is not a signed tag."
+  g verify-tag "$TAG" || die "$TAG is not signed by a key of Kvarts."
+  local has; has=$(version_at "$TAG")
+  [ "$has" = "$V" ] || die "The sources of $TAG say they are $has."
+}
+
+pack() {
+  local out=$1 name=kvarts-$V file=kvarts-$V-x86_64.tar.zst commit tmp
+  clean
+  commit=$(g rev-parse HEAD)
+  [ "$commit" = "$(g rev-parse "$TAG^{commit}")" ] || die "This is not the commit of $TAG."
+  mkdir -p "$out"; tmp=$(mktemp -d)
+  "$ROOT/session/build.sh" --tree "$tmp/$name" release
+  [ "$(field commit < "$tmp/$name/release.toml")" = "$commit" ] || die "The build does not know its commit."
+  tar -C "$tmp" --sort=name --owner=0 --group=0 --numeric-owner --mtime="@$(g log -1 --format=%ct)" -cf - "$name" |
+    zstd -q -19 -T0 -o "$out/$file"
+  rm -rf "$tmp"
+  # signed later, and all an update has to trust: it names the archive by its contents
+  cat > "$out/kvarts-$V.toml" <<END
+format = 1
+version = "$V"
+commit = "$commit"
+date = "$(g log -1 --format=%cs)"
+arch = "x86_64"
+file = "$file"
+size = $(stat -c %s "$out/$file")
+sha256 = "$(sha256sum "$out/$file" | cut -d' ' -f1)"
+END
+  cat "$out/kvarts-$V.toml"
+}
+
+# the part of the list of changes that is about this version; an early one takes what is not released yet
+notes() {
+  local head="## [$V]"; grep -qF "$head" "$ROOT/CHANGELOG.md" || head='## [Unreleased]'
+  awk -v h="$head" 'index($0, h) == 1 { on = 1; next } /^## / { on = 0 } on' "$ROOT/CHANGELOG.md" | sed '/./,$!d'
+}
+
+# is DIR what the tag says: description, archive, and every file in it except the programs
+check_build() {
+  local dir=$1 commit=$2 info=$1/kvarts-$V.toml file=kvarts-$V-x86_64.tar.zst k want
+  for k in "format 1" "version $V" "commit $commit" "arch x86_64" "file $file" \
+    "size $(stat -c %s "$dir/$file")" "sha256 $(sha256sum "$dir/$file" | cut -d' ' -f1)"; do
+    want=${k#* }; k=${k%% *}
+    [ "$(field "$k" < "$info")" = "$want" ] || die "The description says another $k than $want."
+  done
+  mkdir "$dir/built" "$dir/ours"
+  tar --zstd -xf "$dir/$file" -C "$dir/built"
+  [ "$(ls -A "$dir/built")" = "kvarts-$V" ] || die "The archive holds something else than kvarts-$V."
+  g archive "$commit" -- "${tree[@]}" | tar -xf - -C "$dir/ours"
+  diff <(cd "$dir/built/kvarts-$V/bin" && find . -type f -printf '%f\n' | sort) <(printf 'kvarts-%s\n' "${bins[@]}" | sort) ||
+    die "The archive holds other programs than it should."
+  mv "$dir/built/kvarts-$V/bin" "$dir/bin"; mv "$dir/built/kvarts-$V/release.toml" "$dir/release.toml"
+  [ "$(field how < "$dir/release.toml") $(field commit < "$dir/release.toml") $(field version < "$dir/release.toml")" = "release $commit $V" ] ||
+    die "release.toml in the archive is not of this version."
+  diff -r --no-dereference "$dir/ours" "$dir/built/kvarts-$V" || die "Files in the archive differ from the tag."
+}
+
+sign() {
+  local commit answer
+  g fetch -q origin "refs/tags/$TAG:refs/tags/$TAG" || die "$TAG at GitHub is another one than here."
+  check_tag
+  commit=$(g rev-parse "$TAG^{commit}")
+  [ "$(gh release view "$TAG" -R "$REPO" --json isDraft -q .isDraft)" = true ] || die "There is no draft of $TAG: still building, or published already."
+  W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
+  say "Downloading"
+  gh release download "$TAG" -R "$REPO" -D "$W" -p "kvarts-$V.toml" -p "kvarts-$V-x86_64.tar.zst"
+  say "Checking that GitHub built it from ${commit:0:7} by our release.yml"
+  gh attestation verify "$W/kvarts-$V-x86_64.tar.zst" -R "$REPO" --signer-workflow "$REPO/.github/workflows/release.yml" \
+    --source-ref "refs/tags/$TAG" --source-digest "$commit" --deny-self-hosted-runners
+  say "Checking the files against the tag"
+  check_build "$W" "$commit"
+  echo; cat "$W/kvarts-$V.toml"; echo
+  read -rp "Sign and publish Kvarts $V for everyone? [y/N] " answer
+  [[ $answer == [yY] ]] || die "Nothing was published."
+  ssh-keygen -Y sign -n kvarts-release -f "$KEY" "$W/kvarts-$V.toml"
+  ssh-keygen -Y verify -n kvarts-release -I kvarts-release -f "$SIGNERS" -s "$W/kvarts-$V.toml.sig" < "$W/kvarts-$V.toml" ||
+    die "That key is not in $SIGNERS."
+  gh release upload "$TAG" -R "$REPO" "$W/kvarts-$V.toml.sig"
+  gh release edit "$TAG" -R "$REPO" --draft=false
+  say "Kvarts $V is out."
+}
+
+[ $# -ge 2 ] || { sed -n '2,/^set /{/^set /d;s/^# \{0,1\}//p}' "$0"; exit 2; }
+V=${2#v} TAG=v${2#v}
+[[ $V =~ ^[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?$ ]] || die "$V is not a version like 0.2.0 or 0.2.0-beta.1."
+case $1 in
+  prepare) prepare;;
+  tag) tag "${3:-}";;
+  check-tag) check_tag;;
+  pack) pack "${3:?a folder is needed}";;
+  notes) notes;;
+  sign) sign;;
+  *) die "unknown command: $1";;
+esac

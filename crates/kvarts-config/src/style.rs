@@ -446,6 +446,15 @@ fn clearer(values: &mut Layer, by: f64) {
     }
 }
 
+const LIQUID: &str = include_str!("../../../rices/liquid-glass/style.toml");
+
+/// `material.menu` of Liquid Glass at this `theme.transparency`. A window in hand is glass in every look: in one whose own
+/// menus are not, it is made of this.
+pub fn liquid_menu(clear: Option<&Json>) -> Json {
+    let own = |k: &str| clear.filter(|_| k == TRANSPARENCY).cloned();
+    Style::new(&[&read(LIQUID).values], &own, &crate::theme::standard()).to_json()["material"]["menu"].take()
+}
+
 /// the style in use, with the colours of the theme in use
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Style {

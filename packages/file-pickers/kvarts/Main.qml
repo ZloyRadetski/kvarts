@@ -487,6 +487,13 @@ Item {
     readonly property bool columnsFit: !picker.paneSplit && page.width >= 420
     readonly property bool detailsFit: !picker.paneSplit && width > 1000
     readonly property string viewNow: picker.viewMode === "columns" && !columnsFit ? "list" : picker.viewMode
+    // a tab opened under a file in the hand may want another view: that waits for the drop, as the view
+    // on screen holds the press that carries the file
+    property string viewShown: ""
+    readonly property bool viewHeld: picker.isManager && picker.dragActive
+    function showView() { if (!viewHeld) viewShown = viewNow }
+    onViewNowChanged: showView()
+    onViewHeldChanged: Qt.callLater(showView)    // not from inside the release that ends the drag
 
     function lookStep(by) {
         const at = picker.entries.findIndex(e => e.path === picker.focusedPath)
@@ -626,15 +633,18 @@ Item {
             Loader {
                 id: view
                 anchors.fill: parent
-                sourceComponent: root.viewNow === "grid" ? tiles : root.viewNow === "columns" ? columns : list
+                sourceComponent: root.viewShown === "grid" ? tiles : root.viewShown === "columns" ? columns : root.viewShown === "list" ? list : null
+                Component.onCompleted: root.showView()
             }
-            Component { id: tiles; TileView { picker: root.picker; say: words; onContextRequested: (e, x, y) => root.menuAt(e, x, y); onMenuRequested: (rows, x, y) => { const p = view.mapToItem(root, x, y); ctxMenu.show(p.x, p.y, rows) }; onSortRequested: (x, y) => { const p = view.mapToItem(root, x, y); ctxMenu.show(p.x, p.y, root.sortRows()) } } }
-            Component { id: list; RowView { picker: root.picker; say: words; onContextRequested: (e, x, y) => root.menuAt(e, x, y); onMenuRequested: (rows, x, y) => { const p = view.mapToItem(root, x, y); ctxMenu.show(p.x, p.y, rows) } } }
-            Component { id: columns; ColumnsView { picker: root.picker; say: words; onContextRequested: (e, x, y) => root.menuAt(e, x, y) } }
+            // Native Wayland drag: carries the files out of the window, with the drag card as its picture
+            ExternalDrag { id: extDrag }
+            Component { id: tiles; TileView { picker: root.picker; say: words; carrier: extDrag; onContextRequested: (e, x, y) => root.menuAt(e, x, y); onMenuRequested: (rows, x, y) => { const p = view.mapToItem(root, x, y); ctxMenu.show(p.x, p.y, rows) }; onSortRequested: (x, y) => { const p = view.mapToItem(root, x, y); ctxMenu.show(p.x, p.y, root.sortRows()) } } }
+            Component { id: list; RowView { picker: root.picker; say: words; carrier: extDrag; onContextRequested: (e, x, y) => root.menuAt(e, x, y); onMenuRequested: (rows, x, y) => { const p = view.mapToItem(root, x, y); ctxMenu.show(p.x, p.y, rows) } } }
+            Component { id: columns; ColumnsView { picker: root.picker; say: words; carrier: extDrag; onContextRequested: (e, x, y) => root.menuAt(e, x, y) } }
 
             Column {      // nothing to show
                 readonly property bool trash: root.picker.isManager && root.picker.isTrash && !root.picker.searching && root.picker.error === ""
-                visible: root.picker.error !== "" || (!root.picker.loading && root.picker.entries.length === 0)
+                visible: !paneHint.visible && (root.picker.error !== "" || (!root.picker.loading && root.picker.entries.length === 0))
                 anchors.centerIn: parent
                 width: Math.min(340, parent.width - 48)
                 spacing: 8
@@ -710,6 +720,7 @@ Item {
 
             // Cross-pane drop highlight (window-space detection in FileManagerWindow)
             Rectangle {     // own: an outline, not a plate
+                id: paneHint
                 visible: root.picker.isManager && root.picker.dragActive && root.picker.dragSourceDir !== root.picker.dir && !root.picker.protectedDir && !root.picker.isTrash
                 readonly property bool activeDrop: root.picker.dragTarget !== null && root.picker.dragTarget.path === root.picker.dir
                 anchors.fill: parent

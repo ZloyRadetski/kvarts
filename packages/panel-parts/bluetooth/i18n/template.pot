@@ -6,7 +6,7 @@ msgstr ""
 msgid "Bluetooth is off"
 msgstr ""
 
-#: Main.qml
+#: Main.qml Popup.qml
 msgid "Not connected"
 msgstr ""
 
@@ -20,6 +20,46 @@ msgstr ""
 
 #: Main.qml
 msgid "Bluetooth settings…"
+msgstr ""
+
+#: Popup.qml
+msgid "Connecting…"
+msgstr ""
+
+#: Popup.qml
+msgid "Connected"
+msgstr ""
+
+#: Popup.qml
+msgid "% charge"
+msgstr ""
+
+#: Popup.qml
+msgid "No devices yet"
+msgstr ""
+
+#: Popup.qml
+msgid "Put a device into pairing mode and search for it."
+msgstr ""
+
+#: Popup.qml
+msgid "Turn on"
+msgstr ""
+
+#: Popup.qml
+msgid "Search"
+msgstr ""
+
+#: Popup.qml
+msgid "Cancel"
+msgstr ""
+
+#: Popup.qml
+msgid "Disconnect"
+msgstr ""
+
+#: Popup.qml
+msgid "Connect"
 msgstr ""
 
 #: Popup.qml
@@ -39,10 +79,6 @@ msgid "Pair with {name}?"
 msgstr ""
 
 #: Popup.qml
-msgid "Cancel"
-msgstr ""
-
-#: Popup.qml
 msgid "Pair"
 msgstr ""
 
@@ -59,11 +95,7 @@ msgid "Devices"
 msgstr ""
 
 #: Popup.qml
-msgid "Searching…"
-msgstr ""
-
-#: Popup.qml
-msgid "Search"
+msgid "Found nearby"
 msgstr ""
 
 #: Popup.qml
@@ -71,39 +103,23 @@ msgid "Looking for devices…"
 msgstr ""
 
 #: Popup.qml
-msgid "Press Search to find devices."
+msgid "Forget…"
 msgstr ""
 
 #: Popup.qml
-msgid "Connecting…"
+msgid "Searching…"
 msgstr ""
 
 #: Popup.qml
-msgid "Connected"
-msgstr ""
-
-#: Popup.qml
-msgid "Paired"
-msgstr ""
-
-#: Popup.qml
-msgid "battery {n}%"
-msgstr ""
-
-#: Popup.qml
-msgid "Disconnect"
-msgstr ""
-
-#: Popup.qml
-msgid "Connect"
-msgstr ""
-
-#: Popup.qml
-msgid "Forget"
+msgid "Find new"
 msgstr ""
 
 #: Popup.qml
 msgid "Forget {name}? It will have to be paired again."
+msgstr ""
+
+#: Popup.qml
+msgid "Forget"
 msgstr ""
 
 #: kvarts.toml

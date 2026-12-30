@@ -5,7 +5,10 @@ import Kvarts.Controls 1.0
 // What is playing now, with its cover and the buttons.
 Item {
     id: root
-    readonly property MediaWatch watch: MediaWatch { on: root.visible }
+    // drawn for a preset's picture: it asks the system for nothing and shows made-up content
+    readonly property bool preview: !!parent && parent.preview === true
+    readonly property MediaWatch watch: MediaWatch { on: root.visible; sample: root.preview }
+    readonly property var media: watch.media
     readonly property int cols: 16
     readonly property int rows: 5
     readonly property int minCols: 12
@@ -19,27 +22,27 @@ Item {
         id: cover
         anchors { left: parent.left; top: parent.top; bottom: parent.bottom; margins: 10 }
         width: height
-        source: Media.art; playing: Media.playing; bars: true
+        source: root.media.art; playing: root.media.playing; bars: true
     }
     Column {
         anchors { left: cover.right; right: parent.right; verticalCenter: parent.verticalCenter; margins: 10 }
         spacing: 4
         Text {
             width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText
-            text: Media.active ? Media.title : I18n.tr("Nothing is playing")
+            text: root.media.active ? root.media.title : I18n.tr("Nothing is playing")
             color: Theme.inkBright; font.family: Theme.fontUi; font.pixelSize: Theme.fRow; font.weight: Font.Bold
         }
         Text {
             width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText
-            text: Media.artist
+            text: root.media.artist
             color: Theme.dim; font.family: Theme.fontUi; font.pixelSize: Theme.fLabel
         }
-        MediaButtons { size: 30; opacity: Media.active ? 1 : 0.4 }
+        MediaButtons { media: root.media; size: 30; opacity: root.media.active ? 1 : 0.4 }
         TickScale {
             width: parent.width; height: 8; gap: 5
-            visible: Media.length > 0
-            value: Media.progress; marked: true
-            MouseArea { anchors.fill: parent; anchors.margins: -5; enabled: Media.canSeek; onClicked: m => Media.seek((m.x - 5) / parent.width * Media.length) }
+            visible: root.media.length > 0
+            value: root.media.progress; marked: true
+            MouseArea { anchors.fill: parent; anchors.margins: -5; enabled: root.media.canSeek; onClicked: m => root.media.seek((m.x - 5) / parent.width * root.media.length) }
         }
     }
 }

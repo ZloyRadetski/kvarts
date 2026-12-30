@@ -22,7 +22,7 @@ Item {
     implicitWidth: shown ? (vertical ? slot : 36) : 0
     implicitHeight: shown ? (vertical ? 36 : slot) : 0
 
-    Cut { anchors.fill: parent; anchors.margins: 6; size: Theme.rCtl; fill: Glass.ink(part.bar, ma.pressed ? Style.quiet.press.fill : ma.hovered || menu.open ? Style.quiet.hover.fill : Style.quiet.fill) }
+    Cut { anchors.fill: parent; anchors.margins: 6; size: Theme.rCtl; fill: Glass.ink(part.bar, ma.pressed ? Style.quiet.press.fill : ma.hovered || menu.open ? Style.quiet.hover.fill : Style.quiet.fill); Glide { on: ma.hovered } }
     Item {
         anchors.centerIn: parent; width: 18; height: 18
         opacity: part.px.enabled ? 1 : 0.4

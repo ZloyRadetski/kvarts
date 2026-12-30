@@ -1,4 +1,4 @@
 [Unit]
 Description=Kvarts: the parts of the session that are not in the first picture
 PartOf=graphical-session.target
-Wants=kvarts-authd.service kvarts-searchd.service kvarts-clipd.service kvarts-recordd.service kvarts-filed.service kvarts-slot@launcher.service kvarts-slot@polkit.service kvarts-slot@aux.service kvarts-greeter-screens.path kvarts-greeter-screens.service
+Wants=kvarts-authd.service kvarts-searchd.service kvarts-clipd.service kvarts-recordd.service kvarts-filed.service kvarts-equalizer.service kvarts-slot@launcher.service kvarts-slot@polkit.service kvarts-slot@aux.service kvarts-greeter-screens.path kvarts-greeter-screens.service

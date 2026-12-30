@@ -7,6 +7,7 @@ description = "Kvarts Settings — renders every settings manifest (kvarts-confi
 build = "build.rs"
 
 [dependencies]
+toml.workspace = true
 kvarts-config = { path = "../kvarts-config" }
 kvarts-ui = { path = "../kvarts-ui" }
 slint = { version = "1", default-features = false, features = ["std", "backend-winit-wayland", "renderer-femtovg", "renderer-software", "accessibility", "compat-1-2", "image-default-formats", "unstable-winit-030"] }
@@ -16,7 +17,7 @@ libc = "0.2"
 anyhow.workspace = true
 kvarts-dialog = { path = "../kvarts-dialog" }
 kvarts-ipc = { path = "../kvarts-ipc" }
-kvarts-proto = { version = "0.1.0", path = "../kvarts-proto" }
+kvarts-proto = { path = "../kvarts-proto" }
 kvarts-keys = { path = "../kvarts-keys" }
 
 [build-dependencies]

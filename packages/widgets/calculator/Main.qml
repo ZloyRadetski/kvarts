@@ -12,6 +12,8 @@ Item {
     readonly property bool front: true
     readonly property bool freeResize: true
     property var store: null
+    // what a preset's picture shows in the place of what is kept
+    readonly property var sample: ({ line: "128 × 4 + 16" })
     onStoreChanged: take()
     Connections { target: root.store; ignoreUnknownSignals: true; function onReread() { root.take() } }
     function take() { if (store && line.text !== (store.data.line || "")) line.text = store.data.line || "" }
@@ -89,6 +91,7 @@ Item {
                 height: (parent.height - 4 * parent.spacing) / 5
                 size: Theme.radius * Style.button.radius
                 fill: modelData === "=" ? Style.button.on.fill : key.pressed ? Style.button.press.fill : key.containsMouse ? Style.button.hover.fill : digit ? Style.button.fill : "transparent"
+                Glide { on: key.containsMouse }
                 line: modelData === "=" ? Style.button.on.line : Style.button.line
                 Text {
                     anchors.centerIn: parent; text: parent.modelData

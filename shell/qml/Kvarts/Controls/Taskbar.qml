@@ -143,9 +143,10 @@ PanelWindow {
         target: win.drawn ? null : bar.Window.window
         function onFrameSwapped() { if (win.width > 1 && win.height > 1) win.drawn = true }
     }
-    // the picture over the starting desktop (kwin/curtain) takes 320 ms to fade: the slide is seen only after that
-    Timer { interval: 320; running: win.startupHidden && win.drawn && Shell.revealed; onTriggered: win.startupHidden = false }
-    Timer { interval: 2200; running: win.startupHidden; onTriggered: win.startupHidden = false }
+    // the picture over the starting desktop (kwin/curtain) takes 200 ms to fade: the slide is seen as it thins out
+    Timer { interval: 160; running: win.startupHidden && win.drawn && Shell.revealed; onTriggered: win.startupHidden = false }
+    // nobody to wait for; with the daemon there, Shell.revealed comes after 6 s at the latest
+    Timer { interval: 2200; running: win.startupHidden && !Shell.connected; onTriggered: win.startupHidden = false }
     // The window gets its size only after it is created. Until it has drawn at that size the bar jumps to its place;
     // gliding there would take it across the screen, a blink at every login.
     // While the editor opens or closes its parts already grow step by step; a glide behind them would only lag.
@@ -562,7 +563,9 @@ PanelWindow {
                         yAxis.enabled: win.vertical
                         onTranslationChanged: {
                             if (!active) return
-                            task.dragX = translation.x; task.dragY = translation.y
+                            // the icon goes no further than the run of apps
+                            task.dragX = Math.max(-task.x, Math.min(tgrid.width - task.width - task.x, translation.x))
+                            task.dragY = Math.max(-task.y, Math.min(tgrid.height - task.height - task.y, translation.y))
                             const cell = win.vertical ? task.height : task.width
                             const c = task.mapToItem(tgrid, task.width / 2 + translation.x, task.height / 2 + translation.y)
                             const to = Math.floor((win.vertical ? c.y : c.x) / cell)
@@ -621,7 +624,19 @@ PanelWindow {
                         width: volumeChip.implicitWidth + 12; height: volumeChip.implicitHeight + 6; radius: Theme.rTag
                         Text { id: volumeChip; anchors.centerIn: parent; color: Theme.ink; font.family: Theme.fontMono; font.pixelSize: Theme.fLabel }
                     }
-                    Item {               // everything but the number chip animates in/out
+                    // hairline between tasks, on the trailing edge of the place in the row: it stays there while the icons
+                    // are dragged and step aside. Positioned with x/y, not anchors: anchors set for one orientation stayed
+                    // in place after switching to the other, and stretched it over the cell
+                    Rectangle {
+                        visible: Config.get("panels.kvarts.separators", true, win.screen) && task.index < Windows.groups.length - 1
+                        width: win.vertical ? win.slot - 2 * win.dividerInset : 1
+                        height: win.vertical ? 1 : win.slot - 2 * win.dividerInset
+                        x: win.vertical ? (parent.width - width) / 2 : parent.width - width
+                        y: win.vertical ? parent.height - height : (parent.height - height) / 2
+                        transform: Translate { x: win.vertical ? 0 : -task.shift; y: win.vertical ? -task.shift : 0 }
+                        color: win.tone.of(Theme.line)
+                    }
+                    Item {               // everything but the number chip and the hairline animates in/out
                         id: body; anchors.fill: parent
                         // a new task grows in (once, when it is created)
                         transformOrigin: Item.Bottom
@@ -631,16 +646,6 @@ PanelWindow {
                             NumberAnimation { target: body; property: "scale"; from: 0.5; to: 1; duration: Anim.ms(200); easing.type: Easing.OutBack }
                             NumberAnimation { target: body; property: "opacity"; from: 0; to: 1; duration: Anim.ms(160) } }
                         Component.onCompleted: if (win.anim && !task.modelData.pinned) growAnim.start()
-                    // hairline between tasks, on the trailing edge of the task. Positioned with x/y, not anchors: anchors
-                    // set for one orientation stayed in place after switching to the other, and stretched it over the cell
-                    Rectangle {
-                        visible: Config.get("panels.kvarts.separators", true, win.screen) && task.index < Windows.groups.length - 1
-                        width: win.vertical ? win.slot - 2 * win.dividerInset : 1
-                        height: win.vertical ? 1 : win.slot - 2 * win.dividerInset
-                        x: win.vertical ? (parent.width - width) / 2 : parent.width - width
-                        y: win.vertical ? parent.height - height : (parent.height - height) / 2
-                        color: win.tone.of(Theme.line)
-                    }
                     Cut {                // the active app sits on a plate
                         id: plate
                         readonly property real side: (win.slot - 12) * win.taskScale

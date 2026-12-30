@@ -11,9 +11,14 @@ Item {
     readonly property int minRows: 5
     readonly property bool front: true
     readonly property bool freeResize: true
-    readonly property var bt: Bluetooth.state
+    // drawn for a preset's picture: it asks the system for nothing and shows made-up content
+    readonly property bool preview: !!parent && parent.preview === true
+    readonly property var bt: preview ? ({ available: true, powered: true, devices: [
+        { address: "1", name: I18n.tr("Headphones"), connected: true, icon: "audio-headphones", battery: 80 },
+        { address: "2", name: I18n.tr("Mouse"), connected: true, icon: "input-mouse", battery: 55 },
+        { address: "3", name: I18n.tr("Keyboard"), paired: true, connected: false, icon: "input-keyboard" }] }) : Bluetooth.state
     readonly property var mine: (bt.devices || []).filter(d => d.paired || d.connected)
-    Component.onCompleted: Bluetooth.use()
+    Component.onCompleted: if (!preview) Bluetooth.use()
     property string gone: ""             // the device let go of last
 
     WidgetCard {

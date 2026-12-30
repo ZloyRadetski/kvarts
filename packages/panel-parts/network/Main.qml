@@ -47,7 +47,7 @@ Item {
         item: part
         bar: part.bar
         menuWidth: part.opt("width", 420)
-        menuHeight: 520
+        menuHeight: 420; fit: true
         title: I18n.tr("Networks")
         actions: Component {
             Row {

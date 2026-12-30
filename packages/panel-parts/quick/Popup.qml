@@ -2,7 +2,7 @@ import QtQuick
 import Kvarts 1.0
 import Kvarts.Controls 1.0
 
-// The menu of the quick settings: tiles, then the levels. The arrow of a tile opens the menu of that applet in its place.
+// The menu of the quick settings. Its picture is the clock in grain; then the tiles and the levels. The arrow of a tile opens the menu of that applet in its place.
 Item {
     id: root
     property string tiles: ""
@@ -17,6 +17,25 @@ Item {
     function menuOf(id) { const url = String(Config.get("parts." + id, "")); return url ? url.replace(/[^/]*$/, "Popup.qml") : "" }
     function details(id, settings) { if (menuOf(id)) opened(id); else { gone(); Shell.openSettings(settings) } }
 
+    readonly property Component hero: page === "" ? time : inner.item ? inner.item.hero || null : null
+    Component {
+        id: time
+        Item {
+            implicitHeight: Theme.headH + digits.implicitHeight + 60
+            function play() { digits.play() }
+            property date now: new Date()
+            readonly property bool h24: Config.get("general.clock24", true)
+            Timer { interval: 1000; repeat: true; running: true; onTriggered: { const d = new Date(); if (d.getMinutes() !== parent.now.getMinutes()) parent.now = d } }
+            GrainDigits { id: digits; anchors.horizontalCenter: parent.horizontalCenter; y: Theme.headH + Theme.s2; dot: Math.floor((parent.width - 2 * (Theme.s3 + Theme.s1)) / 27)
+                          text: Qt.formatDateTime(parent.now, parent.h24 ? "HH:mm" : "h:mm AP").replace(/[^0-9:]/g, "")
+                          Accessible.role: Accessible.StaticText; Accessible.name: Qt.formatDateTime(parent.now, parent.h24 ? "HH:mm" : "h:mm AP") }
+            Text { anchors { left: parent.left; leftMargin: Theme.s3 + Theme.s1; bottom: parent.bottom; bottomMargin: Theme.s3 } color: Theme.ink; font.family: Theme.fontUi; font.pixelSize: Theme.fBody
+                   readonly property string said: parent.now.toLocaleDateString(Qt.locale(I18n.lang), "dddd, d MMMM"); text: said.charAt(0).toUpperCase() + said.slice(1) }
+            Text { visible: Power.hasBattery; anchors { right: parent.right; rightMargin: Theme.s3 + Theme.s1; bottom: parent.bottom; bottomMargin: Theme.s3 }
+                   text: I18n.tr("Battery") + " " + Math.round(Power.percent) + " %"; color: Theme.dim; font.family: Theme.fontMono; font.pixelSize: Theme.fNote }
+        }
+    }
+
     readonly property var net: Network.state
     readonly property var bt: Bluetooth.state
     readonly property var devices: bt.devices.filter(d => d.connected)
@@ -27,7 +46,7 @@ Item {
     MenuColumn {
         id: main
         visible: root.page === ""
-        width: parent.width
+        width: parent.width; spacing: 10
         Flow {
             id: grid
             width: parent.width; spacing: 8; bottomPadding: 4
@@ -35,6 +54,7 @@ Item {
                 id: rep
                 model: root.tiles ? root.tiles.split(",") : []
                 SwitchTile {
+                    plated: true; height: 66
                     required property string modelData; required property int index
                     width: index === rep.count - 1 && index % 2 === 0 ? grid.width : Math.floor((grid.width - grid.spacing) / 2)     // the odd one out takes the whole row
                     more: modelData === "network" || modelData === "bluetooth"
@@ -66,10 +86,10 @@ Item {
                 }
             }
         }
-        LevelRow {
+        GrainLevel {
             visible: Audio.available
             readonly property var sink: Audio.sinks.find(s => s.isDefault) || null
-            big: true; text: sink ? sink.description : I18n.tr("Sound")
+            named: true; text: sink ? sink.description : I18n.tr("Sound")
             value: Audio.volume; dim: Audio.muted; icon: Audio.icon
             onMoved: v => Audio.setVolume(v)
             onIconClicked: Audio.toggleMute()
@@ -77,12 +97,12 @@ Item {
         Repeater {
             // by count: the list is rebuilt on every change, and a slider must survive being dragged
             model: Brightness.displays.length
-            LevelRow {
+            GrainLevel {
                 required property int index
                 readonly property var d: Brightness.displays[index] || ({ id: "", name: "", percent: 0 })
-                big: true; iconClicks: false
+                named: true; iconClicks: false
                 text: d.name || I18n.tr("Built-in screen"); icon: "video-display-brightness-symbolic"
-                value: d.percent / 100; label: d.percent + " %"
+                value: d.percent / 100
                 onMoved: v => Brightness.set(d.id, v * 100)
             }
         }

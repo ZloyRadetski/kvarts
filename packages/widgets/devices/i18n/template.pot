@@ -3,6 +3,18 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
 #: Main.qml
+msgid "Headphones"
+msgstr ""
+
+#: Main.qml
+msgid "Mouse"
+msgstr ""
+
+#: Main.qml
+msgid "Keyboard"
+msgstr ""
+
+#: Main.qml
 msgid "Devices"
 msgstr ""
 

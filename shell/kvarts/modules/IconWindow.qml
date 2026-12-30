@@ -44,6 +44,7 @@ PickWindow {
             width: grid.cellWidth; height: grid.cellHeight
             size: Theme.radius * Style.row.radius
             fill: (modelData === win.current ? Style.row.on : hit.containsMouse ? Style.row.hover : Style.row).fill
+            Glide { on: hit.containsMouse }
             lineWidth: Style.tile.on.line_width; line: modelData === win.current ? Style.tile.on.line : "transparent"
             Image {
                 anchors.centerIn: parent; width: 28; height: 28

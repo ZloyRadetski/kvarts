@@ -111,6 +111,10 @@ FloatingWindow {
     }
     readonly property bool conflictFolders: conflict !== null && conflict.src_is_dir === true && conflict.dst_is_dir === true
     readonly property bool conflictMixed: conflict !== null && (conflict.src_is_dir === true) !== (conflict.dst_is_dir === true)
+    // A file in the hand is this window's own: the other windows of the process would read the same coordinates
+    readonly property bool carrying: FileManagerHost.dragActive && FileManagerHost.dragOwner !== null
+        && (tabs.indexOf(FileManagerHost.dragOwner) >= 0 || FileManagerHost.dragOwner === splitModel)
+
     // "Apply to all" said about folders must not silently carry over to files
     onConflictChanged: conflictApplyAll = false
 
@@ -560,14 +564,16 @@ FloatingWindow {
                         required property int index
                         readonly property bool active: index === win.activeTab
                         readonly property string tabDir: modelData ? modelData.dir : ""
-                        readonly property bool dragOver: {
-                            if (!FileManagerHost.dragActive || tabDir === "" || tabDir === FileManagerHost.dragSourceDir) return false
-                            if (!modelData || modelData.protectedDir || modelData.isTrash) return false
+                        readonly property bool under: {
+                            if (!win.carrying) return false
                             const p = tab.mapToItem(null, 0, 0)
                             const dx = FileManagerHost.dragWinX
                             const dy = FileManagerHost.dragWinY
                             return dx >= p.x && dx <= p.x + tab.width && dy >= p.y && dy <= p.y + tab.height
                         }
+                        // a drop on the tab itself goes into its folder, if something can be put there
+                        readonly property bool dragOver: under && tabDir !== "" && tabDir !== FileManagerHost.dragSourceDir
+                            && !!modelData && !modelData.protectedDir && !modelData.isTrash
                         onDragOverChanged: {
                             if (dragOver) {
                                 FileManagerHost.setDragTarget({ kind: "dir", path: tabDir, label: win.tabTitle(tabDir) })
@@ -587,6 +593,16 @@ FloatingWindow {
                         }
 
                         HoverHandler { id: tabHover }
+                        // a file held over the tab opens it, to be put deeper inside
+                        DragHover {
+                            anchors.fill: parent
+                            held: tab.under
+                            armed: !tab.active
+                            onTriggered: {
+                                if (win.primaryModel) win.primaryModel.cancelInlineRename()
+                                win.activeTab = tab.index
+                            }
+                        }
                         // a file dragged over the tab: it goes into that tab's folder
                         Surface {
                             anchors.fill: parent; radius: Theme.rCtl; color: "transparent"
@@ -689,28 +705,34 @@ FloatingWindow {
                 anchors.top: parent.top
             }
 
-            // Cross-pane Split View drop target detection via window-space coordinates
+            // The folder a pane shows, as a place to drop into: the other pane in Split View, or a tab opened on the way
             Item {
-                visible: win.splitOpen && FileManagerHost.dragActive
+                id: paneDrop
+                visible: win.carrying
                 readonly property bool overLeft: {
-                    if (!visible || !win.primaryModel || win.primaryModel.dir === FileManagerHost.dragSourceDir || win.primaryModel.protectedDir || win.primaryModel.isTrash) return false
+                    if (!visible || !win.primaryModel || win.primaryModel.dir === FileManagerHost.dragSourceDir || win.primaryModel.protectedDir || win.primaryModel.isTrash || win.primaryModel.archive !== "") return false
                     const p = pkgHolder.mapToItem(null, 0, 0)
                     const dx = FileManagerHost.dragWinX, dy = FileManagerHost.dragWinY
                     return dx >= p.x + win.sideWidth && dx <= p.x + pkgHolder.width && dy >= p.y + win.stripHeight && dy <= p.y + pkgHolder.height
                 }
                 readonly property bool overRight: {
-                    if (!visible || !win.splitModel || win.splitModel.dir === FileManagerHost.dragSourceDir || win.splitModel.protectedDir || win.splitModel.isTrash) return false
+                    if (!visible || !win.splitOpen || !win.splitModel || win.splitModel.dir === FileManagerHost.dragSourceDir || win.splitModel.protectedDir || win.splitModel.isTrash) return false
                     const p = pkgHolder2.mapToItem(null, 0, 0)
                     const dx = FileManagerHost.dragWinX, dy = FileManagerHost.dragWinY
                     return dx >= p.x && dx <= p.x + pkgHolder2.width && dy >= p.y + win.stripHeight && dy <= p.y + pkgHolder2.height
                 }
-                onOverLeftChanged: {
-                    if (overLeft && win.primaryModel) FileManagerHost.setDragTarget({ kind: "dir", path: win.primaryModel.dir, label: win.tabTitle(win.primaryModel.dir) })
-                    else if (!overLeft && win.primaryModel && FileManagerHost.dragTarget && FileManagerHost.dragTarget.path === win.primaryModel.dir) FileManagerHost.setDragTarget(null)
-                }
-                onOverRightChanged: {
-                    if (overRight && win.splitModel) FileManagerHost.setDragTarget({ kind: "dir", path: win.splitModel.dir, label: win.tabTitle(win.splitModel.dir) })
-                    else if (!overRight && win.splitModel && FileManagerHost.dragTarget && FileManagerHost.dragTarget.path === win.splitModel.dir) FileManagerHost.setDragTarget(null)
+                function claim(model) { FileManagerHost.setDragTarget({ kind: "dir", path: model.dir, label: win.tabTitle(model.dir) }) }
+                function drop(model) { if (model && FileManagerHost.dragTarget && FileManagerHost.dragTarget.path === model.dir) FileManagerHost.setDragTarget(null) }
+                onOverLeftChanged: if (overLeft) claim(win.primaryModel); else drop(win.primaryModel)
+                onOverRightChanged: if (overRight) claim(win.splitModel); else drop(win.splitModel)
+                // a folder under the pointer takes the target for itself; off it, the pane has it again
+                Connections {
+                    target: FileManagerHost
+                    function onDragTargetChanged() {
+                        if (FileManagerHost.dragTarget !== null || !FileManagerHost.dragActive) return
+                        if (paneDrop.overLeft) paneDrop.claim(win.primaryModel)
+                        else if (paneDrop.overRight) paneDrop.claim(win.splitModel)
+                    }
                 }
             }
         }
@@ -724,6 +746,7 @@ FloatingWindow {
             anchors { left: parent.left; right: parent.right; bottom: serviceLine.top }
             height: visible ? 48 : 0
             color: jobMa.containsMouse ? Theme.button : Theme.paper
+            Glide { on: jobMa.containsMouse }
             Rectangle { width: parent.width; height: 1; color: Theme.line }
             MouseArea { id: jobMa; anchors.fill: parent; hoverEnabled: true; onClicked: win.showTransfer(!win.transferOpen) }
             Text {
@@ -1116,6 +1139,7 @@ FloatingWindow {
                             height: parent.height
                             radius: Theme.radius * Style.tabs.plate_radius; border.width: 0
                             color: active ? Style.tabs.on.plate : (tMa.containsMouse ? Style.tabs.hover.plate : Style.tabs.plate)
+                            Glide { on: tMa.containsMouse }
                             Text {
                                 anchors.centerIn: parent
                                 text: modelData.label
@@ -1256,6 +1280,7 @@ FloatingWindow {
                         height: hCol.implicitHeight + 16
                         radius: Theme.rCtl
                         color: hMa.containsMouse ? Theme.raised : Theme.well
+                        Glide { on: hMa.containsMouse }
                         border.width: 1
                         border.color: win.hashCopied === modelData.id ? Theme.accent : (hMa.containsMouse ? Theme.ink : Theme.line)
 
@@ -1395,7 +1420,7 @@ FloatingWindow {
 
         // What is being dragged: follows the pointer over tabs, panes and the sidebar, and says where it would land
         DragCard {
-            visible: FileManagerHost.dragActive && FileManagerHost.dragWinX >= 0
+            visible: win.carrying && FileManagerHost.dragWinX >= 0
             z: 200
             x: Math.max(8, Math.min(frame.width - width - 8, FileManagerHost.dragWinX + 16))
             y: Math.max(8, Math.min(frame.height - height - 8, FileManagerHost.dragWinY + 16))

@@ -1,13 +1,12 @@
 [page]
-aliases = ["osd#osd-style"]
 id = "notifications"
 group = "desktop"
-order = 30
+order = 40
 icon = "page-bell"
 tint = "red"
 tag = "NOTE"
-title = "Notifications & indicators"
-subtitle = "Popups of programs, and the card shown for the volume, keyboard layout and media keys."
+title = "Notifications"
+subtitle = "Messages of programs: how they look, how long they stay and what is kept."
 
 [[section]]
 id = "style"
@@ -24,7 +23,8 @@ title = "Popup style"
 
 [[section]]
 id = "lifetime"
-title = "Lifetime"
+title = "Behaviour"
+also = ["look.sound_notify"]   # people look for it here too
 
   [[section.field]]
   key = "notifications.timeout"

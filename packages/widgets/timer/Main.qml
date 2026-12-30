@@ -12,6 +12,8 @@ Item {
     readonly property int minRows: 6
     readonly property bool front: true
     property var store: null
+    // what a preset's picture shows in the place of what is kept
+    readonly property var sample: ({ watch: false, minutes: 10, since: Date.now() - 210000, passed: 0 })
 
     property bool watch: false      // stopwatch instead of countdown
     property int minutes: 10

@@ -12,7 +12,7 @@ msgstr "Быстрые настройки"
 msgid "Sound"
 msgstr "Звук"
 
-#: Main.qml
+#: Main.qml Popup.qml
 msgid "Battery"
 msgstr "Батарея"
 

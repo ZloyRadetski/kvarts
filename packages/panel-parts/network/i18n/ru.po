@@ -4,7 +4,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: Main.qml Popup.qml
+#: Main.qml
 msgid "Airplane mode"
 msgstr "Режим полёта"
 
@@ -41,6 +41,18 @@ msgid "Networks"
 msgstr "Сети"
 
 #: Popup.qml
+msgid "Wi-Fi is off"
+msgstr "Wi-Fi выключен"
+
+#: Popup.qml Radar.qml
+msgid "2.4 GHz"
+msgstr "2,4 ГГц"
+
+#: Popup.qml Radar.qml
+msgid "5 GHz"
+msgstr "5 ГГц"
+
+#: Popup.qml
 msgid "{n} B/s"
 msgstr "{n} Б/с"
 
@@ -53,22 +65,6 @@ msgid "{n} MiB/s"
 msgstr "{n} МиБ/с"
 
 #: Popup.qml
-msgid "Hotspot"
-msgstr "Точка доступа"
-
-#: Popup.qml
-msgid "Share by QR"
-msgstr "Поделиться по QR"
-
-#: Popup.qml
-msgid "Hide the password"
-msgstr "Скрыть пароль"
-
-#: Popup.qml
-msgid "Show the password"
-msgstr "Показать пароль"
-
-#: Popup.qml
 msgid "Could not connect to {name}. Check the password."
 msgstr "Не удалось подключиться к {name}. Проверьте пароль."
 
@@ -79,18 +75,6 @@ msgstr "Не получилось. Попробуйте ещё раз."
 #: Popup.qml
 msgid "NetworkManager is not running"
 msgstr "NetworkManager не запущен"
-
-#: Popup.qml
-msgid "Connected"
-msgstr "Подключено"
-
-#: Popup.qml
-msgid "Connecting…"
-msgstr "Подключение…"
-
-#: Popup.qml
-msgid "Disconnect"
-msgstr "Отключить"
 
 #: Popup.qml
 msgid "IP address"
@@ -121,16 +105,48 @@ msgid "Device"
 msgstr "Устройство"
 
 #: Popup.qml
+msgid "Connecting…"
+msgstr "Подключение…"
+
+#: Popup.qml
+msgid "Connected"
+msgstr "Подключено"
+
+#: Popup.qml
+msgid "signal {n} %"
+msgstr "сигнал {n} %"
+
+#: Popup.qml
+msgid "Details"
+msgstr "Подробности"
+
+#: Popup.qml
+msgid "Disconnect"
+msgstr "Отключить"
+
+#: Popup.qml
+msgid "Download"
+msgstr "Загрузка"
+
+#: Popup.qml
+msgid "Upload"
+msgstr "Отдача"
+
+#: Popup.qml
+msgid "Connected as well"
+msgstr "Тоже подключены"
+
+#: Popup.qml
+msgid "Show the password"
+msgstr "Показать пароль"
+
+#: Popup.qml
 msgid "Available"
 msgstr "Доступно"
 
 #: Popup.qml
 msgid "Search"
 msgstr "Поиск"
-
-#: Popup.qml
-msgid "Wi-Fi is off"
-msgstr "Wi-Fi выключен"
 
 #: Popup.qml
 msgid "Nothing found"
@@ -181,9 +197,35 @@ msgid "Cancel"
 msgstr "Отмена"
 
 #: Popup.qml
+msgid "QR code"
+msgstr "QR-код"
+
+#: Popup.qml
+msgid "Point the camera of a phone at the code"
+msgstr "Наведите на код камеру телефона"
+
+#: Popup.qml
+msgid "Hide the password"
+msgstr "Скрыть пароль"
+
+#: Popup.qml
+msgid "Done"
+msgstr "Готово"
+
+#: Popup.qml
 msgctxt "network"
 msgid "Open"
 msgstr "Открытая"
+
+#: Popup.qml
+msgctxt "button"
+msgid "Airplane"
+msgstr "В самолёте"
+
+#: Popup.qml
+msgctxt "button"
+msgid "Hotspot"
+msgstr "Раздача"
 
 #: kvarts.toml
 msgid "The network on the panel. Click for connections and Wi-Fi networks, airplane mode, a hotspot and QR codes."
@@ -228,6 +270,12 @@ msgstr "Меню: кнопка точки доступа"
 #: settings.toml
 msgid "Network applet"
 msgstr "Апплет сети"
+
+#~ msgid "Hotspot"
+#~ msgstr "Точка доступа"
+
+#~ msgid "Share by QR"
+#~ msgstr "Поделиться по QR"
 
 #~ msgid "None"
 #~ msgstr "Нет"

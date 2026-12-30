@@ -8,6 +8,7 @@ Scope {
     id: root
     property string builtin                  // where Kvarts' own packages are
     property bool alive: false               // stays up while the closing animation runs
+    readonly property var pictures: ({ urls: {}, taken: {}, held: {} })      // of the presets' widgets, so they are taken once
     readonly property bool open: Shell.isOpen("looks") && Config.ready
     onOpenChanged: if (open) alive = true
     Component.onCompleted: if (open) alive = true
@@ -16,6 +17,7 @@ Scope {
         LooksWindow {
             required property var modelData
             builtin: root.builtin
+            pictures: root.pictures
             onGone: root.alive = false
         }
     }

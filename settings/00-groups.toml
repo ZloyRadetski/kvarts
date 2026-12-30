@@ -23,18 +23,25 @@ hero = "orator"
 order = 40
 title = "Desktop"
 
-# what the desktop remembers or shows of the user: hidden windows, what was copied, put aside or recorded
+# who sees what, and everything that stands between a stranger and the desktop
 [[group]]
-id = "personal"
+id = "security"
 hero = "matron"
 order = 45
-title = "Personal data"
+title = "Privacy & login"
 
 [[group]]
 id = "apps"
 hero = "herodotos"
 order = 50
 title = "Applications"
+
+# what Kvarts itself brings to work with files, pictures and what was copied
+[[group]]
+id = "tools"
+hero = "youth"
+order = 55
+title = "Tools"
 
 [[group]]
 id = "system"

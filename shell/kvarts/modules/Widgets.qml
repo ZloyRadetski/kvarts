@@ -30,57 +30,20 @@ Item {
         Shell.close("widget_editor")
     }
     property bool anyBehind: false
-    property bool asking: false              // the editor asks a question: its keys wait
+    property string asking: ""               // the model whose removal the editor asks about: its keys wait
 
     readonly property int cell: 24
 
-    // ---- the colours of the wallpaper (kvarts-cutout palette), for widgets that follow it: { dominant, accent, light, dark }.
-    // The last answer stays while the next picture is worked out; nothing runs while no widget asks for it.
-    property var palette: ({})
+    // ---- the colours of the theme and of the wallpaper (WidgetColors.qml); those of the picture only while somebody asks
     property int paletteUsers: 0
-    // ---- text with no plate under it: dark or light by how bright the wallpaper is in that place (the palette's `tones`,
-    // a 32x32 grid of the picture), worked out again only for another picture or another place
-    readonly property string inkMode: Config.get("desktop.widget_ink", "auto", screen)
-    function light(c) { return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b }
-    readonly property color lightInk: light(Theme.inkBright) > light(Theme.paper) ? Theme.inkBright : Theme.paper
-    readonly property color darkInk: light(Theme.inkBright) > light(Theme.paper) ? Theme.paper : Theme.inkBright
-    // the picture covers the screen and is cut at the edges (PreserveAspectCrop)
-    function brightAt(rect) {
-        const t = palette.tones, size = palette.size
-        if (!t || !size || width <= 0 || height <= 0) return false
-        const k = Math.max(width / size[0], height / size[1])
-        const w = size[0] * k, h = size[1] * k, n = 32
-        const at = (v, from, len) => Math.max(0, Math.min(n - 1, Math.floor((v - from) / len * n)))
-        const l = at(rect.x, (width - w) / 2, w), r = at(rect.x + rect.width - 1, (width - w) / 2, w)
-        const u = at(rect.y, (height - h) / 2, h), d = at(rect.y + rect.height - 1, (height - h) / 2, h)
-        let sum = 0
-        for (let j = u; j <= d; j++) for (let i = l; i <= r; i++) sum += t[j * n + i]
-        return sum / ((r - l + 1) * (d - u + 1)) > 140
-    }
-    property string paletteFor: ""
-    readonly property string paletteWant: paletteUsers > 0 && picture ? picture : ""
-    onPaletteWantChanged: nextPalette()
-    function nextPalette() {
-        if (colorist.running || !paletteWant || paletteWant === paletteFor) return
-        paletteFor = paletteWant
-        colorist.answer = null
-        colorist.command = ["kvarts-cutout", "palette", paletteWant]
-        colorist.running = true
-    }
-    Process {
-        id: colorist
-        property var answer
-        stdout: SplitParser { onRead: line => { try { colorist.answer = JSON.parse(line) } catch (e) { colorist.answer = null } } }
-        onExited: {
-            if (answer && answer.dominant && desk.paletteFor === desk.paletteWant) desk.palette = answer
-            else if (desk.paletteFor !== desk.paletteWant) desk.paletteFor = ""
-            desk.nextPalette()
-        }
+    WidgetColors {
+        id: tones
+        picture: desk.picture
+        wanted: desk.paletteUsers > 0
+        area: Qt.size(desk.width, desk.height)
+        inkMode: Config.get("desktop.widget_ink", "auto", desk.screen)
     }
     readonly property var installed: Config.get("widgets", ({}))
-    // for the colour options that follow the theme; a colour property signals only when it really changes
-    readonly property var themeColors: ({ "accent": String(Theme.accent), "ink-bright": String(Theme.inkBright), "ink": String(Theme.ink),
-        "dim": String(Theme.dim), "gold": String(Theme.gold), "red": String(Theme.red), "paper": String(Theme.paper), "well": String(Theme.well) })
 
     // ---- the free area: the screen without the panel
     readonly property string panelKey: "panels." + Config.get("slots.panel.package", "kvarts", screen)
@@ -157,7 +120,7 @@ Item {
             if (!list.some(e => e.uid === items.get(i).uid)) items.remove(i)
         for (const e of list) {
             const row = { uid: String(e.uid), kind: String(e.kind), ax: e.ax || "center", ay: e.ay || "center",
-                          cx: Number(e.cx) || 0, cy: Number(e.cy) || 0, cw: Number(e.cw) || 8, ch: Number(e.ch) || 4, behind: e.behind !== false, out: e.out === true }
+                          cx: Number(e.cx) || 0, cy: Number(e.cy) || 0, cw: Number(e.cw) || 8, ch: Number(e.ch) || 4, behind: e.behind !== false, out: e.out === true, sx: e.sx === true, sy: e.sy === true }
             let at = -1
             for (let i = 0; i < items.count; i++) if (items.get(i).uid === row.uid) { at = i; break }
             const to = list.indexOf(e)
@@ -173,7 +136,7 @@ Item {
         const list = []
         for (let i = 0; i < items.count; i++) {
             const e = items.get(i)
-            list.push(Object.assign({ uid: e.uid, kind: e.kind, ax: e.ax, ay: e.ay, cx: e.cx, cy: e.cy, cw: e.cw, ch: e.ch, behind: e.behind }, e.out ? { out: true } : {}))
+            list.push(Object.assign({ uid: e.uid, kind: e.kind, ax: e.ax, ay: e.ay, cx: e.cx, cy: e.cy, cw: e.cw, ch: e.ch, behind: e.behind }, e.out ? { out: true } : {}, e.sx ? { sx: true } : {}, e.sy ? { sy: true } : {}))
         }
         const next = JSON.stringify(list)
         if (next === written) return
@@ -285,18 +248,20 @@ Item {
     onSelectedChanged: if (opened) { const i = indexOf(selected); opened = i >= 0 && hasOptions(items.get(i).kind) ? selected : "" }
     property var guidesX: []
     property var guidesY: []
-    function aim(uid, r, snap) {
-        const w = snap ? Math.round(r.width / cell) * cell : r.width
-        const h = snap ? Math.round(r.height / cell) * cell : r.height
-        const x = snap ? midX + Math.round((r.x - midX) / cell) * cell : r.x
-        const y = snap ? midY + Math.round((r.y - midY) / cell) * cell : r.y
-        // Alt drags off the grid; a place is still stored in whole cells, so the shadow shows that cell
+    // `edges`: the ones pulled by a resize, 0 when the widget is moved. `snap`: to the grid, and edges stick
+    function aim(uid, r, snap, edges, minW, minH) {
+        const o = others(uid)
+        const to = snap ? WidgetGrid.landing(grid, r, edges || 0, o, minW, minH)
+            : Qt.rect(Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height))
+        const w = to.width, h = to.height
         const far = WidgetGrid.reach(grid, w, h, true)
-        target = Qt.rect(clamp(x, far[0], far[2]), clamp(y, far[1], far[3]), w, h)
-        const gx = [], gy = [], o = others(uid)
+        target = Qt.rect(clamp(to.x, far[0], far[2]), clamp(to.y, far[1], far[3]), w, h)
+        const gx = [], gy = []
         const near = (a, b) => Math.abs(a - b) < 1
         if (near(target.x + w / 2, midX)) gx.push(midX)
         if (near(target.y + h / 2, midY)) gy.push(midY)
+        for (const a of [target.x, target.x + w]) for (const b of [grid.areaLeft, grid.areaRight]) if (near(a, b)) gx.push(a)
+        for (const a of [target.y, target.y + h]) for (const b of [grid.areaTop, grid.areaBottom]) if (near(a, b)) gy.push(a)
         for (const q of o) {
             for (const a of [target.x, target.x + w]) for (const b of [q.x, q.x + q.width]) if (near(a, b)) gx.push(a)
             for (const a of [target.y, target.y + h]) for (const b of [q.y, q.y + q.height]) if (near(a, b)) gy.push(a)
@@ -419,6 +384,15 @@ Item {
         leanX = on ? clamp(1 - 2 * pointer.point.position.x / width, -1, 1) : 0
         leanY = on ? clamp(1 - 2 * pointer.point.position.y / height, -1, 1) : 0
     }
+    // with volume every point of the picture moves by its depth (DepthShift), once the map of this picture is there:
+    // it eases in, and goes at once, for another picture has another map. Until then the picture leans as a whole
+    readonly property bool voluming: leaning && Config.get("desktop.parallax_kind", "layers", screen) === "depth"
+    property real rise: net.mapped ? 1 : 0
+    Behavior on rise { NumberAnimation { duration: Anim.ms(600) } }
+    readonly property real volume: net.mapped ? rise : 0
+    readonly property real drift: reach * (1 - volume)          // what is left of the lean of the whole picture
+    // how much further than the farthest point the nearest one moves
+    readonly property point push: Qt.point(leanX * reach * 1.3 * volume, leanY * reach * 1.3 * volume)
     onLeaningChanged: lean()
     onDraggingChanged: lean()
     HoverHandler { id: pointer; onPointChanged: { desk.lean(); desk.sway() } onHoveredChanged: { desk.lean(); desk.sway() } }
@@ -447,7 +421,7 @@ Item {
 
     // ---- what the desktop shows, cut at its edge while it is drawn small. From the bottom: the widgets behind the subject,
     // the subject, the grid, the widgets in front. The handles of the widgets lie over all of it and are not cut
-    Depth { id: net; screen: desk.screen; picture: desk.picture; wanted: desk.editing || desk.anyBehind }
+    Depth { id: net; screen: desk.screen; picture: desk.picture; wanted: desk.editing || desk.anyBehind; moving: desk.voluming }
     readonly property alias net: net
     Item {
         id: content
@@ -485,25 +459,37 @@ Item {
                 Matrix4x4 { matrix: desk.sheetMatrix(3, 0, 0) }
             ]
         }
-        Image {
-            id: subject
+        Item {
+            id: subjectSheet
             anchors.fill: parent
             z: 2
-            source: net.shown
-            fillMode: Image.PreserveAspectCrop
-            asynchronous: true
-            cache: false
-            sourceSize: Qt.size(desk.width, desk.height)     // as the wallpaper's own, so that both crop alike
-            opacity: net.shown.toString() && status === Image.Ready ? 1 : 0
+            opacity: net.shown.toString() && subject.status === Image.Ready ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: Anim.ms(350) } }
             transform: [
                 Scale { origin.x: desk.width / 2; origin.y: desk.height / 2; xScale: desk.zoom; yScale: desk.zoom },
-                Translate { x: desk.leanX * desk.reach; y: desk.leanY * desk.reach },
+                Translate { x: desk.leanX * desk.drift; y: desk.leanY * desk.drift },
                 Matrix4x4 { matrix: desk.sheetMatrix(2, 0, 0) }
             ]
             // lit up while the depth switch is pointed at
             layer.enabled: net.peek
             layer.effect: MultiEffect { colorization: 0.55; colorizationColor: Theme.accent }
+            Image {
+                id: subject
+                anchors.fill: parent
+                visible: !shifted.active
+                source: net.shown
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+                cache: false
+                sourceSize: Qt.size(desk.width, desk.height)     // as the wallpaper's own, so that both crop alike
+            }
+            // with volume it is moved by the same map as the wallpaper under it
+            Loader {
+                id: shifted
+                anchors.fill: parent
+                active: desk.volume > 0 && subject.status === Image.Ready
+                sourceComponent: DepthShift { source: subject; map: net.map; push: desk.push }
+            }
         }
 
         // ---- the grid, only while something is being moved
@@ -538,8 +524,8 @@ Item {
                     opacity: y === desk.midY ? 0.3 : 0.12
                 }
             }
-            Repeater { model: desk.guidesX; Rectangle { required property var modelData; x: modelData; width: 2 * desk.px; height: desk.height; color: Theme.accent } }
-            Repeater { model: desk.guidesY; Rectangle { required property var modelData; y: modelData; height: 2 * desk.px; width: desk.width; color: Theme.accent } }
+            Repeater { model: desk.guidesX; Rectangle { required property var modelData; x: Math.min(modelData, desk.width - width); width: 2 * desk.px; height: desk.height; color: Theme.accent } }
+            Repeater { model: desk.guidesY; Rectangle { required property var modelData; y: Math.min(modelData, desk.height - height); height: 2 * desk.px; width: desk.width; color: Theme.accent } }
         }
         // the shadow of the place
         Cut {
@@ -569,7 +555,34 @@ Item {
         }
     }
 
+    // the widget seen on top at a point of the desktop, or null
+    function widgetAt(x, y) {
+        let hit = null
+        for (let i = 0; i < shownWidgets.count; i++) {
+            const w = shownWidgets.itemAt(i)
+            if (w && w.contains(w.mapFromItem(desk, x, y)) && (!hit || w.z > hit.z)) hit = w
+        }
+        return hit
+    }
+    // the user's own bindings for moving and resizing windows work on the widgets too
+    WindowDrag {
+        id: bound
+        desktop: true
+        output: desk.screen ? desk.screen.name : ""
+        map: (x, y) => desk.fromWindow(Qt.point(x, y))
+        // outside the editor the widgets stay where they are: the bindings must not move them by accident
+        targetAt: (x, y) => desk.editing && !desk.xray ? desk.widgetAt(x, y) : null
+        onStarted: resizing => {
+            desk.closeMenu()
+            taken.grab(resizing ? (goesLeft ? Qt.LeftEdge : Qt.RightEdge) | (goesTop ? Qt.TopEdge : Qt.BottomEdge) : 0)
+        }
+        onMoved: (dx, dy) => { if (taken) taken.shift(dx, dy, true) }
+        onResized: (dx, dy) => { if (taken) taken.pull(dx, dy, true) }
+        onFinished: if (taken) taken.release()
+    }
+
     Repeater {
+        id: shownWidgets
         model: items
         delegate: Item {
             id: w
@@ -578,46 +591,24 @@ Item {
             required property string kind
             required property string ax
             required property string ay
-            required property int cx
-            required property int cy
-            required property int cw
-            required property int ch
+            required property real cx
+            required property real cy
+            required property real cw
+            required property real ch
             required property bool behind
             required property bool out
-            readonly property rect home: desk.rectOf({ ax: ax, ay: ay, cx: cx, cy: cy, cw: cw, ch: ch, out: out })
+            required property bool sx
+            required property bool sy
+            readonly property rect home: desk.rectOf({ ax: ax, ay: ay, cx: cx, cy: cy, cw: cw, ch: ch, out: out, sx: sx, sy: sy })
             readonly property var info: desk.installed[kind]
-            // the widget's own settings: what options.toml declares, over by what is set for this copy,
-            // over by what the options window is trying right now (not stored)
-            readonly property var optionList: info && info.options ? info.options : []
-            readonly property var chosen: {
-                const out = {}
-                for (const o of optionList) out[o.key] = o.default
-                return Object.assign(out, OptionSource.migrate(optionList, kept.options), optionsWindow.preview)
-            }
-            // what the widget is handed: a colour or font with `sources` as what it stands for now, so it follows the
-            // theme and the wallpaper; a colour that may be half transparent is stored as #rrggbbaa, and QML reads
-            // eight digits as #aarrggbb
-            // a widget with `bare: true` writes straight on the wallpaper unless its own plate is on
-            readonly property bool plateless: !!(body.item && body.item.bare) && chosen.plate !== true
-            // null: its colour stays as it is (it has a plate, or a colour of its own was chosen)
-            readonly property var ink: !plateless || (chosen.color && chosen.color !== "theme:ink-bright") ? null
-                : desk.inkMode === "dark" || desk.inkMode === "auto" && desk.brightAt(home) ? desk.darkInk : desk.lightInk
-            readonly property var cfg: {
-                if (ink === null && !optionList.some(o => o.alpha || OptionSource.sourced(o))) return chosen
-                const out = Object.assign({}, chosen)
-                for (const o of optionList) {
-                    if (o.kind === "font") out[o.key] = OptionSource.family(out[o.key], { ui: Theme.fontUi, mono: Theme.fontMono })
-                    else if (OptionSource.sourced(o)) out[o.key] = OptionSource.resolve(out[o.key], desk.themeColors, OptionSource.sourceOf(out[o.key]) === "wallpaper" ? desk.palette : {})
-                    else if (o.alpha) out[o.key] = ColorPick.qml(out[o.key] ?? "")
-                }
-                if (ink !== null) out.color = ink
-                return out
-            }
-            // { key: "theme" | "wallpaper" | "own" }, for a widget that draws them differently
-            readonly property var cfgSources: {
-                const out = {}
-                for (const o of optionList) if (OptionSource.sourced(o)) out[o.key] = OptionSource.sourceOf(chosen[o.key])
-                return out
+            WidgetSettings {
+                id: settings
+                colors: tones
+                info: w.info
+                stored: kept.options
+                trying: optionsWindow.preview
+                item: body.item
+                place: w.home
             }
             readonly property int minW: (body.item && body.item.minCols || 4) * desk.cell
             readonly property int minH: (body.item && body.item.minRows || 2) * desk.cell
@@ -648,7 +639,26 @@ Item {
 
             readonly property bool picked: desk.editing && desk.selected === uid
             property rect start             // where it was when taken: the pointer's way is counted from here
-            function grab() { desk.selected = uid; fx = x; fy = y; fw = width; fh = height; start = Qt.rect(fx, fy, fw, fh); held = true; free = true; desk.aim(uid, Qt.rect(fx, fy, fw, fh), true); desk.dragging = true }
+            property int edges: 0           // the ones being pulled; 0: it is moved, or not in the hand
+            function grab(pulled) {
+                edges = pulled
+                // its own size, not one it is still easing to
+                desk.selected = uid; fx = x; fy = y; fw = home.width; fh = home.height; start = Qt.rect(fx, fy, fw, fh)
+                held = true; free = true
+                // taken, not yet moved: it stays where it is, whatever it is near
+                desk.aim(uid, home, false, edges); desk.dragging = true
+            }
+            function shift(dx, dy, snap) {
+                if (!held) return
+                fx = start.x + dx; fy = start.y + dy
+                desk.aim(uid, Qt.rect(fx, fy, fw, fh), snap, 0)
+            }
+            function pull(dx, dy, snap) {
+                if (!held) return
+                const r = WidgetGrid.pulled(start, edges, dx, dy, minW, minH, desk.width, desk.height)
+                fx = r.x; fy = r.y; fw = r.width; fh = r.height
+                desk.aim(uid, r, snap, edges, minW, minH)
+            }
             // let go over the panel of the editor: taken off the desktop
             function release() {
                 if (!held) return
@@ -659,7 +669,7 @@ Item {
                 desk.drop(index); free = false
             }
 
-            HoverHandler { id: hover }
+            HoverHandler { id: hover; margin: desk.editing ? 6 * desk.px : 0 }
             WidgetStore { id: kept; uid: w.uid }
             // the right button is the widget's menu; the other buttons and the wheel go through to the widget
             MouseArea {
@@ -685,14 +695,14 @@ Item {
                 // readable over any picture
                 // not while it is in the hand: it moves, grows and scales every frame, and the blur would be redone each time
                 layer.enabled: desk.shadow && !w.held && !(body.item && body.item.noShadow)
-                layer.effect: MultiEffect { shadowEnabled: true; shadowColor: w.ink !== null && Qt.colorEqual(w.ink, desk.darkInk) ? desk.lightInk : "#000000"; shadowOpacity: 0.55; shadowBlur: 0.7; shadowVerticalOffset: 2 }   // data: a shadow under the letters
+                layer.effect: WidgetShadow { widget: settings }
             }
             // the wallpaper's colours are worked out only while somebody needs them: a widget with a `palette` property, a
             // colour taken from the wallpaper, the options window offering them (a count that stays too high only costs one more run)
-            Binding { target: body.item; property: "palette"; value: desk.palette; when: body.item && "palette" in body.item; restoreMode: Binding.RestoreNone }
-            readonly property bool wantsPalette: !!(body.item && "palette" in body.item) || plateless && desk.inkMode === "auto"
-                || optionList.some(o => OptionSource.sourced(o) && (OptionSource.sourceOf(chosen[o.key]) === "wallpaper"
-                    || (optionsWindow.visible && o.sources.includes("wallpaper"))))
+            Binding { target: body.item; property: "palette"; value: tones.palette; when: body.item && "palette" in body.item; restoreMode: Binding.RestoreNone }
+            // and while the options window offers them
+            readonly property bool wantsPalette: settings.wantsPalette
+                || optionsWindow.visible && settings.optionList.some(o => o.sources && o.sources.includes("wallpaper"))
             onWantsPaletteChanged: desk.paletteUsers += wantsPalette ? 1 : -1
             // a widget with a `covered` property is told when a window hides all of it, and can stop its work (the sound bar stops listening)
             property bool supportsCovered: false
@@ -704,8 +714,8 @@ Item {
                     && o.x <= l + 1 && o.y <= t + 1 && o.x + o.w >= r - 1 && o.y + o.h >= b - 1)
             }
             Binding { target: body.item; property: "covered"; value: w.isCovered; when: body.item !== null && w.supportsCovered; restoreMode: Binding.RestoreNone }
-            Binding { target: body.item; property: "cfgSources"; value: w.cfgSources; when: body.item && "cfgSources" in body.item; restoreMode: Binding.RestoreNone }
-            Binding { target: body.item; property: "cfg"; value: w.cfg; when: body.item && "cfg" in body.item; restoreMode: Binding.RestoreNone }
+            Binding { target: body.item; property: "cfgSources"; value: settings.cfgSources; when: body.item && "cfgSources" in body.item; restoreMode: Binding.RestoreNone }
+            Binding { target: body.item; property: "cfg"; value: settings.cfg; when: body.item && "cfg" in body.item; restoreMode: Binding.RestoreNone }
             // a widget whose package is gone or does not load keeps its place and can be removed
             Surface {
                 anchors.fill: parent
@@ -714,35 +724,28 @@ Item {
                        text: I18n.tr("Widget “{name}” is not available", { name: w.kind }); color: Theme.dim; font.family: Theme.fontUi; font.pixelSize: Theme.fBody }
             }
 
-            // the corner resizes
-            Cut {
+            // every edge and corner resizes, as of a window; outside the editor only a widget with `freeResize`
+            ResizeGrips {
+                id: grips
                 readonly property bool own: !!(body.item && body.item.freeResize)
-                visible: desk.editing ? !desk.xray : own && (hover.hovered || w.held)
-                // of a widget that hangs over the edge it stays on the screen, or the widget could not be made smaller again
-                readonly property real over: desk.editing ? 8 * desk.px : -2
-                x: Math.min(w.width, desk.editing ? desk.width - w.x : w.width) + over - width
-                y: Math.min(w.height, desk.editing ? desk.height - w.y : w.height) + over - height
+                visible: desk.editing ? !desk.xray : own
                 z: 1
-                width: desk.editing ? 18 * desk.px : 12; height: width; size: Theme.rTag * desk.px
-                // own: outside the editor it is seen over any wallpaper and any widget
-                fill: desk.editing ? Theme.accent : "#80000000"; line: desk.editing ? Theme.paper : "#ccffffff"; lineWidth: 2 * desk.px   // data: black and white, seen anywhere
-                MouseArea {
-                    anchors.fill: parent; anchors.margins: -3
-                    cursorShape: Qt.SizeFDiagCursor
-                    preventStealing: true
-                    acceptedButtons: w.held ? Qt.LeftButton | Qt.RightButton : Qt.LeftButton
-                    property point from
-                    onPressed: m => { if (m.button !== Qt.LeftButton) return; desk.closeMenu(); from = mapToItem(desk, m.x, m.y); w.grab() }
-                    onPositionChanged: m => {
-                        if (!w.held) return
-                        const p = mapToItem(desk, m.x, m.y)
-                        w.fw = desk.clamp(w.start.width + p.x - from.x, w.minW, desk.width)
-                        w.fh = desk.clamp(w.start.height + p.y - from.y, w.minH, desk.height)
-                        desk.aim(w.uid, Qt.rect(w.fx, w.fy, w.fw, w.fh), !(m.modifiers & Qt.AltModifier))
-                    }
-                    onReleased: m => { if (m.button === Qt.LeftButton) w.release() }
-                    onCanceled: w.release()
-                }
+                space: desk
+                side: desk.editing ? 8 * desk.px : 5
+                corner: desk.editing ? 16 * desk.px : 12
+                outside: desk.editing ? 4 * desk.px : 0
+                mark: desk.editing && (w.picked || hover.hovered) ? 9 * desk.px : 0
+                onGrabbed: edges => { desk.closeMenu(); w.grab(edges) }
+                onDragged: (dx, dy, modifiers) => w.pull(dx, dy, !(modifiers & Qt.AltModifier))
+                onReleased: w.release()
+            }
+            // outside the editor a mark in the corner says that the widget can be resized
+            Cut {
+                visible: !desk.editing && grips.own && (hover.hovered || w.held)
+                x: w.width - width - 2; y: w.height - height - 2
+                width: 12; height: width; size: Theme.rTag
+                // own: seen over any wallpaper and any widget
+                fill: "#80000000"; line: "#ccffffff"; lineWidth: 2   // data: black and white, seen anywhere
             }
 
             // ---- editing
@@ -776,7 +779,7 @@ Item {
                         desk.forceActiveFocus()
                         desk.selected = w.uid
                         if (desk.xray) { carried = true; from = mapToItem(null, m.x, m.y); return }
-                        from = mapToItem(desk, m.x, m.y); w.grab()
+                        from = mapToItem(desk, m.x, m.y); w.grab(0)
                     }
                     onPositionChanged: m => {
                         const at = mapToItem(null, m.x, m.y)
@@ -786,8 +789,7 @@ Item {
                         }
                         if (!w.held) return
                         const p = mapToItem(desk, m.x, m.y)
-                        w.fx = w.start.x + p.x - from.x; w.fy = w.start.y + p.y - from.y
-                        desk.aim(w.uid, Qt.rect(w.fx, w.fy, w.fw, w.fh), !(m.modifiers & Qt.AltModifier))
+                        w.shift(p.x - from.x, p.y - from.y, !(m.modifiers & Qt.AltModifier))
                         const to = desk.overlay ? desk.overlay.landingAt(at, true) : null
                         desk.landing = to && to.layer === "remove" ? to : null
                     }
@@ -802,10 +804,11 @@ Item {
                 parent: desk.overlay || desk        // at full size, over every widget
                 z: 5
                 visible: desk.editing && desk.shrink === 1 && !desk.xray && !w.held && !desk.dragging && (w.picked || hover.hovered || barHover.hovered)
-                // over the top edge; inside the widget when there is no room above it. Always within the small desktop
+                // over the top edge, clear of its resize zone; inside the widget when there is no room above it. Always within
+                // the small desktop
                 readonly property point corner: desk.toWindow(w.x, w.y)
                 x: Math.round(desk.clamp(corner.x + (w.width * desk.viewK - width) / 2, desk.viewX, desk.viewX + desk.width * desk.viewK - width))
-                y: Math.round(desk.clamp(corner.y - height + 8 < desk.viewY ? corner.y + 8 : corner.y - height + 8, desk.viewY, desk.viewY + desk.height * desk.viewK - height))
+                y: Math.round(desk.clamp(corner.y - height - 6 < desk.viewY ? corner.y + 14 : corner.y - height - 6, desk.viewY, desk.viewY + desk.height * desk.viewK - height))
                 width: buttons.width + 8; height: buttons.height + 8
                 HoverHandler { id: barHover }
                 MouseArea { anchors.fill: parent }
@@ -821,7 +824,7 @@ Item {
                         onClicked: { items.setProperty(w.index, "behind", !w.behind); desk.save() }
                     }
                     TextButton {
-                        visible: w.optionList.length > 0
+                        visible: settings.optionList.length > 0
                         text: I18n.tr("Settings")
                         chosen: desk.opened === w.uid
                         onClicked: { desk.selected = w.uid; desk.opened = desk.opened === w.uid ? "" : w.uid }
@@ -836,14 +839,14 @@ Item {
                 parent: slot || desk
                 width: slot ? slot.width : 0
                 visible: desk.editing && slot !== null && desk.opened === w.uid
-                options: w.optionList
-                values: w.chosen
-                themeColors: desk.themeColors
-                wallpaperColors: desk.palette
+                options: settings.optionList
+                values: settings.chosen
+                themeColors: tones.themeColors
+                wallpaperColors: tones.palette
                 maxHeight: slot ? slot.height : 0
                 // a widget with `function action(key)` (or a signal) hears its buttons
                 onActed: key => { if (body.item && "action" in body.item) body.item.action(key) }
-                onChanged: (key, value) => kept.putOptions(OptionSource.write(w.optionList, kept.options, key, value))
+                onChanged: (key, value) => kept.putOptions(OptionSource.write(settings.optionList, kept.options, key, value))
                 Connections {
                     target: desk
                     // once the rows are shown: to the first of them

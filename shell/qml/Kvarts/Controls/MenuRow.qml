@@ -65,6 +65,7 @@ Surface {
            font.family: Theme.fontMono; font.pixelSize: Theme.fLabel }
     Icon { visible: root.current; name: "object-select"; size: 14; color: Theme.inkBright
            anchors { right: parent.right; rightMargin: trailText.visible ? trailText.width + 20 : 10; verticalCenter: parent.verticalCenter } }
+    Glide { on: ma.containsMouse && root.enabled; radius: root.radius }
     Corners { shown: root.activeFocus; gap: 1 }
     Press { down: ma.pressed; amount: 0.98 }
     MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true

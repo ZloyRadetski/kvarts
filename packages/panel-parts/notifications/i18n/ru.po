@@ -25,12 +25,24 @@ msgid "Notification settings"
 msgstr "Настройки уведомлений"
 
 #: Popup.qml
-msgid "Notifications are kept here without popping up"
-msgstr "Уведомления не всплывают, а сохраняются здесь"
+msgid "All clear"
+msgstr "Всё разобрано"
 
 #: Popup.qml
-msgid "History"
-msgstr "История"
+msgid "Kept here without popping up"
+msgstr "Копятся молча"
+
+#: Popup.qml
+msgid "today"
+msgstr "за сегодня"
+
+#: Popup.qml
+msgid "from earlier days"
+msgstr "за прошлые дни"
+
+#: Popup.qml
+msgid "New ones will appear here"
+msgstr "Новые появятся здесь"
 
 #: Popup.qml
 msgid "Clear"
@@ -49,12 +61,15 @@ msgid "Undo"
 msgstr "Отменить"
 
 #: Popup.qml
-msgid "No notifications"
-msgstr "Уведомлений нет"
-
-#: Popup.qml
 msgid "Remove"
 msgstr "Убрать"
+
+#: Popup.qml
+msgid "notification"
+msgid_plural "notifications"
+msgstr[0] "уведомление"
+msgstr[1] "уведомления"
+msgstr[2] "уведомлений"
 
 #: kvarts.toml
 msgid "The bell on the panel. Click for what you have missed; middle click: do not disturb."
@@ -75,3 +90,12 @@ msgstr "Ширина меню"
 #: settings.toml
 msgid "Notification history applet"
 msgstr "Апплет истории уведомлений"
+
+#~ msgid "Notifications are kept here without popping up"
+#~ msgstr "Уведомления не всплывают, а сохраняются здесь"
+
+#~ msgid "History"
+#~ msgstr "История"
+
+#~ msgid "No notifications"
+#~ msgstr "Уведомлений нет"

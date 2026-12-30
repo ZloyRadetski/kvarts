@@ -1,5 +1,26 @@
-# The look switcher: chooses themes and profiles, so it lives on the Rices page
-extends = "rices"
+# The look switcher: cards of the themes and profiles over the whole screen
+[page]
+id = "looks"
+group = "look"
+order = 15
+icon = "columns"
+tint = "purple"
+tag = "SWT"
+title = "Look switcher"
+subtitle = "Cards over the whole screen to change the rice, theme or profile at once. Its key is on the Shortcuts page."
+
+[[section]]
+id = "switcher-style"
+column = 2
+title = "Switcher look"
+
+  [[section.field]]
+  key = "slot.looks"
+  kind = "packages"
+  source = "look-switchers"
+  default = "kvarts"
+  title = "Switcher package"
+  desc = "A QML package in ~/.local/share/kvarts/look-switchers."
 
 [[section]]
 id = "cards"
@@ -80,16 +101,3 @@ title = "Card of this profile"
   default = ""
   title = "Picture of its card"
   desc = "Empty: the wallpaper of the profile."
-
-[[section]]
-id = "switcher-style"
-column = 2
-title = "Switcher look"
-
-  [[section.field]]
-  key = "slot.looks"
-  kind = "packages"
-  source = "look-switchers"
-  default = "kvarts"
-  title = "Switcher package"
-  desc = "A QML package in ~/.local/share/kvarts/look-switchers."

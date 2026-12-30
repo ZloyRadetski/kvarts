@@ -1,12 +1,12 @@
 # Screen recording and instant replay (kvarts-recordd). The `recorder` overlay changes the same keys.
 [page]
 id = "recording"
-group = "personal"
-order = 40
+group = "tools"
+order = 50
 icon = "page-record"
 tint = "red"
 tag = "REC"
-title = "Recording"
+title = "Screen recording"
 subtitle = "Instant replay keeps the last moments of a game, screen recording writes everything. Super+Alt+R opens the same settings over a game; the keys are on the Shortcuts page."
 
 [[section]]
@@ -301,35 +301,3 @@ title = "While recording"
   default = true
   title = "Mark the recorded region"
   desc = "Four corners just outside it."
-
-[[section]]
-id = "screenshots"
-column = 1
-title = "Screenshots"
-
-  [[section.field]]
-  key = "capture.notify"
-  kind = "toggle"
-  default = true
-  title = "Show the shot in a notification"
-  desc = "Click it to find the file, or to draw on a shot that was only copied; drag it into another program."
-
-  # also in the right click menu of the text button in the screenshot editor
-  [[section.field]]
-  key = "capture.ocr_engine"
-  kind = "choice"
-  default = "rapidocr"
-  title = "Text recognition"
-  desc = "What reads the text of a screenshot. Both work without the internet."
-  choices = [
-    { value = "rapidocr", label = "RapidOCR (neural network)" },
-    { value = "tesseract", label = "Tesseract" },
-  ]
-
-  # also the answer to the question the screenshot editor asks the first time
-  [[section.field]]
-  key = "capture.search_ok"
-  kind = "toggle"
-  default = false
-  title = "Search by picture without asking"
-  desc = "The picture is sent to Google. Off: the screenshot editor asks once."

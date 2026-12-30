@@ -51,6 +51,35 @@ pub fn speeds(get: &dyn Fn(&str) -> Option<Value>) -> [i64; 3] {
     [90.0, 170.0, 210.0].map(|ms: f64| (ms * scale).round() as i64)
 }
 
+/// How the highlight runs and menus appear, under Settings → Animations; the QML side reads the same keys in `Glide`
+/// and `Fx`.
+#[derive(Debug, PartialEq)]
+pub struct Moves {
+    /// ms of the highlight's way from button to button; 0: it jumps
+    pub flow: i64,
+    /// ms in which a menu appears
+    pub menu: i64,
+    /// the menu unrolls, row after row; else it only fades in
+    pub unroll: bool,
+    pub spring: bool,
+}
+
+pub fn moves(get: &dyn Fn(&str) -> Option<Value>) -> Moves {
+    let [_, _, change] = speeds(get);
+    let flag = |k: &str, unset: bool| get(k).and_then(|v| v.as_bool()).unwrap_or(unset);
+    let text = |k: &str| get(k).and_then(|v| v.as_str().map(str::to_owned)).unwrap_or_default();
+    let less = flag("general.less_motion", false);
+    let effect = text("anim.menu");
+    // the three speeds tell the scale: a menu has its own length, stretched the same way
+    let length = get("anim.menu_ms").and_then(|v| v.as_f64()).unwrap_or(160.0);
+    Moves {
+        flow: if less || !flag("anim.flow", true) { 0 } else { change },
+        menu: if effect == "none" { 0 } else { (length * change as f64 / 210.0).round() as i64 },
+        unroll: !less && effect != "fade" && effect != "ink",
+        spring: !less && (effect == "spring" || ["OutBack", "OutElastic", "OutBounce"].contains(&text("anim.menu_curve").as_str())),
+    }
+}
+
 /// Settings → Colours → Text size, as a factor; `Theme.textScale` in QML does the same.
 pub fn text_scale(get: &dyn Fn(&str) -> Option<Value>) -> f32 {
     (get("text.scale").and_then(|v| v.as_f64()).unwrap_or(100.0) / 100.0).clamp(0.9, 1.3) as f32
@@ -253,6 +282,11 @@ macro_rules! apply_look {
         m.set_fast(fast);
         m.set_appear(appear);
         m.set_change(change);
+        let moves = $crate::moves(&$get);
+        m.set_flow(moves.flow);
+        m.set_menu(moves.menu);
+        m.set_menu_unroll(moves.unroll);
+        m.set_menu_spring(moves.spring);
         let size = $ui.global::<Size>();
         size.set_text($crate::text_scale(&$get));
         size.set_s1(px("size.s1"));
@@ -310,6 +344,20 @@ mod tests {
         assert_eq!(speeds(&|_| None), [90, 170, 210]);
         assert_eq!(with(true, 2.0), [180, 340, 420]);
         assert_eq!(with(false, 2.0), [0, 0, 0]);
+    }
+
+    #[test]
+    fn the_highlight_and_menus_follow_the_animation_settings() {
+        let with = |set: &'static [(&'static str, &'static str)]| {
+            moves(&move |k| set.iter().find(|s| s.0 == k).map(|s| serde_json::from_str(s.1).unwrap()))
+        };
+        assert_eq!(with(&[]), Moves { flow: 210, menu: 160, unroll: true, spring: false });
+        assert_eq!(with(&[("anim.scale", "2.0"), ("anim.menu_curve", "\"OutBack\"")]), Moves { flow: 420, menu: 320, unroll: true, spring: true });
+        assert_eq!(with(&[("anim.enabled", "false")]).flow, 0);
+        assert_eq!(with(&[("anim.enabled", "false")]).menu, 0);
+        assert_eq!(with(&[("anim.flow", "false")]).flow, 0);
+        assert_eq!(with(&[("anim.menu", "\"none\"")]).menu, 0);
+        assert_eq!(with(&[("general.less_motion", "true"), ("anim.menu_curve", "\"OutBack\"")]), Moves { flow: 0, menu: 160, unroll: false, spring: false });
     }
 
     #[test]

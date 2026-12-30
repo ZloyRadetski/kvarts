@@ -73,7 +73,8 @@ fn wpctl(section: &str) -> Vec<(String, String)> {
 /// PipeWire nodes of a `pw-dump` by their class: (node.name, description)
 fn nodes(dump: &str, class: &str) -> Vec<(String, String)> {
     let all: Vec<serde_json::Value> = serde_json::from_str(dump).unwrap_or_default();
-    let props = all.iter().map(|n| &n["info"]["props"]).filter(|p| p["media.class"] == class);
+    // a smart filter (the equalizer) stands before a device and is not one to choose
+    let props = all.iter().map(|n| &n["info"]["props"]).filter(|p| p["media.class"] == class && p["filter.smart"].is_null());
     props.filter_map(|p| {
         let name = p["node.name"].as_str()?;
         Some((name.to_string(), p["node.description"].as_str().unwrap_or(name).to_string()))

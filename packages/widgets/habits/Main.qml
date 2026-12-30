@@ -18,11 +18,22 @@ Item {
     readonly property bool front: true
     readonly property bool freeResize: true
     property var cfg: ({})
+    // drawn for a preset's picture: it asks the system for nothing and shows made-up content
+    readonly property bool preview: !!parent && parent.preview === true
     property var store: null
+    // what a preset's picture shows in the place of what is kept
+    readonly property var sample: {
+        const days = {}
+        for (let h = 1; h <= 12; h++) {
+            days["h" + h] = {}
+            for (let back = 0; back < 28; back++) if ((back * 7 + h * 3) % 5 < 3) days["h" + h][Qt.formatDate(new Date(Date.now() - back * 86400000), "yyyy-MM-dd")] = 1
+        }
+        return { days: days }
+    }
     property var marks: ({})                      // id -> { "2026-12-21": 1 }
     property var ids: []                          // the id of each habit, in the order of the list
     property date today: new Date()
-    readonly property bool sketch: cfg.habits === undefined      // in the drawer: something to look at
+    readonly property bool sketch: cfg.habits === undefined || preview && cfg.habits.length === 0      // in the drawer: something to look at
     readonly property var habits: sketch ? [I18n.tr("Sport"), I18n.tr("Reading"), I18n.tr("Walk")] : cfg.habits
     readonly property int span: Math.max(7, Math.min(28, Math.floor((width * 0.62) / 20)))
     onStoreChanged: take()

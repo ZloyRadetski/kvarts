@@ -40,7 +40,7 @@ Item {
         item: part
         bar: part.bar
         menuWidth: part.opt("width", 400)
-        menuHeight: 520
+        menuHeight: 420; fit: true
         title: "Bluetooth"
         actions: Component {
             Row {

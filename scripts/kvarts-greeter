@@ -164,11 +164,22 @@ def public_values(values):
 
 
 def leave_ms(values):
-    """the login screen opens into the desktop like the lock screen does: the same settings, 0 = no animation"""
+    """how long the login screen takes to turn into the desktop, 0 = at once. Its own setting, shorter than unlocking:
+    the user's session does not start before this has played"""
     anim = values.get('anim', {})
-    if not anim.get('enabled', True) or not anim.get('kwin_unlock', True):
+    if not anim.get('enabled', True):
         return 0
-    return max(0, min(2000, round(float(anim.get('unlock_ms') or 560) * float(anim.get('scale') or 1))))
+    own = anim.get('login_ms')
+    return max(0, min(2000, round(float(360 if own is None else own) * float(anim.get('scale') or 1))))
+
+
+def leave(values):
+    """how it leaves: "glitch" or "fade" into the dark, out of which the desktop opens, or "wave" into the wallpaper.
+    The desktop's half is shell/kvarts/modules/Opening.qml, with the same conditions"""
+    anim = values.get('anim', {})
+    if not anim.get('enabled', True) or not anim.get('startup', True) or anim.get('login', 'glitch') != 'glitch':
+        return 'wave'
+    return 'fade' if values.get('general', {}).get('less_motion') else 'glitch'
 
 
 def export(out):
@@ -192,7 +203,9 @@ def export(out):
     if translations.is_file():
         shutil.copyfile(translations, out / 'i18n.json')
     (out / 'greeter.json').write_text(json.dumps({'users': users(), 'sessions': sessions(),
-                                                  'desktop': desktop_pictures(values, out),
+                                                  # the login screen gets the user's picture only when it shows it
+                                                  'desktop': desktop_pictures(values, out) if leave(values) == 'wave' else {},
+                                                  'leave': leave(values),
                                                   'leave_ms': leave_ms(values)}))
     # keyboard layouts, mouse/touchpad settings and monitor arrangement, for the login screen's own KWin
     (out / 'config').mkdir(exist_ok=True)

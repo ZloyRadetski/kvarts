@@ -1,0 +1,23 @@
+# The screen before signing in (greetd)
+[page]
+id = "login"
+group = "security"
+order = 30
+icon = "system-log-out"
+tint = "green"
+tag = "LOGIN"
+title = "Login screen"
+subtitle = "What is shown before you sign in."
+
+[[section]]
+id = "login"
+column = 2
+title = "Login screen"
+
+  [[section.field]]
+  key = "slot.greeter"
+  kind = "packages"
+  source = "greeter"
+  default = "kvarts"
+  title = "Login screen package"
+  desc = "A QML package in ~/.local/share/kvarts/greeter."

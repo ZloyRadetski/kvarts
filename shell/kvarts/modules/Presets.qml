@@ -9,7 +9,7 @@ Scope {
     id: root
     // every key a preset holds, with the value an unset one stands for
     readonly property var keys: ({
-        "desktop.widgets": "[]", "desktop.depth": false, "desktop.parallax": false, "desktop.parallax_strength": "medium",
+        "desktop.widgets": "[]", "desktop.depth": false, "desktop.parallax": false, "desktop.parallax_kind": "layers", "desktop.parallax_strength": "medium",
         "widget.options": "{}", "wallpaper.path": "", "wallpaper.slideshow": false, "wallpaper.folder": "", "wallpaper.interval": 10, "wallpaper.shuffle": true
     })
     property var list: []                    // [{ id, name, values }]

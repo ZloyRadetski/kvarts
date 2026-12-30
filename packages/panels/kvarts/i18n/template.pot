@@ -189,6 +189,79 @@ msgid "Look"
 msgstr ""
 
 #: settings.toml
+msgid "App menu"
+msgstr ""
+
+#: settings.toml
+msgid "Window list"
+msgstr ""
+
+#: settings.toml
+msgid "Status"
+msgstr ""
+
+#: settings.toml
+msgid "Keyboard layout"
+msgstr ""
+
+#: settings.toml
+msgid "Clock"
+msgstr ""
+
+#: settings.toml
+msgid "Divider"
+msgstr ""
+
+#: settings.toml
+msgid "Spacer"
+msgstr ""
+
+#: settings.toml
+msgid "What stands on the panel and in what order. A spacer pushes the rest to the far edge."
+msgstr ""
+
+#: settings.toml
+msgctxt "dock parts"
+msgid "Layout"
+msgstr ""
+
+#: settings.toml
+msgid "Parts & order"
+msgstr ""
+
+#: settings.toml
+msgid "kvarts = the Kvarts logo, letter = a plain K, or any icon-theme name / path to an SVG or PNG."
+msgstr ""
+
+#: settings.toml
+msgid "Icon"
+msgstr ""
+
+#: settings.toml
+msgid "The Kvarts logo is always tinted."
+msgstr ""
+
+#: settings.toml
+msgid "Tint custom icons with the theme"
+msgstr ""
+
+#: settings.toml
+msgid "Start button"
+msgstr ""
+
+#: settings.toml
+msgid "Date under the clock"
+msgstr ""
+
+#: settings.toml
+msgid "Qt format: dd.MM.yyyy, ddd d MMM …"
+msgstr ""
+
+#: settings.toml
+msgid "Date format"
+msgstr ""
+
+#: settings.toml
 msgid "Right-click an icon: adds a button that stops a program that no longer answers. It asks first. Pin / unpin is done in that menu or by dropping a .desktop file on the bar."
 msgstr ""
 
@@ -310,79 +383,6 @@ msgstr ""
 
 #: settings.toml
 msgid "Hints and previews"
-msgstr ""
-
-#: settings.toml
-msgid "kvarts = the Kvarts logo, letter = a plain K, or any icon-theme name / path to an SVG or PNG."
-msgstr ""
-
-#: settings.toml
-msgid "Icon"
-msgstr ""
-
-#: settings.toml
-msgid "The Kvarts logo is always tinted."
-msgstr ""
-
-#: settings.toml
-msgid "Tint custom icons with the theme"
-msgstr ""
-
-#: settings.toml
-msgid "Start button"
-msgstr ""
-
-#: settings.toml
-msgid "App menu"
-msgstr ""
-
-#: settings.toml
-msgid "Window list"
-msgstr ""
-
-#: settings.toml
-msgid "Status"
-msgstr ""
-
-#: settings.toml
-msgid "Keyboard layout"
-msgstr ""
-
-#: settings.toml
-msgid "Clock"
-msgstr ""
-
-#: settings.toml
-msgid "Divider"
-msgstr ""
-
-#: settings.toml
-msgid "Spacer"
-msgstr ""
-
-#: settings.toml
-msgid "What stands on the panel and in what order. A spacer pushes the rest to the far edge."
-msgstr ""
-
-#: settings.toml
-msgctxt "dock parts"
-msgid "Layout"
-msgstr ""
-
-#: settings.toml
-msgid "Date under the clock"
-msgstr ""
-
-#: settings.toml
-msgid "Qt format: dd.MM.yyyy, ddd d MMM …"
-msgstr ""
-
-#: settings.toml
-msgid "Date format"
-msgstr ""
-
-#: settings.toml
-msgid "Parts & order"
 msgstr ""
 
 #: settings.toml

@@ -136,6 +136,10 @@ Item {
         return true
     }
 
+    // the focus gone to another window: the menu would stay open in a window nobody is at
+    readonly property bool windowActive: Window.active
+    onWindowActiveChanged: if (!windowActive) close()
+
     Item {
         id: keys
         focus: root.open
@@ -368,6 +372,8 @@ Item {
             anchors.fill: parent
             size: Theme.radius * Style.row.radius
             fill: (mi.isDisabled ? Style.row : rowMa.pressed ? Style.row.press : mi.isFocused || mi.isSubOpen ? Style.row.hover : Style.row).fill
+            Behavior on fill { ColorAnimation { duration: Anim.fast } }
+            Glide { on: mi.isFocused && !mi.isDisabled; radius: Theme.radius * Style.row.radius }
 
             // Leading icon (symbolic Icon, appIcon Image, or checked mark)
             Item {

@@ -1,6 +1,6 @@
-# Options of the "note" panel part. They appear on the Taskbar page while "note" is in the layout.
+# Options of the "note" panel part. They appear on the Taskbar applets page while "note" is in the layout.
 # Keys start with panel-parts.note.
-extends = "dock"
+extends = "applets"
 
 [[section]]
 id = "note"

@@ -2,6 +2,7 @@ import QtQuick
 import Kvarts 1.0
 
 // Minimalist real-time area sparkline in the Kvarts style (transfer speed, system load, etc.).
+// `bare`: no plate and no readout of its own, a thin bar under every sample, the newest at the right edge.
 Surface {
     id: root
     property var samples: []       // array of numeric values (e.g. bytes/sec)
@@ -9,12 +10,14 @@ Surface {
     property real limit: 0         // the value at the upper edge; 0 = a little above the largest sample
     property bool paused: false
     property string speedLabel: ""
+    property bool bare: false
     property color lineColor: paused ? Theme.gold : Theme.accent
 
     implicitWidth: 320
     implicitHeight: 68
     radius: Theme.rTile
-    color: Theme.well
+    color: bare ? "transparent" : Theme.well
+    border.width: bare ? 0 : Theme.border
 
     onSamplesChanged: canvas.requestPaint()
     onLineColorChanged: canvas.requestPaint()
@@ -33,7 +36,7 @@ Surface {
             // Subtle horizontal reference grid lines
             ctx.strokeStyle = Qt.rgba(Theme.line.r, Theme.line.g, Theme.line.b, 0.45)
             ctx.lineWidth = 1
-            for (let g = 1; g <= 3; g++) {
+            for (let g = 1; g <= 3 && !root.bare; g++) {
                 const gy = Math.round((height * g) / 4) + 0.5
                 ctx.beginPath()
                 ctx.moveTo(0, gy)
@@ -60,8 +63,17 @@ Surface {
             const padBottom = 2
             const usableH = Math.max(4, height - padBottom - 4)
 
-            function xOf(i) { return i * stepX }
+            const first = root.bare ? slots - count : 0
+            function xOf(i) { return (first + i) * stepX }
             function yOf(v) { return height - padBottom - Math.min(1, Math.max(0, v / ceiling)) * usableH }
+
+            if (root.bare) {
+                ctx.strokeStyle = Theme.plate
+                for (let i = 0; i < slots; i++) {
+                    const x = Math.min(width - 0.5, Math.floor(i * stepX) + 0.5)
+                    ctx.beginPath(); ctx.moveTo(x, height); ctx.lineTo(x, i < first ? height - 2 : yOf(pts[startIdx + i - first])); ctx.stroke()
+                }
+            }
 
             // Area fill
             ctx.beginPath()
@@ -76,7 +88,7 @@ Surface {
             grad.addColorStop(0, Qt.rgba(lc.r, lc.g, lc.b, 0.28))
             grad.addColorStop(1, Qt.rgba(lc.r, lc.g, lc.b, 0.04))
             ctx.fillStyle = grad
-            ctx.fill()
+            if (!root.bare) ctx.fill()
 
             // Crisp top stroke
             ctx.beginPath()
@@ -91,7 +103,7 @@ Surface {
             ctx.stroke()
 
             // Leading dot at current position
-            if (count > 0) {
+            if (count > 0 && !root.bare) {
                 const lx = xOf(count - 1)
                 const ly = yOf(pts[startIdx + count - 1])
                 ctx.beginPath()
@@ -103,9 +115,9 @@ Surface {
     }
 
     // Current speed readout at top-right
-    Cut { anchors.fill: parent; hole: true; size: root.radius; fill: Theme.paper; line: root.border.color }
+    Cut { visible: !root.bare; anchors.fill: parent; hole: true; size: root.radius; fill: Theme.paper; line: root.border.color }
     Rectangle {
-        visible: root.speedLabel !== ""
+        visible: root.speedLabel !== "" && !root.bare
         anchors { top: parent.top; right: parent.right; margins: 6 }
         width: spTxt.implicitWidth + 12
         height: 20

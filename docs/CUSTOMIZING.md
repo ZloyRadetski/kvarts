@@ -140,12 +140,12 @@ it its own values; ↺ on a row returns that monitor to the profile's value.
 **Meta+Ctrl+T** (or `kvarts-ctl popup looks`) shows cards over the dimmed screen, on two tabs. **Desktop**: the
 presets saved in the widget editor (widgets, wallpaper, depth, parallax), for the current monitor or all of them.
 **Profile**: the settings profiles, with everything they hold. Arrows choose, Tab changes the tab, Enter or a click
-applies, Esc leaves. Size, slant, dimming and the switcher package are on **Settings → Desktop → Look switcher**;
+applies, Esc leaves. Size, slant, dimming and the switcher package are on **Settings → Look → Look switcher**;
 the picture of a profile's card is there too, and that of a preset's card is a button on it in the widget editor.
 
 ## The system proxy
 
-**Settings → Devices → Proxy** sets one proxy (HTTP, HTTPS, SOCKS5, with a login) for the whole session. Each profile has its own.
+**Settings → Connections → Proxy** sets one proxy (HTTP, HTTPS, SOCKS5, with a login) for the whole session. Each profile has its own.
 `kvarts-netd` is the only thing that writes it: the session environment (programs started from now on), `environment.d` (next
 login), GNOME (gsettings), KDE (`kioslaverc`), and, if you ask, git, npm and pip. What it wrote is remembered in
 `~/.local/state/kvarts/proxy-applied.toml`; switching the proxy off puts back exactly that and leaves your own values alone.
@@ -216,8 +216,8 @@ hangs or crashes takes down only its slot.
 
 ## Look pages (Settings → Look)
 
-Global theme · Colours & fonts · Appearance · Window decorations · Application style · Icons ·
-Cursors · System sounds · Animations. Icon, cursor and sound themes and KDE colour schemes are
+Rices · Look switcher · Colours & fonts · Wallpaper · Window frames · Application style ·
+Icons & cursors · Animations · Snow; system sounds are under Devices → Sound. Icon, cursor and sound themes and KDE colour schemes are
 galleries (icon samples, real cursor images, ▶ to hear a sound theme) with install/remove.
 `scripts/kvarts-look` applies them (kdeglobals, kcminputrc, GTK settings.ini/gtk.css, gsettings,
 XCURSOR env, KGlobalSettings notify); Application style also sets app fonts, Kvantum, menu icons,

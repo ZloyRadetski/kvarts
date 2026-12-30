@@ -34,8 +34,9 @@ Item {
         id: menu
         item: part
         bar: part.bar
-        menuWidth: part.opt("menu_width", 380)
+        menuWidth: part.opt("menu_width", 420)
+        menuHeight: 320; fit: true
         title: I18n.tr("Player")
-        content: Component { Popup {} }
+        content: Component { Popup { look: part.opt("cover", "grain") } }
     }
 }

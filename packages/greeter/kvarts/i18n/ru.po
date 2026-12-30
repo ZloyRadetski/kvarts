@@ -101,8 +101,8 @@ msgid "Sleep, restart and shut down buttons"
 msgstr "Кнопки сна, перезагрузки и выключения"
 
 #: settings.toml
-msgid "Login screen"
-msgstr "Экран входа"
+msgid "Contents"
+msgstr "Содержимое"
 
 #: settings.toml
 msgid "Background picture"
@@ -129,8 +129,14 @@ msgid "Lines"
 msgstr "Линии"
 
 #: settings.toml
-msgid "Login screen look"
-msgstr "Вид экрана входа"
+msgid "Look"
+msgstr "Вид"
+
+#~ msgid "Login screen"
+#~ msgstr "Экран входа"
+
+#~ msgid "Login screen look"
+#~ msgstr "Вид экрана входа"
 
 #~ msgid "A bust and a clock made of dots that grow out of the boot mark, the day as a ruler, and the password line."
 #~ msgstr "Бюст и часы из точек, вырастающие из знака загрузки, день в виде линейки и строка пароля."

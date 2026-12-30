@@ -17,9 +17,9 @@
 7. **No invented data.** A counter counts, a graph shows real samples, a caption names a real source. No barcodes, fake
    serial numbers or telemetry.
 8. **Density depends on the place.** The full set of ornaments belongs to Settings and other large windows. A menu of the
-   panel has only the shape, lines, labels and digits. A widget lives on a wallpaper and has fewer still.
+   panel has the shape, lines, labels, digits and one working picture in grain. A widget lives on a wallpaper and has fewer still.
 9. **One picture per screen.** In large windows it is a bust from antiquity made of dots (`Halftone`) with its source in
-   the caption.
+   the caption. In a menu of the panel it is the thing the menu is about, and it can be used.
 10. **Still at rest.** Motion answers the hand or a change of state, then stops.
 11. **The user has the last word.** Colours, fonts, corner shape and size, animation speed come from the theme and the
     settings. A part that ignores them is broken.
@@ -52,6 +52,8 @@ Use these in code, comments and reviews.
 | **brackets** | four corner marks: focus, a picture, a chosen area | `Corners` |
 | **crosses** | the sparse grid on empty background | `CrossGrid` |
 | **dot picture** | a picture of dots with a caption | `Halftone` |
+| **grain** | cells of one grid whose size is the value: a level, a charge, a cover | `Grain`, `GrainDigits`, `GrainSlider` |
+| **neck** | what ties an open menu to its button | `MenuNeck` |
 | **well** | a hollow one types into or drags in | `Field`, `LevelSlider` |
 
 ## Emphasis

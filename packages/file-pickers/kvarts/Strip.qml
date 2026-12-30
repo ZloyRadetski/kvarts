@@ -91,7 +91,7 @@ Item {
         Keys.onReturnPressed: clicked()
         Keys.onEnterPressed: clicked()
         Keys.onSpacePressed: clicked()
-        Cut { anchors.fill: parent; size: Theme.rCtl; fill: ma.pressed ? Style.quiet.press.fill : ma.containsMouse ? Style.quiet.hover.fill : Style.quiet.fill }
+        Cut { anchors.fill: parent; size: Theme.rCtl; fill: ma.pressed ? Style.quiet.press.fill : ma.containsMouse ? Style.quiet.hover.fill : Style.quiet.fill; Glide { on: ma.containsMouse } }
         Text {
             visible: part.text !== ""
             anchors { fill: parent; leftMargin: 7; rightMargin: 7 }

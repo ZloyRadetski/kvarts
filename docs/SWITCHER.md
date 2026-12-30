@@ -86,11 +86,13 @@ instances = "one"
 | `model.tab` | `"desktop"` или `"profile"` |
 | `model.cards` | список карточек текущей вкладки |
 | `model.index` | выбранная карточка |
+| `model.shots` | id карточки рабочего стола → адрес прозрачного снимка её виджетов (`docs/WIDGETS.md`, «Виджет в превью») |
 | `model.step(d)`, `model.setTab(t)` | листать, сменить вкладку |
 | `model.apply()`, `model.close()` | применить выбранную, закрыть |
 
 Карточка: `{ id, title, subtitle, picture, widgets: [rect], colors: {paper, ink, accent}, current }`.
 `picture` пуст, когда обоев нет: тогда пакет рисует образец из `colors`.
+Снимка в `shots` может ещё не быть: тогда пакет показывает места из `widgets`.
 
 ## 4. Данные карточек
 

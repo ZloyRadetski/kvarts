@@ -9,6 +9,7 @@ import Kvarts.Controls 1.0
 PanelWindow {
     id: win
     property string builtin
+    property var pictures
     signal gone()
 
     // where the shortcut was pressed, else where the pointer is; chosen once, the window does not move
@@ -34,7 +35,18 @@ PanelWindow {
     LookModel {
         id: looks
         screen: win.at
+        shots: snapshots.urls
         onClose: win.close()
+    }
+    // the presets' widgets are pictured here, as this has to stand in a shown window; not while the window comes in
+    DesktopSnapshot {
+        id: snapshots
+        kept: win.pictures
+        grid: looks.grid
+        screen: win.at
+        active: win.opened && fx.p > 0.99 && looks.tab === "desktop"
+        pixels: Math.round(Math.min(Config.get("looks.card_width", 640), win.width * 0.6) * Screen.devicePixelRatio)
+        desktops: looks.pictured
     }
     Item {
         id: keys

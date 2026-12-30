@@ -130,6 +130,8 @@ cd kvarts
 - исходники остаются в `~/.local/src/kvarts`; другую папку задаёт `KVARTS_SRC=…`
 - сеть настраивается через NetworkManager, Bluetooth через BlueZ: скрипт их ставит, но не включает
 - `KVARTS_NO_ROOT=1 ./session/install.sh` обновит только твои файлы, без пароля
+- `./session/build.sh --tree ПАПКА` положит готовую сборку в новую папку; `ПАПКА/session/install.sh` поставит её, не собирая программы заново
+- что изменилось между версиями: [CHANGELOG.ru.md](CHANGELOG.ru.md)
 
 </details>
 

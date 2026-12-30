@@ -204,7 +204,7 @@ msgstr "Без рамки"
 msgid "None"
 msgstr "Нет"
 
-#: crates/kvarts-config/src/source.rs settings/20-appearance.toml
+#: crates/kvarts-config/src/source.rs settings/20-appearance.toml settings/71-animations.toml
 msgid "Fade"
 msgstr "Растворение"
 
@@ -255,6 +255,263 @@ msgstr "Выберите пакет (архив или файл)"
 #: crates/kvarts-dialog/src/lib.rs crates/kvarts-filed/src/queue.rs shell/kvarts/modules/FileWindow.qml
 msgid "Choose a file"
 msgstr "Выберите файл"
+
+#: crates/kvarts-equalizer/src/model.rs
+msgid "My preset"
+msgstr "Моя настройка"
+
+#: crates/kvarts-equalizer/src/model.rs
+msgid "No change"
+msgstr "Без изменений"
+
+#: crates/kvarts-equalizer/src/model.rs
+msgid "More bass"
+msgstr "Больше баса"
+
+#: crates/kvarts-equalizer/src/model.rs
+msgid "Voice in calls"
+msgstr "Голос в звонках"
+
+#: crates/kvarts-equalizer/src/model.rs
+msgid "Softer at night"
+msgstr "Мягче ночью"
+
+#: crates/kvarts-equalizer/src/ui.rs crates/kvarts-settings/src/main.rs
+msgid "Hz"
+msgstr "Гц"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "kHz"
+msgstr "кГц"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "dB"
+msgstr "дБ"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "The settings could not be saved:"
+msgstr "Не удалось сохранить настройки:"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "The sound filter does not start. Details: journalctl --user -u kvarts-equalizer"
+msgstr "Звуковой фильтр не запускается. Подробности: journalctl --user -u kvarts-equalizer"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "Point"
+msgstr "Точка"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "This file has no AutoEq filters. Take the “ParametricEQ” text file."
+msgstr "В этом файле нет фильтров AutoEq. Возьмите текстовый файл «ParametricEQ»."
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "Only the first {n} filters of the file fit."
+msgstr "Поместились только первые {n} фильтров из файла."
+
+#: crates/kvarts-equalizer/src/ui.rs settings/62-sound.toml
+msgid "Output device"
+msgstr "Устройство вывода"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "Choose an AutoEq file"
+msgstr "Выберите файл AutoEq"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "The file window could not be opened."
+msgstr "Не удалось открыть окно выбора файла."
+
+#: crates/kvarts-equalizer/src/ui.rs settings/62-sound.toml
+msgid "Equalizer"
+msgstr "Эквалайзер"
+
+#: crates/kvarts-equalizer/src/ui.rs settings/72-proxy.toml
+msgid "Mode"
+msgstr "Режим"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "Preset"
+msgstr "Пресет"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "Compare two curves"
+msgstr "Сравнить две кривые"
+
+#: crates/kvarts-equalizer/src/ui.rs shell/kvarts/modules/EditorPresets.qml shell/kvarts/modules/FileManagerWindow.qml shell/kvarts/modules/ShotEditorWindow.qml shell/kvarts/modules/WidgetEditor.qml shell/kvarts/modules/Widgets.qml shell/qml/Kvarts/Controls/BarEditor.qml shell/qml/Kvarts/Controls/ListField.qml shell/showcase/shell.qml
+msgid "Undo"
+msgstr "Отменить"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "Equalizer curve"
+msgstr "Кривая эквалайзера"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "Drag the points up and down. A double click puts a point back to zero"
+msgstr "Тяните точки вверх и вниз. Двойной щелчок вернёт точку на ноль"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "Open in Pro"
+msgstr "Открыть в «Профи»"
+
+#: crates/kvarts-equalizer/src/ui.rs shell/showcase/shell.qml
+msgid "Reset"
+msgstr "Сбросить"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "Output level"
+msgstr "Уровень на выходе"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "Points"
+msgstr "Точки"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "+ Point"
+msgstr "+ Точка"
+
+#: crates/kvarts-equalizer/src/ui.rs crates/kvarts-settings/src/main.rs shell/kvarts/modules/EditorDepth.qml
+msgid "Delete"
+msgstr "Удалить"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "No points. Double-click the graph to add one."
+msgstr "Нет точек. Дважды щёлкните по графику, чтобы добавить."
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "Double click: new point · wheel: width · Shift: finer"
+msgstr "Двойной щелчок: новая точка · колесо: ширина · Shift: точнее"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "Import AutoEq…"
+msgstr "Импорт AutoEq…"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "Low shelf"
+msgstr "Полка низких"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "Bell"
+msgstr "Колокол"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "High shelf"
+msgstr "Полка высоких"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "Low cut"
+msgstr "Срез низких"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "High cut"
+msgstr "Срез высоких"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "Notch"
+msgstr "Вырез"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "Sub-bass"
+msgstr "Саб-бас"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "Bass"
+msgstr "Бас"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "Low mids"
+msgstr "Низ середины"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "Mids"
+msgstr "Середина"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "Presence"
+msgstr "Присутствие"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "Air"
+msgstr "Воздух"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "k"
+msgstr "к"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "Simple"
+msgstr "Простой"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "Pro"
+msgstr "Профи"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "On"
+msgstr "Включён"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "Off"
+msgstr "Выключен"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "headroom"
+msgstr "запас"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "Shape"
+msgstr "Форма"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "Frequency"
+msgstr "Частота"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "Gain"
+msgstr "Усиление"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "Width Q"
+msgstr "Ширина Q"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "Listen"
+msgstr "Слушать"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "{n} more point from the Pro mode"
+msgid_plural "{n} more points from the Pro mode"
+msgstr[0] "Ещё {n} точка из режима «Профи»"
+msgstr[1] "Ещё {n} точки из режима «Профи»"
+msgstr[2] "Ещё {n} точек из режима «Профи»"
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "{n} filter taken from the file."
+msgid_plural "{n} filters taken from the file."
+msgstr[0] "Из файла взят {n} фильтр."
+msgstr[1] "Из файла взято {n} фильтра."
+msgstr[2] "Из файла взято {n} фильтров."
 
 #: crates/kvarts-filed/src/archive.rs
 msgid "The archive is protected with a password"
@@ -436,7 +693,7 @@ msgstr "Сохранить"
 msgid "Select folder"
 msgstr "Выбрать папку"
 
-#: crates/kvarts-filed/src/queue.rs crates/kvarts-settings/src/main.rs crates/kvarts-settings/src/net.rs crates/kvarts-wmd/src/reopen.rs settings/15-rices.toml shell/kvarts/modules/FileManagerWindow.qml shell/kvarts/modules/FileWindow.qml shell/qml/Kvarts/Controls/TrayItem.qml shell/qml/Kvarts/Notifications.qml shell/showcase/shell.qml
+#: crates/kvarts-filed/src/queue.rs crates/kvarts-settings/src/main.rs crates/kvarts-settings/src/net.rs crates/kvarts-wmd/src/reopen.rs settings/15-rices.toml settings/62-sound.toml shell/kvarts/modules/FileManagerWindow.qml shell/kvarts/modules/FileWindow.qml shell/qml/Kvarts/Controls/TrayItem.qml shell/qml/Kvarts/Notifications.qml shell/showcase/shell.qml
 msgid "Open"
 msgstr "Открыть"
 
@@ -788,10 +1045,6 @@ msgstr "Пока ни одно приложение не присылало ув
 msgid "(off)"
 msgstr "(выключен)"
 
-#: crates/kvarts-settings/src/main.rs
-msgid "Hz"
-msgstr "Гц"
-
 #: crates/kvarts-settings/src/main.rs crates/kvarts-taskmgr/src/main.rs
 msgid "Normal"
 msgstr "Обычная"
@@ -864,7 +1117,7 @@ msgstr "Установка"
 msgid "Install failed"
 msgstr "Не удалось установить"
 
-#: crates/kvarts-settings/src/main.rs settings/41-osd.toml
+#: crates/kvarts-settings/src/main.rs settings/42-hidden.toml
 msgid "All monitors"
 msgstr "Все мониторы"
 
@@ -899,10 +1152,6 @@ msgstr "Удалить профиль «{name}»?"
 #: crates/kvarts-settings/src/main.rs
 msgid "Its settings are removed for good."
 msgstr "Его настройки будут удалены безвозвратно."
-
-#: crates/kvarts-settings/src/main.rs shell/kvarts/modules/EditorDepth.qml
-msgid "Delete"
-msgstr "Удалить"
 
 #: crates/kvarts-settings/src/main.rs
 msgid "Save failed"
@@ -996,7 +1245,7 @@ msgstr "Поиск настроек…"
 msgid "Revert"
 msgstr "Отменить"
 
-#: crates/kvarts-settings/src/main.rs settings/77-recording.toml shell/kvarts/modules/FileManagerWindow.qml shell/showcase/shell.qml
+#: crates/kvarts-settings/src/main.rs settings/18-file-picker.toml settings/77-recording.toml shell/kvarts/modules/FileManagerWindow.qml shell/showcase/shell.qml
 msgid "Files"
 msgstr "Файлы"
 
@@ -2423,12 +2672,16 @@ msgid "Desktop"
 msgstr "Рабочий стол"
 
 #: settings/00-groups.toml
-msgid "Personal data"
-msgstr "Личные данные"
+msgid "Privacy & login"
+msgstr "Приватность и вход"
 
 #: settings/00-groups.toml
 msgid "Applications"
 msgstr "Приложения"
+
+#: settings/00-groups.toml
+msgid "Tools"
+msgstr "Инструменты"
 
 #: settings/12-locale.toml
 msgid "One setting for the whole system: apps, shell and terminals follow it from the next login."
@@ -2542,11 +2795,11 @@ msgstr "Цвета, шрифты и форма в одном файле. У ра
 msgid "Installed themes"
 msgstr "Установленные темы"
 
-#: settings/16-colors.toml settings/20-appearance.toml shell/kvarts/modules/WidgetOptions.qml shell/showcase/shell.qml
+#: settings/16-colors.toml settings/32-widgets.toml shell/kvarts/modules/WidgetOptions.qml shell/showcase/shell.qml
 msgid "Dark"
 msgstr "Тёмный"
 
-#: settings/16-colors.toml settings/20-appearance.toml shell/kvarts/modules/WidgetOptions.qml shell/showcase/shell.qml
+#: settings/16-colors.toml settings/32-widgets.toml shell/kvarts/modules/WidgetOptions.qml shell/showcase/shell.qml
 msgid "Light"
 msgstr "Светлый"
 
@@ -2594,7 +2847,7 @@ msgstr "Сила на фоне и тексте"
 msgid "Whose wallpaper gives the colours. Automatic: the first monitor with a picture."
 msgstr "Чьи обои дают цвета. Автоматически: первый монитор с картинкой."
 
-#: settings/16-colors.toml settings/41-osd.toml settings/77-recording.toml
+#: settings/16-colors.toml settings/42-hidden.toml settings/77-recording.toml
 msgid "Monitor"
 msgstr "Монитор"
 
@@ -2667,8 +2920,8 @@ msgid "Surfaces"
 msgstr "Поверхности"
 
 #: settings/16-colors.toml
-msgid "For looks with glass, such as Liquid Glass. 50 is how the look was made. More shows the picture behind almost untouched, but text over a bright one gets harder to read."
-msgstr "Для стилей со стеклом, например Liquid Glass. 50 — как задумано в стиле. Чем больше, тем лучше видна картинка позади, но текст над светлой читать труднее."
+msgid "For looks with glass, such as Liquid Glass, and for windows that turn to glass in the hand. 50 is how the look was made. More shows the picture behind almost untouched, but text over a bright one gets harder to read."
+msgstr "Для стилей со стеклом, например Liquid Glass, и для окон, которые в руке становятся стеклом. 50 — как задумано в стиле. Чем больше, тем лучше видна картинка позади, но текст над светлой читать труднее."
 
 #: settings/16-colors.toml
 msgid "Transparency of glass"
@@ -2787,16 +3040,20 @@ msgid "Your theme"
 msgstr "Ваша тема"
 
 #: settings/17-picker.toml
+msgid "The window in which a colour is chosen, here and in the widgets."
+msgstr "Окно, в котором выбирают цвет: здесь и в виджетах."
+
+#: settings/17-picker.toml
+msgid "Colour picker"
+msgstr "Выбор цвета"
+
+#: settings/17-picker.toml
 msgid "A QML package in ~/.local/share/kvarts/color-pickers."
 msgstr "Пакет QML в ~/.local/share/kvarts/color-pickers."
 
 #: settings/17-picker.toml
 msgid "Colour picker package"
 msgstr "Пакет выбора цвета"
-
-#: settings/17-picker.toml
-msgid "Colour picker"
-msgstr "Выбор цвета"
 
 #: settings/17-picker.toml settings/18-file-picker.toml
 msgid "Small"
@@ -2899,12 +3156,8 @@ msgid "Ready colours"
 msgstr "Готовые цвета"
 
 #: settings/18-file-picker.toml
-msgid "The file browser of Kvarts Files and the system file chooser, and the colour picker. They follow the theme and run in their own process."
-msgstr "Обзор файлов в «Файлах Kvarts», системное окно выбора файла и выбор цвета. Они следуют теме и работают в своём процессе."
-
-#: settings/18-file-picker.toml
-msgid "Files & pickers"
-msgstr "Файлы и выбор"
+msgid "The file manager, and the window in which programs ask for a file."
+msgstr "Файловый менеджер и окно, в котором программы просят выбрать файл."
 
 #: settings/18-file-picker.toml
 msgid "A QML package in ~/.local/share/kvarts/file-pickers."
@@ -3027,96 +3280,44 @@ msgid "Preview"
 msgstr "Предпросмотр"
 
 #: settings/20-appearance.toml
-msgid "The desktop background. Colours, shape and fonts are on the Colours & fonts page."
-msgstr "Фон рабочего стола. Цвета, форма и шрифты — на странице «Цвета и шрифты»."
+msgid "The picture of the desktop, how it changes and how it moves."
+msgstr "Картинка рабочего стола: как она сменяется и как движется."
 
 #: settings/20-appearance.toml shell/kvarts/modules/WidgetOptions.qml
 msgid "Wallpaper"
 msgstr "Обои"
 
 #: settings/20-appearance.toml
-msgid "Desktop widgets"
-msgstr "Виджеты рабочего стола"
-
-#: settings/20-appearance.toml settings/30-dock.toml shell/qml/Kvarts/Notifications.qml
-msgid "Edit"
-msgstr "Изменить"
-
-#: settings/20-appearance.toml
-msgid "Opens the editor on the desktop itself: add widgets, move them, change their settings. Also in the desktop's right-click menu."
-msgstr "Открывает редактор на самом рабочем столе: добавляйте виджеты, двигайте их, меняйте настройки. Есть и в меню рабочего стола по правой кнопке."
-
-#: settings/20-appearance.toml shell/kvarts/modules/Widgets.qml
-msgid "Edit widgets"
-msgstr "Изменить виджеты"
-
-#: settings/20-appearance.toml
-msgid "Widgets can hide behind what is in the foreground of the wallpaper. The neural net for it is downloaded in the widget editor."
-msgstr "Виджеты могут прятаться за тем, что на переднем плане обоев. Нейросеть для этого скачивается в редакторе виджетов."
-
-#: settings/20-appearance.toml shell/kvarts/modules/EditorDepth.qml
-msgid "Depth effect"
-msgstr "Эффект глубины"
-
-#: settings/20-appearance.toml shell/kvarts/modules/EditorDepth.qml
-msgid "Fast model"
-msgstr "Быстрая"
-
-#: settings/20-appearance.toml shell/kvarts/modules/EditorDepth.qml
-msgid "Quality model"
-msgstr "Качественная"
-
-#: settings/20-appearance.toml shell/kvarts/modules/EditorDepth.qml
-msgid "Precise model"
-msgstr "Точная"
-
-#: settings/20-appearance.toml
-msgid "Depth model"
-msgstr "Модель глубины"
-
-#: settings/20-appearance.toml shell/kvarts/modules/EditorDepth.qml
-msgid "The desktop drifts a little as the pointer moves over it."
-msgstr "Рабочий стол плавно смещается вслед за движением курсора по нему."
-
-#: settings/20-appearance.toml shell/kvarts/modules/EditorDepth.qml
-msgid "Parallax"
-msgstr "Параллакс"
-
-#: settings/20-appearance.toml shell/kvarts/modules/EditorDepth.qml
-msgid "Weak"
-msgstr "Слабый"
-
-#: settings/20-appearance.toml shell/kvarts/modules/EditorDepth.qml
-msgid "Strong"
-msgstr "Сильный"
-
-#: settings/20-appearance.toml
-msgid "Parallax strength"
-msgstr "Сила параллакса"
-
-#: settings/20-appearance.toml
-msgid "Keeps the text of a widget readable over any picture. Off saves graphics memory and power on a weak computer."
-msgstr "Текст виджета остаётся читаемым на любой картинке. Выключите на слабом компьютере: это экономит видеопамять и заряд."
-
-#: settings/20-appearance.toml
-msgid "Shadow under widgets"
-msgstr "Тень под виджетами"
-
-#: settings/20-appearance.toml
-msgid "By the wallpaper"
-msgstr "По обоям"
-
-#: settings/20-appearance.toml
-msgid "A clock or a date with nothing under it is light or dark by how bright the wallpaper is in that place. A colour set for one widget stays."
-msgstr "Часы или дата без подложки становятся светлыми или тёмными по яркости обоев в этом месте. Цвет, заданный одному виджету, остаётся."
-
-#: settings/20-appearance.toml
-msgid "Text of widgets without a plate"
-msgstr "Текст виджетов без подложки"
-
-#: settings/20-appearance.toml
 msgid "Built-in, yours (~/.local/share/wallpapers) and the system's. Add a picture, a folder of them or a KDE wallpaper package."
 msgstr "Встроенные, ваши (~/.local/share/wallpapers) и системные. Добавьте картинку, папку с картинками или пакет обоев KDE."
+
+#: settings/20-appearance.toml
+msgid "Goes through the pictures of a folder."
+msgstr "Перебирает картинки из папки."
+
+#: settings/20-appearance.toml
+msgid "Change the picture by itself"
+msgstr "Менять картинку автоматически"
+
+#: settings/20-appearance.toml
+msgid "Empty: the folder of the chosen wallpaper."
+msgstr "Пусто — папка выбранных обоев."
+
+#: settings/20-appearance.toml settings/77-recording.toml shell/showcase/shell.qml
+msgid "Folder"
+msgstr "Папка"
+
+#: settings/20-appearance.toml
+msgid "Every"
+msgstr "Каждые"
+
+#: settings/20-appearance.toml
+msgid "In random order"
+msgstr "В случайном порядке"
+
+#: settings/20-appearance.toml
+msgid "Slideshow"
+msgstr "Слайд-шоу"
 
 #: settings/20-appearance.toml
 msgid "Zoom"
@@ -3126,9 +3327,61 @@ msgstr "Приближение"
 msgid "Wipe"
 msgstr "Шторка"
 
-#: settings/20-appearance.toml
+#: settings/20-appearance.toml settings/71-animations.toml
 msgid "Circle"
 msgstr "Круг"
+
+#: settings/20-appearance.toml
+msgid "Melt"
+msgstr "Плавление"
+
+#: settings/20-appearance.toml settings/71-animations.toml
+msgid "Pixels"
+msgstr "Пиксели"
+
+#: settings/20-appearance.toml settings/71-animations.toml
+msgid "Glitch"
+msgstr "Глитч"
+
+#: settings/20-appearance.toml settings/71-animations.toml
+msgid "Old television"
+msgstr "Старый телевизор"
+
+#: settings/20-appearance.toml settings/71-animations.toml
+msgid "Burn"
+msgstr "Прожиг"
+
+#: settings/20-appearance.toml settings/71-animations.toml
+msgid "Whirlpool"
+msgstr "Водоворот"
+
+#: settings/20-appearance.toml settings/71-animations.toml
+msgid "Water drop"
+msgstr "Капля"
+
+#: settings/20-appearance.toml
+msgid "Shatter"
+msgstr "Осколки"
+
+#: settings/20-appearance.toml
+msgid "Bouncing drop"
+msgstr "Отскок"
+
+#: settings/20-appearance.toml settings/71-animations.toml
+msgid "Heart"
+msgstr "Сердце"
+
+#: settings/20-appearance.toml settings/71-animations.toml
+msgid "Curtain"
+msgstr "Занавес"
+
+#: settings/20-appearance.toml
+msgid "Paper plane"
+msgstr "Бумажный самолётик"
+
+#: settings/20-appearance.toml
+msgid "Random"
+msgstr "Случайная"
 
 #: settings/20-appearance.toml
 msgid "How a new picture comes in: when you pick one, and in a slideshow."
@@ -3175,36 +3428,80 @@ msgid "Changing pictures"
 msgstr "Смена картинок"
 
 #: settings/20-appearance.toml
-msgid "Goes through the pictures of a folder."
-msgstr "Перебирает картинки из папки."
+msgid "Widgets can hide behind what is in the foreground of the wallpaper. The neural net for it is downloaded in the widget editor."
+msgstr "Виджеты могут прятаться за тем, что на переднем плане обоев. Нейросеть для этого скачивается в редакторе виджетов."
+
+#: settings/20-appearance.toml shell/kvarts/modules/EditorDepth.qml
+msgid "Depth effect"
+msgstr "Эффект глубины"
+
+#: settings/20-appearance.toml shell/kvarts/modules/EditorDepth.qml
+msgid "Fast model"
+msgstr "Быстрая"
+
+#: settings/20-appearance.toml shell/kvarts/modules/EditorDepth.qml
+msgid "Quality model"
+msgstr "Качественная"
+
+#: settings/20-appearance.toml shell/kvarts/modules/EditorDepth.qml
+msgid "Precise model"
+msgstr "Точная"
 
 #: settings/20-appearance.toml
-msgid "Change the picture by itself"
-msgstr "Менять картинку автоматически"
+msgid "Depth model"
+msgstr "Модель глубины"
+
+#: settings/20-appearance.toml shell/kvarts/modules/EditorDepth.qml
+msgid "The desktop drifts a little as the pointer moves over it."
+msgstr "Рабочий стол плавно смещается вслед за движением курсора по нему."
+
+#: settings/20-appearance.toml shell/kvarts/modules/EditorDepth.qml
+msgid "Parallax"
+msgstr "Параллакс"
+
+#: settings/20-appearance.toml shell/kvarts/modules/EditorDepth.qml
+msgid "Weak"
+msgstr "Слабый"
+
+#: settings/20-appearance.toml shell/kvarts/modules/EditorDepth.qml
+msgid "Strong"
+msgstr "Сильный"
 
 #: settings/20-appearance.toml
-msgid "Empty: the folder of the chosen wallpaper."
-msgstr "Пусто — папка выбранных обоев."
+msgid "Parallax strength"
+msgstr "Сила параллакса"
 
-#: settings/20-appearance.toml settings/77-recording.toml shell/showcase/shell.qml
-msgid "Folder"
-msgstr "Папка"
+#: settings/20-appearance.toml shell/kvarts/modules/EditorDepth.qml
+msgid "In layers"
+msgstr "Слоями"
 
-#: settings/20-appearance.toml
-msgid "Every"
-msgstr "Каждые"
-
-#: settings/20-appearance.toml
-msgid "In random order"
-msgstr "В случайном порядке"
+#: settings/20-appearance.toml shell/kvarts/modules/EditorDepth.qml
+msgid "With volume"
+msgstr "Объёмный"
 
 #: settings/20-appearance.toml
-msgid "Slideshow"
-msgstr "Слайд-шоу"
+msgid "With volume every point of the wallpaper moves by its depth. The neural net for it is downloaded in the widget editor."
+msgstr "В объёмном режиме каждая точка обоев движется по своей глубине. Нейросеть для этого скачивается в редакторе виджетов."
+
+#: settings/20-appearance.toml
+msgid "Parallax kind"
+msgstr "Вид параллакса"
+
+#: settings/20-appearance.toml shell/kvarts/modules/EditorDepth.qml
+msgid "Depth Anything V2 Base and Large are under CC BY-NC 4.0: for non-commercial use only."
+msgstr "Depth Anything V2 Base и Large распространяются по лицензии CC BY-NC 4.0: только для некоммерческого использования."
+
+#: settings/20-appearance.toml
+msgid "Depth map model"
+msgstr "Модель карты глубины"
+
+#: settings/20-appearance.toml
+msgid "Depth & parallax"
+msgstr "Глубина и параллакс"
 
 #: settings/30-dock.toml
-msgid "Where it sits, how it looks and which parts it has — in what order."
-msgstr "Где находится, как выглядит и из каких частей состоит — и в каком порядке."
+msgid "Where it sits, how it looks and which parts it has. The parts themselves are on the Taskbar applets page."
+msgstr "Где она стоит, как выглядит и из каких частей состоит. Сами части настраиваются на странице «Апплеты панели»."
 
 #: settings/30-dock.toml shell/kvarts/modules/Widgets.qml shell/showcase/shell.qml
 msgid "Taskbar"
@@ -3223,14 +3520,6 @@ msgid "Panel style"
 msgstr "Вид панели"
 
 #: settings/30-dock.toml
-msgid "Drag its parts to their places, add and remove them, hide programs and tray icons. Also in the panel's right-click menu."
-msgstr "Части переносятся мышью, добавляются и убираются, программы и значки трея можно скрыть. Есть и в меню правой кнопки на панели."
-
-#: settings/30-dock.toml
-msgid "Edit on the panel itself"
-msgstr "Правка прямо на панели"
-
-#: settings/30-dock.toml
 msgid "Their windows stay open and are reached with Alt+Tab. One that asks for attention still shows up."
 msgstr "Их окна остаются открытыми, к ним ведёт Alt+Tab. Программа, которая просит внимания, всё же появится."
 
@@ -3238,17 +3527,77 @@ msgstr "Их окна остаются открытыми, к ним ведёт 
 msgid "Programs hidden from the taskbar"
 msgstr "Программы, скрытые с панели"
 
-#: settings/30-dock.toml
+#: settings/30-dock.toml settings/31-applets.toml
 msgid "What is on the panel"
 msgstr "Что лежит на панели"
 
-#: settings/40-notifications.toml
-msgid "Popups of programs, and the card shown for the volume, keyboard layout and media keys."
-msgstr "Всплывающие сообщения программ и карточка громкости, раскладки и медиаклавиш."
+#: settings/31-applets.toml
+msgid "Options of the volume, network, tray and other parts that stand on the taskbar now. Which parts there are is chosen on the Taskbar page."
+msgstr "Настройки громкости, сети, трея и других частей, которые сейчас стоят на панели. Состав панели выбирается на странице «Панель»."
+
+#: settings/31-applets.toml
+msgid "Taskbar applets"
+msgstr "Апплеты панели"
+
+#: settings/31-applets.toml settings/32-widgets.toml shell/qml/Kvarts/Notifications.qml
+msgid "Edit"
+msgstr "Изменить"
+
+#: settings/31-applets.toml
+msgid "Drag its parts to their places, add and remove them, hide programs and tray icons. Also in the panel's right-click menu."
+msgstr "Части переносятся мышью, добавляются и убираются, программы и значки трея можно скрыть. Есть и в меню правой кнопки на панели."
+
+#: settings/31-applets.toml
+msgid "Edit on the panel itself"
+msgstr "Правка прямо на панели"
+
+#: settings/32-widgets.toml
+msgid "Clocks, notes and other things that stand on the wallpaper. Each widget has its own settings in the editor."
+msgstr "Часы, заметки и другое, что стоит на обоях. У каждого виджета свои настройки — в редакторе."
+
+#: settings/32-widgets.toml shell/kvarts/modules/WidgetEditor.qml
+msgid "Widgets"
+msgstr "Виджеты"
+
+#: settings/32-widgets.toml
+msgid "Desktop widgets"
+msgstr "Виджеты рабочего стола"
+
+#: settings/32-widgets.toml
+msgid "Opens the editor on the desktop itself: add widgets, move them, change their settings. Also in the desktop's right-click menu."
+msgstr "Открывает редактор на самом рабочем столе: добавляйте виджеты, двигайте их, меняйте настройки. Есть и в меню рабочего стола по правой кнопке."
+
+#: settings/32-widgets.toml shell/kvarts/modules/Widgets.qml
+msgid "Edit widgets"
+msgstr "Изменить виджеты"
+
+#: settings/32-widgets.toml
+msgid "Keeps the text of a widget readable over any picture. Off saves graphics memory and power on a weak computer."
+msgstr "Текст виджета остаётся читаемым на любой картинке. Выключите на слабом компьютере: это экономит видеопамять и заряд."
+
+#: settings/32-widgets.toml
+msgid "Shadow under widgets"
+msgstr "Тень под виджетами"
+
+#: settings/32-widgets.toml
+msgid "By the wallpaper"
+msgstr "По обоям"
+
+#: settings/32-widgets.toml
+msgid "A clock or a date with nothing under it is light or dark by how bright the wallpaper is in that place. A colour set for one widget stays."
+msgstr "Часы или дата без подложки становятся светлыми или тёмными по яркости обоев в этом месте. Цвет, заданный одному виджету, остаётся."
+
+#: settings/32-widgets.toml
+msgid "Text of widgets without a plate"
+msgstr "Текст виджетов без подложки"
 
 #: settings/40-notifications.toml
-msgid "Notifications & indicators"
-msgstr "Уведомления и индикаторы"
+msgid "Messages of programs: how they look, how long they stay and what is kept."
+msgstr "Сообщения программ: как выглядят, сколько висят и что хранится в истории."
+
+#: settings/40-notifications.toml
+msgid "Notifications"
+msgstr "Уведомления"
 
 #: settings/40-notifications.toml
 msgid "How popups look is a QML package (~/.local/share/kvarts/notifications). Each package has its own options: they appear on this page while it is chosen."
@@ -3299,8 +3648,16 @@ msgid "Notifications kept in the history"
 msgstr "Сколько уведомлений хранить в истории"
 
 #: settings/40-notifications.toml
-msgid "Lifetime"
-msgstr "Время показа"
+msgid "Behaviour"
+msgstr "Поведение"
+
+#: settings/41-osd.toml
+msgid "The card that shows up for a moment when you change the volume, brightness or keyboard layout."
+msgstr "Карточка, которая ненадолго появляется при смене громкости, яркости или раскладки."
+
+#: settings/41-osd.toml
+msgid "On-screen indicator"
+msgstr "Экранный индикатор"
 
 #: settings/41-osd.toml
 msgid "A QML package in ~/.local/share/kvarts/osd."
@@ -3314,81 +3671,53 @@ msgstr "Пакет индикатора"
 msgid "Indicator style"
 msgstr "Вид индикатора"
 
-#: settings/41-osd.toml
-msgid "Show marks in a screen corner above all windows while the microphone (a diamond), the camera (a round dot) or your screen (a square) is in use."
-msgstr "Показывать метки в углу экрана поверх всех окон, пока используются микрофон (ромб), камера (круглая точка) или экран (квадрат)."
-
-#: settings/41-osd.toml
-msgid "Microphone, camera & screen indicators"
-msgstr "Индикаторы микрофона, камеры и экрана"
-
-#: settings/41-osd.toml
-msgid "Screen sharing and recording. The instant replay does not light the dot."
-msgstr "Демонстрация и запись экрана. Мгновенный повтор кружочек не зажигает."
-
-#: settings/41-osd.toml
-msgid "Show when the screen is being watched"
-msgstr "Показывать, когда экран кто-то видит"
-
-#: settings/41-osd.toml
-msgid "Primary monitor"
-msgstr "Основной монитор"
-
-#: settings/41-osd.toml
-msgid "Chosen monitor"
-msgstr "Выбранный монитор"
-
-#: settings/41-osd.toml
-msgid "Monitors"
-msgstr "Мониторы"
-
-#: settings/41-osd.toml
-msgid "Top right"
-msgstr "Справа сверху"
-
-#: settings/41-osd.toml
-msgid "Top left"
-msgstr "Слева сверху"
-
-#: settings/41-osd.toml
-msgid "Bottom right"
-msgstr "Справа снизу"
-
-#: settings/41-osd.toml
-msgid "Bottom left"
-msgstr "Слева снизу"
-
-#: settings/41-osd.toml
-msgid "Corner"
-msgstr "Угол"
-
-#: settings/41-osd.toml
-msgid "Dot size"
-msgstr "Размер кружочка"
-
-#: settings/41-osd.toml
-msgid "Microphone colour"
-msgstr "Цвет микрофона"
-
-#: settings/41-osd.toml
-msgid "Camera colour"
-msgstr "Цвет камеры"
-
-#: settings/41-osd.toml
-msgid "Screen colour"
-msgstr "Цвет экрана"
-
-#: settings/41-osd.toml
-msgid "Privacy indicators"
-msgstr "Индикаторы приватности"
-
 #: settings/42-hidden.toml
-msgid "What others do not see when you share or record the screen, and what they see instead."
-msgstr "Чего другие не видят, когда вы показываете или записываете экран, и что они видят вместо этого."
+msgid "What others see when you share or record the screen, and how you see that the microphone, camera or screen is in use."
+msgstr "Что видят другие при показе и записи экрана и как вы узнаёте, что используются микрофон, камера или экран."
 
 #: settings/42-hidden.toml
 msgid "Privacy"
 msgstr "Приватность"
+
+#: settings/42-hidden.toml
+msgid "Their windows are missing from screen shares, recordings and screenshots, yours included. One window is hidden from its menu on the panel. A program that shares that very window still shows it."
+msgstr "Их окон не будет на демонстрациях, записях и снимках экрана, в том числе ваших. Одно окно скрывается через его меню на панели. Если показывать само это окно, его увидят."
+
+#: settings/42-hidden.toml
+msgid "Always hide these programs"
+msgstr "Всегда скрывать эти программы"
+
+#: settings/42-hidden.toml
+msgid "KeePassXC, Bitwarden, 1Password, Proton Pass, Enpass, Passwords and Keys."
+msgstr "KeePassXC, Bitwarden, 1Password, Proton Pass, Enpass, «Пароли и ключи»."
+
+#: settings/42-hidden.toml
+msgid "Hide password managers"
+msgstr "Скрывать менеджеры паролей"
+
+#: settings/42-hidden.toml
+msgid "Except these"
+msgstr "Кроме этих"
+
+#: settings/42-hidden.toml
+msgid "You see them, those who watch your screen do not."
+msgstr "Вы их видите, а те, кто смотрит ваш экран, нет."
+
+#: settings/42-hidden.toml
+msgid "Hide notifications"
+msgstr "Скрывать уведомления"
+
+#: settings/42-hidden.toml
+msgid "The panel shows the program's name instead."
+msgstr "Вместо заголовка на панели будет название программы."
+
+#: settings/42-hidden.toml
+msgid "Hide the titles of hidden windows"
+msgstr "Скрывать заголовки скрытых окон"
+
+#: settings/42-hidden.toml
+msgid "Hidden from screen sharing"
+msgstr "Скрыто с демонстрации экрана"
 
 #: settings/42-hidden.toml settings/66-windows.toml settings/78-weather.toml
 msgid "Nothing"
@@ -3431,44 +3760,80 @@ msgid "What others see instead of a hidden window"
 msgstr "Что видят другие вместо скрытого окна"
 
 #: settings/42-hidden.toml
-msgid "Their windows are missing from screen shares, recordings and screenshots, yours included. One window is hidden from its menu on the panel. A program that shares that very window still shows it."
-msgstr "Их окон не будет на демонстрациях, записях и снимках экрана, в том числе ваших. Одно окно скрывается через его меню на панели. Если показывать само это окно, его увидят."
+msgid "Show marks in a screen corner above all windows while the microphone (a diamond), the camera (a round dot) or your screen (a square) is in use."
+msgstr "Показывать метки в углу экрана поверх всех окон, пока используются микрофон (ромб), камера (круглая точка) или экран (квадрат)."
 
 #: settings/42-hidden.toml
-msgid "Always hide these programs"
-msgstr "Всегда скрывать эти программы"
+msgid "Microphone, camera & screen indicators"
+msgstr "Индикаторы микрофона, камеры и экрана"
 
 #: settings/42-hidden.toml
-msgid "KeePassXC, Bitwarden, 1Password, Proton Pass, Enpass, Passwords and Keys."
-msgstr "KeePassXC, Bitwarden, 1Password, Proton Pass, Enpass, «Пароли и ключи»."
+msgid "Screen sharing and recording. The instant replay does not light the dot."
+msgstr "Демонстрация и запись экрана. Мгновенный повтор кружочек не зажигает."
 
 #: settings/42-hidden.toml
-msgid "Hide password managers"
-msgstr "Скрывать менеджеры паролей"
+msgid "Show when the screen is being watched"
+msgstr "Показывать, когда экран кто-то видит"
 
 #: settings/42-hidden.toml
-msgid "Except these"
-msgstr "Кроме этих"
+msgid "Primary monitor"
+msgstr "Основной монитор"
 
 #: settings/42-hidden.toml
-msgid "You see them, those who watch your screen do not."
-msgstr "Вы их видите, а те, кто смотрит ваш экран, нет."
+msgid "Chosen monitor"
+msgstr "Выбранный монитор"
 
 #: settings/42-hidden.toml
-msgid "Hide notifications"
-msgstr "Скрывать уведомления"
+msgid "Monitors"
+msgstr "Мониторы"
 
 #: settings/42-hidden.toml
-msgid "The panel shows the program's name instead."
-msgstr "Вместо заголовка на панели будет название программы."
+msgid "Top right"
+msgstr "Справа сверху"
 
 #: settings/42-hidden.toml
-msgid "Hide the titles of hidden windows"
-msgstr "Скрывать заголовки скрытых окон"
+msgid "Top left"
+msgstr "Слева сверху"
 
 #: settings/42-hidden.toml
-msgid "Hidden from screen sharing"
-msgstr "Скрыто с демонстрации экрана"
+msgid "Bottom right"
+msgstr "Справа снизу"
+
+#: settings/42-hidden.toml
+msgid "Bottom left"
+msgstr "Слева снизу"
+
+#: settings/42-hidden.toml
+msgid "Corner"
+msgstr "Угол"
+
+#: settings/42-hidden.toml
+msgid "Dot size"
+msgstr "Размер кружочка"
+
+#: settings/42-hidden.toml
+msgid "Microphone colour"
+msgstr "Цвет микрофона"
+
+#: settings/42-hidden.toml
+msgid "Camera colour"
+msgstr "Цвет камеры"
+
+#: settings/42-hidden.toml
+msgid "Screen colour"
+msgstr "Цвет экрана"
+
+#: settings/42-hidden.toml
+msgid "Privacy indicators"
+msgstr "Индикаторы приватности"
+
+#: settings/42-polkit.toml
+msgid "The window that asks for your password when a program needs administrator rights."
+msgstr "Окно, которое спрашивает пароль, когда программе нужны права администратора."
+
+#: settings/42-polkit.toml
+msgid "Password window"
+msgstr "Окно пароля"
 
 #: settings/42-polkit.toml
 msgid "A QML package in ~/.local/share/kvarts/polkit. It sees the password you type: choose only one you trust."
@@ -3486,9 +3851,17 @@ msgstr "Пока запрашивается пароль. Потом раскл�
 msgid "English layout, Caps Lock off"
 msgstr "Английская раскладка, Caps Lock выключен"
 
-#: settings/42-polkit.toml
-msgid "Password window"
-msgstr "Окно пароля"
+#: settings/42-polkit.toml settings/43-session-menu.toml settings/66-frames.toml settings/73-lockscreen.toml
+msgid "Style"
+msgstr "Стиль"
+
+#: settings/43-session-menu.toml
+msgid "The menu with sleep, restart, shut down and log out."
+msgstr "Меню со сном, перезагрузкой, выключением и выходом."
+
+#: settings/43-session-menu.toml
+msgid "Session menu"
+msgstr "Меню сеанса"
 
 #: settings/43-session-menu.toml
 msgid "A QML package in ~/.local/share/kvarts/session-menu."
@@ -3497,10 +3870,6 @@ msgstr "QML-пакет в ~/.local/share/kvarts/session-menu."
 #: settings/43-session-menu.toml
 msgid "Session menu package"
 msgstr "Пакет меню сеанса"
-
-#: settings/43-session-menu.toml
-msgid "Session menu"
-msgstr "Меню сеанса"
 
 #: settings/44-clipboard.toml
 msgid "What you copied lately. Opens with Super+V; the keys are on the Shortcuts page."
@@ -3551,6 +3920,26 @@ msgid "Menu style"
 msgstr "Вид меню"
 
 #: settings/45-looks.toml
+msgid "Cards over the whole screen to change the rice, theme or profile at once. Its key is on the Shortcuts page."
+msgstr "Карточки на весь экран, чтобы сразу сменить райс, тему или профиль. Клавиша — на странице «Горячие клавиши»."
+
+#: settings/45-looks.toml
+msgid "Look switcher"
+msgstr "Смена оформления"
+
+#: settings/45-looks.toml
+msgid "A QML package in ~/.local/share/kvarts/look-switchers."
+msgstr "Пакет QML в ~/.local/share/kvarts/look-switchers."
+
+#: settings/45-looks.toml
+msgid "Switcher package"
+msgstr "Пакет переключателя"
+
+#: settings/45-looks.toml
+msgid "Switcher look"
+msgstr "Вид переключателя"
+
+#: settings/45-looks.toml
 msgid "Opens on"
 msgstr "Открывается на"
 
@@ -3597,18 +3986,6 @@ msgstr "Картинка его карточки"
 #: settings/45-looks.toml
 msgid "Card of this profile"
 msgstr "Карточка этого профиля"
-
-#: settings/45-looks.toml
-msgid "A QML package in ~/.local/share/kvarts/look-switchers."
-msgstr "Пакет QML в ~/.local/share/kvarts/look-switchers."
-
-#: settings/45-looks.toml
-msgid "Switcher package"
-msgstr "Пакет переключателя"
-
-#: settings/45-looks.toml
-msgid "Switcher look"
-msgstr "Вид переключателя"
 
 #: settings/46-shelf.toml
 msgid "A place to put files, pictures and text aside while you go where they are needed. Files stay where they are; the shelf is not seen in screen shares."
@@ -3842,7 +4219,7 @@ msgstr "Раскладки"
 msgid "Time before a held key starts repeating."
 msgstr "Время до начала повтора зажатой клавиши."
 
-#: settings/60-keyboard.toml
+#: settings/60-keyboard.toml settings/66-windows.toml
 msgid "Delay"
 msgstr "Задержка"
 
@@ -3938,10 +4315,6 @@ msgstr "Устройства вывода и ввода, громкость и �
 msgid "Sound"
 msgstr "Звук"
 
-#: settings/62-sound.toml
-msgid "Output device"
-msgstr "Устройство вывода"
-
 #: settings/62-sound.toml shell/qml/Kvarts/Controls/OsdPopup.qml shell/showcase/shell.qml
 msgid "Volume"
 msgstr "Громкость"
@@ -3950,9 +4323,13 @@ msgstr "Громкость"
 msgid "Silences the output device."
 msgstr "Отключает звук на устройстве вывода."
 
-#: settings/62-sound.toml settings/75-shortcuts.toml shell/qml/Kvarts/Controls/LevelRow.qml
+#: settings/62-sound.toml settings/75-shortcuts.toml shell/qml/Kvarts/Controls/GrainLevel.qml shell/qml/Kvarts/Controls/LevelRow.qml
 msgid "Mute"
 msgstr "Без звука"
+
+#: settings/62-sound.toml
+msgid "One equalizer for all the sound of the system."
+msgstr "Один эквалайзер для всего звука системы."
 
 #: settings/62-sound.toml shell/showcase/shell.qml
 msgid "Output"
@@ -4035,8 +4412,8 @@ msgid "Adapter"
 msgstr "Адаптер"
 
 #: settings/65-wifi.toml
-msgid "Wireless, wired and VPN connections through NetworkManager, and the system proxy."
-msgstr "Беспроводные, проводные и VPN-подключения через NetworkManager и системный прокси."
+msgid "Wireless, wired and VPN connections through NetworkManager."
+msgstr "Беспроводные, проводные и VPN-подключения через NetworkManager."
 
 #: settings/65-wifi.toml
 msgid "Wi-Fi & network"
@@ -4046,57 +4423,65 @@ msgstr "Wi‑Fi и сеть"
 msgid "Network"
 msgstr "Сеть"
 
-#: settings/66-windows.toml
+#: settings/66-frames.toml
 msgid "The frame around windows. Styles are packages: pick one, install more (Kvarts styles or KDE Store Aurorae themes), or write your own."
 msgstr "Рамка вокруг окон. Стили — это пакеты: выберите, установите ещё (стили Kvarts или темы Aurorae из KDE Store) или напишите свой."
+
+#: settings/66-frames.toml
+msgid "Window frames"
+msgstr "Рамки окон"
+
+#: settings/66-frames.toml
+msgid "Your own style: a folder with kvarts.toml, Frame.qml and Button.qml in ~/.local/share/kvarts/decorations (copy a built-in one to start)."
+msgstr "Свой стиль — папка с kvarts.toml, Frame.qml и Button.qml в ~/.local/share/kvarts/decorations (начните с копии встроенного)."
+
+#: settings/66-frames.toml
+msgid "Window frame"
+msgstr "Рамка окон"
+
+#: settings/66-frames.toml
+msgid "−1: as the style intends (or the global theme's rounding, if the style leaves it open)."
+msgstr "−1 — как задумано стилем (или как в глобальной теме, если стиль это не задаёт)."
+
+#: settings/66-frames.toml
+msgid "Window corner rounding"
+msgstr "Скругление углов окон"
+
+#: settings/66-frames.toml
+msgid "Corners"
+msgstr "Углы"
+
+#: settings/66-frames.toml
+msgid "Outline windows kept above others or pinned to all desktops."
+msgstr "Обводить окна, закреплённые поверх остальных или на всех рабочих столах."
+
+#: settings/66-frames.toml
+msgid "Border around pinned windows"
+msgstr "Обводка закреплённых окон"
+
+#: settings/66-frames.toml
+msgid "Border thickness"
+msgstr "Толщина обводки"
+
+#: settings/66-frames.toml
+msgid "Empty: follow the theme accent colour."
+msgstr "Пусто: использовать акцентный цвет темы."
+
+#: settings/66-frames.toml
+msgid "Border colour"
+msgstr "Цвет обводки"
+
+#: settings/66-frames.toml
+msgid "Pinned windows"
+msgstr "Закреплённые окна"
+
+#: settings/66-windows.toml
+msgid "Snapping to the edges, Alt+Tab, the overview of all windows and which window is active."
+msgstr "Прилипание к краям, Alt+Tab, обзор всех окон и то, какое окно активно."
 
 #: settings/66-windows.toml settings/75-shortcuts.toml
 msgid "Windows"
 msgstr "Окна"
-
-#: settings/66-windows.toml
-msgid "Your own style: a folder with kvarts.toml, Frame.qml and Button.qml in ~/.local/share/kvarts/decorations (copy a built-in one to start)."
-msgstr "Свой стиль — папка с kvarts.toml, Frame.qml и Button.qml в ~/.local/share/kvarts/decorations (начните с копии встроенного)."
-
-#: settings/66-windows.toml
-msgid "Window frame"
-msgstr "Рамка окон"
-
-#: settings/66-windows.toml
-msgid "Style"
-msgstr "Стиль"
-
-#: settings/66-windows.toml
-msgid "−1: as the style intends (or the global theme's rounding, if the style leaves it open)."
-msgstr "−1 — как задумано стилем (или как в глобальной теме, если стиль это не задаёт)."
-
-#: settings/66-windows.toml
-msgid "Window corner rounding"
-msgstr "Скругление углов окон"
-
-#: settings/66-windows.toml
-msgid "Corners"
-msgstr "Углы"
-
-#: settings/66-windows.toml
-msgid "The picture shown while Alt is held. Put your own in ~/.local/share/kvarts/switchers."
-msgstr "Что показывать, пока держат Alt. Свои кладите в ~/.local/share/kvarts/switchers."
-
-#: settings/66-windows.toml
-msgid "Alt+Tab switcher"
-msgstr "Переключатель Alt+Tab"
-
-#: settings/66-windows.toml
-msgid "Height of the chosen window's thumbnail, as a part of the screen's height. With many windows they get smaller by themselves."
-msgstr "Высота миниатюры выбранного окна, доля от высоты экрана. Когда окон много, миниатюры уменьшаются сами."
-
-#: settings/66-windows.toml
-msgid "Size of the thumbnails"
-msgstr "Размер миниатюр"
-
-#: settings/66-windows.toml
-msgid "Window switcher"
-msgstr "Переключатель окон"
 
 #: settings/66-windows.toml
 msgid "Drag a window to the left or right edge for half the screen, to a corner for a quarter. Drag it back for its old size."
@@ -4167,6 +4552,26 @@ msgid "Window snapping"
 msgstr "Прилипание окон"
 
 #: settings/66-windows.toml
+msgid "The picture shown while Alt is held. Put your own in ~/.local/share/kvarts/switchers."
+msgstr "Что показывать, пока держат Alt. Свои кладите в ~/.local/share/kvarts/switchers."
+
+#: settings/66-windows.toml
+msgid "Alt+Tab switcher"
+msgstr "Переключатель Alt+Tab"
+
+#: settings/66-windows.toml
+msgid "Height of the chosen window's thumbnail, as a part of the screen's height. With many windows they get smaller by themselves."
+msgstr "Высота миниатюры выбранного окна, доля от высоты экрана. Когда окон много, миниатюры уменьшаются сами."
+
+#: settings/66-windows.toml
+msgid "Size of the thumbnails"
+msgstr "Размер миниатюр"
+
+#: settings/66-windows.toml
+msgid "Window switcher"
+msgstr "Переключатель окон"
+
+#: settings/66-windows.toml
 msgid "Customizable thumbnail grid of open windows (kvarts/overview shortcut). Put your own in ~/.local/share/kvarts/overview."
 msgstr "Настраиваемая сетка миниатюр открытых окон (сочетание kvarts/overview). Свои кладите в ~/.local/share/kvarts/overview."
 
@@ -4179,6 +4584,30 @@ msgid "Window overview"
 msgstr "Обзор окон"
 
 #: settings/66-windows.toml
+msgid "The window under the pointer becomes active by itself, without a click. Over the desktop or a panel the last window stays active."
+msgstr "Окно под указателем само становится активным, без щелчка. Над рабочим столом и панелью активным остаётся последнее окно."
+
+#: settings/66-windows.toml
+msgid "Follows the pointer"
+msgstr "Следует за указателем"
+
+#: settings/66-windows.toml
+msgid "How long the pointer has to stay over a window. With no delay every window on the way becomes active."
+msgstr "Сколько указатель должен задержаться над окном. Без задержки активным становится каждое окно по пути."
+
+#: settings/66-windows.toml
+msgid "Otherwise the active window stays where it is among the others, and a click raises it."
+msgstr "Иначе активное окно остаётся на своём месте среди других, а поднимает его щелчок."
+
+#: settings/66-windows.toml
+msgid "Bring it to the front"
+msgstr "Поднимать наверх"
+
+#: settings/66-windows.toml
+msgid "Active window"
+msgstr "Активное окно"
+
+#: settings/66-windows.toml
 msgid "How far outside a window's edge the pointer still resizes it — also for windows without a frame."
 msgstr "Насколько далеко за краем окна курсор ещё меняет его размер — и у окон без рамки."
 
@@ -4189,30 +4618,6 @@ msgstr "Зона захвата вокруг окон"
 #: settings/66-windows.toml
 msgid "Resizing"
 msgstr "Изменение размера"
-
-#: settings/66-windows.toml
-msgid "Outline windows kept above others or pinned to all desktops."
-msgstr "Обводить окна, закреплённые поверх остальных или на всех рабочих столах."
-
-#: settings/66-windows.toml
-msgid "Border around pinned windows"
-msgstr "Обводка закреплённых окон"
-
-#: settings/66-windows.toml
-msgid "Border thickness"
-msgstr "Толщина обводки"
-
-#: settings/66-windows.toml
-msgid "Empty: follow the theme accent colour."
-msgstr "Пусто: использовать акцентный цвет темы."
-
-#: settings/66-windows.toml
-msgid "Border colour"
-msgstr "Цвет обводки"
-
-#: settings/66-windows.toml
-msgid "Pinned windows"
-msgstr "Закреплённые окна"
 
 #: settings/67-icons.toml
 msgid "Icon and pointer themes for the taskbar, menus and applications. Install them from the KDE Store / GNOME Look as an archive or a folder."
@@ -4415,6 +4820,14 @@ msgid "Less motion"
 msgstr "Меньше движения"
 
 #: settings/71-animations.toml
+msgid "Under the pointer and with the keyboard, the highlight runs from one button to the next instead of jumping."
+msgstr "Под указателем и с клавиатуры подсветка не перепрыгивает, а перетекает из кнопки в кнопку."
+
+#: settings/71-animations.toml
+msgid "Highlight runs between buttons"
+msgstr "Подсветка перетекает между кнопками"
+
+#: settings/71-animations.toml
 msgid "Smoothly reveal the login screen, lock screen, wallpaper, panel and widgets on startup."
 msgstr "Плавное появление экрана входа, экрана блокировки, обоев, панели и виджетов при запуске."
 
@@ -4551,38 +4964,6 @@ msgid "Opening and closing windows"
 msgstr "Открытие и закрытие окон"
 
 #: settings/71-animations.toml
-msgid "Applies to all context menus, cascading submenus, panel menus, and popovers."
-msgstr "Применяется ко всем контекстным меню, подменю, меню панели и всплывающим окнам."
-
-#: settings/71-animations.toml
-msgid "Menu effect"
-msgstr "Эффект меню"
-
-#: settings/71-animations.toml
-msgid "Menu duration"
-msgstr "Длительность меню"
-
-#: settings/71-animations.toml
-msgid "Snappy expo"
-msgstr "Быстрое замедление (Expo)"
-
-#: settings/71-animations.toml
-msgid "Spring"
-msgstr "Пружина"
-
-#: settings/71-animations.toml
-msgid "Bounce"
-msgstr "Отскок"
-
-#: settings/71-animations.toml
-msgid "Menu curve"
-msgstr "Кривая меню"
-
-#: settings/71-animations.toml
-msgid "Dropdown and context menus"
-msgstr "Выпадающие и контекстные меню"
-
-#: settings/71-animations.toml
 msgid "The window flows into its taskbar icon."
 msgstr "Окно перетекает в свой значок на панели."
 
@@ -4599,20 +4980,16 @@ msgid "Minimising and desktops"
 msgstr "Сворачивание и рабочие столы"
 
 #: settings/71-animations.toml
-msgid "How long the lock screen takes to open into the desktop."
-msgstr "За сколько экран блокировки открывается в рабочий стол."
-
-#: settings/71-animations.toml
-msgid "Unlocking"
-msgstr "Разблокировка"
-
-#: settings/71-animations.toml
 msgid "The window glides to its new size and place."
 msgstr "Окно плавно переходит к новому размеру и месту."
 
 #: settings/71-animations.toml
 msgid "Smooth start and stop"
 msgstr "Плавное начало и остановка"
+
+#: settings/71-animations.toml
+msgid "Snappy expo"
+msgstr "Быстрое замедление (Expo)"
 
 #: settings/71-animations.toml
 msgid "Snapping and maximising"
@@ -4639,6 +5016,10 @@ msgid "0: it settles without swinging. 100: it swings for a long time."
 msgstr "0 — успокаивается без качания. 100 — качается долго."
 
 #: settings/71-animations.toml
+msgid "Bounce"
+msgstr "Отскок"
+
+#: settings/71-animations.toml
 msgid "The background of a window turns into liquid glass while you drag it. Text, icons and pictures stay as they are."
 msgstr "Пока окно перетаскивают, его фон превращается в жидкое стекло. Текст, значки и картинки остаются прежними."
 
@@ -4655,14 +5036,6 @@ msgid "Glass while resizing"
 msgstr "Стекло при изменении размера"
 
 #: settings/71-animations.toml
-msgid "0: clear glass. 100: only soft spots of colour show through."
-msgstr "0: прозрачное стекло. 100: видны только мягкие цветные пятна."
-
-#: settings/71-animations.toml
-msgid "Blur"
-msgstr "Размытие"
-
-#: settings/71-animations.toml
 msgid "How much of its own background colour the window keeps. More makes its text easier to read."
 msgstr "Сколько своего цвета фона окно сохраняет. Чем больше, тем легче читать текст."
 
@@ -4673,6 +5046,86 @@ msgstr "Цвет окна"
 #: settings/71-animations.toml
 msgid "Glass windows"
 msgstr "Стеклянные окна"
+
+#: settings/71-animations.toml
+msgid "Applies to all context menus, cascading submenus, panel menus, and popovers."
+msgstr "Применяется ко всем контекстным меню, подменю, меню панели и всплывающим окнам."
+
+#: settings/71-animations.toml
+msgid "Menu effect"
+msgstr "Эффект меню"
+
+#: settings/71-animations.toml
+msgid "Menu duration"
+msgstr "Длительность меню"
+
+#: settings/71-animations.toml
+msgid "Spring"
+msgstr "Пружина"
+
+#: settings/71-animations.toml
+msgid "Menu curve"
+msgstr "Кривая меню"
+
+#: settings/71-animations.toml
+msgid "Dropdown and context menus"
+msgstr "Выпадающие и контекстные меню"
+
+#: settings/71-animations.toml
+msgid "Glitch, dark, desktop opens"
+msgstr "Глитч, темнота, стол раскрывается"
+
+#: settings/71-animations.toml
+msgid "Straight into the wallpaper"
+msgstr "Сразу в обои"
+
+#: settings/71-animations.toml
+msgid "Takes effect when the login screen is applied again."
+msgstr "Вступит в силу, когда экран входа будет применён заново."
+
+#: settings/71-animations.toml
+msgid "From the login screen to the desktop"
+msgstr "От экрана входа к рабочему столу"
+
+#: settings/71-animations.toml
+msgid "The wallpaper comes out of the dark, then the panel and the widgets. With “Less motion” it fades in."
+msgstr "Из темноты появляются обои, за ними панель и виджеты. С «Меньше движения» они просто проявляются."
+
+#: settings/71-animations.toml
+msgid "How the desktop opens"
+msgstr "Как раскрывается рабочий стол"
+
+#: settings/71-animations.toml
+msgid "Opening: duration"
+msgstr "Раскрытие: длительность"
+
+#: settings/71-animations.toml
+msgid "The desktop starts only after this, so shorter is faster. Takes effect when the login screen is applied again."
+msgstr "Рабочий стол запускается только после этого: чем короче, тем быстрее. Действует после повторного применения экрана входа."
+
+#: settings/71-animations.toml
+msgid "Leaving the login screen"
+msgstr "Уход с экрана входа"
+
+#: settings/71-animations.toml
+msgid "Signing in"
+msgstr "Вход в систему"
+
+#: settings/71-animations.toml
+msgid "How long the lock screen takes to open into the desktop."
+msgstr "За сколько экран блокировки открывается в рабочий стол."
+
+#: settings/71-animations.toml
+msgid "Unlocking"
+msgstr "Разблокировка"
+
+#: settings/72-proxy.toml
+msgid "One proxy for the whole session: programs, terminals and developer tools."
+msgstr "Один прокси на весь сеанс: программы, терминалы и инструменты разработчика."
+
+#: settings/72-proxy.toml
+msgid "Proxy"
+msgstr "Прокси"
 
 #: settings/72-proxy.toml
 msgid "Manual"
@@ -4685,10 +5138,6 @@ msgstr "Скрипт (PAC)"
 #: settings/72-proxy.toml
 msgid "Off removes everything Kvarts set. A script (PAC) is used by programs that understand it; terminals only get the manual kind."
 msgstr "Выкл. убирает всё, что поставил Kvarts. Скрипт (PAC) понимают не все программы; терминалы получают только ручной прокси."
-
-#: settings/72-proxy.toml
-msgid "Mode"
-msgstr "Режим"
 
 #: settings/72-proxy.toml
 msgid "http://… or file://… of the proxy script (for the Script mode)."
@@ -4853,36 +5302,12 @@ msgid "Check the proxy"
 msgstr "Проверить прокси"
 
 #: settings/73-boot.toml
-msgid "The boot splash, the login and lock screens, the session menu and the administrator password window."
-msgstr "Заставка загрузки, экраны входа и блокировки, меню сеанса и окно пароля администратора."
+msgid "What is shown while the computer starts."
+msgstr "Что видно, пока компьютер загружается."
 
 #: settings/73-boot.toml
-msgid "Login & lock"
-msgstr "Вход и блокировка"
-
-#: settings/73-boot.toml
-msgid "A QML package in ~/.local/share/kvarts/greeter."
-msgstr "QML-пакет в ~/.local/share/kvarts/greeter."
-
-#: settings/73-boot.toml
-msgid "Login screen package"
-msgstr "Пакет экрана входа"
-
-#: settings/73-boot.toml
-msgid "Login screen"
-msgstr "Экран входа"
-
-#: settings/73-boot.toml
-msgid "A pure QtQuick package in ~/.local/share/kvarts/lockscreen (no plasma-workspace)."
-msgstr "Пакет на чистом QtQuick в ~/.local/share/kvarts/lockscreen (без plasma-workspace)."
-
-#: settings/73-boot.toml
-msgid "Lock screen package"
-msgstr "Пакет экрана блокировки"
-
-#: settings/73-boot.toml
-msgid "Screen lock"
-msgstr "Экран блокировки"
+msgid "Boot splash"
+msgstr "Заставка загрузки"
 
 #: settings/73-boot.toml
 msgid "A Plymouth package in ~/.local/share/kvarts/boot-splash."
@@ -4892,9 +5317,41 @@ msgstr "Пакет Plymouth в ~/.local/share/kvarts/boot-splash."
 msgid "Splash package"
 msgstr "Пакет заставки"
 
-#: settings/73-boot.toml
-msgid "Boot splash"
-msgstr "Заставка загрузки"
+#: settings/73-lockscreen.toml
+msgid "When the screen locks itself and what the lock screen looks like."
+msgstr "Когда экран блокируется сам и как выглядит экран блокировки."
+
+#: settings/73-lockscreen.toml
+msgid "Screen lock"
+msgstr "Экран блокировки"
+
+#: settings/73-lockscreen.toml
+msgid "When to lock"
+msgstr "Когда блокировать"
+
+#: settings/73-lockscreen.toml
+msgid "A pure QtQuick package in ~/.local/share/kvarts/lockscreen (no plasma-workspace)."
+msgstr "Пакет на чистом QtQuick в ~/.local/share/kvarts/lockscreen (без plasma-workspace)."
+
+#: settings/73-lockscreen.toml
+msgid "Lock screen package"
+msgstr "Пакет экрана блокировки"
+
+#: settings/73-login.toml
+msgid "What is shown before you sign in."
+msgstr "Что видно до входа в систему."
+
+#: settings/73-login.toml
+msgid "Login screen"
+msgstr "Экран входа"
+
+#: settings/73-login.toml
+msgid "A QML package in ~/.local/share/kvarts/greeter."
+msgstr "QML-пакет в ~/.local/share/kvarts/greeter."
+
+#: settings/73-login.toml
+msgid "Login screen package"
+msgstr "Пакет экрана входа"
 
 #: settings/74-power.toml
 msgid "What the computer does when nobody uses it. 0 minutes: never. A playing video holds all of it back."
@@ -5312,9 +5769,9 @@ msgstr "Часы на рабочем столе"
 msgid "Instant replay keeps the last moments of a game, screen recording writes everything. Super+Alt+R opens the same settings over a game; the keys are on the Shortcuts page."
 msgstr "Мгновенный повтор хранит последние моменты игры, запись экрана пишет всё подряд. Super+Alt+R открывает эти же настройки поверх игры, клавиши — на странице сочетаний."
 
-#: settings/77-recording.toml
-msgid "Recording"
-msgstr "Запись"
+#: settings/77-recording.toml shell/kvarts/modules/ScreenPickOverlay.qml
+msgid "Screen recording"
+msgstr "Запись экрана"
 
 #: settings/77-recording.toml
 msgid "In games"
@@ -5576,41 +6033,49 @@ msgstr "Отмечать область записи"
 msgid "While recording"
 msgstr "Во время записи"
 
-#: settings/77-recording.toml
+#: settings/77-screenshots.toml
+msgid "What happens with a picture of the screen. The keys are on the Shortcuts page."
+msgstr "Что происходит со снимком экрана. Клавиши — на странице «Горячие клавиши»."
+
+#: settings/77-screenshots.toml
+msgid "Screenshots"
+msgstr "Скриншоты"
+
+#: settings/77-screenshots.toml
 msgid "Click it to find the file, or to draw on a shot that was only copied; drag it into another program."
 msgstr "По щелчку откроется папка с файлом, а снимок, который только скопирован, откроется в редакторе. Можно перетащить в другую программу."
 
-#: settings/77-recording.toml
+#: settings/77-screenshots.toml
 msgid "Show the shot in a notification"
 msgstr "Показывать снимок в уведомлении"
 
-#: settings/77-recording.toml
+#: settings/77-screenshots.toml
 msgid "RapidOCR (neural network)"
 msgstr "RapidOCR (нейросеть)"
 
-#: settings/77-recording.toml
+#: settings/77-screenshots.toml
 msgid "Tesseract"
 msgstr "Tesseract"
 
-#: settings/77-recording.toml
+#: settings/77-screenshots.toml
 msgid "What reads the text of a screenshot. Both work without the internet."
 msgstr "Чем читать текст на скриншоте. Оба варианта работают без интернета."
 
-#: settings/77-recording.toml
+#: settings/77-screenshots.toml
 msgid "Text recognition"
 msgstr "Распознавание текста"
 
-#: settings/77-recording.toml
+#: settings/77-screenshots.toml
 msgid "The picture is sent to Google. Off: the screenshot editor asks once."
 msgstr "Снимок отправляется в Google. Выключено: редактор снимка спросит один раз."
 
-#: settings/77-recording.toml
+#: settings/77-screenshots.toml
 msgid "Search by picture without asking"
 msgstr "Искать по картинке без вопроса"
 
-#: settings/77-recording.toml
-msgid "Screenshots"
-msgstr "Скриншоты"
+#: settings/77-screenshots.toml
+msgid "After the shot"
+msgstr "После снимка"
 
 #: settings/78-weather.toml
 msgid "Flakes fall over the wallpaper and pile up on windows and the taskbar."
@@ -5985,6 +6450,22 @@ msgid "The layers under the desktop and the X-ray show what is behind the subjec
 msgstr "Полоса слоёв под рабочим столом и рентген показывают, что находится за объектом, а что перед ним."
 
 #: shell/kvarts/modules/EditorDepth.qml
+msgid "Animations are off, so nothing moves."
+msgstr "Анимации выключены, поэтому ничего не движется."
+
+#: shell/kvarts/modules/EditorDepth.qml
+msgid "Measuring the depth of the picture…"
+msgstr "Измеряется глубина картинки…"
+
+#: shell/kvarts/modules/EditorDepth.qml
+msgid "This picture has no depth to it, so it moves as a whole."
+msgstr "У этой картинки нет глубины, поэтому она движется целиком."
+
+#: shell/kvarts/modules/EditorDepth.qml
+msgid "Near things move further than far ones. Close the editor and move the pointer over the bare desktop."
+msgstr "Ближнее смещается сильнее дальнего. Закройте редактор и поводите курсором по пустому рабочему столу."
+
+#: shell/kvarts/modules/EditorDepth.qml
 msgid "Widgets can hide behind what is in the foreground of the wallpaper."
 msgstr "Виджеты могут прятаться за тем, что на переднем плане обоев."
 
@@ -6012,6 +6493,18 @@ msgstr "Удалить модель"
 msgid "To use it again, {mb} MB have to be downloaded once more."
 msgstr "Чтобы пользоваться ею снова, придётся скачать {mb} МБ заново."
 
+#: shell/kvarts/modules/EditorDepth.qml
+msgid "non-commercial"
+msgstr "некоммерческая"
+
+#: shell/kvarts/modules/EditorDepth.qml
+msgid "It needs about 3 GB of free memory for a few seconds per picture."
+msgstr "Ей нужно около 3 ГБ свободной памяти на несколько секунд для каждой картинки."
+
+#: shell/kvarts/modules/EditorDepth.qml
+msgid "Download"
+msgstr "Скачать"
+
 #: shell/kvarts/modules/EditorPresets.qml
 msgid "Preset applied"
 msgstr "Набор применён"
@@ -6019,10 +6512,6 @@ msgstr "Набор применён"
 #: shell/kvarts/modules/EditorPresets.qml
 msgid "Preset saved over"
 msgstr "Набор перезаписан"
-
-#: shell/kvarts/modules/EditorPresets.qml shell/kvarts/modules/FileManagerWindow.qml shell/kvarts/modules/ShotEditorWindow.qml shell/kvarts/modules/WidgetEditor.qml shell/kvarts/modules/Widgets.qml shell/qml/Kvarts/Controls/BarEditor.qml shell/qml/Kvarts/Controls/ListField.qml shell/showcase/shell.qml
-msgid "Undo"
-msgstr "Отменить"
 
 #: shell/kvarts/modules/EditorPresets.qml
 msgid "Save current desktop"
@@ -6518,10 +7007,6 @@ msgid "This window is hidden. If you share it, it will be seen."
 msgstr "Это окно скрыто. Если показать его, его увидят."
 
 #: shell/kvarts/modules/ScreenPickOverlay.qml
-msgid "Screen recording"
-msgstr "Запись экрана"
-
-#: shell/kvarts/modules/ScreenPickOverlay.qml
 msgid "Sharing starts as soon as the area is drawn"
 msgstr "Показ начнётся, как только область будет выделена"
 
@@ -6854,10 +7339,6 @@ msgid "Depth"
 msgstr "Глубина"
 
 #: shell/kvarts/modules/WidgetEditor.qml
-msgid "Widgets"
-msgstr "Виджеты"
-
-#: shell/kvarts/modules/WidgetEditor.qml
 msgid "Presets"
 msgstr "Пресеты"
 
@@ -6866,8 +7347,8 @@ msgid "Drag a widget onto the desktop, or click to add it. Drag one back here to
 msgstr "Перетащите виджет на рабочий стол или нажмите, чтобы добавить. Чтобы удалить, верните его сюда."
 
 #: shell/kvarts/modules/WidgetEditor.qml
-msgid "Alt while dragging: off the grid. Tab takes the next widget, the arrows move it, Enter opens its settings."
-msgstr "Alt при перетаскивании — мимо сетки. Tab берёт следующий виджет, стрелки двигают его, Enter открывает настройки."
+msgid "Widgets stick to the edges of the screen and of each other; hold Alt to place one freely. Tab takes the next widget, the arrows move it, Enter opens its settings."
+msgstr "Виджеты притягиваются к краям экрана и друг к другу; с зажатым Alt виджет ставится свободно. Tab берёт следующий виджет, стрелки двигают его, Enter открывает настройки."
 
 #: shell/kvarts/modules/WidgetEditor.qml
 msgid "On the desktop"
@@ -7040,21 +7521,55 @@ msgstr "Изменить панель"
 msgid "Taskbar settings…"
 msgstr "Настройки панели…"
 
-#: shell/qml/Kvarts/Controls/CalendarPopup.qml
+#: shell/qml/Kvarts/Controls/CalendarMenu.qml
+msgid "today"
+msgstr "сегодня"
+
+#: shell/qml/Kvarts/Controls/CalendarMenu.qml
+msgid "tomorrow"
+msgstr "завтра"
+
+#: shell/qml/Kvarts/Controls/CalendarMenu.qml
+msgid "yesterday"
+msgstr "вчера"
+
+#: shell/qml/Kvarts/Controls/CalendarMenu.qml
+msgid "day %1"
+msgstr "день %1"
+
+#: shell/qml/Kvarts/Controls/CalendarMenu.qml
+msgid "week %1"
+msgstr "неделя %1"
+
+#: shell/qml/Kvarts/Controls/CalendarMenu.qml
 msgid "Previous month"
 msgstr "Предыдущий месяц"
 
-#: shell/qml/Kvarts/Controls/CalendarPopup.qml
-msgid "or the wheel over the days"
-msgstr "или колесо над числами"
+#: shell/qml/Kvarts/Controls/CalendarMenu.qml
+msgid "Today"
+msgstr "Сегодня"
 
-#: shell/qml/Kvarts/Controls/CalendarPopup.qml
+#: shell/qml/Kvarts/Controls/CalendarMenu.qml
 msgid "This month"
 msgstr "Текущий месяц"
 
-#: shell/qml/Kvarts/Controls/CalendarPopup.qml
+#: shell/qml/Kvarts/Controls/CalendarMenu.qml
 msgid "Next month"
 msgstr "Следующий месяц"
+
+#: shell/qml/Kvarts/Controls/CalendarMenu.qml
+msgid "in {n} day"
+msgid_plural "in {n} days"
+msgstr[0] "через {n} день"
+msgstr[1] "через {n} дня"
+msgstr[2] "через {n} дней"
+
+#: shell/qml/Kvarts/Controls/CalendarMenu.qml
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] "{n} день назад"
+msgstr[1] "{n} дня назад"
+msgstr[2] "{n} дней назад"
 
 #: shell/qml/Kvarts/Controls/CellGrid.qml
 msgid "%1 of %2"
@@ -7096,6 +7611,10 @@ msgstr "Недавние"
 msgctxt "field"
 msgid "Clear"
 msgstr "Очистить"
+
+#: shell/qml/Kvarts/Controls/GrainLevel.qml
+msgid "Unmute"
+msgstr "Включить звук"
 
 #: shell/qml/Kvarts/Controls/KbLayout.qml
 msgid "Click to switch the layout"
@@ -7396,8 +7915,17 @@ msgid "Repeat"
 msgstr "Повтор"
 
 #: shell/qml/Kvarts/Controls/MediaProgress.qml
+msgctxt "playback"
 msgid "Position"
 msgstr "Место в записи"
+
+#: shell/qml/Kvarts/Controls/MediaWatch.qml
+msgid "Song title"
+msgstr "Название песни"
+
+#: shell/qml/Kvarts/Controls/MediaWatch.qml
+msgid "Artist"
+msgstr "Исполнитель"
 
 #: shell/qml/Kvarts/Controls/MenuPane.qml
 msgid "Back"
@@ -7842,10 +8370,6 @@ msgid "Do not show"
 msgstr "Не показывать"
 
 #: shell/showcase/shell.qml
-msgid "Reset"
-msgstr "Сбросить"
-
-#: shell/showcase/shell.qml
 msgid "Moscow"
 msgstr "Москва"
 
@@ -7970,6 +8494,22 @@ msgid "1 MB"
 msgstr "1 МБ"
 
 #: shell/showcase/shell.qml
+msgid "Digits in grain"
+msgstr "Цифры зерном"
+
+#: shell/showcase/shell.qml
+msgid "A level in grain"
+msgstr "Уровень зерном"
+
+#: shell/showcase/shell.qml
+msgid "Charge of a device"
+msgstr "Заряд устройства"
+
+#: shell/showcase/shell.qml
+msgid "A lit ruler"
+msgstr "Шкала с подсветкой"
+
+#: shell/showcase/shell.qml
 msgid "Tip of a button"
 msgstr "Подсказка кнопки"
 
@@ -8052,6 +8592,72 @@ msgstr "Уголь"
 #: themes/default.toml
 msgid "A drawing sheet: near-black, hairlines and cut corners. The Kvarts default."
 msgstr "Чертёжный лист: почти чёрный фон, тонкие линии и срезанные углы. Тема Kvarts по умолчанию."
+
+#~ msgid "Personal data"
+#~ msgstr "Личные данные"
+
+#~ msgid "The file browser of Kvarts Files and the system file chooser, and the colour picker. They follow the theme and run in their own process."
+#~ msgstr "Обзор файлов в «Файлах Kvarts», системное окно выбора файла и выбор цвета. Они следуют теме и работают в своём процессе."
+
+#~ msgid "Files & pickers"
+#~ msgstr "Файлы и выбор"
+
+#~ msgid "The desktop background. Colours, shape and fonts are on the Colours & fonts page."
+#~ msgstr "Фон рабочего стола. Цвета, форма и шрифты — на странице «Цвета и шрифты»."
+
+#~ msgid "Where it sits, how it looks and which parts it has — in what order."
+#~ msgstr "Где находится, как выглядит и из каких частей состоит — и в каком порядке."
+
+#~ msgid "Popups of programs, and the card shown for the volume, keyboard layout and media keys."
+#~ msgstr "Всплывающие сообщения программ и карточка громкости, раскладки и медиаклавиш."
+
+#~ msgid "Notifications & indicators"
+#~ msgstr "Уведомления и индикаторы"
+
+#~ msgid "Lifetime"
+#~ msgstr "Время показа"
+
+#~ msgid "What others do not see when you share or record the screen, and what they see instead."
+#~ msgstr "Чего другие не видят, когда вы показываете или записываете экран, и что они видят вместо этого."
+
+#~ msgid "Wireless, wired and VPN connections through NetworkManager, and the system proxy."
+#~ msgstr "Беспроводные, проводные и VPN-подключения через NetworkManager и системный прокси."
+
+#~ msgid "The boot splash, the login and lock screens, the session menu and the administrator password window."
+#~ msgstr "Заставка загрузки, экраны входа и блокировки, меню сеанса и окно пароля администратора."
+
+#~ msgid "Login & lock"
+#~ msgstr "Вход и блокировка"
+
+#~ msgid "Recording"
+#~ msgstr "Запись"
+
+#~ msgid "in %1 day"
+#~ msgid_plural "in %1 days"
+#~ msgstr[0] "через %1 день"
+#~ msgstr[1] "через %1 дня"
+#~ msgstr[2] "через %1 дней"
+
+#~ msgid "%1 day ago"
+#~ msgid_plural "%1 days ago"
+#~ msgstr[0] "%1 день назад"
+#~ msgstr[1] "%1 дня назад"
+#~ msgstr[2] "%1 дней назад"
+
+#~ msgid "or the wheel over the days"
+#~ msgstr "или колесо над числами"
+
+#~ msgid "For looks with glass, such as Liquid Glass. 50 is how the look was made. More shows the picture behind almost untouched, but text over a bright one gets harder to read."
+#~ msgstr "Для стилей со стеклом, например Liquid Glass. 50 — как задумано в стиле. Чем больше, тем лучше видна картинка позади, но текст над светлой читать труднее."
+
+#~ msgid "0: clear glass. 100: only soft spots of colour show through."
+#~ msgstr "0: прозрачное стекло. 100: видны только мягкие цветные пятна."
+
+#~ msgid "Blur"
+#~ msgstr "Размытие"
+
+#~ msgid "Alt while dragging: off the grid. Tab takes the next widget, the arrows move it, Enter opens its settings."
+#~ msgstr "Alt при перетаскивании — мимо сетки. Tab берёт следующий виджет, стрелки двигают его, Enter открывает настройки."
 
 #~ msgid "A theme sets everything at once: colours, fonts, window frame, panel, notifications, icons, cursors, sounds, animations. Anything you change on the other pages overrides it."
 #~ msgstr "Тема задаёт всё сразу: цвета, шрифты, рамку окон, панель, уведомления, значки, курсоры, звуки, анимации. Всё, что вы меняете на других страницах, поверх неё."
@@ -8272,9 +8878,6 @@ msgstr "Чертёжный лист: почти чёрный фон, тонки�
 #~ msgid "Where popups appear and how long they stay."
 #~ msgstr "Где появляются всплывающие уведомления и сколько они живут."
 
-#~ msgid "Notifications"
-#~ msgstr "Уведомления"
-
 #~ msgid "The card shown for the volume, keyboard layout and media keys."
 #~ msgstr "Карточка громкости, раскладки клавиатуры и клавиш плеера."
 
@@ -8292,9 +8895,6 @@ msgstr "Чертёжный лист: почти чёрный фон, тонки�
 
 #~ msgid "Cards of desktop presets and settings profiles over the dimmed screen. Opens with Super+Ctrl+T."
 #~ msgstr "Карточки пресетов рабочего стола и профилей настроек поверх затемнённого экрана. Открывается по Super+Ctrl+T."
-
-#~ msgid "Look switcher"
-#~ msgstr "Переключатель оформления"
 
 #~ msgid "Cards"
 #~ msgstr "Карточки"
@@ -8362,9 +8962,6 @@ msgstr "Чертёжный лист: почти чёрный фон, тонки�
 
 #~ msgid "One system proxy for the session, terminals, GNOME and KDE programs, git, npm and pip. HTTP, HTTPS and SOCKS5 with a login."
 #~ msgstr "Один системный прокси для сеанса, терминалов, программ GNOME и KDE, git, npm и pip. HTTP, HTTPS и SOCKS5 с логином."
-
-#~ msgid "Proxy"
-#~ msgstr "Прокси"
 
 #~ msgid "The splash shown while the computer starts. Run kvarts-splash apply to put it in place."
 #~ msgstr "Заставка, пока компьютер загружается. Чтобы установить её, выполните kvarts-splash apply."
@@ -8514,9 +9111,6 @@ msgstr "Чертёжный лист: почти чёрный фон, тонки�
 
 #~ msgid "The button on a widget puts it behind the subject or in front of it."
 #~ msgstr "Кнопка на виджете ставит его за объектом или перед ним."
-
-#~ msgid "Download"
-#~ msgstr "Скачать"
 
 #~ msgid "Behind"
 #~ msgstr "За объектом"

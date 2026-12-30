@@ -1,16 +1,19 @@
-//! Cuts the subject out of a wallpaper, so that desktop widgets can stand behind it (docs/WIDGETS.md).
+//! What the neural nets tell about a wallpaper (docs/WIDGETS.md): the subject, cut out so that desktop widgets can
+//! stand behind it, and the depth of every point, for the parallax with volume.
 //! Nothing of the neural net ships with Kvarts: the model and ONNX Runtime are downloaded when the user asks.
 //!
 //!   kvarts-cutout status                 what is installed, as JSON
 //!   kvarts-cutout fetch <model>          download (lines of {"progress": 0..1})
 //!   kvarts-cutout remove <model>
 //!   kvarts-cutout cut <picture> <model>   -> {"file": cut-out PNG} or {"file": null} (no subject found)
+//!   kvarts-cutout depth <picture> <model> -> {"file": grey PNG, white is near} or {"file": null} (the picture is flat)
 //!   kvarts-cutout palette <picture>     -> {"dominant", "accent", "light", "dark"}: #rrggbb colours of the picture
 //!
-//! The models: light, quality, precise.
+//! The models of `cut`: light, quality, precise. Of `depth`: depth-small, depth-base, depth-large.
 //! Every failure is one line {"error": code} and exit status 1; the codes are told to the user by the editor.
 
 mod cut;
+mod depth;
 mod fetch;
 
 use std::path::PathBuf;
@@ -67,6 +70,39 @@ pub const MODELS: [Model; 3] = [
     },
 ];
 
+/// Depth Anything V2 as exported by onnx-community, each at one revision. Small is Apache-2.0; Base and Large are
+/// CC BY-NC 4.0, so for non-commercial use only, which the interface says next to them.
+pub const DEPTH_MODELS: [Model; 3] = [
+    depth_model(
+        "depth-small",
+        "depth-anything-v2-small.onnx",
+        "https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/4472b7362082ad9968fee890ca0f1e5aca36b93d/onnx/model.onnx",
+        "afb6a5c28f3b6bf1618c6e43f02073ef9dfdc70e937502d51603e57b0a1df10c",
+        99_060_839,
+        1_500_000_000,
+    ),
+    depth_model(
+        "depth-base",
+        "depth-anything-v2-base.onnx",
+        "https://huggingface.co/onnx-community/depth-anything-v2-base/resolve/dd4557d492cd7b563738ac8d9ccff9094620983c/onnx/model.onnx",
+        "dab40f67d5ead5e0ed52acfae41a717a708b02bc57f6cb761c5de828f26a7289",
+        388_917_010,
+        2_500_000_000,
+    ),
+    depth_model(
+        "depth-large",
+        "depth-anything-v2-large.onnx",
+        "https://huggingface.co/onnx-community/depth-anything-v2-large/resolve/1fa1591c7b080e98da9655827c3a33a3972a4a83/onnx/model.onnx",
+        "a93aa89b5e92e30e0afbe0f7c3ec692b35cfca791ae9004a190fb0ca2010e905",
+        1_336_922_232,
+        5_000_000_000,
+    ),
+];
+
+const fn depth_model(id: &'static str, file: &'static str, url: &'static str, sha256: &'static str, bytes: u64, needs: u64) -> Model {
+    Model { id, file, url, sha256, bytes, needs, mean: [0.485, 0.456, 0.406], std: [0.229, 0.224, 0.225], sigmoid: false }
+}
+
 fn xdg(var: &str, under_home: &str) -> PathBuf {
     std::env::var_os(var)
         .filter(|v| !v.is_empty())
@@ -92,6 +128,7 @@ pub fn meminfo(key: &str) -> u64 {
 fn status() -> serde_json::Value {
     let models: serde_json::Map<String, serde_json::Value> = MODELS
         .iter()
+        .chain(&DEPTH_MODELS)
         .map(|m| {
             let v = serde_json::json!({ "installed": models_dir().join(m.file).is_file() && fetch::runtime().is_file(),
                                         "megabytes": (m.bytes + 500_000) / 1_000_000,
@@ -103,7 +140,8 @@ fn status() -> serde_json::Value {
 }
 
 fn run(args: &[String]) -> anyhow::Result<serde_json::Value> {
-    let model = |id: &String| MODELS.iter().find(|m| m.id == id).ok_or_else(|| anyhow::anyhow!("usage"));
+    let of = |list: &'static [Model], id: &String| list.iter().find(|m| m.id == id).ok_or_else(|| anyhow::anyhow!("usage"));
+    let model = |id: &String| of(&MODELS, id).or_else(|_| of(&DEPTH_MODELS, id));
     match args {
         [cmd] if cmd == "status" => Ok(status()),
         [cmd, id] if cmd == "fetch" => fetch::fetch(model(id)?).map(|()| status()),
@@ -112,7 +150,8 @@ fn run(args: &[String]) -> anyhow::Result<serde_json::Value> {
             Ok(status())
         }
         [cmd, picture] if cmd == "palette" => kvarts_config::palette::palette(picture.as_ref()),
-        [cmd, picture, id] if cmd == "cut" => cut::cut(picture.as_ref(), model(id)?).map(|file| serde_json::json!({ "file": file })),
+        [cmd, picture, id] if cmd == "cut" => cut::cut(picture.as_ref(), of(&MODELS, id)?).map(|file| serde_json::json!({ "file": file })),
+        [cmd, picture, id] if cmd == "depth" => depth::depth(picture.as_ref(), of(&DEPTH_MODELS, id)?).map(|file| serde_json::json!({ "file": file })),
         _ => anyhow::bail!("usage"),
     }
 }
@@ -267,6 +306,22 @@ mod tests {
     #[test]
     fn status_command_returns_the_models_object() {
         let v = run(&args(&["status"])).unwrap();
-        assert_eq!(v["models"].as_object().unwrap().len(), MODELS.len());
+        assert_eq!(v["models"].as_object().unwrap().len(), MODELS.len() + DEPTH_MODELS.len());
+    }
+
+    #[test]
+    fn depth_models_are_distinct_from_each_other_and_from_the_rest() {
+        let all: Vec<&Model> = MODELS.iter().chain(&DEPTH_MODELS).collect();
+        for (i, m) in all.iter().enumerate() {
+            assert!(all[i + 1..].iter().all(|o| o.id != m.id && o.file != m.file && o.sha256 != m.sha256), "{}", m.id);
+        }
+        assert_eq!(DEPTH_MODELS.map(|m| m.id), ["depth-small", "depth-base", "depth-large"]);
+    }
+
+    #[test]
+    fn each_command_takes_only_its_own_models() {
+        for a in [["cut", "x.png", "depth-small"], ["depth", "x.png", "light"]] {
+            assert_eq!(run(&args(&a)).unwrap_err().to_string(), "usage", "{a:?}");
+        }
     }
 }

@@ -12,10 +12,6 @@ msgstr "Плеер"
 msgid "Nothing is playing"
 msgstr "Ничего не играет"
 
-#: Popup.qml
-msgid "Players"
-msgstr "Плееры"
-
 #: kvarts.toml
 msgid "What plays, on the panel. Click for the cover, the position and the choice of player."
 msgstr "Что играет — на панели. Щелчок — обложка, перемотка и выбор плеера."
@@ -29,5 +25,24 @@ msgid "Player width"
 msgstr "Ширина плеера"
 
 #: settings.toml
+msgid "In grain"
+msgstr "Зерном"
+
+#: settings.toml
+msgid "As it is"
+msgstr "Как есть"
+
+#: settings.toml
+msgid "In grain it moves with the music."
+msgstr "Зерно движется под музыку."
+
+#: settings.toml
+msgid "Cover in the menu"
+msgstr "Обложка в меню"
+
+#: settings.toml
 msgid "Media player applet"
 msgstr "Апплет плеера"
+
+#~ msgid "Players"
+#~ msgstr "Плееры"

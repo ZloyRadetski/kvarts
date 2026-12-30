@@ -10,10 +10,6 @@ msgstr ""
 msgid "Nothing is playing"
 msgstr ""
 
-#: Popup.qml
-msgid "Players"
-msgstr ""
-
 #: kvarts.toml
 msgid "What plays, on the panel. Click for the cover, the position and the choice of player."
 msgstr ""
@@ -24,6 +20,22 @@ msgstr ""
 
 #: settings.toml
 msgid "Player width"
+msgstr ""
+
+#: settings.toml
+msgid "In grain"
+msgstr ""
+
+#: settings.toml
+msgid "As it is"
+msgstr ""
+
+#: settings.toml
+msgid "In grain it moves with the music."
+msgstr ""
+
+#: settings.toml
+msgid "Cover in the menu"
 msgstr ""
 
 #: settings.toml

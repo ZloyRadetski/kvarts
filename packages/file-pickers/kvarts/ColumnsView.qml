@@ -8,6 +8,7 @@ Item {
     id: root
     required property var picker
     required property Words say
+    required property var carrier
     readonly property real scroll: main.scroll
     readonly property real tall: main.tall
     signal contextRequested(var entry, real gx, real gy)
@@ -69,7 +70,7 @@ Item {
             FileScroll {
                 id: main
                 anchors { fill: parent; topMargin: mainHead.height }
-                picker: root.picker; say: root.say
+                picker: root.picker; say: root.say; carrier: root.carrier
                 active: root.visible
                 gripAt: (c, x, y) => x >= 6 && x <= 40 + fm.advanceWidth(c.e.name)
                 onContextRequested: (entry, gx, gy) => { const p = main.mapToItem(root, gx, gy); root.contextRequested(entry, p.x, p.y) }

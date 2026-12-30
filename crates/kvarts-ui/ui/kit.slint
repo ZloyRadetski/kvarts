@@ -50,6 +50,10 @@ export global Motion {
     in-out property <duration> fast: 90ms;      // hover, press
     in-out property <duration> appear: 170ms;   // something shows up
     in-out property <duration> change: 210ms;   // a plate glides, contents change, a section folds
+    in-out property <duration> flow: 210ms;     // the highlight runs from button to button; 0: it jumps
+    in-out property <duration> menu: 160ms;     // a menu appears
+    in-out property <bool> menu-unroll: true;   // it unrolls, row after row; else it only fades in
+    in-out property <bool> menu-spring;         // and swings past its place
 }
 
 export global Size {
@@ -248,6 +252,114 @@ export global Focus {
     public function at(x: length, y: length, height: length) { self.x = x; self.y = y; self.height = height; self.serial += 1; }
 }
 
+// A place in the window.
+struct Spot { x: length, y: length, w: length, h: length }
+
+// Where the highlight is, for the pointer and for the keyboard focus, and its way from the last place. `Flows` and
+// `Press` say where they are, each under its own number from `claim`; the window's layer (`Hints`) draws the way.
+// The pair of the QML `Glide`.
+export global Gliding {
+    in-out property <bool> layer;       // the window has a layer to draw the way
+    property <int> claimed;
+    public function claim() -> int { self.claimed += 1; return self.claimed; }
+
+    pure function gap(a: Spot, b: Spot) -> length {
+        return max(max(0px, b.x - a.x - a.w), max(a.x - b.x - b.w, max(b.y - a.y - a.h, a.y - b.y - b.h)));
+    }
+    // how much of a way is done after `gone`: leaves fast, lands softly (OutCubic, as in QML)
+    pure function done(gone: duration, whole: duration) -> float {
+        return 1 - pow(1 - max(0.0, min(1.0, gone / max(1ms, whole))), 3);
+    }
+    pure function mix(a: length, b: length, t: float) -> length { return a + (b - a) * t; }
+    // the edge in front arrives first (`lead`), the one behind catches up (`trail`)
+    pure function between(a: Spot, b: Spot, lead: float, trail: float) -> Spot {
+        return self.sides(
+            self.mix(a.x, b.x, b.x + b.w / 2 >= a.x + a.w / 2 ? trail : lead),
+            self.mix(a.y, b.y, b.y + b.h / 2 >= a.y + a.h / 2 ? trail : lead),
+            self.mix(a.x + a.w, b.x + b.w, b.x + b.w / 2 >= a.x + a.w / 2 ? lead : trail),
+            self.mix(a.y + a.h, b.y + b.h, b.y + b.h / 2 >= a.y + a.h / 2 ? lead : trail));
+    }
+    pure function sides(x0: length, y0: length, x1: length, y1: length) -> Spot {
+        return { x: x0, y: y0, w: max(0px, x1 - x0), h: max(0px, y1 - y0) };
+    }
+
+    // the pointer
+    property <int> who;
+    property <Spot> here;
+    property <Spot> from;
+    property <bool> on;                 // it is on a control
+    in-out property <bool> recent;      // ...or has just left one
+    out property <int> lefts;
+    out property <length> size;
+    in-out property <bool> flying;      // the light is on its way
+    property <duration> began;
+    // the clock is read only on the way, or the window would be drawn without end
+    property <duration> gone: self.flying ? animation-tick() - self.began : 0ms;
+    out property <float> trail: self.flying ? self.done(self.gone, Motion.flow * 1.35) : 1;
+    out property <Spot> now: self.flying ? self.between(self.from, self.here, self.done(self.gone, Motion.flow * 0.8), self.trail) : self.here;
+    // `reach`: the widest gap the light crosses
+    public function arrive(id: int, to: Spot, size: length, reach: length) {
+        if (id != self.who) {
+            if (self.layer && Motion.flow > 0ms && (self.on || self.recent) && self.gap(self.here, to) <= reach) {
+                // still on the way: it goes on from where it is
+                self.from = self.now; self.began = animation-tick(); self.flying = true;
+            } else {
+                self.flying = false;
+            }
+        }
+        self.who = id; self.here = to; self.size = size; self.on = true;
+    }
+    public function leave(id: int) {
+        if (id == self.who) { self.on = false; self.recent = true; self.lefts += 1; }
+    }
+    // the control under the highlight has moved (the page is scrolled)
+    public function moved(id: int, to: Spot) { if (id == self.who) { self.here = to; } }
+
+    // the keyboard focus: the same, across any distance
+    property <int> keys-who;
+    property <Spot> keys-here;
+    property <Spot> keys-from;
+    property <bool> keys-on;
+    in-out property <bool> keys-recent;
+    out property <int> keys-lefts;
+    in-out property <bool> keys-flying; // the corners are on their way
+    property <duration> keys-began;
+    property <duration> keys-gone: self.keys-flying ? animation-tick() - self.keys-began : 0ms;
+    out property <float> keys-trail: self.keys-flying ? self.done(self.keys-gone, Motion.flow * 1.35) : 1;
+    out property <Spot> keys-now: self.keys-flying ? self.between(self.keys-from, self.keys-here, self.done(self.keys-gone, Motion.flow * 0.8), self.keys-trail) : self.keys-here;
+    public function keys-arrive(id: int, to: Spot) {
+        if (id != self.keys-who) {
+            if (self.layer && Motion.flow > 0ms && (self.keys-on || self.keys-recent)) {
+                self.keys-from = self.keys-now; self.keys-began = animation-tick(); self.keys-flying = true;
+            } else {
+                self.keys-flying = false;
+            }
+        }
+        self.keys-who = id; self.keys-here = to; self.keys-on = true;
+    }
+    public function keys-leave(id: int) {
+        if (id == self.keys-who) { self.keys-on = false; self.keys-recent = true; self.keys-lefts += 1; }
+    }
+    public function keys-moved(id: int, to: Spot) { if (id == self.keys-who) { self.keys-here = to; } }
+}
+
+// Put into a control and say when the pointer is on it: coming from a neighbour, a light runs over from there. The
+// control keeps its own look for "under the pointer". The keyboard focus needs nothing: `Press` tells it.
+export component Flows inherits Rectangle {
+    in property <bool> on;
+    in property <length> size: Pal.r-ctl;
+    property <int> id;
+    pure function spot() -> Spot { return { x: self.absolute-position.x, y: self.absolute-position.y, w: self.width, h: self.height }; }
+    changed on => {
+        if (self.id == 0) { self.id = Gliding.claim(); }
+        if (self.on) { Gliding.arrive(self.id, self.spot(), self.size, Size.s5); }
+        else { Gliding.leave(self.id); }
+    }
+    // followed only under the pointer: a page has hundreds of these
+    property <Spot> place: self.on ? self.spot() : { x: 0px, y: 0px, w: 0px, h: 0px };
+    changed place => { if (self.on) { Gliding.moved(self.id, self.place); } }
+}
+
 // The hint under the pointer or the keyboard. A control says what it is (`HintFor`), the window draws it (`Hints`,
 // its last child). The pair of the QML `Tip`.
 export global Hint {
@@ -323,6 +435,36 @@ export component Cropped inherits Rectangle {
         MoveTo { x: 0; y: h; } LineTo { x: 0; y: h - c; } LineTo { x: c; y: h; } Close { }
     }
     Cut { x: 0; y: 0; width: root.width; height: root.height; line: root.line; line-width: root.line-width; size: root.size; }
+}
+
+// The highlight of a list under the pointer or the keyboard's cursor: one plate that runs from row to row. It lies
+// under the rows, which leave their place for it.
+export component Runner inherits Cut {
+    in property <bool> shown;
+    property <bool> live;
+    size: Pal.radius * Style.row-radius; fill: Style.row-hover-fill;
+    opacity: root.shown ? 1 : 0;
+    Timer { interval: 40ms; running: root.shown && !root.live; triggered => { root.live = true; } }
+    changed shown => { if (!self.shown) { self.live = false; } }
+    animate y { duration: root.live ? Motion.flow : 0ms; easing: cubic-bezier(0.215, 0.61, 0.355, 1); }
+}
+
+// The sheet of a menu of a window: it unrolls from its top edge (Settings → Animations → menus). `full` is its height
+// when open; rows ask `shows` for their opacity, by their place from the top.
+export component MenuSheet inherits Cut {
+    in property <length> full;
+    property <bool> up;
+    property <float> p: self.up ? 1 : 0;
+    animate p { duration: Motion.menu; easing: Motion.menu-spring ? cubic-bezier(0.34, 1.4, 0.64, 1) : ease-out; }
+    public pure function shows(rank: int) -> float {
+        return Motion.menu-unroll ? max(0.0, min(1.0, root.p * 2 - max(0, min(rank, 9)) / 9)) : 1.0;
+    }
+    height: root.full * (Motion.menu-unroll ? max(0.0, min(1.0, 0.2 + 0.8 * root.p)) : 1.0);
+    opacity: max(0.0, min(1.0, root.p * 2.5));
+    size: min(Pal.r-tile, Pal.radius * Style.menu-radius); fill: Style.menu-fill; line: Style.menu-line;
+    clip: true;
+    Timer { interval: 1ms; running: !root.up; triggered => { root.up = true; } }
+    @children
 }
 
 // Four corners around a thing: keyboard focus (outside it) or a picture.
@@ -417,8 +559,33 @@ export component HintFor inherits Rectangle {
     changed wanted => { if (!self.wanted && self.up) { self.up = false; Hint.hide(self.text); } }
 }
 
-// The window's layer for hints: the last child of the window. It takes no input.
+// The window's top layer: hints and the running highlight. The last child of the window. It takes no input.
 export component Hints inherits Rectangle {
+    init => { Gliding.layer = true; }
+    Cut {
+        x: Gliding.now.x - root.absolute-position.x; y: Gliding.now.y - root.absolute-position.y;
+        width: Gliding.now.w; height: Gliding.now.h;
+        size: Gliding.size; fill: Pal.ink-bright.with-alpha(0.1); line: Pal.ink-bright.with-alpha(0.4);
+        visible: Gliding.flying;
+        // it melts into the look of the button it has reached
+        opacity: 1 - max(0.0, (Gliding.trail - 0.7) / 0.3);
+    }
+    property <bool> landed: Gliding.trail >= 1;
+    changed landed => { if (self.landed) { Gliding.flying = false; } }
+    Corners {
+        x: Gliding.keys-now.x - root.absolute-position.x; y: Gliding.keys-now.y - root.absolute-position.y;
+        width: Gliding.keys-now.w; height: Gliding.keys-now.h;
+        visible: Gliding.keys-flying;
+    }
+    property <bool> keys-landed: Gliding.keys-trail >= 1;
+    changed keys-landed => { if (self.keys-landed) { Gliding.keys-flying = false; } }
+    // "just left" is soon over, counted from the last control left
+    property <int> lefts: Gliding.lefts;
+    changed lefts => { left.restart(); }
+    left := Timer { interval: 150ms; running: false; triggered => { Gliding.recent = false; self.running = false; } }
+    property <int> keys-lefts: Gliding.keys-lefts;
+    changed keys-lefts => { keys-left.restart(); }
+    keys-left := Timer { interval: 150ms; running: false; triggered => { Gliding.keys-recent = false; self.running = false; } }
     if Hint.text != "": Cut {
         property <length> tx: Hint.x - root.absolute-position.x;
         property <length> ty: Hint.y - root.absolute-position.y;
@@ -447,7 +614,19 @@ export component Press inherits FocusScope {
     callback keys(string, bool) -> bool;
     focus-on-click: false;
     focus-on-tab-navigation: root.usable;
-    changed has-focus => { if (self.has-focus) { Focus.at(self.absolute-position.x, self.absolute-position.y, self.height); } }
+    property <int> id;
+    pure function spot() -> Spot { return { x: self.absolute-position.x, y: self.absolute-position.y, w: self.width, h: self.height }; }
+    changed has-focus => {
+        if (self.id == 0) { self.id = Gliding.claim(); }
+        if (self.has-focus) {
+            Focus.at(self.absolute-position.x, self.absolute-position.y, self.height);
+            Gliding.keys-arrive(self.id, self.spot());
+        } else {
+            Gliding.keys-leave(self.id);
+        }
+    }
+    property <Spot> place: self.has-focus ? self.spot() : { x: 0px, y: 0px, w: 0px, h: 0px };
+    changed place => { if (self.has-focus) { Gliding.keys-moved(self.id, self.place); } }
     key-pressed(e) => {
         if (root.keys(e.text, e.modifiers.control)) { return accept; }
         if (e.text == " " || e.text == Key.Return) { root.fired(); return accept; }
@@ -459,7 +638,7 @@ export component Press inherits FocusScope {
         if (root.ranged && e.text == Key.End) { root.jumped(1); return accept; }
         reject
     }
-    if root.has-focus: Corners { }
+    if root.has-focus: Corners { opacity: Gliding.keys-flying ? 0 : 1; }
 }
 
 // The edge of a drop of glass: a hairline that catches the light at the top left and the bottom right.
@@ -759,6 +938,7 @@ export component NavPage inherits Rectangle {
         }
         Wave { on: ta.pressed; at-x: ta.pressed-x; at-y: ta.pressed-y; size: min(Pal.radius * Style.nav-radius, self.height / 2); }
         ta := TouchArea { clicked => { root.clicked(); } }
+        Flows { on: ta.has-hover; size: min(Pal.radius * Style.nav-radius, self.height / 2); }
     }
 }
 
@@ -797,7 +977,7 @@ export component TreeGroup inherits Rectangle {
     HorizontalLayout {
         spacing: Size.s2;
         VerticalLayout { alignment: center; Chevron { open: root.open; line: ta.has-hover || root.here ? Pal.ink : Pal.faint; } }
-        Cap { width: 30px * Size.k; letter-spacing: Style.label-caps ? 1px : 0px; text: root.numeral; font-size: Size.body; font-weight: 600; vertical-alignment: center; color: Pal.dim; }
+        Cap { width: 36px * Size.k; letter-spacing: Style.label-caps ? 1px : 0px; text: root.numeral; font-size: Size.body; font-weight: 600; vertical-alignment: center; color: Pal.dim; }
         Cap { text: Style.cap(root.title); font-size: Size.body; font-weight: 700; letter-spacing: Style.label-caps ? 1px : 0px; vertical-alignment: center; color: ta.has-hover || root.here ? Pal.ink-bright : Pal.ink; overflow: elide; min-width: 0px; }
         Rectangle { horizontal-stretch: 1; min-width: Size.s2; Rectangle { y: root.height / 2; height: 1px; background: Pal.line; } }
         if root.word != "": Text { text: root.word; font-family: Pal.mono; font-size: Size.label; font-weight: 500; letter-spacing: 1px; color: Pal.dim; vertical-alignment: center; }
@@ -827,11 +1007,12 @@ export component TreePage inherits Rectangle {
         line: root.here ? Pal.plate : transparent;
         Press { fired => { root.clicked(); } }
         Text {
-            x: root.numeral == "" ? 10px : 10px + 44px * Size.k; width: parent.width - self.x - 6px; text: root.title; vertical-alignment: center; overflow: elide;
+            x: root.numeral == "" ? 10px : 10px + 48px * Size.k; width: parent.width - self.x - 6px; text: root.title; vertical-alignment: center; overflow: elide;
             font-family: Pal.ui; font-size: Size.row; font-weight: root.here ? 700 : 500;
             color: root.here || ta.has-hover ? Pal.ink-bright : Pal.ink;
         }
 if root.numeral != "": Text { x: 10px; text: root.numeral; vertical-alignment: center; font-family: Pal.mono; font-size: Size.note; font-weight: 500; color: Pal.dim; }
+        Flows { on: ta.has-hover; size: Pal.r-ctl; }
     }
     ta := TouchArea { clicked => { root.clicked(); } }
 }
@@ -862,6 +1043,7 @@ export component TreeSection inherits Rectangle {
         font-family: Pal.ui; font-size: Size.body; font-weight: root.here ? 600 : 500; color: root.here || ta.has-hover ? Pal.ink-bright : Pal.ink;
     }
     ta := TouchArea { clicked => { root.clicked(); } }
+    Rectangle { x: 24px; y: 0px; width: root.width - 24px; height: root.height; Flows { on: ta.has-hover; } }
 }
 
 // ---- controls -------------------------------------------------------------------------------------------------
@@ -892,6 +1074,7 @@ export component Tile inherits Cut {
     line-width: root.selected ? Style.tile-on-line-width : Pal.border * (Style.tile-line-width / 1px);
     opacity: root.enabled ? Style.button-opacity : Style.button-off-opacity;
     Press { usable: root.enabled; fired => { root.clicked(); } }
+    Flows { on: ta.has-hover && root.enabled; size: root.cut; }
     Cropped {
         x: Size.s2; y: Size.s2; width: root.width - 2 * Size.s2; height: root.sample-height - Size.s2;
         behind: root.fill; size: Pal.r-ctl;
@@ -941,6 +1124,7 @@ export component Btn inherits Cut {
     }
     Wave { on: ta.pressed; at-x: ta.pressed-x; at-y: ta.pressed-y; size: root.cut; ink: root.main || root.final ? Style.button-on-text : Style.button-text; }
     ta := TouchArea { enabled: root.enabled; clicked => { root.clicked(); } }
+    Flows { on: ta.has-hover && root.enabled; size: root.cut; }
 }
 
 // The question before something that cannot be undone. The window centres it over `Pal.shade` and gives it a width;
@@ -1072,24 +1256,7 @@ export component SmallBtn inherits Cut {
     Wave { on: ta.pressed; at-x: ta.pressed-x; at-y: ta.pressed-y; size: root.cut; }
     ta := TouchArea { x: 0; y: -2px; width: parent.width; height: parent.height + 4px; clicked => { root.clicked(); } }
     HintFor { text: root.tip; hovered: ta.has-hover && !ta.pressed; focused: kb.has-focus; }
-}
-
-export component Stepper inherits Rectangle {
-    in property <string> display;
-    in property <string> title;
-    callback stepped(int);
-    accessible-role: spinbox;
-    accessible-label: root.title;
-    accessible-value: root.display;
-    accessible-action-increment => { root.stepped(1); }
-    accessible-action-decrement => { root.stepped(-1); }
-    HorizontalLayout {
-        spacing: Size.s1;
-        Text { text: root.display; color: Pal.ink-bright; font-family: Pal.mono; font-size: Size.note; vertical-alignment: center; }
-        Rectangle { width: Size.s1; }
-        SmallBtn { text: "−"; clicked => { root.stepped(-1); } }
-        SmallBtn { text: "+"; clicked => { root.stepped(1); } }
-    }
+    Flows { on: ta.has-hover; size: root.cut; }
 }
 
 export component SliderCtl inherits Rectangle {
@@ -1221,6 +1388,7 @@ export component Segmented inherits Rectangle {
             accessible-checkable: true;
             accessible-checked: self.sel;
             accessible-action-default => { root.picked(c.value); }
+            Flows { on: t.has-hover && !root.dragging; size: Pal.radius * Style.tabs-plate-radius; }
             transform-scale: t.pressed && !root.dragging ? 0.95 : 1;
             animate transform-scale { duration: Motion.fast; easing: ease-out; }
             size: Pal.radius * Style.tabs-plate-radius;
@@ -1287,11 +1455,13 @@ export component Dropdown inherits Cut {
     in property <string> title;
     in property <length> popup-width: root.width;
     callback picked(string);
+    callback opened();
+    function open() { root.opened(); pop.show(); }
     height: Size.ctl;
     accessible-role: combobox;
     accessible-label: root.title;
     accessible-value: root.label;
-    accessible-action-default => { pop.show(); }
+    accessible-action-default => { root.open(); }
     property <string> typed;    // the first letters typed into the open list
     property <int> seq;
     property <int> from;
@@ -1300,20 +1470,22 @@ export component Dropdown inherits Cut {
     transform-scale: da.pressed ? 0.97 : 1;
     animate transform-scale { duration: Motion.fast; easing: ease-out; }
     size: Pal.radius * Style.button-radius; line: da.has-hover ? Style.button-hover-line : Style.button-line; fill: da.pressed ? Style.button-press-fill : da.has-hover ? Style.button-hover-fill : Style.button-fill;
-    property <int> at: -1;      // the row the arrows stand on while the list is open
-    Press { fired => { pop.show(); } }
+    property <int> at: -1;      // the row the arrows or the pointer stand on while the list is open
+    property <bool> by-keys;    // it was the keyboard that put it there
+    Press { fired => { root.open(); } }
     Text { x: 12px; width: parent.width - 38px; text: root.label; vertical-alignment: center; color: Style.button-text; font-family: Pal.ui; font-size: Size.note; overflow: elide; }
     Chevron { x: parent.width - 21px; y: (parent.height - self.height) / 2; open: true; line: da.has-hover ? Pal.ink-bright : Pal.dim; }
     Wave { on: da.pressed; at-x: da.pressed-x; at-y: da.pressed-y; size: root.cut; }
-    da := TouchArea { clicked => { pop.show(); } }
+    da := TouchArea { clicked => { root.open(); } }
+    Flows { on: da.has-hover; size: root.cut; }
     pop := PopupWindow {
         x: root.width - root.popup-width; y: root.height + Size.s1; width: root.popup-width;
         height: min(root.choices.length * Size.ctl + 2 * Size.s1, 9 * Size.ctl + 2 * Size.s1);
-        Cut {
-            size: min(Pal.r-tile, Pal.radius * Style.menu-radius); fill: Style.menu-fill; line: Style.menu-line;
+        sheet := MenuSheet {
+            x: 0px; y: 0px; width: parent.width; full: pop.height;
             keys := FocusScope {
-                function go(i: int) { root.at = max(0, min(root.choices.length - 1, i)); list.reveal(root.at); }
-                init => { root.at = -1; root.typed = ""; self.focus(); }
+                function go(i: int) { root.at = max(0, min(root.choices.length - 1, i)); root.by-keys = true; list.reveal(root.at); }
+                init => { root.at = -1; root.typed = ""; root.by-keys = false; self.focus(); }
                 key-pressed(e) => {
                     if (e.text == Key.Escape) { pop.close(); return accept; }
                     if (e.text == Key.Return || (e.text == " " && root.typed == "")) {
@@ -1342,27 +1514,37 @@ export component Dropdown inherits Cut {
             }
             // long lists (all locales...) scroll inside the popup instead of running off the window
             list := Flickable {
-                x: Size.s1; y: Size.s1; width: parent.width - 2 * Size.s1; height: parent.height - 2 * Size.s1;
+                x: Size.s1; y: Size.s1; width: parent.width - 2 * Size.s1; height: pop.height - 2 * Size.s1;
                 interactive: false; mouse-drag-pan-enabled: false;
                 content-height: root.choices.length * Size.ctl;
                 function reveal(i: int) {
                     self.content-y = min(0px, max(-i * Size.ctl, min(self.content-y, self.height - (i + 1) * Size.ctl)));
                 }
+                Runner {
+                    x: 0px; y: max(0, root.at) * Size.ctl; width: list.width; height: Size.ctl;
+                    shown: root.at >= 0; line: root.by-keys ? Pal.ink : transparent;
+                }
                 VerticalLayout {
                     for c[i] in root.choices: Cut {
+                        opacity: sheet.shows(i + floor(list.content-y / Size.ctl));
                         property <bool> sel: c.value == root.current;
                         init => { if (self.sel) { root.at = i; list.reveal(i); } }
                         property <int> seq: root.seq;
                         changed seq => {
                             let d = mod(i - root.from, root.choices.length);
-                            if (d < root.best && c.label.to-lowercase().starts-with(root.typed)) { root.best = d; root.at = i; list.reveal(i); }
+                            if (d < root.best && c.label.to-lowercase().starts-with(root.typed)) { root.best = d; root.at = i; root.by-keys = true; list.reveal(i); }
                         }
                         height: Size.ctl; size: Pal.radius * Style.row-radius;
-                        fill: t.pressed ? Style.row-press-fill : self.sel ? Style.row-on-fill : t.has-hover ? Style.row-hover-fill : Style.row-fill;
-                        line: i == root.at && !self.sel ? Pal.ink : transparent;
+                        fill: t.pressed ? Style.row-press-fill : self.sel ? Style.row-on-fill : i == root.at ? transparent : Style.row-fill;
                         Text { x: 10px; width: parent.width - 34px; text: c.label; vertical-alignment: center; color: parent.sel ? Style.row-on-text : t.has-hover ? Style.row-hover-text : Style.row-text; font-family: Pal.ui; font-size: Size.note; overflow: elide; }
                         if self.sel: Check { x: parent.width - 22px; y: (parent.height - 12px) / 2; }
-                        t := TouchArea { clicked => { root.picked(c.value); pop.close(); } }
+                        t := TouchArea {
+                            clicked => { root.picked(c.value); pop.close(); }
+                            changed has-hover => {
+                                if (self.has-hover) { root.at = i; root.by-keys = false; }
+                                else if (root.at == i && !root.by-keys) { root.at = -1; }
+                            }
+                        }
                     }
                 }
             }
@@ -1377,6 +1559,9 @@ export component TextCtl inherits Cut {
     in property <string> title;
     callback edited(string);
     callback accepted();
+    out property <bool> typing: input.has-focus;
+    // show `text` again, after an entry that was not taken
+    public function revert() { input.text = root.text; }
     height: Size.ctl;
     size: Pal.radius * Style.field-radius; line: input.has-focus ? Style.field-focus-line : Style.field-line; fill: input.has-focus ? Style.field-focus-fill : Style.field-fill;
     input := TextInput {
@@ -1391,6 +1576,50 @@ export component TextCtl inherits Cut {
     }
     Text { x: 12px; width: parent.width - 24px; visible: input.text == ""; text: root.placeholder; vertical-alignment: center; color: Style.field-hint; font-family: Pal.ui; font-size: Size.note; overflow: elide; }
     changed text => { input.text = root.text; }
+}
+
+export component Stepper inherits Rectangle {
+    in property <string> display;
+    in property <string> title;
+    in property <bool> editable;    // the value can also be typed: `edited` on Return or on leaving the field
+    callback stepped(int);
+    callback edited(string);
+    property <string> typed;
+    function commit(field-text: string) {
+        if (root.typed == "") { return; }
+        root.typed = "";
+        root.edited(field-text);
+    }
+    accessible-role: spinbox;
+    // editable: the field inside says the name and the value, and they are not said twice
+    accessible-label: root.editable ? "" : root.title;
+    accessible-value: root.editable ? "" : root.display;
+    accessible-action-increment => { root.stepped(1); }
+    accessible-action-decrement => { root.stepped(-1); }
+    accessible-action-set-value(v) => { if (root.editable) { root.edited(v); } }
+    HorizontalLayout {
+        spacing: Size.s1;
+        if !root.editable: Text { text: root.display; color: Pal.ink-bright; font-family: Pal.mono; font-size: Size.note; vertical-alignment: center; }
+        if root.editable: FocusScope {
+            width: 88px * Size.k;
+            focus-on-click: false;
+            focus-on-tab-navigation: false;
+            key-pressed(e) => {
+                // Escape gives up what was typed and nothing else
+                if (e.text == Key.Escape && root.typed != "") { root.typed = ""; field.revert(); return accept; }
+                reject
+            }
+            field := TextCtl {
+                width: parent.width; text: root.display; title: root.title;
+                edited(t) => { root.typed = t; }
+                accepted => { root.commit(root.typed); self.revert(); }
+                changed typing => { if (!self.typing) { root.commit(root.typed); self.revert(); } }
+            }
+        }
+        Rectangle { width: Size.s1; }
+        SmallBtn { text: "−"; clicked => { root.stepped(-1); } }
+        SmallBtn { text: "+"; clicked => { root.stepped(1); } }
+    }
 }
 
 // The search of a window: a cut field with the key that opens it at the right.
@@ -1428,4 +1657,176 @@ export component ResetBtn inherits Cut {
     Text { text: "↺"; color: ta.has-hover ? Style.quiet-hover-text : Style.quiet-text; font-family: Pal.ui; font-size: Size.body; horizontal-alignment: center; vertical-alignment: center; }
     ta := TouchArea { x: -3px; y: -3px; width: parent.width + 6px; height: parent.height + 6px; clicked => { root.clicked(); } }
     HintFor { text: root.tip; hovered: ta.has-hover && !ta.pressed; focused: kb.has-focus; }
+    Flows { on: ta.has-hover; size: root.cut; }
+}
+
+// ---- curves and meters ----------------------------------------------------------------------------------------
+
+export struct CurvePoint { x: float, y: float, label: string, name: string, value: string }   // x, y: 0..1 from the left top of the plot
+export struct CurveMark { at: float, text: string }     // a line of the grid, 0..1 the same way
+
+// A curve over a grid with points to drag. The caller draws: `curve`, `area`, `guides` and `backdrop` are SVG path
+// commands in a square of 1000, stretched over the plot. Change the rows of `points` in place while one is dragged: a
+// new model would drop the drag.
+export component CurveEditor inherits Rectangle {
+    in property <[CurvePoint]> points;
+    in property <[CurveMark]> columns;
+    in property <[CurveMark]> rows;
+    in property <string> curve;
+    in property <string> area;      // closed, between the curve and the floor
+    in property <string> guides;    // quieter lines: zero, the share of one point
+    in property <string> backdrop;  // a shape behind everything
+    in property <int> selected: -1;
+    in property <bool> free;        // points move sideways too, not only up and down
+    in property <bool> numbered;    // a point wears its `label`
+    in property <string> title;
+    callback picked(int);
+    callback moved(int, float, float);      // a drag: the point and where it is now, 0..1
+    callback released();
+    callback nudged(int, int, int, bool);   // the arrows: the point, sideways, up, finely (Shift)
+    callback added(float, float);           // a double click beside the points
+    callback cleared(int);                  // a double click on a point, or Return
+    callback removed(int);                  // Delete on a point
+    callback wheeled(int, int, bool);       // over a point, or the chosen one; -1 or 1; Shift
+    property <bool> holding;
+    property <bool> keyed;
+    property <length> dot: root.numbered ? Size.s4 : Size.s3;
+    accessible-role: groupbox;
+    accessible-label: root.title;
+
+    plot := Rectangle {
+        x: Size.s5; y: Size.s3; width: max(1px, root.width - Size.s5 - Size.s3); height: max(1px, root.height - Size.s3 - Size.s4);
+        for r in root.rows: Rectangle {
+            x: 0; y: r.at * plot.height; width: plot.width; height: 1px; background: Pal.line;
+            Text { x: -Size.s5; y: -self.height / 2; width: Size.s5 - Size.s2; text: r.text; horizontal-alignment: right; color: Pal.faint; font-family: Pal.mono; font-size: Size.micro; }
+        }
+        for c in root.columns: Rectangle {
+            x: c.at * plot.width; y: 0; width: 1px; height: plot.height; background: Pal.line;
+            Text { x: -self.width / 2; y: plot.height + Size.s1; text: c.text; color: Pal.faint; font-family: Pal.mono; font-size: Size.micro; }
+        }
+        TouchArea {
+            double-clicked => { root.added(max(0, min(1, self.mouse-x / self.width)), max(0, min(1, self.mouse-y / self.height))); }
+            scroll-event(e) => {
+                if (root.selected < 0 || e.delta-y == 0) { return reject; }
+                root.wheeled(root.selected, e.delta-y > 0 ? 1 : -1, e.modifiers.shift);
+                accept
+            }
+        }
+        Path {
+            x: 0; y: 0; width: plot.width; height: plot.height; fit: fill; viewbox-width: 1000; viewbox-height: 1000;
+            commands: root.backdrop; fill: Pal.dim.with-alpha(0.14);
+        }
+        Path {
+            x: 0; y: 0; width: plot.width; height: plot.height; fit: fill; viewbox-width: 1000; viewbox-height: 1000;
+            commands: root.area; fill: @linear-gradient(180deg, Style.slider-fill.with-alpha(0.22) 0%, Style.slider-fill.with-alpha(0.04) 100%);
+        }
+        Path {
+            x: 0; y: 0; width: plot.width; height: plot.height; fit: fill; viewbox-width: 1000; viewbox-height: 1000;
+            commands: root.guides; stroke: Pal.faint; stroke-width: 1px; fill: transparent;
+        }
+        Path {
+            x: 0; y: 0; width: plot.width; height: plot.height; fit: fill; viewbox-width: 1000; viewbox-height: 1000;
+            commands: root.curve; stroke: Style.slider-fill; stroke-width: 2px; fill: transparent;
+        }
+        for p[i] in root.points: Rectangle {
+            property <bool> chosen: i == root.selected;
+            property <float> from-x;
+            property <float> from-y;
+            property <length> grab-x;
+            property <length> grab-y;
+            property <bool> dragging;
+            // never less than 28 px to hit, whatever the dot
+            width: Size.ctl; height: Size.ctl;
+            x: p.x * plot.width - self.width / 2; y: p.y * plot.height - self.height / 2;
+            accessible-role: slider;
+            accessible-label: p.name;
+            accessible-value: p.value;
+            accessible-action-increment => { root.nudged(i, 0, 1, false); }
+            accessible-action-decrement => { root.nudged(i, 0, -1, false); }
+            kb := FocusScope {
+                focus-on-click: false;
+                changed has-focus => {
+                    root.keyed = self.has-focus;
+                    if (self.has-focus) { root.picked(i); Focus.at(self.absolute-position.x, self.absolute-position.y, self.height); }
+                }
+                key-pressed(e) => {
+                    if (e.text == Key.UpArrow || e.text == Key.DownArrow) { root.nudged(i, 0, e.text == Key.UpArrow ? 1 : -1, e.modifiers.shift); return accept; }
+                    if (root.free && (e.text == Key.LeftArrow || e.text == Key.RightArrow)) { root.nudged(i, e.text == Key.RightArrow ? 1 : -1, 0, e.modifiers.shift); return accept; }
+                    if (e.text == Key.Return) { root.cleared(i); return accept; }
+                    if (e.text == Key.Delete || e.text == Key.Backspace) { root.removed(i); return accept; }
+                    reject
+                }
+            }
+            if kb.has-focus: Corners { }
+            Cut {
+                x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2; width: root.dot; height: root.dot;
+                size: Pal.radius; fill: parent.chosen ? Style.slider-fill : Pal.paper; line: Style.slider-fill; line-width: 2px;
+                if root.numbered: Text {
+                    width: parent.width; height: parent.height; text: p.label; horizontal-alignment: center; vertical-alignment: center;
+                    color: i == root.selected ? Pal.paper : Pal.ink-bright; font-family: Pal.mono; font-size: Size.micro;
+                }
+            }
+            t := TouchArea {
+                mouse-cursor: root.free ? MouseCursor.move : MouseCursor.ns-resize;
+                pointer-event(e) => {
+                    if (e.kind == PointerEventKind.cancel) { parent.dragging = false; root.holding = false; root.released(); }
+                    else if (e.kind == PointerEventKind.down && e.button == PointerEventButton.left) {
+                        root.picked(i);
+                        root.holding = true;
+                        parent.from-x = p.x; parent.from-y = p.y;
+                        parent.grab-x = self.absolute-position.x + self.mouse-x; parent.grab-y = self.absolute-position.y + self.mouse-y;
+                    } else if (e.kind == PointerEventKind.up && e.button == PointerEventButton.left) {
+                        parent.dragging = false; root.holding = false; root.released();
+                    } else if (e.kind == PointerEventKind.move && self.pressed) {
+                        let dx = self.absolute-position.x + self.mouse-x - parent.grab-x;
+                        let dy = self.absolute-position.y + self.mouse-y - parent.grab-y;
+                        // a hand that only clicks moves nothing
+                        if (!parent.dragging && abs(dx / 1px) < 3 && abs(dy / 1px) < 3) { return; }
+                        parent.dragging = true;
+                        // Shift: a fifth of the way of the hand
+                        let fine = e.modifiers.shift ? 0.2 : 1;
+                        root.moved(i, max(0, min(1, parent.from-x + (root.free ? dx / plot.width * fine : 0))), max(0, min(1, parent.from-y + dy / plot.height * fine)));
+                    }
+                }
+                double-clicked => { root.cleared(i); }
+                scroll-event(e) => {
+                    if (e.delta-y == 0) { return reject; }
+                    root.wheeled(i, e.delta-y > 0 ? 1 : -1, e.modifiers.shift);
+                    accept
+                }
+            }
+        }
+        // the value of the point in the hand or under the keys
+        if (root.holding || root.keyed) && root.selected >= 0 && root.selected < root.points.length: Cut {
+            property <CurvePoint> p: root.points[root.selected];
+            property <length> at: self.p.y * plot.height;
+            x: max(0px, min(plot.width - self.width, self.p.x * plot.width - self.width / 2));
+            y: self.at - self.height - Size.s3 < -Size.s3 ? self.at + Size.s3 : self.at - self.height - Size.s3;
+            width: words.preferred-width + Size.s3; height: words.preferred-height + Size.s2;
+            size: Pal.radius * Style.tip-radius; fill: Style.tip-fill; line: Style.tip-line;
+            words := Text { x: Size.s2; y: Size.s1; text: parent.p.value; color: Pal.ink-bright; font-family: Pal.mono; font-size: Size.note; }
+        }
+    }
+}
+
+// How loud something is now, from the floor up, with the highest point of the last moments held. Values 0..1.
+export component LevelMeter inherits Cut {
+    in property <float> level;
+    in property <float> peak;
+    in property <bool> over;    // too loud: the fill turns red
+    in property <string> title;
+    width: Size.s3;
+    size: Pal.r-tag; fill: Pal.well; line: Pal.line;
+    accessible-role: progress-indicator;
+    accessible-label: root.title;
+    accessible-value: round(root.level * 100) + " %";
+    property <length> room: max(0px, root.height - 6px);
+    Rectangle {
+        x: 3px; width: parent.width - 6px; height: max(0, min(1, root.level)) * root.room; y: parent.height - 3px - self.height;
+        background: root.over ? Pal.red : Style.slider-fill;
+    }
+    if root.peak > 0: Rectangle {
+        x: 3px; width: parent.width - 6px; height: 2px; y: parent.height - 3px - max(2px, min(1, root.peak) * root.room);
+        background: root.over ? Pal.red-bright : Pal.ink-bright;
+    }
 }

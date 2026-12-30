@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Kvarts Equalizer
+Name[ru]=Эквалайзер Kvarts
+Comment=One equalizer for all the sound
+Comment[ru]=Один эквалайзер для всего звука
+Exec=kvarts-equalizer
+Icon=kvarts-equalizer
+Categories=AudioVideo;Audio;Mixer;
+Keywords=equalizer;sound;audio;bass;эквалайзер;звук;бас;

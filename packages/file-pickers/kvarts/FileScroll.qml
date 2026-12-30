@@ -14,6 +14,7 @@ Item {
     id: root
     required property var picker
     required property Words say
+    required property var carrier              // the ExternalDrag, outside the views: one may be replaced under it
     property var build: () => ({ rows: [], tall: 0 })
     property Component line
     property bool active: visible
@@ -69,6 +70,8 @@ Item {
     onHeightChanged: { scroll = Math.max(0, Math.min(room, scroll)); thumbTimer.restart() }
     onScrollChanged: thumbTimer.restart()
     Component.onCompleted: relay()
+    // another tab is another picker: its files were read long ago, so nothing below would say that they changed
+    onPickerChanged: relay()
 
     Connections {
         target: root.picker
@@ -115,6 +118,7 @@ Item {
         property var carried: []
         property bool gripped: false
         property bool handedOff: false        // the drag went on in the system: the rest of this press is not ours
+        property bool fromArchive: false      // where the drag began: another tab may be shown by now
         property bool moved: false
         property real startX: 0               // the frame begins at a place of the page, not of the window
         property real startY: 0
@@ -172,6 +176,7 @@ Item {
             startY = mouse.y + root.scroll
             curY = mouse.y
             const p = root.picker
+            fromArchive = p.archive !== ""
             const under = cellAt(mouse.x, mouse.y)
             const sel = p.selectedPaths || []
             const chosen = !!under && sel.indexOf(under.c.e.path) >= 0
@@ -203,14 +208,14 @@ Item {
             if (!carrying) return
             const win = root.Window.window
             // other programs cannot take a file out of an archive: it stays in the window
-            if (win && root.picker.archive === "" && carried.length > 0 && (wp.x < 0 || wp.y < 0 || wp.x > win.width || wp.y > win.height)) {
+            if (win && !fromArchive && carried.length > 0 && (wp.x < 0 || wp.y < 0 || wp.x > win.width || wp.y > win.height)) {
                 const thumbs = (root.picker.dragItems || []).slice()
                 const cp = root.picker.dragCopy
                 root.picker.endDrag()
                 carrying = gripped = false
                 dropAt = -1
                 handedOff = true
-                extDrag.start(carried, thumbs, cp)
+                root.carrier.start(carried, thumbs, cp)
                 return
             }
             root.picker.updateDrag(wp.x, wp.y, copy)
@@ -375,9 +380,6 @@ Item {
             if (want.length > 0) root.picker.requestThumbs(want)
         }
     }
-
-    // Native Wayland drag: carries the files out of the window, with the drag card as its picture
-    ExternalDrag { id: extDrag }
 
     Rectangle {     // own: the frame around what is being chosen
         visible: press.framing

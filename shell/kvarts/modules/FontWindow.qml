@@ -26,6 +26,7 @@ PickWindow {
                 width: list.width; height: Theme.itemH
                 size: Theme.radius * Style.row.radius
                 fill: (modelData === win.current ? Style.row.on : hit.containsMouse ? Style.row.hover : Style.row).fill
+                Glide { on: hit.containsMouse }
                 lineWidth: Style.tile.on.line_width; line: modelData === win.current ? Style.tile.on.line : "transparent"
                 // the name in the interface font (a symbol font cannot write its own), the sample in the family
                 Text {

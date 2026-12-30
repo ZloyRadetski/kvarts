@@ -7,7 +7,8 @@
 //                               "saturation": 0..2, "rim": 0..1, "tint": "#rrggbb", "opacity": 0..1,
 //                               "shadow": 0..1, "spill": 0..1, "depth": 0..1, "flip": 0..1 } },
 //     "surfaces": { "<layer scope>": { "material": "panel", "radius": px, "cut": px, "plates": [[x,y,w,h]] } },
-//     "popups": { "material": "menu" }, "windows": { "material": "panel" }, "cut": false, "continuous": false, "fade": 160 }
+//     "popups": { "material": "menu" }, "windows": { "material": "panel" }, "cut": false, "continuous": false, "fade": 160,
+//     "dragged": { one material } }, for the windows of programs: kwin/motion reads it, not this effect.
 // The shell asks for blur only under a plate it has painted thin, as glass. Where the material named here for its surface is
 // not glass, the plate is one of another material (a menu card in an ordinary window): the glass of a menu is drawn.
 // A material without "tint" or "opacity" tints nothing. Popups and ordinary windows of the shell get glass too.
@@ -57,6 +58,7 @@
 #include <workspace.h>
 
 #include "liquid.h"
+#include "material.h"
 #include "shell-window.h"
 
 #include <KPluginFactory>
@@ -142,10 +144,7 @@ class KvartsGlass : public Effect
 public:
     KvartsGlass()
     {
-        QString dir = qEnvironmentVariable("KVARTS_RUNTIME_DIR");
-        if (dir.isEmpty()) {
-            dir = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation) + QStringLiteral("/kvarts");
-        }
+        const QString dir = liquid::runtimeDir();
         QDir().mkpath(dir);
         m_file = dir + QStringLiteral("/glass.json");
         m_active = dir + QStringLiteral("/glass-active");
@@ -337,12 +336,7 @@ public:
     }
 
 private:
-    struct Material {
-        bool glass = false;     // false: the shell draws it by itself
-        bool liquid = false;    // and not frosted
-        float blur = 0.5, refraction = 0, edge = 16, dim = 0, saturation = 1, rim = 0, opacity = 0, shadow = 0, spill = 0, depth = 0, flip = 0;
-        QColor tint = Qt::white;
-    };
+    using Material = liquid::Material;
     struct Surface {
         QString material = QStringLiteral("panel");
         float radius = 0, cut = 0;
@@ -419,12 +413,6 @@ private:
         return waylandServer() ? waylandServer()->backgroundEffectManager() : nullptr;
     }
 
-    static float number(const QJsonObject &o, const char *key, float fallback, float min, float max)
-    {
-        const double v = o.value(QLatin1String(key)).toDouble(fallback);
-        return std::isfinite(v) ? std::clamp(float(v), min, max) : fallback;
-    }
-
     // ---- the file
 
     void watchFile()
@@ -466,7 +454,7 @@ private:
         m_text = text;
         const QJsonObject o = doc.object();
         m_off = o.value(QLatin1String("off")).toBool();
-        m_fade = number(o, "fade", 160, 0, 1000);
+        m_fade = liquid::number(o, "fade", 160, 0, 1000);
         m_cut = o.value(QLatin1String("cut")).toBool();
         m_continuous = o.value(QLatin1String("continuous")).toBool();
         m_popups = o.value(QLatin1String("popups")).toObject().value(QLatin1String("material")).toString();
@@ -474,29 +462,7 @@ private:
         m_materials.clear();
         const QJsonObject materials = o.value(QLatin1String("materials")).toObject();
         for (auto it = materials.begin(); it != materials.end(); ++it) {
-            const QJsonObject m = it.value().toObject();
-            const QString kind = m.value(QLatin1String("kind")).toString();
-            Material out;
-            out.glass = kind == QLatin1String("glass") || kind == QLatin1String("frosted");
-            out.blur = number(m, "blur", 0.5, 0, 1);
-            out.dim = number(m, "dim", 0, 0, 1);
-            out.saturation = number(m, "saturation", 1, 0, 2);
-            out.opacity = number(m, "opacity", 0, 0, 1);
-            if (kind == QLatin1String("glass")) {
-                out.liquid = true;
-                out.refraction = number(m, "refraction", 0.5, 0, 1);
-                out.edge = number(m, "edge", 16, 0, 64);
-                out.rim = number(m, "rim", 0.5, 0, 1);
-                out.shadow = number(m, "shadow", 0, 0, 1);
-                out.spill = number(m, "spill", 0, 0, 1);
-                out.depth = number(m, "depth", 0, 0, 1);
-                out.flip = number(m, "flip", 0, 0, 1);
-            }
-            const QString tint = m.value(QLatin1String("tint")).toString();
-            if (tint.size() == 7 && tint.startsWith(QLatin1Char('#')) && QColor::isValidColorName(tint)) {
-                out.tint = QColor::fromString(tint);
-            }
-            m_materials.insert(it.key(), out);
+            m_materials.insert(it.key(), liquid::material(it.value().toObject()));
         }
         m_surfaces.clear();
         const QJsonObject surfaces = o.value(QLatin1String("surfaces")).toObject();
@@ -506,8 +472,8 @@ private:
             if (const QString m = s.value(QLatin1String("material")).toString(); !m.isEmpty()) {
                 out.material = m;
             }
-            out.radius = number(s, "radius", 0, 0, 512);
-            out.cut = number(s, "cut", 0, 0, 512);
+            out.radius = liquid::number(s, "radius", 0, 0, 512);
+            out.cut = liquid::number(s, "cut", 0, 0, 512);
             out.shaped = s.contains(QLatin1String("radius")) || s.contains(QLatin1String("cut"));
             const QJsonArray plates = s.value(QLatin1String("plates")).toArray();
             for (const QJsonValue &v : plates) {

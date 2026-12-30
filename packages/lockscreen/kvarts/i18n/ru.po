@@ -105,8 +105,8 @@ msgid "Sleep button"
 msgstr "Кнопка сна"
 
 #: settings.toml
-msgid "Lock screen"
-msgstr "Экран блокировки"
+msgid "Contents"
+msgstr "Содержимое"
 
 #: settings.toml
 msgid "The background, the text and the clock take the colors of the theme. The colors below are not used then."
@@ -141,8 +141,14 @@ msgid "Lines"
 msgstr "Линии"
 
 #: settings.toml
-msgid "Lock screen look"
-msgstr "Вид экрана блокировки"
+msgid "Look"
+msgstr "Вид"
+
+#~ msgid "Lock screen"
+#~ msgstr "Экран блокировки"
+
+#~ msgid "Lock screen look"
+#~ msgstr "Вид экрана блокировки"
 
 #~ msgid "A bust and a clock made of dots, the day as a ruler, and the password line; one scene with the login screen."
 #~ msgstr "Бюст и часы из точек, день в виде линейки и строка пароля; одна сцена с экраном входа."

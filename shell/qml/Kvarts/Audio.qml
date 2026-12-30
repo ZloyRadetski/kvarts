@@ -1,5 +1,6 @@
 pragma Singleton
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Pipewire
 import QtQuick
 
@@ -18,6 +19,8 @@ import QtQuick
 //   Audio.setStreamVolume(id, v), Audio.toggleStreamMute(id)
 //   Audio.changeAppVolume(pids, names, delta)   all streams of one program (found by process id, or by a name:
 //                                    binary, application or icon); returns the new volume 0..1, -1 if it plays nothing
+//   Audio.equalizer                  { on, preset, presets: [{ id, name }] } as of the last refreshEqualizer()
+//   Audio.refreshEqualizer(), setEqualizer(on), setEqualizerPreset(id), openEqualizer()
 //   Audio.icon                       freedesktop icon name for the current state ("audio-volume-high-symbolic" …)
 //
 // Today this wraps PipeWire; packages only see this surface.
@@ -34,7 +37,21 @@ Singleton {
 
     function nodes(type) { return (Pipewire.nodes && Pipewire.nodes.values) ? Pipewire.nodes.values.filter(n => n && n.type === type) : [] }
     function label(n) { return n.description || n.nickname || n.name }
-    readonly property var sinks: nodes(PwNodeType.AudioSink).map(n => ({ name: n.name, description: label(n), isDefault: n === Pipewire.defaultAudioSink }))
+    // the equalizer is a filter in front of a device, not a device to choose
+    readonly property var sinks: nodes(PwNodeType.AudioSink).filter(n => n.name !== "kvarts-equalizer").map(n => ({ name: n.name, description: label(n), isDefault: n === Pipewire.defaultAudioSink }))
+    // the equalizer: a program of its own (kvarts-equalizer), asked when somebody looks
+    property var equalizer: ({ on: false, preset: "", presets: [] })
+    function refreshEqualizer() { equalizerStatus.running = true }
+    function setEqualizer(on) { changeEqualizer([on ? "on" : "off"]) }
+    function setEqualizerPreset(id) { changeEqualizer(["preset", String(id)]) }
+    function openEqualizer() { Quickshell.execDetached(["kvarts-equalizer"]) }
+    function changeEqualizer(args) { equalizerChange.exec(["kvarts-equalizer"].concat(args)) }
+    Process {
+        id: equalizerStatus
+        command: ["kvarts-equalizer", "status"]
+        stdout: StdioCollector { onStreamFinished: { try { root.equalizer = JSON.parse(text) } catch (e) {} } }
+    }
+    Process { id: equalizerChange; onExited: root.refreshEqualizer() }
     readonly property var sources: nodes(PwNodeType.AudioSource).map(n => ({ name: n.name, description: label(n), isDefault: n === Pipewire.defaultAudioSource }))
     readonly property var streams: nodes(PwNodeType.AudioOutStream).filter(n => n.audio).map(n => ({
         id: n.id,

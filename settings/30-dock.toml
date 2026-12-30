@@ -6,7 +6,7 @@ icon = "page-dock"
 tint = "grey"
 tag = "BAR"
 title = "Taskbar"
-subtitle = "Where it sits, how it looks and which parts it has — in what order."
+subtitle = "Where it sits, how it looks and which parts it has. The parts themselves are on the Taskbar applets page."
 
 [[section]]
 id = "style"
@@ -26,14 +26,7 @@ title = "Panel style"
 id = "edit"
 title = "What is on the panel"
 when = { key = "slot.panel", is = "kvarts" }
-
-  [[section.field]]
-  key = "taskbar.action.edit"
-  kind = "action"
-  apply = "kvarts-ctl popup panel_editor open"
-  button = "Edit"
-  title = "Edit on the panel itself"
-  desc = "Drag its parts to their places, add and remove them, hide programs and tray icons. Also in the panel's right-click menu."
+also = ["taskbar.action.edit"]   # declared on the Taskbar applets page
 
   [[section.field]]
   key = "taskbar.hidden_apps"

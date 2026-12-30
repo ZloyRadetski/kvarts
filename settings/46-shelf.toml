@@ -1,7 +1,7 @@
 # The shelf (kvarts-filed keeps it, packages/shelves draw it, kwin/shake calls it)
 [page]
 id = "shelf"
-group = "personal"
+group = "tools"
 order = 30
 icon = "kvarts-shelf"
 tint = "orange"

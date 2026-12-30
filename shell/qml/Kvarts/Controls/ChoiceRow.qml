@@ -28,7 +28,8 @@ Column {
             indent: 12
             text: modelData.text
             current: modelData.id === root.current
-            onClicked: { root.opened = false; root.picked(modelData.id) }
+            // closing takes this row away, and with it its names: they are kept first
+            onClicked: { const list = root, id = modelData.id; list.opened = false; list.picked(id) }
         }
     }
 }

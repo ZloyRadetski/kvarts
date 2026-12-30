@@ -105,6 +105,9 @@ fn audio_input(i: usize, a: &AudioInput) -> String {
     // only a microphone can be silenced while it runs
     let name = if a.playback { String::new() } else { format!("name=mic{i} ") };
     let target = node_name(&a.device).filter(|d| !d.is_empty()).map(|d| format!("target-object={d}")).unwrap_or_default();
+    // the sound of "the output device" moves with it: other headphones, or the equalizer's filter coming or going,
+    // must not end the recording's sound. A device picked by name is never swapped for another one
+    let props = if a.playback && target.is_empty() { format!("{props},node.dont-reconnect=false") } else { props.to_string() };
     format!(
         " pipewiresrc name=audio{i} {target} do-timestamp=true stream-properties=\"{props}\" ! audioconvert ! audioresample ! audio/x-raw,format=F32LE,rate=48000,channels=2 ! volume {name}volume={:.2} ! queue ! mix{{MIX}}.",
         a.volume.clamp(0.0, 4.0)

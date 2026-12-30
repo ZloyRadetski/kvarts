@@ -5,6 +5,18 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
 #: Main.qml
+msgid "A note to yourself"
+msgstr "Заметка для себя"
+
+#: Main.qml
+msgid "buy milk"
+msgstr "купить молоко"
+
+#: Main.qml
+msgid "call back"
+msgstr "перезвонить"
+
+#: Main.qml
 msgid "Write a note…"
 msgstr "Напишите заметку…"
 

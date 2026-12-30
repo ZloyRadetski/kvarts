@@ -1,4 +1,4 @@
-# Settings of this boot splash. Shown on the Boot and Login page while it is the chosen package.
+# Settings of this boot splash. Shown on the Boot splash page while it is the chosen package.
 extends = "boot"
 
 [[section]]

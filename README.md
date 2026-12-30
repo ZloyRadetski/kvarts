@@ -130,6 +130,8 @@ cd kvarts
 - the sources stay in `~/.local/src/kvarts`; `KVARTS_SRC=…` chooses another folder
 - network settings work through NetworkManager and Bluetooth through BlueZ: the script installs both but does not switch them on
 - `KVARTS_NO_ROOT=1 ./session/install.sh` updates only your own files, without a password
+- `./session/build.sh --tree DIR` puts a finished build into a new folder; `DIR/session/install.sh` installs it without compiling the programs again
+- what changed between versions: [CHANGELOG.md](CHANGELOG.md)
 
 </details>
 

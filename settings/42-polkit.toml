@@ -1,10 +1,18 @@
-# The password window: on the Login & lock page
-extends = "boot"
+# The window that asks for the administrator password (kvarts-authd)
+[page]
+id = "polkit"
+group = "security"
+order = 60
+icon = "object-locked"
+tint = "red"
+tag = "PASS"
+title = "Password window"
+subtitle = "The window that asks for your password when a program needs administrator rights."
 
 [[section]]
 id = "polkit-style"
 column = 2
-title = "Password window"
+title = "Style"
 
   [[section.field]]
   key = "slot.polkit"

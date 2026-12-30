@@ -1,6 +1,6 @@
 # Maintainer: Kvarts Authors
 pkgname=kvarts-git
-pkgver=0.1.0
+pkgver=0.1.0   # pkgver() below takes the version from Cargo.toml
 pkgrel=1
 pkgdesc="Fast, customizable, security-first Wayland desktop shell on KWin + Quickshell (no Plasma)"
 arch=('x86_64')
@@ -9,6 +9,7 @@ license=('GPL-3.0-or-later')
 # Depends ONLY on kwin + kscreenlocker + quickshell — no plasma-workspace, no xdg-desktop-portal-kde
 # one list of packages for this file, install.sh and the checks on GitHub
 . "${startdir:-$PWD}/packages.sh"
+. "${startdir:-$PWD}/../../session/parts.sh"   # the programs and the version
 depends=("${needed[@]}" gcc pkgconf vulkan-headers)   # for our KWin plugins, rebuilt after updates of KWin
 makedepends=("${build[@]}")
 optdepends=("${optional[@]}")
@@ -19,7 +20,7 @@ source=()
 
 pkgver() {
   cd "$startdir/../.."
-  printf "0.1.0.r%s.%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+  printf "%s.r%s.%s" "$(kvarts_version . | tr - _)" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
 }
 
 build() {
@@ -45,7 +46,7 @@ package() {
 
   # 1. Binaries & helper scripts -> /usr/bin
   install -dm755 "$pkgdir/usr/bin"
-  for b in wmd notifyd sessiond authd searchd netd configd shelld ctl settings taskmgr deco i18n cutout clipd filed recordd record-engine spectrum; do
+  for b in "${bins[@]}"; do
     install -m755 "$T/kvarts-$b" "$pkgdir/usr/bin/kvarts-$b"
   done
   install -m755 "$root"/scripts/kvarts-* "$pkgdir/usr/bin/"
@@ -75,6 +76,7 @@ package() {
   cp -a "$root/shell/greeter" "$pkgdir/usr/share/kvarts/greeter-host"
   cp -a "$root/session/fastfetch" "$pkgdir/usr/share/kvarts/fastfetch"
   install -m644 "$root/slots.toml" "$pkgdir/usr/share/kvarts/slots.toml"
+  release_info "$root" pacman > "$pkgdir/usr/share/kvarts/release.toml"
 
   # Plugin sources for automatic rebuild after Qt/KWin upgrades (ALPM hook)
   install -dm755 "$pkgdir/usr/share/kvarts/src"
@@ -161,6 +163,8 @@ EOF
   install -Dm644 "$root/session/kvarts-settings.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/kvarts-settings.svg"
   install -Dm644 "$root/session/kvarts-taskmgr.desktop" "$pkgdir/usr/share/applications/kvarts-taskmgr.desktop"
   install -Dm644 "$root/session/kvarts-taskmgr.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/kvarts-taskmgr.svg"
+  install -Dm644 "$root/session/kvarts-equalizer.desktop" "$pkgdir/usr/share/applications/kvarts-equalizer.desktop"
+  install -Dm644 "$root/session/kvarts-equalizer.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/kvarts-equalizer.svg"
   install -Dm644 "$root/session/kvarts-files.desktop" "$pkgdir/usr/share/applications/kvarts-files.desktop"
   install -Dm644 "$root/session/kvarts-files.png" "$pkgdir/usr/share/icons/hicolor/512x512/apps/kvarts-files.png"
   sed 's|@BIN@|/usr/bin|' "$root/session/kvarts-wmd.desktop" > "$pkgdir/usr/share/applications/kvarts-wmd.desktop"

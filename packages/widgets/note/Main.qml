@@ -12,6 +12,8 @@ Item {
     readonly property bool front: true        // added in front of the wallpaper's subject: it is clicked
     readonly property bool freeResize: true   // the corner resizes it outside the editor too
     property var store: null
+    // what a preset's picture shows in the place of what is kept
+    readonly property var sample: ({ text: I18n.tr("A note to yourself") + "\n\n— " + I18n.tr("buy milk") + "\n— " + I18n.tr("call back") })
 
     // sheets of the theme: dark paper, light paper, gold, red
     readonly property var sheets: [[Theme.paper, Theme.inkBright], [Theme.accent, Theme.paper], [Theme.gold, Theme.well], [Theme.red, Theme.well]]

@@ -110,8 +110,14 @@ Item {
                         asynchronous: true
                         sourceSize.width: Math.round(root.cardW * 1.5)
                     }
+                    // the preset's widgets as they look in use; their places until the picture is there
+                    Image {
+                        id: shot
+                        x: card.lean / 2; width: card.width; height: card.height
+                        source: card.chosen && card.modelData.widgets.length ? root.model.shots[card.modelData.id] || "" : ""
+                    }
                     Repeater {
-                        model: card.chosen ? card.modelData.widgets : []
+                        model: card.chosen && shot.status !== Image.Ready ? card.modelData.widgets : []
                         Rectangle {
                             required property var modelData
                             x: card.lean / 2 + modelData.x * card.width; y: modelData.y * card.height

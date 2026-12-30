@@ -21,12 +21,6 @@ Item {
     readonly property string tiles: ["network", "bluetooth", "dnd", "dark", "night", "awake", "profile", "airplane", "mic"].filter(t =>
         opt(t, t !== "airplane" && t !== "mic") && (t === "network" ? net.available : t === "bluetooth" ? Bluetooth.state.available
         : t === "dark" ? Theme.both : t === "profile" ? Power.profiles.length > 0 : t === "airplane" ? net.available : t === "mic" ? Audio.micAvailable : true)).join(",")
-    readonly property int levels: (Audio.available ? 1 : 0) + Brightness.displays.length
-    // a menu does not change size while it is up, and the lists of networks and devices open in the same one
-    function menuFit() {
-        const rows = Math.ceil((tiles ? tiles.split(",").length : 0) / 2)
-        return Math.max(440, Theme.headH + 26 + rows * 68 + levels * (Theme.levelH + 6) + 8)
-    }
 
     // a computer with none of them still needs something to press
     readonly property bool bare: !net.available && !Audio.available && !Power.hasBattery
@@ -42,7 +36,7 @@ Item {
                  Power.hasBattery ? I18n.tr("Battery") + " " + Power.percent + "%" : ""].filter(s => s !== "").join(" · ")
         contextRows: [{ text: Audio.muted ? I18n.tr("Unmute") : I18n.tr("Mute"), run: () => Audio.toggleMute() },
                       { sep: true }, { text: I18n.tr("Settings…"), run: () => Shell.openSettings("") }]
-        onClicked: { if (!menu.open) { Brightness.refresh(); menu.page = ""; menu.menuHeight = part.menuFit() } menu.toggle() }
+        onClicked: { if (!menu.open) { Brightness.refresh(); menu.page = "" } menu.toggle() }
         onMiddleClicked: Audio.toggleMute()
         onWheel: steps => Audio.changeVolume(steps * 0.05)
     }
@@ -54,7 +48,7 @@ Item {
         item: part
         bar: part.bar
         menuWidth: part.opt("width", 420)
-        menuHeight: 440      // set on opening, see menuFit()
+        menuHeight: 440; fit: true      // the lists of networks and devices open in the same window
         title: page === "network" ? I18n.tr("Networks") : page === "bluetooth" ? "Bluetooth" : I18n.tr("Quick settings")
         inner: page !== ""
         onBack: page = ""

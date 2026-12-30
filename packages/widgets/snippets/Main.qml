@@ -11,7 +11,10 @@ Item {
     readonly property int minRows: 5
     readonly property bool front: true
     readonly property bool freeResize: true
-    readonly property var pinned: Clipboard.items.filter(i => i.pinned && i.kind !== "image")
+    // drawn for a preset's picture: it asks the system for nothing and shows made-up content
+    readonly property bool preview: !!parent && parent.preview === true
+    readonly property var pinned: preview ? [1, 2, 3, 4].map(n => ({ id: n, kind: "text", text: I18n.tr("Pinned text {n}", { n: n }) }))
+        : Clipboard.items.filter(i => i.pinned && i.kind !== "image")
     property int copied: -1
     Timer { id: said; interval: 1500; onTriggered: root.copied = -1 }
 

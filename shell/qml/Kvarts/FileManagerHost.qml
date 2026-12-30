@@ -25,6 +25,7 @@ Singleton {
 
     // In-app drag-and-drop state shared across tabs, panes, and sidebar (window-space coordinates)
     property bool dragActive: false
+    property var dragOwner: null      // the folder it began in: dragWinX/Y are places of the window that shows it
     property var dragSources: []
     property var dragItems: []        // up to 3 preview entries: [{ name, icon, thumb, is_dir }]
     property bool dragCopy: false
@@ -417,7 +418,8 @@ Singleton {
         sock.send({ cmd: "copy_text", text: text })
     }
 
-    function beginDrag(sources, items, sourceDir, copyMode, winX, winY) {
+    function beginDrag(sources, items, sourceDir, copyMode, winX, winY, owner) {
+        dragOwner = owner || null
         dragSources = (sources || []).slice()
         dragItems = (items || []).slice(0, 3)
         dragSourceDir = sourceDir || ""
@@ -462,6 +464,7 @@ Singleton {
 
     function endDrag() {
         dragActive = false
+        dragOwner = null
         dragSources = []
         dragItems = []
         dragSourceDir = ""

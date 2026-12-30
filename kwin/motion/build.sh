@@ -33,6 +33,6 @@ effect() {   # name headers…
   fi
 }
 mkdir -p "$DIR"
-effect jelly jelly.h drag-glass.h backs.h "$GLASS/liquid.h" "$GLASS/shell-window.h" & one=$!
+effect jelly jelly.h drag-glass.h backs.h "$GLASS/liquid.h" "$GLASS/material.h" "$GLASS/shell-window.h" & one=$!
 effect lamp genie.h; two=$?
 wait $one && [ $two = 0 ]

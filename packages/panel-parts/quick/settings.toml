@@ -1,5 +1,5 @@
-# Options of the quick settings. They appear on the Taskbar page while "quick" is in the layout.
-extends = "dock"
+# Options of the quick settings. They appear on the Taskbar applets page while "quick" is in the layout.
+extends = "applets"
 
 [[section]]
 id = "quick"

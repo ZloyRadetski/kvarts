@@ -1,5 +1,13 @@
-# Indicators (OSD): on the Notifications page
-extends = "notifications"
+# The card shown for the volume, brightness, keyboard layout and media keys
+[page]
+id = "osd"
+group = "desktop"
+order = 50
+icon = "audio-volume-medium"
+tint = "pink"
+tag = "OSD"
+title = "On-screen indicator"
+subtitle = "The card that shows up for a moment when you change the volume, brightness or keyboard layout."
 
 [[section]]
 id = "osd-style"
@@ -13,88 +21,3 @@ title = "Indicator style"
   default = "kvarts"
   title = "Indicator package"
   desc = "A QML package in ~/.local/share/kvarts/osd."
-
-[[section]]
-id = "privacy"
-column = 0
-title = "Privacy indicators"
-
-  [[section.field]]
-  key = "privacy.dots"
-  kind = "toggle"
-  default = true
-  title = "Microphone, camera & screen indicators"
-  desc = "Show marks in a screen corner above all windows while the microphone (a diamond), the camera (a round dot) or your screen (a square) is in use."
-
-  [[section.field]]
-  key = "privacy.screen"
-  when = { key = "privacy.dots", is = true }
-  kind = "toggle"
-  default = true
-  title = "Show when the screen is being watched"
-  desc = "Screen sharing and recording. The instant replay does not light the dot."
-
-  [[section.field]]
-  key = "privacy.screens"
-  when = { key = "privacy.dots", is = true }
-  kind = "choice"
-  default = "all"
-  title = "Monitors"
-  choices = [
-    { value = "all", label = "All monitors" },
-    { value = "primary", label = "Primary monitor" },
-    { value = "one", label = "Chosen monitor" },
-  ]
-
-  [[section.field]]
-  key = "privacy.output"
-  when = { key = "privacy.screens", is = "one" }
-  kind = "choice"
-  source = "outputs"
-  default = ""
-  title = "Monitor"
-
-  [[section.field]]
-  key = "privacy.corner"
-  when = { key = "privacy.dots", is = true }
-  kind = "choice"
-  default = "top-right"
-  title = "Corner"
-  choices = [
-    { value = "top-right", label = "Top right" },
-    { value = "top-left", label = "Top left" },
-    { value = "bottom-right", label = "Bottom right" },
-    { value = "bottom-left", label = "Bottom left" },
-  ]
-
-  [[section.field]]
-  key = "privacy.size"
-  when = { key = "privacy.dots", is = true }
-  kind = "slider"
-  default = 10
-  min = 6
-  max = 20
-  step = 1
-  unit = "px"
-  title = "Dot size"
-
-  [[section.field]]
-  key = "privacy.mic_color"
-  when = { key = "privacy.dots", is = true }
-  kind = "color"
-  default = "#ff9500"
-  title = "Microphone colour"
-
-  [[section.field]]
-  key = "privacy.cam_color"
-  when = { key = "privacy.dots", is = true }
-  kind = "color"
-  default = "#34c759"
-  title = "Camera colour"
-
-  [[section.field]]
-  key = "privacy.screen_color"
-  when = { key = "privacy.screen", is = true }
-  kind = "color"
-  default = "#af52de"
-  title = "Screen colour"

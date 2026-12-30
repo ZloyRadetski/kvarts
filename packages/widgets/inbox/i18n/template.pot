@@ -2,6 +2,18 @@ msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
+#: Main.qml
+msgid "Program"
+msgstr ""
+
+#: Main.qml
+msgid "Notification title"
+msgstr ""
+
+#: Main.qml
+msgid "Notification text"
+msgstr ""
+
 #: Main.qml kvarts.toml
 msgid "Notifications"
 msgstr ""

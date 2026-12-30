@@ -37,5 +37,8 @@ msgid "Dimming"
 msgstr "Затемнение"
 
 #: settings.toml
-msgid "Window overview"
-msgstr "Обзор окон"
+msgid "Overview look"
+msgstr "Вид обзора"
+
+#~ msgid "Window overview"
+#~ msgstr "Обзор окон"

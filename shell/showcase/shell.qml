@@ -231,6 +231,12 @@ ShellRoot {
             Column { spacing: 20
                 Title { text: I18n.tr("Menus") }
                 Row { spacing: 40
+                    Named { name: I18n.tr("Digits in grain"); GrainDigits { text: "64" } }
+                    Named { name: I18n.tr("A level in grain"); GrainSlider { width: 300; height: 96; value: 0.64; cell: (x, y, w, h) => y > h * (1 - x / w) ? [5, 1.5, x / w] : null } }
+                    Named { name: I18n.tr("Charge of a device"); GrainDevice { width: 96; height: 96; grain: 4; kind: "audio-headset"; charge: 0.6 } }
+                    Named { name: I18n.tr("A lit ruler"); MarkedScale { width: 300; height: 24; value: 0.4 } }
+                }
+                Row { spacing: 40
                     Named { name: I18n.tr("Tip of a button"); GlyphButton { icon: "edit-copy"; Tip { text: I18n.tr("Copy"); shortcut: "Ctrl+C"; hovered: true } } }
                     Named { name: I18n.tr("Message with undo"); Item { width: 380; height: 48; Notice { stay: 600000; anchors.centerIn: parent; Component.onCompleted: say(I18n.tr("3 files moved"), I18n.tr("Undo"), "Ctrl+Z") } } }
                     Named { name: I18n.tr("Heads of a table")

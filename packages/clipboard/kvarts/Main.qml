@@ -77,21 +77,7 @@ FloatingWindow {
         Keys.onEscapePressed: win.close()
 
         // the edges and corners resize it, through KWin
-        component Grip: MouseArea {
-            property int edges: 0
-            cursorShape: (edges & (Qt.LeftEdge | Qt.RightEdge)) && (edges & (Qt.TopEdge | Qt.BottomEdge))
-                         ? ((edges === (Qt.LeftEdge | Qt.TopEdge) || edges === (Qt.RightEdge | Qt.BottomEdge)) ? Qt.SizeFDiagCursor : Qt.SizeBDiagCursor)
-                         : (edges & (Qt.LeftEdge | Qt.RightEdge) ? Qt.SizeHorCursor : Qt.SizeVerCursor)
-            onPressed: win.startSystemResize(edges)
-        }
-        Grip { edges: Qt.RightEdge; anchors { right: parent.right; top: parent.top; bottom: parent.bottom; topMargin: 14; bottomMargin: 14 } width: 6 }
-        Grip { edges: Qt.LeftEdge; anchors { left: parent.left; top: parent.top; bottom: parent.bottom; topMargin: 14; bottomMargin: 14 } width: 6 }
-        Grip { edges: Qt.BottomEdge; anchors { bottom: parent.bottom; left: parent.left; right: parent.right; leftMargin: 14; rightMargin: 14 } height: 6 }
-        Grip { edges: Qt.TopEdge; anchors { top: parent.top; left: parent.left; right: parent.right; leftMargin: 14; rightMargin: 14 } height: 6 }
-        Grip { edges: Qt.RightEdge | Qt.BottomEdge; anchors { right: parent.right; bottom: parent.bottom } width: 14; height: 14 }
-        Grip { edges: Qt.LeftEdge | Qt.TopEdge; anchors { left: parent.left; top: parent.top } width: 14; height: 14 }
-        Grip { edges: Qt.RightEdge | Qt.TopEdge; anchors { right: parent.right; top: parent.top } width: 14; height: 14 }
-        Grip { edges: Qt.LeftEdge | Qt.BottomEdge; anchors { left: parent.left; bottom: parent.bottom } width: 14; height: 14 }
+        ResizeGrips { onGrabbed: edges => win.startSystemResize(edges) }
 
         Item {
             id: head

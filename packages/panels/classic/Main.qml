@@ -39,7 +39,7 @@ PanelWindow {
         Item {
             width: 52; height: win.height
             Cut { anchors { fill: parent; margins: 4 } size: Theme.radius * Style.button.radius
-                  fill: sm.pressed ? Style.quiet.press.fill : sm.hovered || Shell.isOpen("launcher") ? Style.quiet.hover.fill : Style.quiet.fill }
+                  fill: sm.pressed ? Style.quiet.press.fill : sm.hovered || Shell.isOpen("launcher") ? Style.quiet.hover.fill : Style.quiet.fill; Glide { on: sm.hovered } }
             Image { anchors.centerIn: parent; width: 22; height: 22; sourceSize: Qt.size(44, 44)
                     source: "file://" + Quickshell.shellPath("assets/kvarts-logo.svg") }
             Press { down: sm.pressed }
@@ -58,6 +58,7 @@ PanelWindow {
                 Cut { anchors { fill: parent; topMargin: 5; bottomMargin: 4; leftMargin: btn.width >= 24 ? 1 : 0; rightMargin: anchors.leftMargin }
                       size: Theme.radius * Style.row.radius
                       fill: bm.pressed ? Style.row.press.fill : btn.active ? Style.row.on.fill : bm.hovered ? Style.row.hover.fill : Style.row.fill
+                      Glide { on: bm.hovered }
                       line: btn.modelData.attention ? Theme.red : btn.active ? Theme.plate : "transparent"
                       Behavior on fill { ColorAnimation { duration: Anim.ms(120) } } }
                 Rectangle { visible: btn.active || !!btn.modelData.attention; anchors { bottom: parent.bottom; bottomMargin: 4; horizontalCenter: parent.horizontalCenter }

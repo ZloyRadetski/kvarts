@@ -235,7 +235,7 @@ Item {
                 spacing: Theme.s2
                 readonly property string wanted: search.text.trim().toLowerCase()
                 Note { width: parent.width; text: I18n.tr("Drag a widget onto the desktop, or click to add it. Drag one back here to remove it.") }
-                Note { width: parent.width; text: I18n.tr("Alt while dragging: off the grid. Tab takes the next widget, the arrows move it, Enter opens its settings.") }
+                Note { width: parent.width; text: I18n.tr("Widgets stick to the edges of the screen and of each other; hold Alt to place one freely. Tab takes the next widget, the arrows move it, Enter opens its settings.") }
                 Field { id: search; width: parent.width; height: Theme.ctlH + 4; placeholder: I18n.tr("Search") }
 
                 SectionLabel { visible: here.count > 0; text: I18n.tr("On the desktop"); note: String(here.count) }
@@ -289,6 +289,7 @@ Item {
                             width: (list.width - tiles.spacing) / 2; height: 124
                             size: Theme.radius * Style.tile.radius
                             fill: ma.pressed ? Style.tile.press.fill : ma.containsMouse ? Style.tile.hover.fill : Theme.well
+                            Glide { on: ma.containsMouse }
                             line: activeFocus ? Style.tile.on.line : ma.containsMouse ? Theme.faint : Style.tile.line
                             lineWidth: activeFocus ? Style.tile.on.line_width : Style.tile.line_width
                             Item {

@@ -35,5 +35,5 @@ msgid "Dimming"
 msgstr ""
 
 #: settings.toml
-msgid "Window overview"
+msgid "Overview look"
 msgstr ""

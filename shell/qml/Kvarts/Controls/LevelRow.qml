@@ -17,6 +17,7 @@ Item {
     property bool iconClicks: true
     property string iconName: I18n.tr("Mute")
     property string label: Math.round(value * 100) + " %"
+    property Component face: null         // drawn instead of the ruler, see LevelSlider
     property bool big: false             // the main level of a menu: a larger icon plate
     signal moved(real v)
     signal released()                    // the end of a drag, see LevelSlider
@@ -60,7 +61,7 @@ Item {
             id: slider
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom; bottomMargin: root.bar ? 0 : root.big ? 6 : 3 }
             height: root.bar ? Style.slider.big + 14 : 20; thick: root.bar ? Style.slider.big : 0; icon: root.bar ? root.icon : ""
-            value: root.value; dim: root.dim; step: root.step; name: root.text
+            value: root.value; dim: root.dim; step: root.step; name: root.text; face: root.face
             onMoved: v => root.moved(v)
             onReleased: root.released()
             onCanceled: root.canceled()

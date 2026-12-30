@@ -1,52 +1,14 @@
 # Windows left out of screen shares, recordings and screenshots (crates/kvarts-wmd/src/hide.rs)
 [page]
 id = "privacy"
-group = "personal"
+aliases = ["indicators#privacy"]
+group = "security"
 order = 10
 icon = "privacy"
 tint = "blue"
 tag = "PRIV"
 title = "Privacy"
-subtitle = "What others do not see when you share or record the screen, and what they see instead."
-
-[[section]]
-id = "hidden-look"
-column = 0
-title = "What others see instead of a hidden window"
-
-  [[section.field]]
-  key = "privacy.hidden_look"
-  kind = "choice"
-  default = "absent"
-  title = "How to hide windows"
-  desc = "Blurred: a few average colours, once a second; text cannot be brought back from them. For one window it is chosen in its menu on the panel, under Screen sharing. Hidden notifications never leave a trace."
-  choices = [
-    { value = "absent", label = "Nothing" },
-    { value = "black", label = "Black" },
-    { value = "blur", label = "Blurred" },
-  ]
-
-  [[section.field]]
-  key = "privacy.absent_apps"
-  kind = "list"
-  item = "app"
-  default = []
-  title = "Nothing for these programs"
-  desc = "Only how they look when they are hidden. Whether they are is set above."
-
-  [[section.field]]
-  key = "privacy.black_apps"
-  kind = "list"
-  item = "app"
-  default = []
-  title = "Black for these programs"
-
-  [[section.field]]
-  key = "privacy.blurred_apps"
-  kind = "list"
-  item = "app"
-  default = []
-  title = "Blurred for these programs"
+subtitle = "What others see when you share or record the screen, and how you see that the microphone, camera or screen is in use."
 
 [[section]]
 id = "hidden"
@@ -89,3 +51,127 @@ title = "Hidden from screen sharing"
   default = true
   title = "Hide the titles of hidden windows"
   desc = "The panel shows the program's name instead."
+
+[[section]]
+id = "hidden-look"
+column = 0
+title = "What others see instead of a hidden window"
+
+  [[section.field]]
+  key = "privacy.hidden_look"
+  kind = "choice"
+  default = "absent"
+  title = "How to hide windows"
+  desc = "Blurred: a few average colours, once a second; text cannot be brought back from them. For one window it is chosen in its menu on the panel, under Screen sharing. Hidden notifications never leave a trace."
+  choices = [
+    { value = "absent", label = "Nothing" },
+    { value = "black", label = "Black" },
+    { value = "blur", label = "Blurred" },
+  ]
+
+  [[section.field]]
+  key = "privacy.absent_apps"
+  kind = "list"
+  item = "app"
+  default = []
+  title = "Nothing for these programs"
+  desc = "Only how they look when they are hidden. Whether they are is set above."
+
+  [[section.field]]
+  key = "privacy.black_apps"
+  kind = "list"
+  item = "app"
+  default = []
+  title = "Black for these programs"
+
+  [[section.field]]
+  key = "privacy.blurred_apps"
+  kind = "list"
+  item = "app"
+  default = []
+  title = "Blurred for these programs"
+
+[[section]]
+id = "privacy"
+column = 0
+title = "Privacy indicators"
+
+  [[section.field]]
+  key = "privacy.dots"
+  kind = "toggle"
+  default = true
+  title = "Microphone, camera & screen indicators"
+  desc = "Show marks in a screen corner above all windows while the microphone (a diamond), the camera (a round dot) or your screen (a square) is in use."
+
+  [[section.field]]
+  key = "privacy.screen"
+  when = { key = "privacy.dots", is = true }
+  kind = "toggle"
+  default = true
+  title = "Show when the screen is being watched"
+  desc = "Screen sharing and recording. The instant replay does not light the dot."
+
+  [[section.field]]
+  key = "privacy.screens"
+  when = { key = "privacy.dots", is = true }
+  kind = "choice"
+  default = "all"
+  title = "Monitors"
+  choices = [
+    { value = "all", label = "All monitors" },
+    { value = "primary", label = "Primary monitor" },
+    { value = "one", label = "Chosen monitor" },
+  ]
+
+  [[section.field]]
+  key = "privacy.output"
+  when = { key = "privacy.screens", is = "one" }
+  kind = "choice"
+  source = "outputs"
+  default = ""
+  title = "Monitor"
+
+  [[section.field]]
+  key = "privacy.corner"
+  when = { key = "privacy.dots", is = true }
+  kind = "choice"
+  default = "top-right"
+  title = "Corner"
+  choices = [
+    { value = "top-right", label = "Top right" },
+    { value = "top-left", label = "Top left" },
+    { value = "bottom-right", label = "Bottom right" },
+    { value = "bottom-left", label = "Bottom left" },
+  ]
+
+  [[section.field]]
+  key = "privacy.size"
+  when = { key = "privacy.dots", is = true }
+  kind = "slider"
+  default = 10
+  min = 6
+  max = 20
+  step = 1
+  unit = "px"
+  title = "Dot size"
+
+  [[section.field]]
+  key = "privacy.mic_color"
+  when = { key = "privacy.dots", is = true }
+  kind = "color"
+  default = "#ff9500"
+  title = "Microphone colour"
+
+  [[section.field]]
+  key = "privacy.cam_color"
+  when = { key = "privacy.dots", is = true }
+  kind = "color"
+  default = "#34c759"
+  title = "Camera colour"
+
+  [[section.field]]
+  key = "privacy.screen_color"
+  when = { key = "privacy.screen", is = true }
+  kind = "color"
+  default = "#af52de"
+  title = "Screen colour"

@@ -41,6 +41,9 @@ Item {
                                   || sheet.status === ShaderEffect.Error
 
     property bool entered: false
+    // somebody typed before the entrance was over: what one types is shown at once
+    property bool hurried: false
+    function hurry() { if (!entered) { hurried = true; entered = true } }
     Component.onCompleted: {
         entrance.start(); field.forceActiveFocus()
         if (face.users && face.user === "") { naming = true; namer.forceActiveFocus() }
@@ -74,11 +77,11 @@ Item {
     }
     SequentialAnimation {
         id: entrance
-        PauseAnimation { duration: scene.face.fromMark ? scene.face.ms(260) : 0 }
+        PauseAnimation { duration: scene.face.fromMark ? scene.face.ms(80) : 0 }
         ParallelAnimation {
-            NumberAnimation { target: sheet; property: "gone"; from: 0; to: 1; duration: scene.face.fromMark ? scene.face.ms(700) : 0; easing.type: Easing.InOutQuad }
+            NumberAnimation { target: sheet; property: "gone"; from: 0; to: 1; duration: scene.face.fromMark ? scene.face.ms(520) : 0; easing.type: Easing.InOutQuad }
             SequentialAnimation {
-                PauseAnimation { duration: scene.face.fromMark ? scene.face.ms(480) : 0 }
+                PauseAnimation { duration: scene.face.fromMark ? scene.face.ms(200) : 0 }
                 ScriptAction { script: scene.entered = true }
             }
         }
@@ -255,7 +258,7 @@ Item {
         id: words
         anchors.fill: parent
         opacity: scene.entered && !scene.face.leaving ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: scene.face.ms(scene.face.leaving ? 170 : 600); easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: scene.face.ms(scene.face.leaving ? 170 : scene.hurried ? 100 : scene.face.fromMark ? 300 : 600); easing.type: Easing.OutCubic } }
 
         // "20:48:07" → 20:48 and a small 07. A digit that changes is pushed up by the next one; the seconds just change
         Item {
@@ -443,6 +446,7 @@ Item {
                 cursorDelegate: Item {}
                 onTextEdited: { if (scene.failed) scene.face.clear(); scene.wave() }
                 onTextChanged: {
+                    if (text !== "") scene.hurry()
                     while (secret.count < text.length) secret.insert(Math.max(0, Math.min(secret.count, cursorPosition - 1)), {})
                     if (secret.count > text.length) secret.remove(text.length, secret.count - text.length)
                 }

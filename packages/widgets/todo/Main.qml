@@ -12,6 +12,8 @@ Item {
     readonly property bool front: true
     readonly property bool freeResize: true
     property var store: null
+    // what a preset's picture shows in the place of what is kept
+    readonly property var sample: ({ tasks: [{ t: I18n.tr("Water the plants"), done: true }, { t: I18n.tr("Answer the letter"), done: false }, { t: I18n.tr("Book the tickets"), done: false }] })
 
     property var tasks: []
     readonly property int done: tasks.filter(t => t.done).length

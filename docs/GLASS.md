@@ -242,7 +242,7 @@ The lock screen cannot reach `Kvarts.Controls` and has a copy of the shader; a t
 ## A window while it is dragged or resized
 
 Settings, Animations, "Glass windows": "Glass while dragging" (`anim.drag_glass`) and "Glass while resizing"
-(`anim.resize_glass`), each on its own and off by default; blur and colour are the same for both. The background of the window becomes
+(`anim.resize_glass`), each on its own and off by default. The background of the window becomes
 glass in the hand and comes back when it is let go. It is part of the effect of the wobbly windows (`kvartsjelly`), since
 only one effect may have the picture of a window; `kwin/motion/drag-glass.h` draws it with the same `kwin/glass/liquid.h`
 as `kvartsglass`, which need not be loaded.
@@ -254,7 +254,12 @@ as `kvartsglass`, which need not be loaded.
   up to four colours that each fill 5 % of it are its background (`backs.h`). The shader takes these colours out and keeps
   what stands on them, with soft edges. So a light button of the same colour as the page turns to glass too, and a window
   that is all photo or film has no such colour and stays as it is.
-- **Text stays readable.** Glass whose brightness is far from the window's own is drawn towards the window's colour.
+- **What it is made of** comes from the look, as the plates of the shell do: configd writes `dragged` into `glass.json`,
+  the values of the look's menus, or of Liquid Glass's where those are not glass. Both effects read a material with
+  `kwin/glass/material.h`. "Transparency of glass" counts here too. The corners stay those of the window, and it casts its
+  own shadow. "Colour of the window" (`anim.drag_glass_colour`, 5) is the user's: how much of its own background stays.
+- **Text stays readable.** Under a dark background the glass is dark, under a light one light (`toned`), and glass whose
+  brightness is still far from the window's own is drawn towards the window's colour.
 - "Less transparency" turns it off. "Less motion" only takes the wobble; without animations the glass comes at once.
 - Checked in the hidden session: dark and light windows, Qt, GTK and Slint, a busy bright wallpaper, a window below,
   with and without wobble, animations off. Not checked: HDR, two screens, scales other than 1, the time it takes.

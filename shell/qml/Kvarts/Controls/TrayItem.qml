@@ -15,7 +15,8 @@ Item {
 
     readonly property bool attention: Tray.needsAttention(item)
 
-    Cut { anchors.centerIn: parent; width: 28; height: 28; size: Theme.rCtl; fill: Glass.ink(root.window, ma.pressed ? Style.quiet.press.fill : ma.hovered ? Style.quiet.hover.fill : Style.quiet.fill) }
+    Cut { anchors.centerIn: parent; width: 28; height: 28; size: Theme.rCtl; fill: Glass.ink(root.window, ma.pressed ? Style.quiet.press.fill : ma.hovered ? Style.quiet.hover.fill : Style.quiet.fill)
+          Glide { on: ma.hovered; radius: Theme.rCtl } }
     Image {
         anchors.centerIn: parent
         width: 18; height: 18

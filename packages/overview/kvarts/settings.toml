@@ -4,7 +4,7 @@ extends = "windows"
 [[section]]
 id = "overview_look"
 column = 2
-title = "Window overview"
+title = "Overview look"
 
   [[section.field]]
   key = "overview.kvarts.dim"

@@ -1,6 +1,6 @@
 # Rices: a whole look in one folder (docs/RICES.md)
 [page]
-aliases = ["themes", "looks#cards"]
+aliases = ["themes"]
 id = "rices"
 group = "look"
 order = 10

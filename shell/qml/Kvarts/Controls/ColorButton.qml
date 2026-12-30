@@ -58,6 +58,7 @@ Surface {
     Rectangle { anchors.fill: parent; visible: root.alpha; color: root.colorValue }
     Cut { anchors.fill: parent; size: root.radius; hole: root.alpha; fill: root.alpha ? Theme.paper : root.colorValue
           line: root.picking ? Theme.accent : ma.containsMouse ? Theme.ink : Theme.plate }
+    Glide { on: ma.containsMouse; radius: root.radius }
     Corners { shown: root.activeFocus }
     Press { down: ma.pressed }
     MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.open() }

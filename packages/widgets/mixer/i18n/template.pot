@@ -2,6 +2,14 @@ msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
+#: Main.qml
+msgid "Music"
+msgstr ""
+
+#: Main.qml
+msgid "Browser"
+msgstr ""
+
 #: Main.qml kvarts.toml
 msgid "Mixer"
 msgstr ""

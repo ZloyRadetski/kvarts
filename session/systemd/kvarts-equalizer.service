@@ -1,0 +1,13 @@
+[Unit]
+Description=Kvarts equalizer (the sound filter between the programs and the output device)
+# restarted with the sound server: the filter lives inside it
+PartOf=graphical-session.target pipewire.service
+After=kvarts-wayland-ready.service pipewire.service wireplumber.service
+Wants=kvarts-wayland-ready.service
+
+[Service]
+# ends at once, with success, when the equalizer is switched off
+ExecStart=%h/.local/bin/kvarts-equalizer run
+Restart=on-failure
+RestartSec=1
+Slice=session.slice

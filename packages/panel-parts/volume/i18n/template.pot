@@ -10,11 +10,11 @@ msgstr ""
 msgid "muted"
 msgstr ""
 
-#: Main.qml
+#: Main.qml Popup.qml
 msgid "Unmute"
 msgstr ""
 
-#: Main.qml settings.toml
+#: Main.qml Popup.qml settings.toml
 msgid "Mute"
 msgstr ""
 
@@ -26,8 +26,20 @@ msgstr ""
 msgid "Mute the microphone"
 msgstr ""
 
+#: Main.qml Popup.qml
+msgid "Open Equalizer…"
+msgstr ""
+
 #: Main.qml
 msgid "Sound settings…"
+msgstr ""
+
+#: Popup.qml kvarts.toml
+msgid "Volume"
+msgstr ""
+
+#: Popup.qml
+msgid "The sound is off"
 msgstr ""
 
 #: Popup.qml
@@ -39,15 +51,19 @@ msgid "Output"
 msgstr ""
 
 #: Popup.qml
+msgid "Equalizer"
+msgstr ""
+
+#: Popup.qml
+msgid "Preset"
+msgstr ""
+
+#: Popup.qml
 msgid "Microphone"
 msgstr ""
 
 #: kvarts.toml
 msgid "The speaker on the panel. Click for outputs, the microphone and the volume of each program."
-msgstr ""
-
-#: kvarts.toml
-msgid "Volume"
 msgstr ""
 
 #: settings.toml
@@ -88,6 +104,10 @@ msgstr ""
 
 #: settings.toml
 msgid "Menu: volume of each program"
+msgstr ""
+
+#: settings.toml
+msgid "Menu: equalizer"
 msgstr ""
 
 #: settings.toml

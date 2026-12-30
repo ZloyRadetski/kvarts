@@ -26,7 +26,7 @@ msgstr ""
 msgid "Battery"
 msgstr ""
 
-#: Main.qml
+#: Main.qml Popup.qml
 msgid "Brightness"
 msgstr ""
 
@@ -51,27 +51,15 @@ msgid "Low battery"
 msgstr ""
 
 #: Popup.qml
-msgid "Power profile"
-msgstr ""
-
-#: Popup.qml
-msgid "Performance"
-msgstr ""
-
-#: Popup.qml
-msgid "Balanced"
-msgstr ""
-
-#: Popup.qml
-msgid "Power saver"
-msgstr ""
-
-#: Popup.qml
-msgid "Screens"
+msgid "% charge"
 msgstr ""
 
 #: Popup.qml
 msgid "Built-in screen"
+msgstr ""
+
+#: Popup.qml
+msgid "Power profile"
 msgstr ""
 
 #: Popup.qml
@@ -84,6 +72,21 @@ msgstr ""
 
 #: Popup.qml
 msgid "Warmth"
+msgstr ""
+
+#: Popup.qml
+msgctxt "power"
+msgid "Performance"
+msgstr ""
+
+#: Popup.qml
+msgctxt "power"
+msgid "Balanced"
+msgstr ""
+
+#: Popup.qml
+msgctxt "power"
+msgid "Saver"
 msgstr ""
 
 #: kvarts.toml

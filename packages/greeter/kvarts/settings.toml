@@ -1,10 +1,10 @@
-# Settings of the Kvarts login screen, on the Boot and login page while it is the chosen package.
-extends = "boot"
+# Settings of the Kvarts login screen, on the Login screen page while it is the chosen package.
+extends = "login"
 
 [[section]]
 id = "login_content"
 column = 0
-title = "Login screen"
+title = "Contents"
 
   [[section.field]]
   key = "greeter.kvarts.clock"
@@ -57,7 +57,7 @@ title = "Login screen"
 [[section]]
 id = "login_look"
 column = 1
-title = "Login screen look"
+title = "Look"
 
   [[section.field]]
   key = "greeter.kvarts.picture"

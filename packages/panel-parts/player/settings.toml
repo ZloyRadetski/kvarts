@@ -1,5 +1,5 @@
-# Options of the media player applet. They appear on the Taskbar page while "player" is in the layout.
-extends = "dock"
+# Options of the media player applet. They appear on the Taskbar applets page while "player" is in the layout.
+extends = "applets"
 
 [[section]]
 id = "player"
@@ -24,3 +24,15 @@ title = "Media player applet"
   step = 10
   unit = "px"
   title = "Player width"
+
+  [[section.field]]
+  key = "panel-parts.player.cover"
+  when = { key = "panel-parts.player.show", is = true }
+  kind = "choice"
+  default = "grain"
+  title = "Cover in the menu"
+  description = "In grain it moves with the music."
+  choices = [
+    { value = "grain", label = "In grain" },
+    { value = "picture", label = "As it is" },
+  ]

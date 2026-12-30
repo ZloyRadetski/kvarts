@@ -13,12 +13,15 @@ Item {
     property bool covered: false
     readonly property string what: cfg.what || "cpu"
     readonly property bool heat: what === "temperature"
-    readonly property bool known: !heat || SystemLoad.temperature > 0
-    readonly property real value: heat ? SystemLoad.temperature / 100 : what === "memory" ? SystemLoad.memory : what === "disk" ? SystemLoad.disk : SystemLoad.cpu
+    // drawn for a preset's picture: it asks the system for nothing and shows made-up content
+    readonly property bool preview: !!parent && parent.preview === true
+    readonly property var load: preview ? ({ cpu: 0.34, temperature: 48, memory: 0.46, disk: 0.58 }) : SystemLoad
+    readonly property bool known: !heat || load.temperature > 0
+    readonly property real value: heat ? load.temperature / 100 : what === "memory" ? load.memory : what === "disk" ? load.disk : load.cpu
     readonly property bool high: known && Math.round(value * 100) >= (cfg.limit ?? 90)
 
     // the machine is asked only while somebody sees the answer
-    readonly property bool seen: visible && !covered
+    readonly property bool seen: visible && !covered && !preview
     property bool watching: false
     function sync() {
         if (seen === watching) return

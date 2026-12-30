@@ -1,5 +1,5 @@
-# Options of the volume applet. They appear on the Taskbar page while "volume" is in the layout.
-extends = "dock"
+# Options of the volume applet. They appear on the Taskbar applets page while "volume" is in the layout.
+extends = "applets"
 
 [[section]]
 id = "volume"
@@ -67,3 +67,9 @@ title = "Volume applet"
   kind = "toggle"
   default = true
   title = "Menu: volume of each program"
+
+  [[section.field]]
+  key = "panel-parts.volume.equalizer"
+  kind = "toggle"
+  default = true
+  title = "Menu: equalizer"

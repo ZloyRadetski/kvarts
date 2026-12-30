@@ -1,14 +1,13 @@
 # Files & file chooser: shared browser package and defaults for Kvarts Files and the system file picker
 [page]
-aliases = ["picker#picker-look"]
 id = "file-picker"
-group = "desktop"
-order = 60
+group = "tools"
+order = 10
 icon = "folder"
 tint = "blue"
 tag = "FIL"
-title = "Files & pickers"
-subtitle = "The file browser of Kvarts Files and the system file chooser, and the colour picker. They follow the theme and run in their own process."
+title = "Files"
+subtitle = "The file manager, and the window in which programs ask for a file."
 
 [[section]]
 id = "file-picker-look"

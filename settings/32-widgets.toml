@@ -1,0 +1,50 @@
+# Desktop widgets: what is common to all of them. The options of one widget are in the editor
+[page]
+id = "widgets"
+group = "desktop"
+order = 25
+icon = "user-desktop"
+tint = "teal"
+tag = "WDG"
+title = "Widgets"
+subtitle = "Clocks, notes and other things that stand on the wallpaper. Each widget has its own settings in the editor."
+
+[[section]]
+id = "widgets"
+title = "Widgets"
+
+  [[section.field]]
+  key = "desktop.widgets"
+  scope = "monitor"
+  kind = "data"
+  default = "[]"
+  title = "Desktop widgets"
+
+  [[section.field]]
+  key = "desktop.action.widgets"
+  kind = "action"
+  apply = "kvarts-ctl popup widget_editor open"
+  button = "Edit"
+  title = "Edit widgets"
+  desc = "Opens the editor on the desktop itself: add widgets, move them, change their settings. Also in the desktop's right-click menu."
+
+  [[section.field]]
+  key = "desktop.widget_shadow"
+  scope = "monitor"
+  kind = "toggle"
+  default = true
+  title = "Shadow under widgets"
+  desc = "Keeps the text of a widget readable over any picture. Off saves graphics memory and power on a weak computer."
+
+  [[section.field]]
+  key = "desktop.widget_ink"
+  scope = "monitor"
+  kind = "choice"
+  default = "auto"
+  choices = [
+    { value = "auto", label = "By the wallpaper" },
+    { value = "light", label = "Light" },
+    { value = "dark", label = "Dark" },
+  ]
+  title = "Text of widgets without a plate"
+  desc = "A clock or a date with nothing under it is light or dark by how bright the wallpaper is in that place. A colour set for one widget stays."

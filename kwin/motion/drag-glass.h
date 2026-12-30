@@ -14,6 +14,7 @@
 #include <window.h>
 
 #include <liquid.h>
+#include <material.h>
 
 #include <optional>
 #include <unordered_map>
@@ -47,6 +48,7 @@ uniform vec4 modulation;
 uniform vec4 backs[4];      // the colours of its background
 uniform int count;
 uniform float level;        // 0 = the window as it is, 1 = glass
+uniform float spill;        // how much of the light beside the window falls onto its edge
 uniform float keep;         // how much of its own colour the glass keeps
 uniform vec3 white;         // in the colours of the output
 in vec2 uv;
@@ -91,9 +93,11 @@ void main()
     w = shown(vec4(clamp(c - ground * gone, 0.0, 1.0 - gone), 1.0 - gone) * w.a);
 
     vec2 n = outward(p, frame.zw, corner);
-    vec3 g = toned(bent(p, frame.zw, d, n), px, white.x, 0.0);
-    // what is far from the window's own brightness is held back, or its text could not be read any more
+    // dark glass under a dark background, light glass under a light one, which carries dark text
     const vec3 weights = vec3(0.2126, 0.7152, 0.0722);
+    float bright = smoothstep(0.45, 0.65, dot(ground, weights));
+    vec3 g = toned(spilt(bent(p, frame.zw, d, n), d, n, px, spill), px, white.x, bright);
+    // what is far from the window's own brightness is held back, or its text could not be read any more
     vec3 like = shown(vec4(ground, 1.0)).rgb;
     g = mix(g, like, 0.8 * clamp(abs(dot(g - like, weights)) / white.x, 0.0, 1.0));
     float rest = (1.0 - w.a) * part;
@@ -104,8 +108,8 @@ void main()
 )");
 
 struct Look {
-    float blur = 0.35, keep = 0.35;
-    static constexpr float refraction = 0.7, edge = 28, rim = 0.7, saturation = 1.25;
+    liquid::Material material; // of the look in use: `dragged` in glass.json; without one there is no glass
+    float keep = 0.05;         // of the window's own background colour, the user's to choose
 };
 
 /// one set for the whole effect; needs a current OpenGL context to make and to throw away
@@ -159,7 +163,8 @@ public:
     bool ready(const Shaders &s, const Look &look, const RenderTarget &target, const RenderViewport &viewport, const RenderView *view, EffectWindow *w,
                const WindowPaintData &data, double slack)
     {
-        if (gone() || !view) {
+        const liquid::Material &m = look.material;
+        if (gone() || !view || !m.glass) {
             return false;
         }
         if (!m_colours) {
@@ -167,13 +172,16 @@ public:
         }
         const double scale = viewport.scale();
         const RectF frame = w->frameGeometry().translated(data.xTranslation(), data.yTranslation()), outer = w->expandedGeometry();
-        const Rect capture = frame.adjusted(-slack, -slack, slack, slack).roundedOut().intersected(viewport.renderRect().roundedOut());
+        // a large plate is thicker, as in the shell; light falls in from what lies up to 30 px outside
+        const float thick = liquid::thickness(std::min(frame.width(), frame.height()), m.depth);
+        const double around = slack + (m.spill > 0 ? 32 : 0);
+        const Rect capture = frame.adjusted(-around, -around, around, around).roundedOut().intersected(viewport.renderRect().roundedOut());
         if (m_colours->empty() || capture.width() < 1 || capture.height() < 1) {
             return false;
         }
         liquid::Backdrop &b = m_behind[view];
         bool fresh = false;
-        if (!b.prepare(capture, look.blur, target.texture() ? target.texture()->internalFormat() : GL_RGBA8, fresh)) {
+        if (!b.prepare(capture, std::min(1.0f, m.blur * thick), target.texture() ? target.texture()->internalFormat() : GL_RGBA8, fresh)) {
             return false;
         }
         b.framebuffers[0]->blitFromRenderTarget(target, viewport, capture, Rect(0, 0, capture.width(), capture.height()));
@@ -202,7 +210,11 @@ public:
         const float half[2] = {float((px(place.right()) - px(place.left())) / 2), float((px(place.bottom()) - px(place.top())) / 2)};
         const float most = std::min(half[0], half[1]);
         const auto [radius, cut] = corners(w);
-        const QVector3D white = ColorDescription::sRGB->mapTo(QVector3D(1, 1, 1), *target.colorDescription(), RenderingIntent::Perceptual);
+        const auto encoded = [&](float v) {
+            return ColorDescription::sRGB->mapTo(QVector3D(v, v, v), *target.colorDescription(), RenderingIntent::Perceptual);
+        };
+        const QVector3D white = encoded(1);
+        const float dim = m.dim > 0 ? encoded(1 - m.dim).x() / std::max(white.x(), 0.001f) : 1;
         GLShader *g = s.window.get();
         ShaderBinder binder(g);
         g->setUniform("own", 0);
@@ -225,13 +237,14 @@ public:
         g->setUniform("radius", std::min(float(radius * scale), most));
         g->setUniform("cut", std::min(float(cut * scale), most));
         g->setUniform("ramp", 0.f); // the corners of windows are arcs, and the glass has the shape of the window
-        g->setUniform("edge", std::min(float(look.edge * scale), most));
-        g->setUniform("refraction", look.refraction);
-        g->setUniform("rim", look.rim);
+        g->setUniform("edge", std::min(float(m.edge * thick * scale), most));
+        g->setUniform("refraction", m.refraction);
+        g->setUniform("rim", m.rim);
+        g->setUniform("spill", m.spill);
         g->setUniform("px", float(std::max(0.5, scale)));
-        g->setUniform("dim", 1.f);
-        g->setUniform("adapt", 0.f);
-        g->setUniform("glassSaturation", look.saturation);
+        g->setUniform("dim", dim);
+        g->setUniform("adapt", m.liquid ? 1.f : 0.f);
+        g->setUniform("glassSaturation", m.saturation);
         glActiveTexture(GL_TEXTURE0 + unit);
         b.result()->bind();
         glActiveTexture(GL_TEXTURE0);

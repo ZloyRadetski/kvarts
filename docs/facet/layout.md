@@ -39,10 +39,14 @@ the focus. Align the heads of neighbouring panes and draw one line where they me
 
 ## A menu of the panel
 
-- 8 px from the panel, no shadow. One shape for all: `PanelPopup` with `MenuRow`, `SectionLabel`, `LevelRow`.
-- Head: name and actions. Body: groups under small labels. Foot: one row that leads to the full settings.
-- **Its size does not change while it is open.** What does not fit scrolls.
-- No crosses, pictures or second script.
+- 8 px from the panel, no shadow. One shape for all: `PanelPopup`; a neck ties it to its button.
+- **One picture, and it is the main thing itself** (`hero`): the level of the sound, the network around you, the charge.
+  It is made of grain or a ruler, shows real data, and where it shows a quantity it can be dragged. It does not scroll away.
+- Head: name and actions; the button at the right opens the full settings. Body: groups under small labels, with a count.
+  Foot (`foot`): what is done to all of it, such as "Clear".
+- **Its size does not change while it is open.** With `fit` it is as tall as its contents at the moment it opens; what does
+  not fit scrolls.
+- No crosses, busts or second script.
 
 ## A widget
 

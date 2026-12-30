@@ -13,6 +13,8 @@ Item {
     readonly property bool front: true
     property var cfg: ({})
     property var store: null
+    // what a preset's picture shows in the place of what is kept
+    readonly property var sample: ({ step: 0, since: Date.now() - 480000, passed: 0, today: 2, day: Qt.formatDate(new Date(), "yyyy-MM-dd") })
     property bool covered: false
 
     readonly property int rounds: cfg.rounds ?? 4

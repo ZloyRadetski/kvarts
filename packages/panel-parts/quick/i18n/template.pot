@@ -10,7 +10,7 @@ msgstr ""
 msgid "Sound"
 msgstr ""
 
-#: Main.qml
+#: Main.qml Popup.qml
 msgid "Battery"
 msgstr ""
 

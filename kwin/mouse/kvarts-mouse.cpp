@@ -457,6 +457,13 @@ private:
             const bool moves = name.startsWith(QLatin1String("Window Quick Tile")) || name == QLatin1String("Window Maximize")
                 || name.startsWith(QLatin1String("Window to ")) || name.startsWith(QLatin1String("Window One "));
             Window *w = target(pos, moves);
+            // the wallpaper's window is never moved itself, but it holds the desktop widgets, which the shell moves
+            if (!w && drag) {
+                Window *under = input()->findToplevel(pos);
+                if (under && under->isDesktop() && isSurface(under)) {
+                    w = under;
+                }
+            }
             m_last = moves ? w : nullptr;
             m_lastPos = pos;
             if (!w) {
@@ -468,7 +475,7 @@ private:
                 }
                 endSurfaceDrag();
                 ++m_surfaceSerial;
-                tellSurface(drag ? name : QStringLiteral("close"), pos);
+                tellSurface(!drag ? QStringLiteral("close") : w->isDesktop() ? QStringLiteral("desktop-") + name : name, pos);
                 m_surfaceDrag = drag;
                 return;
             }

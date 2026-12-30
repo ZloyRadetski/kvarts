@@ -1,5 +1,5 @@
 // The first page: a sentence, a map of the programs and the line of the last five minutes (src/now.rs).
-import { Pal, Motion, Size, Style, Cut, Btn, Cap, Tag, Check, CrossGrid, Segmented, Press } from "../../kvarts-ui/ui/kit.slint";
+import { Pal, Motion, Size, Style, Cut, Btn, Cap, Tag, Check, CrossGrid, Segmented, Press, Flows } from "../../kvarts-ui/ui/kit.slint";
 import { Tr } from "common.slint";
 
 // a program on the map: its place in shares of the map, its load over the last minute, and what it is called
@@ -54,6 +54,7 @@ component Piece inherits Cut {
     clip: true;
     fill: b.rest ? transparent : ta.pressed ? Style.tile-press-fill : b.sel ? Style.tile-on-fill : ta.has-hover ? Style.tile-hover-fill : Style.tile-fill;
     line: b.sel ? Style.tile-on-line : ta.has-hover && !b.rest ? Style.tile-hover-line : Style.tile-line;
+    Flows { on: ta.has-hover && !b.rest; }
     line-width: b.sel ? Style.tile-on-line-width : Pal.border * (Style.tile-line-width / 1px);
     opacity: !b.live ? 0 : b.still ? 0.5 : 1;
     animate opacity { duration: Motion.change; easing: ease-out; }

@@ -53,10 +53,28 @@ pub fn gib_text(bytes: u64) -> String {
     gib(bytes)
 }
 
+/// release.toml of the installed Kvarts (session/parts.sh writes it): the user's own install, then the package of pacman
+fn release() -> String {
+    let own = kvarts_config::packages::data_home().join("kvarts/release.toml");
+    std::fs::read_to_string(own).or_else(|_| std::fs::read_to_string("/usr/share/kvarts/release.toml")).unwrap_or_default()
+}
+
+/// "0.2.0" for a published build; one built from the sources also names its commit: "0.2.0 (378708b)", "+" with changes
+fn version(release: &str) -> String {
+    let own = env!("CARGO_PKG_VERSION");
+    let Ok(info) = release.parse::<toml::Table>() else { return own.into() };
+    let get = |k: &str| info.get(k).and_then(|v| v.as_str()).unwrap_or("");
+    let commit: String = get("commit").chars().take(7).collect();
+    if get("how") == "release" || commit.is_empty() {
+        return own.into();
+    }
+    format!("{own} ({commit}{})", if get("commit").ends_with("-dirty") { "+" } else { "" })
+}
+
 pub fn value(key: &str) -> String {
     let v = match key {
         "about.os" => entry(&file("/etc/os-release"), "PRETTY_NAME", '=').unwrap_or("").to_string(),
-        "about.kvarts" => env!("CARGO_PKG_VERSION").to_string(),
+        "about.kvarts" => version(&release()),
         "about.kwin" => output("kwin_wayland", &["--version"]).trim_start_matches("kwin ").to_string(),
         "about.kernel" => file("/proc/sys/kernel/osrelease"),
         "about.host" => file("/proc/sys/kernel/hostname"),
@@ -200,8 +218,15 @@ mod more_tests {
     }
 
     #[test]
-    fn version_value_is_the_crate_version() {
-        assert_eq!(value("about.kvarts"), env!("CARGO_PKG_VERSION"));
+    fn the_version_names_the_commit_only_of_a_build_from_sources() {
+        let own = env!("CARGO_PKG_VERSION");
+        let info = |commit: &str, how: &str| version(&format!("version = \"x\"\ncommit = \"{commit}\"\nhow = \"{how}\"\n"));
+        assert_eq!(info("378708b9aa", "source"), format!("{own} (378708b)"));
+        assert_eq!(info("378708b9aa-dirty", "source"), format!("{own} (378708b+)"));
+        assert_eq!(info("378708b9aa", "release"), own);
+        assert_eq!(info("", "source"), own);
+        assert_eq!(version(""), own);
+        assert_eq!(version("not toml at all"), own);
     }
 
     #[test]

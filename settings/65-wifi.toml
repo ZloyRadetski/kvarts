@@ -1,5 +1,4 @@
 [page]
-aliases = ["proxy#mode"]
 id = "wifi"
 group = "network"
 order = 10
@@ -7,7 +6,7 @@ icon = "page-wifi"
 tint = "blue"
 tag = "NET"
 title = "Wi-Fi & network"
-subtitle = "Wireless, wired and VPN connections through NetworkManager, and the system proxy."
+subtitle = "Wireless, wired and VPN connections through NetworkManager."
 
 [[section]]
 id = "radio"

@@ -1,20 +1,22 @@
 // the context menu (also the priority and column menus) and the Properties dialog
 import { Tr } from "common.slint";
-import { Pal, Motion, Size, Btn } from "../../kvarts-ui/ui/kit.slint";
+import { Pal, Motion, Size, Btn, MenuSheet, Runner } from "../../kvarts-ui/ui/kit.slint";
 
 // action < 0: a heading or a divider (empty label)
 export struct MenuItem { label: string, hint: string, y: int, action: int, enabled: bool, danger: bool, checked: bool }
 export struct Prop { label: string, value: string }
 
-export component Menu inherits Rectangle {
+export component Menu inherits MenuSheet {
     in property <[MenuItem]> items;
     callback picked(int);
+    property <int> hot: -1;     // the `y` of the row under the pointer
     width: 300px;
-    background: Pal.sheet; border-width: Pal.border; border-color: Pal.line;
+    size: 0px; fill: Pal.sheet; line: Pal.line;
     TouchArea { }
+    Runner { x: 1px; y: max(0, root.hot) * 1px; width: root.width - 2px; height: 26px; size: 0px; fill: Pal.raised; shown: root.hot >= 0; }
     for m in root.items: Rectangle {
         x: 1px; y: m.y * 1px; width: root.width - 2px; height: m.action >= 0 ? 26px : m.label == "" ? 7px : 20px;
-        background: m.action >= 0 && m.enabled && ta.has-hover ? Pal.raised : transparent;
+        opacity: root.shows(floor(m.y / 26));
         if m.action < 0 && m.label == "": Rectangle { y: 3px; height: 1px; width: parent.width; background: Pal.line; }
         if m.label != "": Text {
             x: 10px; width: parent.width - 20px; height: parent.height; vertical-alignment: center; overflow: elide;
@@ -23,7 +25,11 @@ export component Menu inherits Rectangle {
             font-family: Pal.mono; font-size: Size.label;
         }
         Text { x: parent.width - self.width - 10px; height: parent.height; vertical-alignment: center; text: m.hint; color: Pal.faint; font-family: Pal.mono; font-size: Size.label; }
-        ta := TouchArea { enabled: m.action >= 0 && m.enabled; clicked => { root.picked(m.action); } }
+        ta := TouchArea {
+            enabled: m.action >= 0 && m.enabled;
+            clicked => { root.picked(m.action); }
+            changed has-hover => { if (self.has-hover) { root.hot = m.y; } else if (root.hot == m.y) { root.hot = -1; } }
+        }
     }
 }
 

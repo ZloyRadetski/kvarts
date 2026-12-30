@@ -1,6 +1,6 @@
 import { ListView } from "std-widgets.slint";
 import { Tr } from "common.slint";
-import { Pal, Motion, Size, Style, Cut, Btn, Ask } from "../../kvarts-ui/ui/kit.slint";
+import { Pal, Motion, Size, Style, Cut, Btn, Ask, Flows, Hints } from "../../kvarts-ui/ui/kit.slint";
 import { Menu, MenuItem, Properties, Prop } from "menu.slint";
 import { NowPage, Page, Block, Mark } from "now.slint";
 export { Pal, Motion, Size, Style, Tr, MenuItem, Prop, Page, Block, Mark }
@@ -24,6 +24,7 @@ component Tab inherits Cut {
     height: 28px;
     size: Pal.radius * Style.tabs-plate-radius;
     fill: ta.pressed ? Style.tabs-press-plate : on ? Style.tabs-on-plate : ta.has-hover ? Style.tabs-hover-plate : Style.tabs-plate;
+    Flows { on: ta.has-hover; size: Pal.radius * Style.tabs-plate-radius; }
     Text {
         text: Style.cap(root.text);
         color: root.on ? Style.tabs-on-text : Style.tabs-text;
@@ -41,6 +42,7 @@ component Head inherits Rectangle {
     callback clicked;
     callback menu(length, length);
     background: ta.has-hover ? Pal.raised : transparent;
+    Flows { on: ta.has-hover; size: 0px; }
     Text {
         x: 8px; width: parent.width - 16px; height: parent.height;
         text: root.text + (root.sorted == 1 ? " ▲" : root.sorted == 2 ? " ▼" : "");
@@ -337,6 +339,7 @@ export component MainWindow inherits Window {
                 for r[i] in root.prows: Rectangle {
                     height: r.kind == 0 ? 34px : 28px;
                     background: r.sel ? Pal.raised : (r.kind != 0 && prow-ta.has-hover) ? Pal.raised : transparent;
+                    Flows { on: prow-ta.has-hover && r.kind != 0; size: 0px; }
                     if r.kind == 0: Text {
                         x: 12px; y: 8px; text: Style.cap(r.name); color: Pal.dim;
                         font-family: Pal.mono; font-size: Size.label; letter-spacing: Style.label-caps ? 1.2px : 0px; vertical-alignment: center;
@@ -436,6 +439,7 @@ export component MainWindow inherits Window {
                     for t[i] in root.tiles: Rectangle {
                         y: i * 58px; width: parent.width; height: 58px;
                         background: t.sel ? Pal.accent : tile-ta.has-hover ? Pal.raised : transparent;
+                        Flows { on: tile-ta.has-hover; size: 0px; }
                         Rectangle { y: parent.height - Pal.border; height: Pal.border; width: parent.width - Pal.border; background: Pal.line; }
                         Text { x: 12px; y: 9px; text: t.title; font-size: Size.body; color: t.sel ? Pal.paper : Pal.ink-bright; }
                         Text { x: 12px; y: 32px; width: parent.width - 24px; overflow: elide; text: t.sub; font-family: Pal.mono; font-size: Size.label; color: t.sel ? Pal.paper : Pal.dim; }
@@ -565,6 +569,7 @@ export component MainWindow inherits Window {
                 for r[i] in root.rows: Rectangle {
                     height: 28px;
                     background: r.sel ? Pal.raised : row-ta.has-hover ? Pal.raised : transparent;
+                    Flows { on: row-ta.has-hover; size: 0px; }
                     Rectangle { x: w[0] + w[1] + w[2] + w[3] + w[4]; width: w[5]; background: Pal.ink-bright.with-alpha(!r.sel ? r.heat * 0.28 : 0); }
                     if r.sel: Rectangle { x: 0; y: 0; width: parent.width; height: parent.height; border-width: 2px; border-color: Pal.ink-bright; }
                     row-ta := TouchArea {
@@ -634,9 +639,9 @@ export component MainWindow inherits Window {
     }
     if root.overlay == 1: Menu {
         items: root.menu-items;
-        height: root.menu-height * 1px;
+        full: root.menu-height * 1px;
         x: max(0px, min(root.menu-x, root.width - self.width - 4px));
-        y: max(0px, min(root.menu-y, root.height - self.height - 4px));
+        y: max(0px, min(root.menu-y, root.height - self.full - 4px));
         picked(a) => { root.menu-action(a); }
     }
     if root.overlay == 3: Properties {
@@ -665,6 +670,7 @@ export component MainWindow inherits Window {
                 x: mod(i, 2) * (parent.width / 2); y: floor(i / 2) * 32px;
                 width: parent.width / 2; height: 32px;
                 background: cta.has-hover ? Pal.raised : transparent;
+                Flows { on: cta.has-hover; size: 0px; }
                 Rectangle { x: 8px; y: 9px; width: 14px; height: 14px; border-width: 1px; border-color: Pal.dim; background: c.on ? Pal.accent : transparent; }
                 Text { x: 32px; text: c.label; vertical-alignment: center; color: Pal.ink-bright; font-family: Pal.mono; font-size: Size.label; }
                 cta := TouchArea { clicked => { root.aff-toggle(i); } }
@@ -676,4 +682,5 @@ export component MainWindow inherits Window {
             Btn { text: Tr.aff-apply; width: 110px; primary: true; clicked => { root.aff-apply(); root.overlay = 0; } }
         }
     }
+    Hints { }
 }

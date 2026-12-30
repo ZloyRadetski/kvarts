@@ -11,8 +11,13 @@ Item {
     readonly property int minRows: 6
     readonly property bool front: true
     property bool covered: false
-    Component.onCompleted: SystemLoad.watch()
-    Component.onDestruction: SystemLoad.unwatch()
+    // drawn for a preset's picture: it asks the system for nothing and shows made-up content
+    readonly property bool preview: !!parent && parent.preview === true
+    readonly property var load: preview ? ({ down: 4.2e6, up: 6.1e5,
+        downHistory: Array.from({ length: 60 }, (_, i) => 3e6 + 1.8e6 * Math.sin(i / 5) + 8e5 * Math.sin(i / 1.7)),
+        upHistory: Array.from({ length: 60 }, (_, i) => 5e5 + 2.5e5 * Math.sin(i / 7) + 1.5e5 * Math.sin(i / 2.3)) }) : SystemLoad
+    Component.onCompleted: if (!preview) SystemLoad.watch()
+    Component.onDestruction: if (!preview) SystemLoad.unwatch()
 
     WidgetCard { id: card; anchors.fill: parent; title: I18n.tr("Network") }
     component Way: Item {
@@ -41,7 +46,7 @@ Item {
         id: both
         anchors { fill: parent; margins: card.pad; topMargin: card.bodyY }
         spacing: 16
-        Way { width: (both.width - 16) / 2; height: both.height; arrow: "↓"; name: I18n.tr("Download"); speed: SystemLoad.down; history: SystemLoad.downHistory }
-        Way { width: (both.width - 16) / 2; height: both.height; arrow: "↑"; name: I18n.tr("Upload"); speed: SystemLoad.up; history: SystemLoad.upHistory; line: Theme.red }
+        Way { width: (both.width - 16) / 2; height: both.height; arrow: "↓"; name: I18n.tr("Download"); speed: root.load.down; history: root.load.downHistory }
+        Way { width: (both.width - 16) / 2; height: both.height; arrow: "↑"; name: I18n.tr("Upload"); speed: root.load.up; history: root.load.upHistory; line: Theme.red }
     }
 }

@@ -1,5 +1,13 @@
-# The system proxy: on the network page (the old id "proxy" opens it there)
-extends = "wifi"
+# The system proxy
+[page]
+id = "proxy"
+group = "network"
+order = 30
+icon = "network-vpn"
+tint = "purple"
+tag = "PRX"
+title = "Proxy"
+subtitle = "One proxy for the whole session: programs, terminals and developer tools."
 
 [[section]]
 id = "mode"

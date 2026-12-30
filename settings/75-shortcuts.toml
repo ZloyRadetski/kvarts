@@ -3,8 +3,8 @@
 # A package or a new feature adds its own with `extends = "shortcuts"`.
 [page]
 id = "shortcuts"
-group = "desktop"
-order = 40
+group = "hardware"
+order = 35
 icon = "page-command"
 tint = "grey"
 tag = "KEY"

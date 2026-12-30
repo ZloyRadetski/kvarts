@@ -3,6 +3,18 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
 #: Main.qml
+msgid "A note to yourself"
+msgstr ""
+
+#: Main.qml
+msgid "buy milk"
+msgstr ""
+
+#: Main.qml
+msgid "call back"
+msgstr ""
+
+#: Main.qml
 msgid "Write a note…"
 msgstr ""
 

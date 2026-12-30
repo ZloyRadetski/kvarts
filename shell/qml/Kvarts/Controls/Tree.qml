@@ -71,6 +71,7 @@ Column {
                 text: row.modelData.kids ? (row.modelData.open ? "−" : "+") : row.modelData.it.note || ""
                 color: Theme.dim; font.family: Theme.fontMono; font.pixelSize: Theme.fLabel
             }
+            Glide { on: ma.containsMouse; radius: row.size }
             Corners { shown: row.activeFocus; gap: 1 }
             MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; onClicked: row.act() }
         }

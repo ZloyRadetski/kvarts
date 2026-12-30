@@ -1,10 +1,12 @@
 #!/bin/bash
 # Installs the Kvarts session for the current user (+ one pkexec step for /usr/share and /usr/local).
+# From a copy of the repository it builds first (session/build.sh); a finished tree (release.toml, bin/) is only installed.
 # KVARTS_PREBUILT=1  no cargo build, the binaries are already in ~/.local/bin (vm/deploy.sh copies them)
 # KVARTS_NO_ROOT=1   skip the pkexec step (the system files do not change between deploys)
 set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 U=~/.config/systemd/user
+. "$ROOT/session/parts.sh"
 # Everything is copied, never symlinked into the repo: the installed session must be one build. With links, the
 # next login ran new QML and KWin scripts against the old binaries (that is how the shortcuts were lost).
 # The old target is removed first, so a link left by an older install is never written through.
@@ -15,10 +17,18 @@ put() {
   if [ -e "$2" ] || [ -L "$2" ]; then mv -T "$2" "$2.old"; fi
   if mv -T "$2.new" "$2"; then rm -rf "$2.old"; else [ ! -e "$2.old" ] || mv -T "$2.old" "$2"; return 1; fi
 }
-mkdir -p ~/.local/bin; [ -n "${KVARTS_PREBUILT:-}" ] || cargo build --release --manifest-path "$ROOT/Cargo.toml"
-mkdir -p ~/.local/bin ~/.config/quickshell ~/.local/share/kwin/scripts "$U"
 T=${CARGO_TARGET_DIR:-$ROOT/target}
-[ -n "${KVARTS_PREBUILT:-}" ] || install -m755 "$T"/release/kvarts-{wmd,notifyd,sessiond,authd,searchd,netd,configd,shelld,ctl,settings,taskmgr,deco,i18n,cutout,clipd,filed,recordd,record-engine,spectrum} ~/.local/bin/
+BIN=$T/release
+if [ -e "$ROOT/release.toml" ]; then BIN=$ROOT/bin
+elif [ -z "${KVARTS_PREBUILT:-}" ]; then "$ROOT/session/build.sh"; fi
+# nothing is touched before everything is known to be there
+[ -n "${KVARTS_PREBUILT:-}" ] || for b in "${bins[@]}"; do
+  [ -x "$BIN/kvarts-$b" ] || { echo "error: $BIN/kvarts-$b is missing" >&2; exit 1; }; done
+for p in "${tree[@]}"; do [ -e "$ROOT/$p" ] || { echo "error: $ROOT/$p is missing" >&2; exit 1; }; done
+mkdir -p ~/.local/bin ~/.config/quickshell ~/.local/share/kwin/scripts "$U"
+# what is installed (session/parts.sh); it is away until the files are all in place, so without it an install broke off
+rm -f ~/.local/share/kvarts/release.toml
+[ -n "${KVARTS_PREBUILT:-}" ] || install -m755 "${bins[@]/#/$BIN/kvarts-}" ~/.local/bin/
 # prebuilt means "I put them there": say so when this repository holds newer ones, or old daemons run under a new shell
 [ -z "${KVARTS_PREBUILT:-}" ] || for b in ~/.local/bin/kvarts-*; do n="$T/release/${b##*/}"
   [ ! "$n" -nt "$b" ] || cmp -s "$n" "$b" || { echo "error: $b is older than $n; run without KVARTS_PREBUILT" >&2; exit 1; }; done
@@ -123,6 +133,8 @@ install -m644 "$ROOT/session/kvarts-settings.desktop" ~/.local/share/application
 install -D -m644 "$ROOT/session/kvarts-settings.svg" ~/.local/share/icons/hicolor/scalable/apps/kvarts-settings.svg
 install -m644 "$ROOT/session/kvarts-taskmgr.desktop" ~/.local/share/applications/kvarts-taskmgr.desktop
 install -D -m644 "$ROOT/session/kvarts-taskmgr.svg" ~/.local/share/icons/hicolor/scalable/apps/kvarts-taskmgr.svg
+install -m644 "$ROOT/session/kvarts-equalizer.desktop" ~/.local/share/applications/kvarts-equalizer.desktop
+install -D -m644 "$ROOT/session/kvarts-equalizer.svg" ~/.local/share/icons/hicolor/scalable/apps/kvarts-equalizer.svg
 install -m644 "$ROOT/session/kvarts-files.desktop" ~/.local/share/applications/kvarts-files.desktop
 install -D -m644 "$ROOT/session/kvarts-files.png" ~/.local/share/icons/hicolor/512x512/apps/kvarts-files.png
 gtk-update-icon-cache -f -t ~/.local/share/icons/hicolor >/dev/null 2>&1 || true
@@ -166,10 +178,12 @@ for s in kvarts-tasks-helper kvarts-tray-helper kvarts-panel-sync; do
   mkdir -p "$U/$s.service.d"
   printf '[Unit]\nConditionPathExists=!%%t/kvarts/session-active\n' > "$U/$s.service.d/kvarts-session.conf"
 done
+if [ -e "$ROOT/release.toml" ]; then put "$ROOT/release.toml" ~/.local/share/kvarts/release.toml
+else release_info "$ROOT" source > ~/.local/share/kvarts/release.toml; fi
 systemctl --user daemon-reload
 # a running Kvarts session moves to the new build at once (not KWin: restarting it would end the session)
 if systemctl --user is-active --quiet kvarts-session.target; then
-  systemctl --user try-restart kvarts-{configd,shelld,wmd,notifyd,sessiond,authd,searchd,netd,clipd,filed,recordd}.service 'kvarts-slot@*.service'
+  systemctl --user try-restart kvarts-{configd,shelld,wmd,notifyd,sessiond,authd,searchd,netd,clipd,filed,recordd,equalizer}.service 'kvarts-slot@*.service'
   systemctl --user start kvarts-session.target
   # kvarts-wmd remembers windows only after this has run in the session
   systemctl --user start --no-block kvarts-reopen.service

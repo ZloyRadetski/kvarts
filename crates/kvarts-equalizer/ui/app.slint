@@ -1,0 +1,345 @@
+import { Pal, Motion, Size, Style, Choice, Cut, Cap, Btn, Tile, ToggleCtl, Segmented, Dropdown, Stepper, CurveEditor, CurvePoint, CurveMark, LevelMeter, Hints } from "../../kvarts-ui/ui/kit.slint";
+export { Pal, Motion, Size, Style, CurvePoint, CurveMark }
+
+export global Tr {
+    in property <string> title;
+    in property <string> simple-name;
+    in property <string> pro-name;
+    in property <string> mode;
+    in property <string> output;
+    in property <string> preset;
+    in property <string> sides;
+    in property <string> undo;
+    in property <string> on;
+    in property <string> off;
+    in property <string> power;
+    in property <string> curve;
+    in property <string> simple-hint;
+    in property <string> to-pro;
+    in property <string> reset;
+    in property <string> level;
+    in property <string> headroom;
+    in property <string> points;
+    in property <string> add;
+    in property <string> shape;
+    in property <string> freq;
+    in property <string> gain;
+    in property <string> width;
+    in property <string> listen;
+    in property <string> remove;
+    in property <string> no-points;
+    in property <string> pro-hint;
+    in property <string> import;
+}
+
+export struct PresetTile { id: string, name: string, curve: string, selected: bool }
+
+// what Rust shows in the window, and what the user does with it (ui.rs)
+export global Eq {
+    in property <bool> on;
+    in property <bool> pro;
+    in property <string> side;
+    in property <bool> can-undo;
+    in property <[Choice]> outputs;
+    in property <string> output;
+    in property <string> output-name;
+    in property <[Choice]> presets;
+    in property <string> preset;
+    in property <string> preset-name;
+    in property <[PresetTile]> tiles;
+
+    in property <[CurvePoint]> points;
+    in property <[CurveMark]> columns;
+    in property <[CurveMark]> rows;
+    in property <[CurveMark]> regions;
+    in property <string> curve;
+    in property <string> area;
+    in property <string> guides;
+    in property <string> backdrop;
+    in property <int> selected;
+    in property <string> more;          // what the simple mode does not show
+
+    in property <[Choice]> chips;
+    in property <string> chip;
+    in property <bool> can-add;
+    in property <bool> has-band;
+    in property <[Choice]> kinds;
+    in property <string> kind;
+    in property <string> kind-name;
+    in property <string> freq;
+    in property <string> gain;
+    in property <string> q;
+    in property <bool> has-gain;
+    in property <bool> solo;
+
+    in property <float> level;
+    in property <float> peak;
+    in property <bool> over;
+    in property <string> headroom;
+    in property <string> notice;        // the last thing that happened, or what is wrong
+
+    callback set-mode(string);
+    callback set-on(bool);
+    callback pick-output(string);
+    callback list-outputs();
+    callback pick-preset(string);
+    callback set-side(string);
+    callback undo();
+    callback picked(int);
+    callback moved(int, float, float);
+    callback released();
+    callback nudged(int, int, int, bool);
+    callback added(float, float);
+    callback cleared(int);
+    callback removed(int);
+    callback wheeled(int, int, bool);
+    callback add-point();
+    callback set-kind(string);
+    callback step-freq(int);
+    callback step-gain(int);
+    callback step-q(int);
+    callback type-freq(string);
+    callback type-gain(string);
+    callback type-q(string);
+    callback listen();
+    callback import();
+    callback reset();
+    callback escape();
+
+    // from the threads behind
+    callback heard(string);
+    callback outputs-changed(string);
+    callback imported(string);
+    callback engine-answered(bool);
+}
+
+// A named control of the row under the graph.
+component Field inherits VerticalLayout {
+    in property <string> name;
+    spacing: Size.s1;
+    alignment: center;
+    Cap { text: Style.cap(root.name); }
+    @children
+}
+
+component SimplePage inherits VerticalLayout {
+    spacing: Size.s3;
+    HorizontalLayout {
+        spacing: Size.s2;
+        for t in Eq.tiles: Tile {
+            name: t.name;
+            selected: t.selected;
+            sample-height: 2 * Size.line;
+            horizontal-stretch: 1;
+            min-width: 0px;
+            clicked => { Eq.pick-preset(t.id); }
+            Path {
+                // `parent` is the whole tile here, not the room of the sample
+                x: Size.s1; y: Size.s2; width: parent.width - 2 * (Size.s2 + Size.s1); height: parent.sample-height - 3 * Size.s2; fit: fill;
+                viewbox-width: 1000; viewbox-height: 1000;
+                commands: t.curve; stroke: t.selected ? Style.slider-fill : Pal.dim; stroke-width: 2px; fill: transparent;
+            }
+        }
+    }
+    Cut {
+        vertical-stretch: 1;
+        size: Pal.r-tile; fill: Pal.sheet; line: Pal.line;
+        CurveEditor {
+            x: Size.s2; y: Size.s3; width: parent.width - 2 * Size.s2; height: parent.height - 2 * Size.s3;
+            title: Tr.curve;
+            points: Eq.points; columns: Eq.columns; rows: Eq.rows; curve: Eq.curve; area: Eq.area; guides: Eq.guides; selected: Eq.selected;
+            picked(i) => { Eq.picked(i); }
+            moved(i, x, y) => { Eq.moved(i, x, y); }
+            released => { Eq.released(); }
+            nudged(i, x, y, fine) => { Eq.nudged(i, x, y, fine); }
+            cleared(i) => { Eq.cleared(i); }
+        }
+    }
+    HorizontalLayout {
+        spacing: Size.s2;
+        Text {
+            text: Eq.notice != "" ? Eq.notice : Eq.more != "" ? Eq.more : Tr.simple-hint;
+            color: Pal.dim; font-family: Pal.ui; font-size: Size.note; vertical-alignment: center; wrap: word-wrap;
+            horizontal-stretch: 1; min-width: 0px;
+        }
+        if Eq.more != "": Btn { text: Tr.to-pro; clicked => { Eq.set-mode("pro"); } }
+        Btn { text: Tr.reset; clicked => { Eq.reset(); } }
+    }
+}
+
+component ProPage inherits VerticalLayout {
+    spacing: Size.s3;
+    Cut {
+        vertical-stretch: 1;
+        size: Pal.r-tile; fill: Pal.sheet; line: Pal.line;
+        HorizontalLayout {
+            padding: Size.s2; spacing: Size.s2;
+            VerticalLayout {
+                // names of the parts of the range, over the plot of the editor below
+                names := Rectangle {
+                    height: Size.s4;
+                    for r in Eq.regions: Text {
+                        x: Size.s5 + r.at * (names.width - Size.s5 - Size.s3) - self.width / 2;
+                        text: r.text; color: Pal.faint; font-family: Pal.ui; font-size: Size.micro; vertical-alignment: center; height: parent.height;
+                    }
+                }
+                CurveEditor {
+                    vertical-stretch: 1;
+                    title: Tr.curve; free: true; numbered: true;
+                    points: Eq.points; columns: Eq.columns; rows: Eq.rows; curve: Eq.curve; area: Eq.area; guides: Eq.guides; backdrop: Eq.backdrop;
+                    selected: Eq.selected;
+                    picked(i) => { Eq.picked(i); }
+                    moved(i, x, y) => { Eq.moved(i, x, y); }
+                    released => { Eq.released(); }
+                    nudged(i, x, y, fine) => { Eq.nudged(i, x, y, fine); }
+                    added(x, y) => { Eq.added(x, y); }
+                    cleared(i) => { Eq.cleared(i); }
+                    removed(i) => { Eq.removed(i); }
+                    wheeled(i, by, fine) => { Eq.wheeled(i, by, fine); }
+                }
+            }
+            VerticalLayout {
+                spacing: Size.s2;
+                width: Size.s5 * 1.6;
+                padding-top: Size.s4;
+                HorizontalLayout {
+                    alignment: center;
+                    vertical-stretch: 1;
+                    LevelMeter { level: Eq.level; peak: Eq.peak; over: Eq.over; title: Tr.level; }
+                }
+                Text { text: Tr.headroom; color: Pal.faint; font-family: Pal.ui; font-size: Size.micro; horizontal-alignment: center; }
+                Text { text: Eq.headroom; color: Pal.ink-bright; font-family: Pal.mono; font-size: Size.micro; horizontal-alignment: center; }
+            }
+        }
+    }
+    HorizontalLayout {
+        spacing: Size.s2;
+        if Eq.chips.length > 0: Segmented {
+            title: Tr.points; choices: Eq.chips; current: Eq.chip;
+            picked(v) => { Eq.picked(v.to-float()); }
+        }
+        VerticalLayout {
+            alignment: center;
+            Btn { text: Tr.add; enabled: Eq.can-add; clicked => { Eq.add-point(); } }
+        }
+        Rectangle { horizontal-stretch: 1; }
+    }
+    Cut {
+        size: Pal.r-tile; fill: Pal.button; line: Pal.line;
+        height: inspector.preferred-height;
+        inspector := HorizontalLayout {
+            padding: Size.s3; spacing: Size.s3;
+            if !Eq.has-band: Text { text: Tr.no-points; color: Pal.dim; font-family: Pal.ui; font-size: Size.note; vertical-alignment: center; min-height: Size.line; wrap: word-wrap; }
+            if Eq.has-band: Field {
+                name: Tr.shape;
+                Dropdown {
+                    width: 150px * Size.k; title: Tr.shape; choices: Eq.kinds; current: Eq.kind; label: Eq.kind-name;
+                    picked(v) => { Eq.set-kind(v); }
+                }
+            }
+            if Eq.has-band: Field {
+                name: Tr.freq;
+                Stepper { height: Size.ctl; editable: true; title: Tr.freq; display: Eq.freq; stepped(d) => { Eq.step-freq(d); } edited(t) => { Eq.type-freq(t); } }
+            }
+            if Eq.has-band && Eq.has-gain: Field {
+                name: Tr.gain;
+                Stepper { height: Size.ctl; editable: true; title: Tr.gain; display: Eq.gain; stepped(d) => { Eq.step-gain(d); } edited(t) => { Eq.type-gain(t); } }
+            }
+            if Eq.has-band: Field {
+                name: Tr.width;
+                Stepper { height: Size.ctl; editable: true; title: Tr.width; display: Eq.q; stepped(d) => { Eq.step-q(d); } edited(t) => { Eq.type-q(t); } }
+            }
+            Rectangle { horizontal-stretch: 1; }
+            if Eq.has-band: VerticalLayout {
+                alignment: end;
+                HorizontalLayout {
+                    spacing: Size.s2;
+                    Btn { text: Tr.listen; primary: Eq.solo; clicked => { Eq.listen(); } }
+                    Btn { text: Tr.remove; clicked => { Eq.removed(Eq.selected); } }
+                }
+            }
+        }
+    }
+    HorizontalLayout {
+        spacing: Size.s2;
+        Text {
+            text: Eq.notice != "" ? Eq.notice : Tr.pro-hint;
+            color: Pal.dim; font-family: Pal.ui; font-size: Size.note; vertical-alignment: center; wrap: word-wrap;
+            horizontal-stretch: 1; min-width: 0px;
+        }
+        Btn { text: Tr.import; clicked => { Eq.import(); } }
+        Btn { text: Tr.reset; clicked => { Eq.reset(); } }
+    }
+}
+
+export component MainWindow inherits Window {
+    title: Tr.title;
+    preferred-width: 1000px; preferred-height: 640px;
+    min-width: 900px; min-height: 540px;
+    background: Pal.paper;
+    default-font-family: Pal.ui;
+    forward-focus: keys;
+
+    keys := FocusScope {
+        key-pressed(e) => {
+            // the letter the Z key gives on a Russian layout is taken too
+            if (e.modifiers.control && (e.text == "z" || e.text == "я")) { Eq.undo(); return accept; }
+            if (e.text == Key.Escape) { Eq.escape(); return accept; }
+            reject
+        }
+        VerticalLayout {
+            padding: Size.s3; spacing: Size.s3;
+            HorizontalLayout {
+                spacing: Size.s2;
+                height: Size.ctl + 6px;
+                VerticalLayout {
+                    alignment: center;
+                    Segmented {
+                        title: Tr.mode;
+                        choices: [{ value: "simple", label: Tr.simple-name }, { value: "pro", label: Tr.pro-name }];
+                        current: Eq.pro ? "pro" : "simple";
+                        picked(v) => { Eq.set-mode(v); }
+                    }
+                }
+                Rectangle { horizontal-stretch: 1; }
+                VerticalLayout {
+                    alignment: center;
+                    Dropdown {
+                        width: 240px * Size.k; title: Tr.output; choices: Eq.outputs; current: Eq.output; label: Eq.output-name;
+                        picked(v) => { Eq.pick-output(v); }
+                        opened => { Eq.list-outputs(); }
+                    }
+                }
+                if Eq.pro: VerticalLayout {
+                    alignment: center;
+                    Dropdown {
+                        width: 170px * Size.k; title: Tr.preset; choices: Eq.presets; current: Eq.preset; label: Eq.preset-name;
+                        picked(v) => { Eq.pick-preset(v); }
+                    }
+                }
+                if Eq.pro: VerticalLayout {
+                    alignment: center;
+                    Segmented {
+                        title: Tr.sides; choices: [{ value: "a", label: "A" }, { value: "b", label: "B" }]; current: Eq.side;
+                        picked(v) => { Eq.set-side(v); }
+                    }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    Btn { text: Tr.undo; enabled: Eq.can-undo; clicked => { Eq.undo(); } }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    ToggleCtl { on: Eq.on; title: Tr.power; toggled(v) => { Eq.set-on(v); } }
+                }
+                Text {
+                    text: Eq.on ? Tr.on : Tr.off; vertical-alignment: center; min-width: 76px * Size.k;
+                    color: Eq.on ? Pal.ink-bright : Pal.dim; font-family: Pal.ui; font-size: Size.note;
+                }
+            }
+            if !Eq.pro: SimplePage { vertical-stretch: 1; }
+            if Eq.pro: ProPage { vertical-stretch: 1; }
+        }
+    }
+    Hints { width: 100%; height: 100%; }
+}

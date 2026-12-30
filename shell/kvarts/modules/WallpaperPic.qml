@@ -8,11 +8,12 @@ Item {
     required property var host
     property alias source: img.source
     property alias status: img.status
+    readonly property alias picture: img       // the decoded picture, for what draws it anew (DepthShift)
     property bool incoming: false
     property bool outgoing: false
     // 0 → 1 while the picture comes in; 1 otherwise
     readonly property real p: incoming ? pic.host.prog : 1
-    readonly property string fx: pic.host.effect
+    readonly property string fx: pic.host.playing
     anchors.fill: parent
     visible: source.toString() !== ""
     Item {

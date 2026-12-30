@@ -203,23 +203,8 @@ FloatingWindow {
             win.finish("cancel", [])
         }
 
-        // Edge & corner resize grips handled by KWin
-        component Grip: MouseArea {
-            property int edges: 0
-            z: 100
-            cursorShape: (edges & (Qt.LeftEdge | Qt.RightEdge)) && (edges & (Qt.TopEdge | Qt.BottomEdge))
-                         ? ((edges === (Qt.LeftEdge | Qt.TopEdge) || edges === (Qt.RightEdge | Qt.BottomEdge)) ? Qt.SizeFDiagCursor : Qt.SizeBDiagCursor)
-                         : (edges & (Qt.LeftEdge | Qt.RightEdge) ? Qt.SizeHorCursor : Qt.SizeVerCursor)
-            onPressed: win.startSystemResize(edges)
-        }
-        Grip { edges: Qt.RightEdge; anchors { right: parent.right; top: parent.top; bottom: parent.bottom; topMargin: 10; bottomMargin: 10 } width: 4 }
-        Grip { edges: Qt.LeftEdge; anchors { left: parent.left; top: parent.top; bottom: parent.bottom; topMargin: 10; bottomMargin: 10 } width: 4 }
-        Grip { edges: Qt.BottomEdge; anchors { bottom: parent.bottom; left: parent.left; right: parent.right; leftMargin: 10; rightMargin: 10 } height: 4 }
-        Grip { edges: Qt.TopEdge; anchors { top: parent.top; left: parent.left; right: parent.right; leftMargin: 10; rightMargin: 10 } height: 4 }
-        Grip { edges: Qt.RightEdge | Qt.BottomEdge; anchors { right: parent.right; bottom: parent.bottom } width: 10; height: 10 }
-        Grip { edges: Qt.LeftEdge | Qt.TopEdge; anchors { left: parent.left; top: parent.top } width: 10; height: 10 }
-        Grip { edges: Qt.RightEdge | Qt.TopEdge; anchors { right: parent.right; top: parent.top } width: 10; height: 10 }
-        Grip { edges: Qt.LeftEdge | Qt.BottomEdge; anchors { left: parent.left; bottom: parent.bottom } width: 10; height: 10 }
+        // the edges and corners resize it, through KWin
+        ResizeGrips { z: 100; side: 4; corner: 10; onGrabbed: edges => win.startSystemResize(edges) }
 
         // Trusted header
         Item {
@@ -458,6 +443,7 @@ FloatingWindow {
                         height: Theme.itemH
                         radius: Theme.radius * Style.row.radius; border.width: 0
                         color: (active ? Style.row.on : fMa.containsMouse ? Style.row.hover : Style.row).fill
+                        Glide { on: fMa.containsMouse }
                         Text {
                             anchors { left: parent.left; leftMargin: 10; right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
                             text: fItem.modelData.label

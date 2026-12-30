@@ -255,6 +255,7 @@ FocusScope {
             y: row.list.findIndex(p => p.path === root.dragPath) > row.index ? 0 : parent.height - height
             width: parent.width; height: 2; color: Theme.accent
         }
+        Glide { on: ma.containsMouse && root.dragPath === ""; radius: row.radius }
         Corners { shown: row.focused; gap: 0 }
         Tip { item: row; text: name.truncated ? name.text : ""; hovered: ma.containsMouse && root.dragPath === ""; delay: 700 }
 
@@ -335,6 +336,7 @@ FocusScope {
             text: String(shelf.held); color: Theme.dim
             font.family: Theme.fontUi; font.pixelSize: Theme.fNote
         }
+        Glide { on: shelfMa.containsMouse; radius: shelf.radius }
         Corners { shown: shelf.activeFocus }
         MouseArea { id: shelfMa; anchors.fill: parent; hoverEnabled: true; onClicked: Shelf.show() }
     }

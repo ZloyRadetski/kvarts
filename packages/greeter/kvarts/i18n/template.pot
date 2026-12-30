@@ -99,7 +99,7 @@ msgid "Sleep, restart and shut down buttons"
 msgstr ""
 
 #: settings.toml
-msgid "Login screen"
+msgid "Contents"
 msgstr ""
 
 #: settings.toml
@@ -127,5 +127,5 @@ msgid "Lines"
 msgstr ""
 
 #: settings.toml
-msgid "Login screen look"
+msgid "Look"
 msgstr ""

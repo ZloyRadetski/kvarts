@@ -12,6 +12,12 @@ Column {
     spacing: Theme.s3 - 4
 
     Presets { id: presets }
+    DesktopSnapshot {
+        id: shots
+        grid: page.host.grid; screen: page.host.screen; active: page.visible
+        pixels: Math.round(page.width * Screen.devicePixelRatio)
+        desktops: presets.list.filter(p => !p.picture)
+    }
     function pickPicture(id) { FilePick.open({ what: "image" }, { accepted: path => presets.change(id, { picture: path }) }) }
     function put(screen, values) { presets.put(screen, values, screen === host.screen ? host : null) }
     function apply(values) {
@@ -85,8 +91,14 @@ Column {
             asynchronous: true
             sourceSize.width: 420
         }
+        Image {
+            id: widgetsShot
+            anchors.fill: parent
+            source: card.modelData.picture ? "" : shots.of(card.modelData.id)
+        }
+        // the places alone, until the picture of the widgets is taken
         Repeater {
-            model: { if (card.modelData.picture) return []; try { return JSON.parse(card.modelData.values["desktop.widgets"] || "[]") } catch (e) { return [] } }
+            model: { if (card.modelData.picture || widgetsShot.status === Image.Ready) return []; try { return JSON.parse(card.modelData.values["desktop.widgets"] || "[]") } catch (e) { return [] } }
             Rectangle {     // own: a small drawing of a widget
                 required property var modelData
                 readonly property rect at: page.host.rectOf(modelData)

@@ -23,16 +23,6 @@ Item {
         : Power.onAC ? I18n.tr("Plugged in") : ""
     readonly property string batteryIcon: "battery-" + ("00" + Math.round(Power.percent / 10) * 10).slice(-3) + (Power.charging ? "-charging" : "") + "-symbolic"
 
-    // the menu's height for what is in it now (a menu does not change size while it is up); the screen limits it
-    function menuFit() {
-        let h = Theme.headH + 22
-        if (Power.hasBattery) h += 64 + 6
-        if (Power.profiles.length) h += 30 + 52 + 6
-        if (screenCount) h += 30 + screenCount * 46 + 6
-        // night light: its label, the switch and the warmth
-        return h + 30 + Theme.itemH + 10 + (Config.get("display.night.on", false) ? 52 : 0)
-    }
-
     // the wheel turns every screen by the same step
     function turn(steps) { for (const d of Brightness.displays) Brightness.set(d.id, d.percent + steps * part.step) }
 
@@ -47,17 +37,17 @@ Item {
         contextRows: [{ text: Config.get("display.night.on", false) ? I18n.tr("Turn night light off") : I18n.tr("Turn night light on"),
                         run: () => Config.set("display.night.on", !Config.get("display.night.on", false)) },
                       { text: I18n.tr("Display settings…"), run: () => Shell.openSettings("displays") }]
-        onClicked: { if (!menu.open) { menu.menuHeight = part.menuFit(); Brightness.refresh() } menu.toggle() }
+        onClicked: { if (!menu.open) Brightness.refresh(); menu.toggle() }
         onWheel: steps => { if (part.opt("wheel", true)) part.turn(steps) }
     }
     PanelPopup {
         id: menu
         item: part
         bar: part.bar
-        menuWidth: part.opt("width", 380)
-        menuHeight: 420      // set on opening, see menuFit()
+        menuWidth: part.opt("width", 420)
+        menuHeight: 240; fit: true
         title: Power.hasBattery ? I18n.tr("Battery and brightness") : I18n.tr("Brightness")
         actions: Component { AppletButton { bar: ({ slot: 30, vertical: false }); icon: "preferences-system-symbolic"; tip: I18n.tr("Display settings…"); onClicked: { menu.open = false; Shell.openSettings("displays") } } }
-        content: Component { Popup { step: part.step; batteryState: part.batteryState; batteryIcon: part.batteryIcon } }
+        content: Component { Popup { step: part.step; batteryState: part.batteryState } }
     }
 }

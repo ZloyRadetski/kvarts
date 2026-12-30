@@ -3,7 +3,7 @@
 # Also run before KWin starts (kvarts-kwin.service): an effect only loads into the KWin it was built for.
 HERE=$(cd "$(dirname "$0")" && pwd); OUT=${1:?output dir}
 SO=$OUT/kwin/effects/plugins/kvartsglass.so; B=$OUT/.build-glass
-want="$(cat "$HERE/kvarts-glass.cpp" "$HERE/liquid.h" "$HERE/shell-window.h" "$HERE/metadata.json" | sha256sum) $(stat -L -c '%n %Y %s' /usr/lib/libkwin.so* /usr/lib/libQt6Core.so* 2>/dev/null)"
+want="$(cat "$HERE/kvarts-glass.cpp" "$HERE/liquid.h" "$HERE/material.h" "$HERE/shell-window.h" "$HERE/metadata.json" | sha256sum) $(stat -L -c '%n %Y %s' /usr/lib/libkwin.so* /usr/lib/libQt6Core.so* 2>/dev/null)"
 if [ -f "$SO" ] && [ "$(cat "$SO.built-for" 2>/dev/null)" = "$want" ]; then exit 0; fi
 
 build() {

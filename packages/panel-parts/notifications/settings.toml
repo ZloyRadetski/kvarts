@@ -1,5 +1,5 @@
-# Options of the notification history applet. They appear on the Taskbar page while "notifications" is in the layout.
-extends = "dock"
+# Options of the notification history applet. They appear on the Taskbar applets page while "notifications" is in the layout.
+extends = "applets"
 
 [[section]]
 id = "notifications"

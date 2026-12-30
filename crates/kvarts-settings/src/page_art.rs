@@ -8,8 +8,9 @@ pub fn group_word(group: &str) -> &'static str {
         "hardware" => "MACHINA",
         "look" => "FORMA",
         "desktop" => "MENSA",
-        "personal" => "MEMORIA",
+        "security" => "CVSTODIA",
         "apps" => "OPERA",
+        "tools" => "ARMA",
         "system" => "ORDO",
         _ => "",
     }

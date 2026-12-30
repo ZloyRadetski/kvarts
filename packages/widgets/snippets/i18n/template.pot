@@ -2,6 +2,10 @@ msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
+#: Main.qml
+msgid "Pinned text {n}"
+msgstr ""
+
 #: Main.qml kvarts.toml
 msgid "Pinned clips"
 msgstr ""

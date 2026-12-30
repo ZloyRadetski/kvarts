@@ -1,10 +1,18 @@
-# The session menu: on the Login & lock page
-extends = "boot"
+# The menu to sleep, restart, shut down, lock and log out
+[page]
+id = "session-menu"
+group = "security"
+order = 50
+icon = "system-shutdown"
+tint = "orange"
+tag = "EXIT"
+title = "Session menu"
+subtitle = "The menu with sleep, restart, shut down and log out."
 
 [[section]]
 id = "session-style"
 column = 2
-title = "Session menu"
+title = "Style"
 
   [[section.field]]
   key = "slot.session-menu"

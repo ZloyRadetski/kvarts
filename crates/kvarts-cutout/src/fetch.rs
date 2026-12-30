@@ -1,4 +1,4 @@
-//! Downloads: ONNX Runtime (once, for both models) and the models. `curl` does the transfer; a file takes its
+//! Downloads: ONNX Runtime (once, for all models) and the models. `curl` does the transfer; a file takes its
 //! name only after its checksum matched.
 
 use crate::{Model, models_dir};
@@ -147,7 +147,7 @@ mod tests {
 
     #[test]
     fn model_downloads_are_https_with_checksums() {
-        for m in crate::MODELS.iter() {
+        for m in crate::MODELS.iter().chain(&crate::DEPTH_MODELS) {
             assert!(m.url.starts_with("https://"), "{}", m.id);
             assert!(m.sha256.len() == 64 && m.sha256.bytes().all(|b| b.is_ascii_hexdigit()), "{}", m.id);
             assert!(m.file.ends_with(".onnx"));

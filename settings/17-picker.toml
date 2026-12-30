@@ -1,6 +1,13 @@
 # The colour picker: the one window Settings and the desktop widgets open
-# The colour picker: on the Files & pickers page
-extends = "file-picker"
+[page]
+id = "picker"
+group = "tools"
+order = 60
+icon = "page-colors"
+tint = "orange"
+tag = "PICK"
+title = "Colour picker"
+subtitle = "The window in which a colour is chosen, here and in the widgets."
 
 [[section]]
 id = "picker-look"

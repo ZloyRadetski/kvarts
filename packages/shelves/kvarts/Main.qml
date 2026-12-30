@@ -225,6 +225,7 @@ PanelWindow {
         Corners { shown: g.activeFocus; gap: 0 }
         width: 24; height: 24; radius: Theme.rTag; border.width: 0
         color: gm.pressed ? Style.quiet.press.fill : gm.containsMouse ? Style.quiet.hover.fill : Style.quiet.fill
+        Glide { on: gm.containsMouse }
         Icon { anchors.centerIn: parent; name: g.icon; size: 14; color: gm.containsMouse ? Theme.inkBright : Theme.dim }
         Press { down: gm.pressed; amount: 0.88 }
         MouseArea { id: gm; anchors.fill: parent; hoverEnabled: true; onClicked: g.clicked() }

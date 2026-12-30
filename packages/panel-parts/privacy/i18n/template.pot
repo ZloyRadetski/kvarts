@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
-#: Main.qml Popup.qml
+#: Main.qml
 msgid "Screen"
 msgstr ""
 
@@ -59,7 +59,27 @@ msgid "Instant replay"
 msgstr ""
 
 #: Popup.qml
+msgid "The screen is seen by others"
+msgstr ""
+
+#: Popup.qml
+msgid "The camera is on"
+msgstr ""
+
+#: Popup.qml
+msgid "The microphone is on"
+msgstr ""
+
+#: Popup.qml
+msgid "Nobody watches or listens"
+msgstr ""
+
+#: Popup.qml
 msgid "Stop"
+msgstr ""
+
+#: Popup.qml
+msgid "Kvarts recording"
 msgstr ""
 
 #: Popup.qml
@@ -68,10 +88,6 @@ msgstr ""
 
 #: Popup.qml
 msgid "Mute"
-msgstr ""
-
-#: Popup.qml
-msgid "Kvarts recording"
 msgstr ""
 
 #: Popup.qml
@@ -93,6 +109,12 @@ msgstr ""
 #: Popup.qml
 msgid "Show"
 msgstr ""
+
+#: Popup.qml
+msgid "access is open"
+msgid_plural "accesses are open"
+msgstr[0] ""
+msgstr[1] ""
 
 #: kvarts.toml
 msgid "Appears while a program is watching your screen, listening to the microphone or using the camera: which one and what it gets. Stops screen sharing and mutes the microphone."

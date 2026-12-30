@@ -4,7 +4,7 @@
 use crate::{Model, cache_dir, fetch, meminfo, models_dir};
 use anyhow::{Context, Result, bail};
 use image::imageops::{FilterType, resize};
-use image::{GrayImage, ImageReader, RgbaImage};
+use image::{DynamicImage, GrayImage, ImageReader, RgbaImage};
 use ort::session::Session;
 use ort::session::builder::GraphOptimizationLevel;
 use ort::value::Tensor;
@@ -37,16 +37,19 @@ fn content_key(path: &Path, len: u64) -> std::io::Result<u64> {
     }
 }
 
-pub fn cut(picture: &Path, model: &Model) -> Result<Option<PathBuf>> {
+/// What every run of a net over a picture shares: the cache, one run at a time and the memory guard. `make` gets the
+/// picture and the weights, and answers with the picture to keep, or none when there is nothing to keep.
+pub(crate) fn cached(picture: &Path, model: &Model, make: impl FnOnce(RgbaImage, &Path) -> Result<Option<DynamicImage>>) -> Result<Option<PathBuf>> {
     let meta = std::fs::metadata(picture).context("picture")?;
     let key = content_key(picture, meta.len()).context("picture")?;
-    let dir = cache_dir();
+    // the maps of depth are pruned on their own: a wallpaper's map never pushes its cut-out from the cache
+    let dir = if crate::DEPTH_MODELS.iter().any(|m| m.id == model.id) { cache_dir().join("depth") } else { cache_dir() };
     std::fs::create_dir_all(&dir).context("disk")?;
     let stem = format!("{:016x}-{}", key, model.id);
     let (file, none) = (dir.join(format!("{stem}.png")), dir.join(format!("{stem}.none")));
 
     // one run at a time: two monitors with one picture share the answer, two models never add up their memory
-    let lock = std::fs::File::create(dir.join(".lock")).context("disk")?;
+    let lock = std::fs::File::create(cache_dir().join(".lock")).context("disk")?;
     lock.lock().context("disk")?;
     if file.is_file() {
         return Ok(Some(file));
@@ -70,38 +73,50 @@ pub fn cut(picture: &Path, model: &Model) -> Result<Option<PathBuf>> {
         let k = LARGEST as f32 / image.width().max(image.height()) as f32;
         image = resize(&image, (image.width() as f32 * k) as u32, (image.height() as f32 * k) as u32, FilterType::Triangle);
     }
-    let mask = infer(&image, &weights, model)?;
-
-    // nothing, or nearly the whole picture, is not a subject
-    let covered = mask.pixels().filter(|p| p.0[0] > 127).count() as f32 / (SIDE * SIDE) as f32;
-    if !(0.005..=0.9).contains(&covered) {
+    let Some(answer) = make(image, &weights)? else {
         std::fs::write(&none, b"").context("disk")?;
         return Ok(None);
-    }
-    let mask = resize(&mask, image.width(), image.height(), FilterType::Triangle);
-    for (p, m) in image.pixels_mut().zip(mask.pixels()) {
-        p.0[3] = m.0[0];
-        // what is cut away does not need its colours, and the file is much smaller without them
-        if m.0[0] == 0 {
-            p.0 = [0; 4];
-        }
-    }
-    save(&image, &file)?;
+    };
+    save(&answer, &file)?;
     prune(&dir);
     Ok(Some(file))
 }
 
-fn infer(image: &RgbaImage, weights: &Path, model: &Model) -> Result<GrayImage> {
-    let small = resize(image, SIDE, SIDE, FilterType::Lanczos3);
-    let max = small.pixels().flat_map(|p| &p.0[..3]).copied().max().unwrap_or(0).max(1) as f32;
-    let side = SIDE as usize;
-    let mut input = vec![0f32; 3 * side * side];
+pub fn cut(picture: &Path, model: &Model) -> Result<Option<PathBuf>> {
+    cached(picture, model, |mut image, weights| {
+        let mask = infer(&image, weights, model)?;
+        // nothing, or nearly the whole picture, is not a subject
+        let covered = mask.pixels().filter(|p| p.0[0] > 127).count() as f32 / (SIDE * SIDE) as f32;
+        if !(0.005..=0.9).contains(&covered) {
+            return Ok(None);
+        }
+        let mask = resize(&mask, image.width(), image.height(), FilterType::Triangle);
+        for (p, m) in image.pixels_mut().zip(mask.pixels()) {
+            p.0[3] = m.0[0];
+            // what is cut away does not need its colours, and the file is much smaller without them
+            if m.0[0] == 0 {
+                p.0 = [0; 4];
+            }
+        }
+        Ok(Some(image.into()))
+    })
+}
+
+/// The picture at `width` x `height` as the nets read it: one plane per colour, brought to their mean and spread.
+/// `full` is the value that counts as white.
+pub(crate) fn planes(small: &RgbaImage, full: f32, model: &Model) -> Vec<f32> {
+    let size = (small.width() * small.height()) as usize;
+    let mut input = vec![0f32; 3 * size];
     for (i, p) in small.pixels().enumerate() {
         for c in 0..3 {
-            input[c * side * side + i] = (p.0[c] as f32 / max - model.mean[c]) / model.std[c];
+            input[c * size + i] = (p.0[c] as f32 / full - model.mean[c]) / model.std[c];
         }
     }
+    input
+}
 
+/// One pass through the net: the first `width` x `height` numbers of its first answer.
+pub(crate) fn run_net(weights: &Path, width: u32, height: u32, input: Vec<f32>) -> Result<Vec<f32>> {
     let environment = ort::init_from(fetch::runtime()).context("runtime")?.build().context("runtime")?;
     let cores = std::thread::available_parallelism().map_or(2, |n| n.get());
     // without the memory pattern and the arena the large model peaks at half as much
@@ -112,14 +127,21 @@ fn infer(image: &RgbaImage, weights: &Path, model: &Model) -> Result<GrayImage> 
         .and_then(|b| Ok(b.with_execution_providers([ort::ep::CPU::default().with_arena_allocator(false).build()])?))
         .and_then(|mut b| b.commit_from_file(weights))
         .context("runtime")?;
-    let tensor = Tensor::from_array(([1, 3, side, side], input)).context("runtime")?;
+    let tensor = Tensor::from_array(([1, 3, height as usize, width as usize], input)).context("runtime")?;
     let outputs = session.run(ort::inputs![tensor]).context("runtime")?;
     let (_, out) = outputs[0].try_extract_tensor::<f32>().context("runtime")?;
-    if out.len() < side * side {
+    let size = (width * height) as usize;
+    if out.len() < size {
         bail!("runtime");
     }
+    Ok(out[..size].to_vec())
+}
 
-    let mut y: Vec<f32> = out[..side * side].to_vec();
+fn infer(image: &RgbaImage, weights: &Path, model: &Model) -> Result<GrayImage> {
+    let small = resize(image, SIDE, SIDE, FilterType::Lanczos3);
+    let max = small.pixels().flat_map(|p| &p.0[..3]).copied().max().unwrap_or(0).max(1) as f32;
+    let mut y = run_net(weights, SIDE, SIDE, planes(&small, max, model))?;
+
     if model.sigmoid {
         y.iter_mut().for_each(|v| *v = 1.0 / (1.0 + (-*v).exp()));
     }
@@ -129,7 +151,7 @@ fn infer(image: &RgbaImage, weights: &Path, model: &Model) -> Result<GrayImage> 
 }
 
 /// Under another name first: the desktop never sees half a file.
-fn save(image: &RgbaImage, file: &Path) -> Result<()> {
+fn save(image: &DynamicImage, file: &Path) -> Result<()> {
     let part = file.with_extension("part");
     image.save_with_format(&part, image::ImageFormat::Png).context("disk")?;
     std::fs::rename(&part, file).context("disk")
@@ -204,12 +226,12 @@ mod key_tests {
         let d = tmp("save");
         let file = d.join("out.png");
         let img = RgbaImage::from_pixel(3, 2, image::Rgba([1, 2, 3, 4]));
-        save(&img, &file).unwrap();
+        save(&img.clone().into(), &file).unwrap();
         assert!(!file.with_extension("part").exists());
         let back = image::open(&file).unwrap().to_rgba8();
         assert_eq!(back.dimensions(), (3, 2));
         assert_eq!(back.get_pixel(1, 1).0, [1, 2, 3, 4]);
-        assert!(save(&img, &d.join("no/such/dir/x.png")).is_err());
+        assert!(save(&img.clone().into(), &d.join("no/such/dir/x.png")).is_err());
     }
 
     #[test]

@@ -164,6 +164,78 @@ title = "Look"
   desc = "−1 follows the theme's rounding (Themes → Shape)."
 
 [[section]]
+id = "parts"
+scope = "monitor"
+column = 1
+title = "Parts & order"
+
+  [[section.field]]
+  key = "panels.kvarts.layout"
+  kind = "parts"
+  choices = [
+    { value = "menu", label = "App menu" },
+    { value = "tasks", label = "Window list" },
+    { value = "status", label = "Status" },
+    { value = "layout", label = "Keyboard layout" },
+    { value = "clock", label = "Clock" },
+    { value = "|", label = "Divider" },
+    { value = "spacer", label = "Spacer" },
+  ]
+  default = "menu,|,tasks,spacer,player,|,privacy,tray,proxy,layout,volume,network,bluetooth,brightness,notifications,status,|,clock,|,power"
+  title = { text = "Layout", context = "dock parts" }
+  desc = "What stands on the panel and in what order. A spacer pushes the rest to the far edge."
+
+[[section]]
+id = "menuicon"
+scope = "monitor"
+column = 0
+title = "Start button"
+
+  [[section.field]]
+  key = "panels.kvarts.menu_icon"
+  kind = "text"
+  browse = "image"
+  default = "kvarts"
+  title = "Icon"
+  desc = "kvarts = the Kvarts logo, letter = a plain K, or any icon-theme name / path to an SVG or PNG."
+
+  [[section.field]]
+  key = "panels.kvarts.menu_icon_size"
+  kind = "slider"
+  default = 22
+  min = 14
+  max = 40
+  step = 1
+  unit = "px"
+  title = "Icon size"
+
+  [[section.field]]
+  key = "panels.kvarts.menu_icon_tint"
+  kind = "toggle"
+  default = false
+  title = "Tint custom icons with the theme"
+  desc = "The Kvarts logo is always tinted."
+
+[[section]]
+id = "clock"
+scope = "monitor"
+title = "Clock"
+
+  [[section.field]]
+  key = "panels.kvarts.clock_date"
+  kind = "toggle"
+  default = true
+  title = "Date under the clock"
+
+  [[section.field]]
+  key = "panels.kvarts.date_format"
+  when = { key = "panels.kvarts.clock_date", is = true }
+  kind = "text"
+  default = "dd.MM.yyyy"
+  title = "Date format"
+  desc = "Qt format: dd.MM.yyyy, ddd d MMM …"
+
+[[section]]
 id = "tasks"
 scope = "monitor"
 column = 0
@@ -320,73 +392,6 @@ title = "Hints and previews"
   step = 10
   unit = "px"
   title = "Preview width"
-
-[[section]]
-id = "menuicon"
-scope = "monitor"
-column = 0
-title = "Start button"
-
-  [[section.field]]
-  key = "panels.kvarts.menu_icon"
-  kind = "text"
-  browse = "image"
-  default = "kvarts"
-  title = "Icon"
-  desc = "kvarts = the Kvarts logo, letter = a plain K, or any icon-theme name / path to an SVG or PNG."
-
-  [[section.field]]
-  key = "panels.kvarts.menu_icon_size"
-  kind = "slider"
-  default = 22
-  min = 14
-  max = 40
-  step = 1
-  unit = "px"
-  title = "Icon size"
-
-  [[section.field]]
-  key = "panels.kvarts.menu_icon_tint"
-  kind = "toggle"
-  default = false
-  title = "Tint custom icons with the theme"
-  desc = "The Kvarts logo is always tinted."
-
-[[section]]
-id = "parts"
-scope = "monitor"
-column = 1
-title = "Parts & order"
-
-  [[section.field]]
-  key = "panels.kvarts.layout"
-  kind = "parts"
-  choices = [
-    { value = "menu", label = "App menu" },
-    { value = "tasks", label = "Window list" },
-    { value = "status", label = "Status" },
-    { value = "layout", label = "Keyboard layout" },
-    { value = "clock", label = "Clock" },
-    { value = "|", label = "Divider" },
-    { value = "spacer", label = "Spacer" },
-  ]
-  default = "menu,|,tasks,spacer,player,|,privacy,tray,proxy,layout,volume,network,bluetooth,brightness,notifications,status,|,clock,|,power"
-  title = { text = "Layout", context = "dock parts" }
-  desc = "What stands on the panel and in what order. A spacer pushes the rest to the far edge."
-
-  [[section.field]]
-  key = "panels.kvarts.clock_date"
-  kind = "toggle"
-  default = true
-  title = "Date under the clock"
-
-  [[section.field]]
-  key = "panels.kvarts.date_format"
-  when = { key = "panels.kvarts.clock_date", is = true }
-  kind = "text"
-  default = "dd.MM.yyyy"
-  title = "Date format"
-  desc = "Qt format: dd.MM.yyyy, ddd d MMM …"
 
 [[section]]
 id = "menu"

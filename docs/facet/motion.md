@@ -32,12 +32,36 @@ Behavior on color { ColorAnimation { duration: Anim.fast } }
 | another page | the page | the column, the service line |
 | unfolding | the rows below the opener | the opener itself |
 | a menu | the menu, from the edge it hangs on | the page under it |
+| a picture in grain | it grows in once when its menu opens, from one side | the words around it |
 | dragging a level | the value, at once | everything else: never put a spring behind the pointer |
 
 - Colour and opacity never overshoot.
 - New input starts from where the thing is now. Nothing queues or replays.
 - Animate opacity and transforms. Change heights only for a small unfolding part: layout on every frame is slow.
 - A thing whose picture moves keeps its hit area, or a pointer at its edge makes it flicker.
+
+## The highlight that runs
+
+From one button to its neighbour the highlight does not jump, it runs: a see-through drop of light leaves the last
+control, stretches, and melts into the look of the one the pointer has reached. With the keyboard the four focus
+brackets fly to the new control. Switched off by `anim.flow`, “less motion” or animations off.
+
+The button keeps its own look under the pointer: the drop only shows the way. It runs between neighbours (a gap of up to
+`s5`); from farther away, or after the pointer has rested elsewhere, nothing runs.
+
+- QML: `Glide { on: ma.containsMouse; radius: root.radius }` inside the button. The shared buttons and rows have it, and
+  `Corners` fly by themselves.
+- Slint: `Flows { on: ta.has-hover; size: root.cut; }` inside the button; the window's last child is `Hints { }`, which
+  draws the way and the flying brackets (`Press` tells it where the focus is).
+- A new target on the way: the drop goes on from where it is drawn now, not from the last button, and it follows a
+  control that is scrolled. Both edges move with `OutCubic`, in both toolkits.
+- A list in a popup window, which the window's layer cannot reach, puts a `Runner` under its rows: one plate that runs
+  from row to row.
+- A Slint menu is a `MenuSheet`: it unrolls from its top edge, row after row, by Settings → Animations → menus. QML menus
+  appear through `Fx`.
+
+A new hand-made button takes `Glide` or `Flows` with it. The same pair lives twice, as `Segmented` does; a change to
+one goes to the other.
 
 ## The switch: how `Segmented` moves
 

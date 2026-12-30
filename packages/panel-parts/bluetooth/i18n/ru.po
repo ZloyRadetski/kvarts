@@ -8,7 +8,7 @@ msgstr ""
 msgid "Bluetooth is off"
 msgstr "Bluetooth выключен"
 
-#: Main.qml
+#: Main.qml Popup.qml
 msgid "Not connected"
 msgstr "Нет подключений"
 
@@ -23,6 +23,46 @@ msgstr "Включить Bluetooth"
 #: Main.qml
 msgid "Bluetooth settings…"
 msgstr "Настройки Bluetooth…"
+
+#: Popup.qml
+msgid "Connecting…"
+msgstr "Подключение…"
+
+#: Popup.qml
+msgid "Connected"
+msgstr "Подключено"
+
+#: Popup.qml
+msgid "% charge"
+msgstr "% заряда"
+
+#: Popup.qml
+msgid "No devices yet"
+msgstr "Пока нет устройств"
+
+#: Popup.qml
+msgid "Put a device into pairing mode and search for it."
+msgstr "Включите на устройстве режим сопряжения и начните поиск."
+
+#: Popup.qml
+msgid "Turn on"
+msgstr "Включить"
+
+#: Popup.qml
+msgid "Search"
+msgstr "Искать"
+
+#: Popup.qml
+msgid "Cancel"
+msgstr "Отмена"
+
+#: Popup.qml
+msgid "Disconnect"
+msgstr "Отключить"
+
+#: Popup.qml
+msgid "Connect"
+msgstr "Подключить"
 
 #: Popup.qml
 msgid "Type this code on {name} and press Enter there."
@@ -41,10 +81,6 @@ msgid "Pair with {name}?"
 msgstr "Выполнить сопряжение с {name}?"
 
 #: Popup.qml
-msgid "Cancel"
-msgstr "Отмена"
-
-#: Popup.qml
 msgid "Pair"
 msgstr "Сопрячь"
 
@@ -61,52 +97,32 @@ msgid "Devices"
 msgstr "Устройства"
 
 #: Popup.qml
-msgid "Searching…"
-msgstr "Идёт поиск…"
-
-#: Popup.qml
-msgid "Search"
-msgstr "Искать"
+msgid "Found nearby"
+msgstr "Найдены рядом"
 
 #: Popup.qml
 msgid "Looking for devices…"
 msgstr "Ищем устройства…"
 
 #: Popup.qml
-msgid "Press Search to find devices."
-msgstr "Нажмите «Искать», чтобы найти устройства."
+msgid "Forget…"
+msgstr "Забыть…"
 
 #: Popup.qml
-msgid "Connecting…"
-msgstr "Подключение…"
+msgid "Searching…"
+msgstr "Идёт поиск…"
 
 #: Popup.qml
-msgid "Connected"
-msgstr "Подключено"
-
-#: Popup.qml
-msgid "Paired"
-msgstr "Сопряжено"
-
-#: Popup.qml
-msgid "battery {n}%"
-msgstr "заряд {n}%"
-
-#: Popup.qml
-msgid "Disconnect"
-msgstr "Отключить"
-
-#: Popup.qml
-msgid "Connect"
-msgstr "Подключить"
-
-#: Popup.qml
-msgid "Forget"
-msgstr "Забыть"
+msgid "Find new"
+msgstr "Найти новое"
 
 #: Popup.qml
 msgid "Forget {name}? It will have to be paired again."
 msgstr "Забыть {name}? Устройство придётся связывать заново."
+
+#: Popup.qml
+msgid "Forget"
+msgstr "Забыть"
 
 #: kvarts.toml
 msgid "Bluetooth on the panel. Click for your devices: switch on, search, pair, connect, battery charge."
@@ -139,6 +155,15 @@ msgstr "Щелчок средней кнопкой"
 #: settings.toml
 msgid "Bluetooth applet"
 msgstr "Апплет Bluetooth"
+
+#~ msgid "Press Search to find devices."
+#~ msgstr "Нажмите «Искать», чтобы найти устройства."
+
+#~ msgid "Paired"
+#~ msgstr "Сопряжено"
+
+#~ msgid "battery {n}%"
+#~ msgstr "заряд {n}%"
 
 #~ msgid "On"
 #~ msgstr "Включён"

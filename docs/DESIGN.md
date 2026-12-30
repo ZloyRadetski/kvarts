@@ -118,7 +118,7 @@
 - Размеры живут в `Theme`: `fMicro…fHero`, `rowH`, `itemH`, `ctlH`, `headH`, `track`.
 - Общие компоненты в `Kvarts.Controls`: `Surface`, `SectionLabel`, `MenuRow`, `Icon`, `TextButton`, `Toggle`, `Field`, `LevelSlider`.
 - Меню апплетов (`PanelPopup`) получают размер при открытии и не меняют его: шапка общая, тело прокручивается.
-  Пакет задаёт `title`, `actions`, `content`, `menuWidth`, `menuHeight`. Причина: окно, изменившее размер под
+  Пакет задаёт `title`, `actions`, `hero`, `content`, `foot`, `menuWidth`, `menuHeight` или `fit`. Причина: окно, изменившее размер под
   курсором, композитор растягивает.
 - Выбранное инвертируется (светлая плашка, тёмный текст): меню, переключатели вариантов, списки, боковая колонка
   настроек, меню сеанса, активная задача.

@@ -1,5 +1,5 @@
-# Options of the battery and brightness applet. They appear on the Taskbar page while it is in the layout.
-extends = "dock"
+# Options of the battery and brightness applet. They appear on the Taskbar applets page while it is in the layout.
+extends = "applets"
 
 [[section]]
 id = "brightness"

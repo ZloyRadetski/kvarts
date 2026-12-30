@@ -29,7 +29,9 @@ ShellRoot {
         return Object.assign({}, d, { users, sessions })
     }
 
-    SystemClock { id: clock; precision: SystemClock.Minutes }
+    // by seconds: a package may show them (clock_format), and a clock that stands still looks like a hung screen. A tick
+    // that changes no text on the screen draws nothing
+    SystemClock { id: clock; precision: SystemClock.Seconds }
     FileView { id: data; path: Quickshell.env("KVARTS_GREETER_DATA") || ""; printErrors: false; blockLoading: true }
 
     QtObject {
@@ -49,7 +51,11 @@ ShellRoot {
         // the wallpaper the desktop will start with on that monitor ("" = not known)
         function desktopPicture(name) { const d = root.known.desktop || {}; return d[name] || d[""] || "" }
         // how long the login screen takes to turn into the desktop: the user's animation settings, 0 = at once
-        readonly property int leaveMs: root.known.leave_ms ?? 560
+        readonly property int leaveMs: root.known.leave_ms ?? 240
+        // "glitch" and "fade" end in the dark, "wave" on the desktop's wallpaper; an export of an older `apply` knows only that
+        readonly property string leave: ["glitch", "fade"].includes(root.known.leave) ? root.known.leave : "wave"
+        property bool gone: false         // …and the screen is dark now (Screens.qml)
+        onGoneChanged: if (launching && gone) { launchTimer.interval = 40; launchTimer.restart() }   // two frames, to be shown
         property string info: ""          // what happened, in words
         property string secret: ""        // held only until greetd asks for it
         property bool asked: false        // greetd waits for one more answer
@@ -109,7 +115,9 @@ ShellRoot {
 
     Timer {
         id: launchTimer
-        interval: backend.leaveMs + 60      // Screens.qml: the wallpaper has covered the login screen by then
+        // Screens.qml: the login screen is gone by then. Into the dark it says so itself: the shader may start late, and what
+        // is drawn when the session starts stays on the monitors
+        interval: backend.leaveMs + (backend.leave === "wave" ? 60 : 500)
         onTriggered: {
             const s = root.known.sessions[backend.session]
             console.log("kvarts-greeter: launching")

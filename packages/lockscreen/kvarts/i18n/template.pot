@@ -103,7 +103,7 @@ msgid "Sleep button"
 msgstr ""
 
 #: settings.toml
-msgid "Lock screen"
+msgid "Contents"
 msgstr ""
 
 #: settings.toml
@@ -139,5 +139,5 @@ msgid "Lines"
 msgstr ""
 
 #: settings.toml
-msgid "Lock screen look"
+msgid "Look"
 msgstr ""

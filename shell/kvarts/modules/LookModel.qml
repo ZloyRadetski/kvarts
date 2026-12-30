@@ -7,12 +7,17 @@ import "widgetGrid.js" as WidgetGrid
 // What a look switcher package is given (`model`): the tab, its cards and the chosen one.
 //   card: { id, title, subtitle, picture: url or "", widgets: [{ x, y, width, height } in parts of the screen],
 //           colors: { paper, ink, accent }, current }
+//   shots: id of a desktop card -> url of a see-through picture of its widgets; a card without one has only `widgets`
 Scope {
     id: root
     property var screen
     readonly property var tabs: ["desktop", "wallpaper", "profile"]
     property string tab: tabs.indexOf(Config.get("looks.tab", "desktop")) >= 0 ? Config.get("looks.tab", "desktop") : "desktop"
     property int index: 0
+    property var shots: ({})
+    // the presets whose widgets are to be pictured, the ones near the chosen card first
+    readonly property var pictured: presets.list.map((p, i) => ({ p: p, far: Math.abs(i - index) })).filter(o => !o.p.picture)
+        .sort((a, b) => a.far - b.far).map(o => o.p)
     readonly property var cards: tab === "profile" ? profileCards : tab === "wallpaper" ? wallpaperCards : desktopCards
     signal close()
 

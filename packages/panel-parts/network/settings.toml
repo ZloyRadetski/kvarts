@@ -1,5 +1,5 @@
-# Options of the network applet. They appear on the Taskbar page while "network" is in the layout.
-extends = "dock"
+# Options of the network applet. They appear on the Taskbar applets page while "network" is in the layout.
+extends = "applets"
 
 [[section]]
 id = "network"

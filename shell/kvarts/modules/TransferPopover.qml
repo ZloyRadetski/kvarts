@@ -179,6 +179,7 @@ Surface {
                 width: 24; height: 24
                 radius: Theme.radius * Style.button.radius; border.width: 0
                 color: closeMa.containsMouse ? Style.quiet.hover.fill : Style.quiet.fill
+                Glide { on: closeMa.containsMouse }
                 Icon {
                     anchors.centerIn: parent
                     name: "window-close"

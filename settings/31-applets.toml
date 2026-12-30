@@ -1,0 +1,23 @@
+# The parts of the taskbar: each brings its options (packages/panel-parts/*/settings.toml), shown while it is on the panel
+[page]
+id = "applets"
+group = "desktop"
+order = 15
+icon = "applications-other"
+tint = "grey"
+tag = "PART"
+title = "Taskbar applets"
+subtitle = "Options of the volume, network, tray and other parts that stand on the taskbar now. Which parts there are is chosen on the Taskbar page."
+
+[[section]]
+id = "edit"
+title = "What is on the panel"
+when = { key = "slot.panel", is = "kvarts" }
+
+  [[section.field]]
+  key = "taskbar.action.edit"
+  kind = "action"
+  apply = "kvarts-ctl popup panel_editor open"
+  button = "Edit"
+  title = "Edit on the panel itself"
+  desc = "Drag its parts to their places, add and remove them, hide programs and tray icons. Also in the panel's right-click menu."

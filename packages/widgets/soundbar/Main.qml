@@ -36,14 +36,22 @@ Item {
     // to nothing and draws nothing, so the helper stops and the desktop surface is not redrawn 30 times a second.
     property bool covered: false    // set by the desktop: a window hides all of it
     // also hidden: the widget list keeps a preview of every widget alive, shown or not
-    readonly property bool quiet: covered || !visible
+    // drawn for a preset's picture: it asks the system for nothing and shows made-up content
+    readonly property bool preview: !!parent && parent.preview === true
+    readonly property bool quiet: preview || covered || !visible
     property bool watching: false
     function sync() {
         if (!quiet && !watching) { watching = true; Spectrum.watch() }
         else if (quiet && watching) { watching = false; Spectrum.unwatch() }
     }
     onQuietChanged: sync()
-    Component.onCompleted: { sync(); layout() }
+    Component.onCompleted: { sync(); layout(); if (preview) still() }
+    // a spectrum as it is caught in the middle of a song
+    function still() {
+        lv = Array.from({ length: bandCount }, (_, i) => (0.8 - 0.45 * i / bandCount) * (0.25 + 0.75 * Math.abs(Math.sin(i * 0.23) * Math.cos(i * 0.071))))
+        silent = false
+        push()
+    }
     Component.onDestruction: if (watching) Spectrum.unwatch()
 
     // What is drawn is kept per band (64 numbers), not per bar: the shader turns the bands into bars
@@ -96,7 +104,7 @@ Item {
     }
     onCountChanged: push()
     onLookChanged: push()
-    Connections { target: Spectrum; function onBandsChanged() { root.step() } }
+    Connections { target: Spectrum; enabled: !root.preview; function onBandsChanged() { root.step() } }
     // silence is reported once and then nothing comes: the fall to rest is timed here
     Timer {
         interval: 33; repeat: true
@@ -116,7 +124,7 @@ Item {
     ShaderEffect {
         id: eff
         anchors.fill: parent
-        visible: root.shown && !root.quiet && width > 0 && height > 0
+        visible: root.shown && (root.preview || !root.quiet) && width > 0 && height > 0
         blending: true
         fragmentShader: Qt.resolvedUrl(root.look < 2 ? "bars.frag.qsb" : "forms.frag.qsb")
         property size size: Qt.size(width, height)

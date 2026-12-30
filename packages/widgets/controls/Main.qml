@@ -10,6 +10,11 @@ Item {
     readonly property int minCols: 9
     readonly property int minRows: 5
     readonly property bool front: true
+    // drawn for a preset's picture: it asks the system for nothing and shows made-up content
+    readonly property bool preview: !!parent && parent.preview === true
+    readonly property var audio: preview ? ({ available: true, icon: "audio-volume-high-symbolic", volume: 0.65, muted: false,
+        micAvailable: true, micVolume: 0.5, micMuted: false }) : Audio
+    readonly property var displays: preview ? [{ id: "1", percent: 80 }] : Brightness.displays
 
     WidgetCard { id: card; anchors.fill: parent; title: I18n.tr("Controls") }
     component Level: Item {
@@ -26,6 +31,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             width: Theme.ctlH; height: Theme.ctlH; size: Theme.radius * Style.button.radius
             fill: hit.pressed ? Style.quiet.press.fill : hit.hovered ? Style.quiet.hover.fill : Style.quiet.fill
+            Glide { on: hit.hovered }
             Icon { anchors.centerIn: parent; name: level.icon; size: 16; color: level.off ? Theme.faint : Theme.inkBright }
             Press { down: hit.pressed }
             HitArea { id: hit; anchors.fill: parent; enabled: level.tip !== ""; tabFocus: enabled; tip: level.tip; onClicked: level.pressed() }
@@ -49,13 +55,13 @@ Item {
             id: rows
             readonly property int rowH: 36
             width: parent.width
-            Level { visible: Audio.available; icon: Audio.icon; at: Audio.volume; off: Audio.muted; onAsked: v => Audio.setVolume(v); onPressed: Audio.toggleMute(); tip: Audio.muted ? I18n.tr("Unmute") : I18n.tr("Mute") }
-            Level { visible: Audio.micAvailable; icon: "audio-input-microphone-symbolic"; at: Audio.micVolume; off: Audio.micMuted; onAsked: v => Audio.setMicVolume(v); onPressed: Audio.toggleMicMute(); tip: Audio.micMuted ? I18n.tr("Unmute the microphone") : I18n.tr("Mute the microphone") }
+            Level { visible: root.audio.available; icon: root.audio.icon; at: root.audio.volume; off: root.audio.muted; onAsked: v => root.audio.setVolume(v); onPressed: root.audio.toggleMute(); tip: root.audio.muted ? I18n.tr("Unmute") : I18n.tr("Mute") }
+            Level { visible: root.audio.micAvailable; icon: "audio-input-microphone-symbolic"; at: root.audio.micVolume; off: root.audio.micMuted; onAsked: v => root.audio.setMicVolume(v); onPressed: root.audio.toggleMicMute(); tip: root.audio.micMuted ? I18n.tr("Unmute the microphone") : I18n.tr("Mute the microphone") }
             Repeater {
-                model: Brightness.displays.length      // by number: a new list must not take the slider from under the hand
+                model: root.displays.length      // by number: a new list must not take the slider from under the hand
                 Level {
                     required property int index
-                    readonly property var screen: Brightness.displays[index] || ({ id: "", percent: 0 })
+                    readonly property var screen: root.displays[index] || ({ id: "", percent: 0 })
                     icon: "video-display-brightness-symbolic"; at: screen.percent / 100
                     onAsked: v => Brightness.set(screen.id, v * 100)
                 }
@@ -71,7 +77,7 @@ Item {
                     id: awake
                     framed: true; name: I18n.tr("Keep the screen on")
                     anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-                    checked: Session.stayAwake === "screen"; onToggled: on => Session.setStayAwake(on ? "screen" : "")
+                    checked: !root.preview && Session.stayAwake === "screen"; onToggled: on => Session.setStayAwake(on ? "screen" : "")
                 }
             }
         }

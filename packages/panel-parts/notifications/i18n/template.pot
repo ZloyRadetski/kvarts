@@ -23,11 +23,23 @@ msgid "Notification settings"
 msgstr ""
 
 #: Popup.qml
-msgid "Notifications are kept here without popping up"
+msgid "All clear"
 msgstr ""
 
 #: Popup.qml
-msgid "History"
+msgid "Kept here without popping up"
+msgstr ""
+
+#: Popup.qml
+msgid "today"
+msgstr ""
+
+#: Popup.qml
+msgid "from earlier days"
+msgstr ""
+
+#: Popup.qml
+msgid "New ones will appear here"
 msgstr ""
 
 #: Popup.qml
@@ -47,12 +59,14 @@ msgid "Undo"
 msgstr ""
 
 #: Popup.qml
-msgid "No notifications"
+msgid "Remove"
 msgstr ""
 
 #: Popup.qml
-msgid "Remove"
-msgstr ""
+msgid "notification"
+msgid_plural "notifications"
+msgstr[0] ""
+msgstr[1] ""
 
 #: kvarts.toml
 msgid "The bell on the panel. Click for what you have missed; middle click: do not disturb."

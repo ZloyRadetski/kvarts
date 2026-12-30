@@ -34,7 +34,7 @@ Item {
         item: part
         bar: part.bar
         menuWidth: part.opt("width", 420)
-        menuHeight: 480
+        menuHeight: 420; fit: true; most: 760
         title: I18n.tr("Notifications")
         actions: Component { AppletButton { bar: ({ slot: 30, vertical: false }); icon: "preferences-system-symbolic"; onClicked: { menu.open = false; Shell.openSettings("notifications") } } }
         content: Component { Popup {} }

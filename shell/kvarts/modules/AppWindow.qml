@@ -35,6 +35,7 @@ PickWindow {
             width: list.width; height: Theme.itemH
             size: Theme.radius * Style.row.radius
             fill: (on ? Style.row.on : hit.containsMouse ? Style.row.hover : Style.row).fill
+            Glide { on: hit.containsMouse }
             lineWidth: Style.tile.on.line_width; line: on ? Style.tile.on.line : "transparent"
             AppIcon { id: pic; x: 8; anchors.verticalCenter: parent.verticalCenter; size: 20; icon: entry.modelData.icon; app: entry.modelData.id }
             Text {

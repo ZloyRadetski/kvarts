@@ -1,39 +1,13 @@
+# The picture while the computer starts (Plymouth)
 [page]
-aliases = ["session-menu#session-style","polkit#polkit-style"]
 id = "boot"
-group = "desktop"
-order = 70
-icon = "system-shutdown"
-tint = "green"
+group = "security"
+order = 40
+icon = "system-reboot"
+tint = "grey"
 tag = "BOOT"
-title = "Login & lock"
-subtitle = "The boot splash, the login and lock screens, the session menu and the administrator password window."
-
-[[section]]
-id = "login"
-column = 2
-title = "Login screen"
-
-  [[section.field]]
-  key = "slot.greeter"
-  kind = "packages"
-  source = "greeter"
-  default = "kvarts"
-  title = "Login screen package"
-  desc = "A QML package in ~/.local/share/kvarts/greeter."
-
-[[section]]
-id = "lock"
-column = 2
-title = "Screen lock"
-
-  [[section.field]]
-  key = "slot.lockscreen"
-  kind = "packages"
-  source = "lockscreen"
-  default = "kvarts"
-  title = "Lock screen package"
-  desc = "A pure QtQuick package in ~/.local/share/kvarts/lockscreen (no plasma-workspace)."
+title = "Boot splash"
+subtitle = "What is shown while the computer starts."
 
 [[section]]
 id = "splash"

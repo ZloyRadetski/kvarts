@@ -1,0 +1,28 @@
+# The lock screen; the times are declared on the Power page
+[page]
+id = "lockscreen"
+group = "security"
+order = 20
+icon = "system-lock-screen"
+tint = "blue"
+tag = "LOCK"
+title = "Screen lock"
+subtitle = "When the screen locks itself and what the lock screen looks like."
+
+[[section]]
+id = "when"
+title = "When to lock"
+also = ["power.lock_min", "power.lock_on_sleep"]   # people look for them here too
+
+[[section]]
+id = "lock"
+column = 2
+title = "Style"
+
+  [[section.field]]
+  key = "slot.lockscreen"
+  kind = "packages"
+  source = "lockscreen"
+  default = "kvarts"
+  title = "Lock screen package"
+  desc = "A pure QtQuick package in ~/.local/share/kvarts/lockscreen (no plasma-workspace)."

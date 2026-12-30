@@ -1,5 +1,5 @@
-# Options of the system tray. They appear on the Taskbar page while "tray" is in the layout.
-extends = "dock"
+# Options of the system tray. They appear on the Taskbar applets page while "tray" is in the layout.
+extends = "applets"
 
 [[section]]
 id = "tray"

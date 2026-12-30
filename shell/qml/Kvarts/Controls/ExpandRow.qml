@@ -28,6 +28,7 @@ Item {
         fill: (root.opened ? Style.row.on : hover.hovered ? Style.row.hover : Style.row).fill
         Behavior on fill { ColorAnimation { duration: Anim.fast } }
         HoverHandler { id: hover }
+        Glide { on: hover.hovered; radius: line.size }
         HitArea {
             id: area
             anchors.fill: parent; gap: -1

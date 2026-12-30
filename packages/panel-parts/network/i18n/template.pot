@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
-#: Main.qml Popup.qml
+#: Main.qml
 msgid "Airplane mode"
 msgstr ""
 
@@ -39,6 +39,18 @@ msgid "Networks"
 msgstr ""
 
 #: Popup.qml
+msgid "Wi-Fi is off"
+msgstr ""
+
+#: Popup.qml Radar.qml
+msgid "2.4 GHz"
+msgstr ""
+
+#: Popup.qml Radar.qml
+msgid "5 GHz"
+msgstr ""
+
+#: Popup.qml
 msgid "{n} B/s"
 msgstr ""
 
@@ -51,22 +63,6 @@ msgid "{n} MiB/s"
 msgstr ""
 
 #: Popup.qml
-msgid "Hotspot"
-msgstr ""
-
-#: Popup.qml
-msgid "Share by QR"
-msgstr ""
-
-#: Popup.qml
-msgid "Hide the password"
-msgstr ""
-
-#: Popup.qml
-msgid "Show the password"
-msgstr ""
-
-#: Popup.qml
 msgid "Could not connect to {name}. Check the password."
 msgstr ""
 
@@ -76,18 +72,6 @@ msgstr ""
 
 #: Popup.qml
 msgid "NetworkManager is not running"
-msgstr ""
-
-#: Popup.qml
-msgid "Connected"
-msgstr ""
-
-#: Popup.qml
-msgid "Connecting…"
-msgstr ""
-
-#: Popup.qml
-msgid "Disconnect"
 msgstr ""
 
 #: Popup.qml
@@ -119,15 +103,47 @@ msgid "Device"
 msgstr ""
 
 #: Popup.qml
+msgid "Connecting…"
+msgstr ""
+
+#: Popup.qml
+msgid "Connected"
+msgstr ""
+
+#: Popup.qml
+msgid "signal {n} %"
+msgstr ""
+
+#: Popup.qml
+msgid "Details"
+msgstr ""
+
+#: Popup.qml
+msgid "Disconnect"
+msgstr ""
+
+#: Popup.qml
+msgid "Download"
+msgstr ""
+
+#: Popup.qml
+msgid "Upload"
+msgstr ""
+
+#: Popup.qml
+msgid "Connected as well"
+msgstr ""
+
+#: Popup.qml
+msgid "Show the password"
+msgstr ""
+
+#: Popup.qml
 msgid "Available"
 msgstr ""
 
 #: Popup.qml
 msgid "Search"
-msgstr ""
-
-#: Popup.qml
-msgid "Wi-Fi is off"
 msgstr ""
 
 #: Popup.qml
@@ -179,8 +195,34 @@ msgid "Cancel"
 msgstr ""
 
 #: Popup.qml
+msgid "QR code"
+msgstr ""
+
+#: Popup.qml
+msgid "Point the camera of a phone at the code"
+msgstr ""
+
+#: Popup.qml
+msgid "Hide the password"
+msgstr ""
+
+#: Popup.qml
+msgid "Done"
+msgstr ""
+
+#: Popup.qml
 msgctxt "network"
 msgid "Open"
+msgstr ""
+
+#: Popup.qml
+msgctxt "button"
+msgid "Airplane"
+msgstr ""
+
+#: Popup.qml
+msgctxt "button"
+msgid "Hotspot"
 msgstr ""
 
 #: kvarts.toml

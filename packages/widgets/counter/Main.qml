@@ -13,6 +13,8 @@ Item {
     readonly property bool freeResize: true
     property var cfg: ({})
     property var store: null
+    // what a preset's picture shows in the place of what is kept
+    readonly property var sample: ({ count: 5, day: Qt.formatDate(new Date(), "yyyy-MM-dd") })
     property int count: 0
     property string day: ""
     property string today: Qt.formatDate(new Date(), "yyyy-MM-dd")

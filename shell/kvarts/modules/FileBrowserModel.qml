@@ -782,7 +782,7 @@ QtObject {
                 })
             }
         }
-        host.beginDrag(sources, items, dir, copyMode, winX, winY)
+        host.beginDrag(sources, items, dir, copyMode, winX, winY, model)
     }
 
     function updateDrag(winX, winY, copyMode) {

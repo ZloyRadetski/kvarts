@@ -16,6 +16,8 @@ Item {
     property bool covered: false
     // seconds: in, hold, out, hold
     readonly property var pattern: cfg.pattern === "sleep" ? [4, 7, 8, 0] : cfg.pattern === "even" ? [5, 0, 5, 0] : [4, 4, 4, 4]
+    // drawn for a preset's picture: it asks the system for nothing and shows made-up content
+    readonly property bool preview: !!parent && parent.preview === true
     property bool on: false
     property int part: 0
     property int rest: 0                    // seconds of this part still to go
@@ -24,6 +26,8 @@ Item {
     onCoveredChanged: if (covered) stop()
     onVisibleChanged: if (!visible) stop()
     onPatternChanged: stop()
+    // caught in the middle of a breath in
+    Component.onCompleted: if (preview) { rest = 3; passed = 47; on = true; stage.full = 0.75 }
     function enter(p) {
         while (pattern[p % 4] === 0) p++
         part = p % 4; rest = pattern[part]
@@ -34,7 +38,7 @@ Item {
     function start() { passed = 0; on = true; enter(0) }
     function stop() { if (!on) return; on = false; swell.stop(); swell.to = 0; swell.duration = Anim.change; swell.start() }
     Timer {
-        interval: 1000; repeat: true; running: root.on
+        interval: 1000; repeat: true; running: root.on && !root.preview
         onTriggered: {
             root.passed++
             if (--root.rest > 0) return

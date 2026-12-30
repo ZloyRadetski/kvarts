@@ -770,7 +770,7 @@ mod tests {
         let mut extra = vec![];
         Registry::add_package(&f, Registry::parse(&f).unwrap(), &mut extra).unwrap();
         let (page, sections) = &extra[0];
-        assert_eq!(page, "dock");
+        assert_eq!(page, "applets");
         let s = &sections[0];
         assert!(s.field.iter().all(|f| f.key.starts_with("panel-parts.note.")));
         let layout = |l: &'static str| move |k: &str| (k == "panels.kvarts.layout").then(|| json!(l));

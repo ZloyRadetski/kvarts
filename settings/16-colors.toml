@@ -154,7 +154,7 @@ title = "Transparency"
   step = 5
   unit = "%"
   title = "Transparency of glass"
-  desc = "For looks with glass, such as Liquid Glass. 50 is how the look was made. More shows the picture behind almost untouched, but text over a bright one gets harder to read."
+  desc = "For looks with glass, such as Liquid Glass, and for windows that turn to glass in the hand. 50 is how the look was made. More shows the picture behind almost untouched, but text over a bright one gets harder to read."
 
   # `general.`: a rice may not decide this for the user
   [[section.field]]

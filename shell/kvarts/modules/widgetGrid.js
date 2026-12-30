@@ -4,7 +4,11 @@
 //
 // A place keeps inside the free area, whatever the resolution and the panel become. One with `out` was put over the edge
 // or under the panel by hand: it only keeps KEEP cells on the screen, enough to take it again.
+// The grid seldom reaches the edges of the free area exactly, and edges stick: cells are not always whole, and with
+// `sx` or `sy` the place is counted from the side of the free area named by `ax`, `ay`, not from the side of the grid.
 const KEEP = 2
+const PULL = 16         // an edge of a moved widget sticks to a line this near, in pixels
+const GRIP = 8          // a pulled edge, only this near: under half a cell, so that it can be pulled on past the line
 
 // the free area is the screen without the panel; the grid is centred in it
 function geometry(width, height, panelPos, panelZone, cell) {
@@ -13,6 +17,7 @@ function geometry(width, height, panelPos, panelZone, cell) {
     const midX = Math.round((left + right) / 2), midY = Math.round((top + bottom) / 2)
     return {
         cell: cell, width: width, height: height, midX: midX, midY: midY,
+        areaLeft: left, areaTop: top, areaRight: right, areaBottom: bottom,
         left: midX - Math.floor((midX - left) / cell) * cell, right: midX + Math.floor((right - midX) / cell) * cell,
         top: midY - Math.floor((midY - top) / cell) * cell, bottom: midY + Math.floor((bottom - midY) / cell) * cell
     }
@@ -25,26 +30,80 @@ function reach(g, w, h, out) {
     const up = (v, mid) => mid + Math.ceil((v - mid) / g.cell) * g.cell, down = (v, mid) => mid + Math.floor((v - mid) / g.cell) * g.cell
     return [up(kx - w, g.midX), up(ky - h, g.midY), down(g.width - kx, g.midX), down(g.height - ky, g.midY)]
 }
-function inside(g, x, y, w, h) { return x >= g.left && y >= g.top && x + w <= g.right && y + h <= g.bottom }
+function inside(g, x, y, w, h) { return x >= g.areaLeft && y >= g.areaTop && x + w <= g.areaRight && y + h <= g.areaBottom }
 function place(g, e) {
-    const w = e.cw * g.cell, h = e.ch * g.cell, r = reach(g, w, h, e.out)
-    const x = e.ax === "left" ? g.left + e.cx * g.cell : e.ax === "right" ? g.right - e.cx * g.cell - w : g.midX + e.cx * g.cell
-    const y = e.ay === "top" ? g.top + e.cy * g.cell : e.ay === "bottom" ? g.bottom - e.cy * g.cell - h : g.midY + e.cy * g.cell
-    return { x: clamp(x, r[0], r[2]), y: clamp(y, r[1], r[3]), w: w, h: h }
+    const w = Math.round(e.cw * g.cell), h = Math.round(e.ch * g.cell)
+    const r = e.out ? reach(g, w, h, true) : [g.areaLeft, g.areaTop, g.areaRight - w, g.areaBottom - h]
+    const left = e.sx ? g.areaLeft : g.left, right = e.sx ? g.areaRight : g.right
+    const top = e.sy ? g.areaTop : g.top, bottom = e.sy ? g.areaBottom : g.bottom
+    const x = e.ax === "left" ? left + e.cx * g.cell : e.ax === "right" ? right - e.cx * g.cell - w : g.midX + e.cx * g.cell
+    const y = e.ay === "top" ? top + e.cy * g.cell : e.ay === "bottom" ? bottom - e.cy * g.cell - h : g.midY + e.cy * g.cell
+    return { x: clamp(Math.round(x), r[0], r[2]), y: clamp(Math.round(y), r[1], r[3]), w: w, h: h }
 }
 function rect(g, e) { const p = place(g, e); return Qt.rect(p.x, p.y, p.w, p.h) }
-// a place on the grid ({ x, y, w, h }) the way it is stored
-function anchored(g, x, y, w, h) {
-    const near = 4 * g.cell
-    const dx = x + w / 2 - g.midX, dy = y + h / 2 - g.midY
-    const ax = Math.abs(dx) <= near ? "center" : dx < 0 ? "left" : "right"
-    const ay = Math.abs(dy) <= near ? "center" : dy < 0 ? "top" : "bottom"
-    return {
-        ax: ax, ay: ay,
-        cx: Math.round((ax === "left" ? x - g.left : ax === "right" ? g.right - x - w : x - g.midX) / g.cell),
-        cy: Math.round((ay === "top" ? y - g.top : ay === "bottom" ? g.bottom - y - h : y - g.midY) / g.cell),
-        cw: Math.round(w / g.cell), ch: Math.round(h / g.cell), out: !inside(g, x, y, w, h)
+// the rectangle `r` with its `edges` (Qt.LeftEdge …) pulled by (dx, dy): the other sides stay where they are
+function pulled(r, edges, dx, dy, minW, minH, maxW, maxH) {
+    const w = edges & Qt.LeftEdge ? clamp(r.width - dx, minW, maxW) : edges & Qt.RightEdge ? clamp(r.width + dx, minW, maxW) : r.width
+    const h = edges & Qt.TopEdge ? clamp(r.height - dy, minH, maxH) : edges & Qt.BottomEdge ? clamp(r.height + dy, minH, maxH) : r.height
+    return Qt.rect(edges & Qt.LeftEdge ? r.x + r.width - w : r.x, edges & Qt.TopEdge ? r.y + r.height - h : r.y, w, h)
+}
+// ---- sticking: where a widget in the hand would land
+// the nearest of `lines` to v, if it is within `pull`; null otherwise
+function stuck(v, lines, pull) {
+    let best = null
+    for (const l of lines) if (Math.abs(l - v) <= pull && (best === null || Math.abs(l - v) < Math.abs(best - v))) best = l
+    return best
+}
+// The place for the rectangle `r` being moved (`edges` 0) or resized by its `edges`, among the `others` (rectangles).
+// An edge near a side of the free area or near an edge of another widget sticks to it; otherwise it goes to the grid.
+// Widgets stick together only where they are side by side; lines of their edges are followed from any distance
+function landing(g, r, edges, others, minW, minH) {
+    const flat = { lo: r.x, size: r.width, from: g.areaLeft, to: g.areaRight, mid: g.midX,
+                   low: edges & Qt.LeftEdge, high: edges & Qt.RightEdge, min: minW || 1,
+                   spans: others.map(o => ({ a: o.x, b: o.x + o.width, beside: o.y < r.y + r.height + PULL && r.y < o.y + o.height + PULL })) }
+    const tall = { lo: r.y, size: r.height, from: g.areaTop, to: g.areaBottom, mid: g.midY,
+                   low: edges & Qt.TopEdge, high: edges & Qt.BottomEdge, min: minH || 1,
+                   spans: others.map(o => ({ a: o.y, b: o.y + o.height, beside: o.x < r.x + r.width + PULL && r.x < o.x + o.width + PULL })) }
+    const along = a => {
+        if (!edges) {
+            const lines = [a.from, a.to - a.size]
+            for (const s of a.spans) {
+                lines.push(s.a, s.b - a.size)
+                if (s.beside) lines.push(s.b, s.a - a.size)
+            }
+            const at = stuck(a.lo, lines, PULL)
+            return [at !== null ? at : a.mid + Math.round((a.lo - a.mid) / g.cell) * g.cell, a.size]
+        }
+        if (!a.low && !a.high) return [a.lo, a.size]
+        // only the pulled side moves: the opposite one stays where it is
+        const fixed = a.low ? a.lo + a.size : a.lo, lines = [a.low ? a.from : a.to]
+        for (const s of a.spans) lines.push(s.a, s.b)
+        const side = stuck(a.low ? a.lo : a.lo + a.size, lines, GRIP)
+        let size = side === null ? 0 : Math.abs(fixed - side)
+        if (size < a.min) size = Math.round(a.size / g.cell) * g.cell
+        return [a.low ? fixed - size : a.lo, size]
     }
+    const x = along(flat), y = along(tall)
+    return Qt.rect(x[0], y[0], x[1], y[1])
+}
+// a place on the screen ({ x, y, w, h }) the way it is stored
+function anchored(g, x, y, w, h) {
+    const near = 4 * g.cell, tidy = v => Math.round(v / g.cell * 10000) / 10000
+    const whole = v => Math.abs(v - Math.round(v / g.cell) * g.cell) < 0.5
+    // one axis: which side the place is counted from, how far, and whether from the free area rather than the grid
+    const axis = (at, size, mid, lo, hi, from, to, low, high) => {
+        const d = at + size / 2 - mid
+        let a = Math.abs(d) <= near ? "center" : d < 0 ? low : high
+        if (Math.abs(at - from) < 0.5) a = low
+        else if (Math.abs(at + size - to) < 0.5) a = high
+        if (a === "center") return [a, tidy(at - mid), false]
+        const off = a === low ? at - from : to - at - size, inGrid = a === low ? at - lo : hi - at - size
+        const side = Math.abs(off) < 0.5 || whole(off) && !whole(inGrid)
+        return [a, tidy(side ? off : inGrid), side]
+    }
+    const i = axis(x, w, g.midX, g.left, g.right, g.areaLeft, g.areaRight, "left", "right")
+    const j = axis(y, h, g.midY, g.top, g.bottom, g.areaTop, g.areaBottom, "top", "bottom")
+    return { ax: i[0], ay: j[0], cx: i[1], cy: j[1], cw: tidy(w), ch: tidy(h), sx: i[2], sy: j[2], out: !inside(g, x, y, w, h) }
 }
 
 // the largest picture of a width × height screen in a box, in its middle

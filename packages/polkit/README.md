@@ -17,6 +17,6 @@ starts only when the window answers, so a fingerprint or security-key prompt app
 empty. Show the keyboard layout (`Keyboard`), as `kvarts/` does: a password typed on the wrong one just fails.
 
 While a request is open the platform switches to the English layout and takes Caps Lock off, and puts both back
-afterwards (Settings → Login & lock); a package does nothing for it.
+afterwards (Settings → Password window); a package does nothing for it.
 
 To try it: `pkexec true` in a terminal.

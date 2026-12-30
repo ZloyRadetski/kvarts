@@ -3,8 +3,10 @@ import Kvarts 1.0
 
 // Where the current track is: a slider to seek with, the time gone and the length under it.
 // Between the player's reports (once a second) the position runs on by itself, so the bar moves smoothly.
+// `scaled`: the slider is drawn as a MarkedScale, as in the menu of the player.
 Column {
     id: root
+    property bool scaled: false
     readonly property MediaWatch watch: MediaWatch { on: root.visible }
     Component.onCompleted: pos = Media.position
     width: parent ? parent.width : 0
@@ -26,11 +28,13 @@ Column {
         const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = String(s % 60).padStart(2, "0")
         return h > 0 ? h + ":" + String(m).padStart(2, "0") + ":" + sec : m + ":" + sec
     }
+    Component { id: marks; MarkedScale { value: slider.shown } }
     LevelSlider {
         id: slider
-        width: parent.width
+        width: parent.width; implicitHeight: root.scaled ? 38 : 20
+        face: root.scaled ? marks : null
         enabled: Media.canSeek
-        name: I18n.tr("Position")
+        name: I18n.trc("playback", "Position")
         value: wanted >= 0 ? wanted : Media.length > 0 ? Math.min(1, root.pos / Media.length) : 0
         step: 5 / Math.max(1, Media.length)
         // while dragging only the times follow; the player is asked once, on release

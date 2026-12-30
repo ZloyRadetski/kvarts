@@ -1,6 +1,6 @@
 [page]
 id = "clipboard"
-group = "personal"
+group = "tools"
 order = 20
 icon = "edit-paste"
 tint = "yellow"

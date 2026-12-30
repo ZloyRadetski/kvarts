@@ -1,5 +1,5 @@
-# Options of the Bluetooth applet. They appear on the Taskbar page while "bluetooth" is in the layout.
-extends = "dock"
+# Options of the Bluetooth applet. They appear on the Taskbar applets page while "bluetooth" is in the layout.
+extends = "applets"
 
 [[section]]
 id = "bluetooth"

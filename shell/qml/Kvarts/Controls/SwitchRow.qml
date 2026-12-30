@@ -16,6 +16,7 @@ Surface {
     color: (ma.pressed ? Style.row.press : ma.containsMouse ? Style.row.hover : Style.row).fill
     Behavior on color { ColorAnimation { duration: Anim.fast } }
     MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; onClicked: root.toggled(!root.checked) }
+    Glide { on: ma.containsMouse && root.enabled; radius: root.radius }
     Icon { id: ic; visible: root.icon !== ""; x: 10; anchors.verticalCenter: parent.verticalCenter; name: root.icon
            color: root.checked ? Theme.inkBright : Theme.dim; Behavior on color { ColorAnimation { duration: Anim.change } } }
     Column {

@@ -16,7 +16,7 @@ Put the id in the layout of the Kvarts dock (Settings → Taskbar → Layout, `p
 The panel sets `bar` on the part: `bar.slot` is the thickness available, `bar.vertical` says whether the
 bar stands at a screen side, `bar.iconSize` … The glass of a panel may turn light over a bright picture, so what lies
 right on the panel takes its colour through `Glass.ink(bar, Theme.ink)`; `AppletButton` and `PanelPopup` see to it themselves. A part reads its options with `Config.get("panel-parts.<id>.<key>", fallback)`;
-`settings.toml` declares them (the same format as `settings/*.toml`, `extends = "dock"`, every key starting
+`settings.toml` declares them (the same format as `settings/*.toml`, `extends = "applets"`, every key starting
 with `panel-parts.<id>.`). A part needs the same rules as any package: no `Process`, no sockets — what is
 missing goes into the `Kvarts` API. `note/` is the smallest example; `awake/` keeps the computer awake (add `awake` yourself); `privacy/` stands on the panel only while the screen, the microphone or the camera is in use; `proxy/` shows the system proxy (`Network.proxy`) and is not in the default layout: add `proxy` to it yourself.
 `quick/` puts sound, power and connections behind one button of the panel: tiles (`SwitchTile`), levels, and pages inside the

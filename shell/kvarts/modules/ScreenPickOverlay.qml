@@ -397,6 +397,7 @@ Item {
                                 readonly property bool active: root.activeMode === modelData
                                 radius: Theme.radius * Style.tabs.plate_radius; border.width: 0
                                 color: active ? Style.tabs.on.plate : (tabArea.containsMouse ? Style.button.fill : Style.tabs.plate)
+                                Glide { on: tabArea.containsMouse }
                                 width: tabLbl.implicitWidth + 18
                                 height: 26
                                 anchors.verticalCenter: parent.verticalCenter
@@ -426,6 +427,7 @@ Item {
                         Surface {
                             radius: Theme.rTag; border.width: 0
                             color: escArea.containsMouse ? Theme.well : "transparent"
+                            Glide { on: escArea.containsMouse }
                             width: escLbl.implicitWidth + 14
                             height: 26
                             anchors.verticalCenter: parent.verticalCenter
@@ -494,6 +496,7 @@ Item {
                         Surface {
                             radius: Theme.rTag
                             color: root.recAudioSystem ? Style.button.on.fill : (sysMa.containsMouse ? Theme.well : "transparent")
+                            Glide { on: sysMa.containsMouse }
                             border.width: root.recAudioSystem ? 0 : Theme.border
                             border.color: Style.button.line
                             width: sysInner.implicitWidth + 16
@@ -531,6 +534,7 @@ Item {
                         Surface {
                             radius: Theme.rTag
                             color: root.recAudioMic ? Style.button.on.fill : (micMa.containsMouse ? Theme.well : "transparent")
+                            Glide { on: micMa.containsMouse }
                             border.width: root.recAudioMic ? 0 : Theme.border
                             border.color: Style.button.line
                             width: micInner.implicitWidth + 16
@@ -573,6 +577,7 @@ Item {
                         Surface {
                             radius: Theme.rTag
                             color: root.recCursor ? Style.button.on.fill : (curMa.containsMouse ? Theme.well : "transparent")
+                            Glide { on: curMa.containsMouse }
                             border.width: root.recCursor ? 0 : Theme.border
                             border.color: Style.button.line
                             width: curInner.implicitWidth + 16
@@ -611,6 +616,7 @@ Item {
                             id: fpsBtn
                             radius: Theme.rTag
                             color: fpsMa.containsMouse || root.fpsOpen ? Theme.raised : Theme.well
+                            Glide { on: fpsMa.containsMouse }
                             border.width: 1
                             border.color: Theme.line
                             width: fpsLbl.implicitWidth + 16

@@ -1,5 +1,5 @@
 // Kvarts Settings. Tokens and controls come from the shared kit (crates/kvarts-ui).
-import { Choice, Pal, Motion, Size, Style, Focus, Folding, Cut, Cropped, Cross, CrossGrid, Check, Chevron, Press, Cap, Tag, TickRuler, SectionHead, MetaStrip, Halftone, TreeGroup, TreePage, TreeSection, Panel, RowLine, Glyphs, GlyphPlate, NavPage, ScrollMark, Tile, Btn, ToggleCtl, SmallBtn, Stepper, SliderCtl, Segmented, Dropdown, TextCtl, SearchCtl, ResetBtn, Hint, HintFor, Hints, Ask, Corners } from "../../kvarts-ui/ui/kit.slint";
+import { Choice, Flows, Pal, Motion, Size, Style, Focus, Folding, Cut, Cropped, Cross, CrossGrid, Check, Chevron, Press, Cap, Tag, TickRuler, SectionHead, MetaStrip, Halftone, TreeGroup, TreePage, TreeSection, Panel, RowLine, Glyphs, GlyphPlate, NavPage, ScrollMark, Tile, Btn, ToggleCtl, SmallBtn, Stepper, SliderCtl, Segmented, Dropdown, TextCtl, SearchCtl, ResetBtn, Hint, HintFor, Hints, Ask, Corners } from "../../kvarts-ui/ui/kit.slint";
 export { Pal, Motion, Size, Style, Glyphs }
 
 export struct Card { value: string, label: string, desc: string, pics: [image], sw: [color], removable: bool, sample: bool, cover: bool }
@@ -241,6 +241,7 @@ component ColorCtl inherits Rectangle {
             transform-scale: sw.pressed ? 0.92 : 1; animate transform-scale { duration: Motion.fast; easing: ease-out; }
             Press { fired => { Picker.show(root.key); } }
             Cut { width: 100%; height: 100%; size: Pal.r-ctl; fill: root.swatch; line: sw.has-hover ? Pal.ink-bright : Pal.plate; }
+            Flows { on: sw.has-hover; }
             sw := TouchArea { mouse-cursor: pointer; clicked => { Picker.show(root.key); } }
         }
         TextCtl { text: root.text; placeholder: root.placeholder; edited(t) => { root.edited(t); } }
@@ -292,6 +293,7 @@ component PkgCard inherits Rectangle {
         if root.card.removable && !root.confirm: SmallBtn { text: "×"; tip: Tr.tip-remove; clicked => { root.confirm = true; } }
         if root.card.removable && root.confirm: Cut {
             width: del-m.preferred-width + 20px; size: Pal.r-tag; fill: dta.has-hover ? Pal.red-bright : Pal.red;
+            Flows { on: dta.has-hover; size: Pal.r-tag; }
             Press { fired => { root.confirm = false; root.op("del:" + root.card.value); } }
             Text { text: Tr.delete; color: Pal.well; font-size: Size.note; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; }
             dta := TouchArea { clicked => { root.confirm = false; root.op("del:" + root.card.value); } }
@@ -564,6 +566,7 @@ component ButtonsCtl inherits Rectangle {
             for c[i] in root.pool1: Cut {
                 height: Size.ctl;
                 size: Pal.radius * Style.button-radius; line: pt.has-hover ? Style.button-hover-line : Style.button-line; fill: pt.has-hover ? Style.button-hover-fill : Style.button-fill;
+                Flows { on: pt.has-hover; size: parent.cut; }
                 HorizontalLayout {
                     padding-left: 8px; padding-right: 12px; spacing: 8px;
                     Text { text: c.desc; color: Pal.ink-bright; font-size: Size.body; vertical-alignment: center; }
@@ -584,6 +587,7 @@ component ButtonsCtl inherits Rectangle {
             for c[i] in root.pool2: Cut {
                 height: Size.ctl;
                 size: Pal.radius * Style.button-radius; line: qt.has-hover ? Style.button-hover-line : Style.button-line; fill: qt.has-hover ? Style.button-hover-fill : Style.button-fill;
+                Flows { on: qt.has-hover; size: parent.cut; }
                 HorizontalLayout {
                     padding-left: 8px; padding-right: 12px; spacing: 8px;
                     Text { text: c.desc; color: Pal.ink-bright; font-size: Size.body; vertical-alignment: center; }
@@ -622,6 +626,7 @@ component MonBox inherits Cut {
     size: Pal.r-tile;
     line-width: root.m.sel ? 2px : Pal.border;
     line: root.m.sel ? Pal.ink-bright : ta.has-hover ? Pal.dim : Pal.plate;
+    Flows { on: ta.has-hover; size: Pal.r-tile; }
     // the panel silhouette: this screen has the panel
     if root.m.primary: Rectangle { x: root.cut + 6px; y: parent.height - 10px; width: parent.width - 2 * self.x; height: 3px; background: Pal.dim; }
     Text { x: 12px; y: 8px; text: root.m.n; color: root.m.sel ? Pal.ink-bright : Pal.dim; font-family: Pal.mono; font-size: Size.row; }
@@ -742,6 +747,7 @@ component PartChip inherits Cut {
     transform-scale: ct.pressed ? 0.95 : 1;
     animate transform-scale { duration: Motion.fast; easing: ease-out; }
     size: Pal.radius * Style.button-radius; line: ct.has-hover ? Style.button-hover-line : Style.button-line; fill: ct.has-hover ? Style.button-hover-fill : Style.button-fill;
+    Flows { on: ct.has-hover; size: root.cut; }
     Press { fired => { root.clicked(); } }
     HorizontalLayout {
         padding-left: 12px; padding-right: 12px; spacing: Size.s2;
@@ -795,6 +801,7 @@ component PartsCtl inherits VerticalLayout {
             y: i * 30px; height: 28px; width: parent.width;
             property <bool> picked: lk.has-focus && root.cur == i;
             size: Pal.r-ctl; line: self.picked ? Pal.ink-bright : grab.has-hover ? Pal.plate : Pal.line; fill: grab.has-hover ? Pal.raised : Pal.button;
+            Flows { on: grab.has-hover; }
             line-width: self.picked ? 2px : Pal.border;
             accessible-role: list-item;
             accessible-label: c.label;
@@ -864,6 +871,7 @@ component SwatchTile inherits Rectangle {
         x: 0; y: 0; width: parent.width; height: 56px * Size.k;
         transform-scale: sw.pressed ? 0.97 : 1; animate transform-scale { duration: Motion.fast; easing: ease-out; }
         size: Pal.r-tile; fill: root.item.color; line: sw.has-hover ? Pal.ink-bright : Pal.plate;
+        Flows { on: sw.has-hover; size: Pal.r-tile; }
         Press { fired => { Picker.show(root.item.key); } }
         sw := TouchArea { mouse-cursor: pointer; clicked => { Picker.show(root.item.key); } }
     }
@@ -1415,6 +1423,7 @@ component WifiView inherits VerticalLayout {
                         height: 58px * Size.k;
                         Press { accessible-role: button; accessible-label: l.name; accessible-expandable: true; accessible-expanded: is-open; fired => { root.expanded = is-open ? "" : l.id; } }
                         row-ta := TouchArea { clicked => { root.expanded = is-open ? "" : l.id; } }
+                        Flows { on: row-ta.has-hover; }
                         HorizontalLayout {
                             padding-left: 0px; padding-right: 0px; spacing: 14px;
                             VerticalLayout {
@@ -1484,6 +1493,7 @@ component WifiView inherits VerticalLayout {
                     Rectangle {
                         height: 54px * Size.k;
                         Press { accessible-role: button; accessible-label: n.ssid; accessible-expandable: true; accessible-expanded: is-open; fired => { root.expanded = is-open ? "" : n.key; root.typed-pw = ""; root.reveal = false; } }
+                        Flows { on: nta.has-hover; }
                         nta := TouchArea {
                             clicked => {
                                 if is-open { root.expanded = ""; root.typed-pw = ""; root.reveal = false; }
@@ -1699,6 +1709,7 @@ component BluetoothView inherits VerticalLayout {
                         height: 56px * Size.k;
                         Press { accessible-role: button; accessible-label: d.name; accessible-expandable: true; accessible-expanded: is-open; fired => { root.expanded = is-open ? "" : d.address; } }
                         bta := TouchArea { clicked => { root.expanded = is-open ? "" : d.address; } }
+                        Flows { on: bta.has-hover; }
                         HorizontalLayout {
                             padding-left: 0px; padding-right: 0px; spacing: 14px;
                             VerticalLayout {
@@ -1752,6 +1763,7 @@ component Counter inherits Cut {
     line-width: root.on ? 2px : Pal.border;
     fill: !root.button ? transparent : root.on || ta.has-hover ? Pal.raised : transparent;
     if root.button: Press { usable: root.usable; fired => { root.clicked(); } }
+    Flows { on: ta.has-hover && root.button; }
     HorizontalLayout {
         padding-left: root.button ? 12px : 0px; padding-right: root.button ? 12px : Size.s3; spacing: Size.s2;
         Cap { text: Style.cap(root.label); vertical-alignment: center; color: root.on ? Pal.ink-bright : Pal.dim; }
@@ -1781,6 +1793,7 @@ component ProfilePick inherits Rectangle {
     callback clicked();
     width: pl.preferred-width;
     Press { fired => { root.clicked(); } }
+    Flows { on: pta.has-hover; }
     pl := HorizontalLayout {
         spacing: Size.s2;
         if Style.page-plain: Text { text: root.label; color: Pal.dim; font-size: Size.body; vertical-alignment: center; }
@@ -1983,11 +1996,12 @@ export component MainWindow inherits Window {
             }
             find := SearchCtl { x: 0; y: Style.nav-list ? 2 * Size.s2 : 56px; width: parent.width; placeholder: root.t-search; edited(t) => { page.content-y = 0px; root.search(t); } }
             Flickable {
-                x: 0; y: find.y + find.height + 14px; width: parent.width; height: parent.height - self.y - (Style.nav-list ? 2 * Size.s2 : Size.s3);
+                // wider than the rows: the focus corners stand outside a row and would be cut off
+                x: -6px; y: find.y + find.height + 14px; width: parent.width + 12px; height: parent.height - self.y - (Style.nav-list ? 2 * Size.s2 : Size.s3);
                 interactive: false; mouse-drag-pan-enabled: false;
                 content-width: self.width; content-height: rows.preferred-height;
                 rows := VerticalLayout {
-                    x: 0; y: 0; width: parent.width; alignment: start;
+                    x: 6px; y: 0; width: parent.width - 12px; alignment: start;
                     for it in root.tree: Folding {
                         open: it.shown; grow: it.kind == 2;
                         if it.kind == 1 && Style.nav-list: NavPage {
@@ -2183,6 +2197,7 @@ export component MainWindow inherits Window {
                         horizontal-stretch: 1; size: Pal.r-ctl;
                         property <bool> on: p.value == root.profile;
                         fill: prow.pressed ? Pal.plate : self.on || prow.has-hover ? Pal.raised : transparent;
+                        Flows { on: prow.has-hover; }
                         Press { fired => { root.choosing = false; root.profile-op("use:" + p.value); } }
                         Text { x: 10px; width: parent.width - 40px; text: p.label; color: parent.on ? Pal.ink-bright : Pal.ink; font-size: Size.body; vertical-alignment: center; overflow: elide; }
                         if self.on: Check { x: parent.width - 22px; y: (parent.height - 12px) / 2; }

@@ -1,0 +1,77 @@
+# Window frames are packages (packages/decorations, ~/.local/share/kvarts/decorations): pick one here,
+# change how one looks by editing its files. See packages/decorations/README.md.
+[page]
+id = "frames"
+group = "look"
+order = 40
+icon = "window"
+tint = "blue"
+tag = "FRM"
+title = "Window frames"
+subtitle = "The frame around windows. Styles are packages: pick one, install more (Kvarts styles or KDE Store Aurorae themes), or write your own."
+
+[[section]]
+id = "style"
+column = 2
+title = "Style"
+
+  [[section.field]]
+  key = "slot.decoration"
+  kind = "packages"
+  source = "decorations"
+  default = "kvarts"
+  apply = "kvarts-wmdeco style={slot.decoration} parts={style} radius={wm.deco_radius} p_radius={shape.radius} cut={shape.cut} p_paper={palette.paper} p_well={palette.well} p_ink={palette.ink} p_faint={palette.faint} p_line={palette.line} p_accent={palette.accent} p_red={palette.red} p_raised={palette.raised} grab={wm.resize_grab} pin_border={wm.pin_border} pin_width={wm.pin_border_width} pin_color={wm.pin_border_color}"
+  title = "Window frame"
+  desc = "Your own style: a folder with kvarts.toml, Frame.qml and Button.qml in ~/.local/share/kvarts/decorations (copy a built-in one to start)."
+
+[[section]]
+id = "shape"
+column = 0
+title = "Corners"
+also = ["theme.shape.cut"]   # people look for it here too
+
+  [[section.field]]
+  key = "wm.deco_radius"
+  kind = "slider"
+  default = -1
+  min = -1
+  max = 24
+  step = 1
+  unit = "px"
+  apply = "kvarts-wmdeco style={slot.decoration} parts={style} radius={wm.deco_radius} p_radius={shape.radius} cut={shape.cut} p_paper={palette.paper} p_well={palette.well} p_ink={palette.ink} p_faint={palette.faint} p_line={palette.line} p_accent={palette.accent} p_red={palette.red} p_raised={palette.raised} grab={wm.resize_grab} pin_border={wm.pin_border} pin_width={wm.pin_border_width} pin_color={wm.pin_border_color}"
+  title = "Window corner rounding"
+  desc = "−1: as the style intends (or the global theme's rounding, if the style leaves it open)."
+
+[[section]]
+id = "pinned"
+column = 1
+title = "Pinned windows"
+
+  [[section.field]]
+  key = "wm.pin_border"
+  kind = "toggle"
+  default = true
+  apply = "kvarts-wmdeco style={slot.decoration} parts={style} radius={wm.deco_radius} p_radius={shape.radius} cut={shape.cut} p_paper={palette.paper} p_well={palette.well} p_ink={palette.ink} p_faint={palette.faint} p_line={palette.line} p_accent={palette.accent} p_red={palette.red} p_raised={palette.raised} grab={wm.resize_grab} pin_border={wm.pin_border} pin_width={wm.pin_border_width} pin_color={wm.pin_border_color}"
+  title = "Border around pinned windows"
+  desc = "Outline windows kept above others or pinned to all desktops."
+
+  [[section.field]]
+  key = "wm.pin_border_width"
+  when = { key = "wm.pin_border", is = true }
+  kind = "slider"
+  default = 2
+  min = 1
+  max = 8
+  step = 1
+  unit = "px"
+  apply = "kvarts-wmdeco style={slot.decoration} parts={style} radius={wm.deco_radius} p_radius={shape.radius} cut={shape.cut} p_paper={palette.paper} p_well={palette.well} p_ink={palette.ink} p_faint={palette.faint} p_line={palette.line} p_accent={palette.accent} p_red={palette.red} p_raised={palette.raised} grab={wm.resize_grab} pin_border={wm.pin_border} pin_width={wm.pin_border_width} pin_color={wm.pin_border_color}"
+  title = "Border thickness"
+
+  [[section.field]]
+  key = "wm.pin_border_color"
+  when = { key = "wm.pin_border", is = true }
+  kind = "color"
+  default = ""
+  apply = "kvarts-wmdeco style={slot.decoration} parts={style} radius={wm.deco_radius} p_radius={shape.radius} cut={shape.cut} p_paper={palette.paper} p_well={palette.well} p_ink={palette.ink} p_faint={palette.faint} p_line={palette.line} p_accent={palette.accent} p_red={palette.red} p_raised={palette.raised} grab={wm.resize_grab} pin_border={wm.pin_border} pin_width={wm.pin_border_width} pin_color={wm.pin_border_color}"
+  title = "Border colour"
+  desc = "Empty: follow the theme accent colour."

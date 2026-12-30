@@ -42,6 +42,15 @@ title = "Output"
   title = "Mute"
   desc = "Silences the output device."
 
+  [[section.field]]
+  key = "sound.equalizer"
+  kind = "action"
+  # a button is waited for: the window goes on by itself and holds nothing of ours
+  apply = "setsid -f kvarts-equalizer >/dev/null 2>&1"
+  title = "Equalizer"
+  desc = "One equalizer for all the sound of the system."
+  button = "Open"
+
 [[section]]
 id = "input"
 title = "Input"

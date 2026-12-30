@@ -86,6 +86,7 @@ Rectangle {
                         width: col.width; height: 40
                         radius: Theme.radius * Style.row.radius
                         color: on ? Style.row.on.fill : shareMa.containsMouse ? Theme.button : "transparent"
+                        Glide { on: shareMa.containsMouse }
                         border.width: on ? Style.tile.on.line_width : 0; border.color: Style.tile.on.line
                         activeFocusOnTab: true
                         Accessible.role: Accessible.Button
@@ -257,6 +258,7 @@ Rectangle {
                     radius: Theme.rCtl
                     border.width: 0
                     color: actMa.containsMouse ? Theme.button : "transparent"
+                    Glide { on: actMa.containsMouse }
                     Icon { x: 8; anchors.verticalCenter: parent.verticalCenter; name: parent.modelData.icon; size: 16; color: actMa.containsMouse ? Theme.inkBright : Theme.dim }
                     Text { x: 34; anchors.verticalCenter: parent.verticalCenter; text: parent.modelData.text; color: actMa.containsMouse ? Theme.inkBright : Theme.ink; font.family: Theme.fontUi; font.pixelSize: Theme.fBody }
                     Text { anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter } text: parent.modelData.key || ""; color: actMa.containsMouse ? Theme.ink : Theme.dim; font.family: Theme.fontMono; font.pixelSize: Theme.fLabel }

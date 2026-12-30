@@ -4,7 +4,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: Main.qml Popup.qml
+#: Main.qml
 msgid "Screen"
 msgstr "Экран"
 
@@ -61,8 +61,28 @@ msgid "Instant replay"
 msgstr "Мгновенный повтор"
 
 #: Popup.qml
+msgid "The screen is seen by others"
+msgstr "Экран виден другим"
+
+#: Popup.qml
+msgid "The camera is on"
+msgstr "Камера включена"
+
+#: Popup.qml
+msgid "The microphone is on"
+msgstr "Микрофон включён"
+
+#: Popup.qml
+msgid "Nobody watches or listens"
+msgstr "Никто не смотрит и не слушает"
+
+#: Popup.qml
 msgid "Stop"
 msgstr "Остановить"
+
+#: Popup.qml
+msgid "Kvarts recording"
+msgstr "Запись Kvarts"
 
 #: Popup.qml
 msgid "Unmute"
@@ -71,10 +91,6 @@ msgstr "Включить звук"
 #: Popup.qml
 msgid "Mute"
 msgstr "Выключить звук"
-
-#: Popup.qml
-msgid "Kvarts recording"
-msgstr "Запись Kvarts"
 
 #: Popup.qml
 msgid "Hidden windows"
@@ -95,6 +111,13 @@ msgstr "Скрыто вами"
 #: Popup.qml
 msgid "Show"
 msgstr "Показать"
+
+#: Popup.qml
+msgid "access is open"
+msgid_plural "accesses are open"
+msgstr[0] "доступ открыт"
+msgstr[1] "доступа открыто"
+msgstr[2] "доступов открыто"
 
 #: kvarts.toml
 msgid "Appears while a program is watching your screen, listening to the microphone or using the camera: which one and what it gets. Stops screen sharing and mutes the microphone."

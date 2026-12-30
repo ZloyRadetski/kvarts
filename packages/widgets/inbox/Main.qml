@@ -15,7 +15,10 @@ Item {
     property var cfg: ({})
     property bool covered: false
     property date now: new Date()
-    readonly property var items: Notifications.history
+    // drawn for a preset's picture: it asks the system for nothing and shows made-up content
+    readonly property bool preview: !!parent && parent.preview === true
+    readonly property var items: preview ? [1, 2, 3].map(n => ({ id: n, app: I18n.tr("Program"), summary: I18n.tr("Notification title"), body: I18n.tr("Notification text"),
+        time: now.getTime() / 1000 - n * 600, seen: n > 1, urgency: 1 })) : Notifications.history
     Timer { interval: 30000; repeat: true; running: root.visible && !root.covered && root.items.length > 0; triggeredOnStart: true; onTriggered: root.now = new Date() }
     function when(at) {
         const d = new Date(at * 1000)
@@ -58,7 +61,7 @@ Item {
         id: foot
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: card.pad }
         height: Theme.ctlH
-        Toggle { id: quiet; framed: true; name: I18n.tr("Do not disturb"); anchors.verticalCenter: parent.verticalCenter; checked: Notifications.dnd; onToggled: on => Notifications.setDnd(on) }
+        Toggle { id: quiet; framed: true; name: I18n.tr("Do not disturb"); anchors.verticalCenter: parent.verticalCenter; checked: !root.preview && Notifications.dnd; onToggled: on => Notifications.setDnd(on) }
         Text {
             anchors { left: quiet.right; leftMargin: 8; right: clear.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
             text: I18n.tr("Do not disturb"); elide: Text.ElideRight; color: Theme.ink; font.family: Theme.fontUi; font.pixelSize: Theme.fNote

@@ -191,6 +191,79 @@ msgid "Look"
 msgstr "Оформление"
 
 #: settings.toml
+msgid "App menu"
+msgstr "Меню программ"
+
+#: settings.toml
+msgid "Window list"
+msgstr "Список окон"
+
+#: settings.toml
+msgid "Status"
+msgstr "Состояние"
+
+#: settings.toml
+msgid "Keyboard layout"
+msgstr "Раскладка клавиатуры"
+
+#: settings.toml
+msgid "Clock"
+msgstr "Часы"
+
+#: settings.toml
+msgid "Divider"
+msgstr "Разделитель"
+
+#: settings.toml
+msgid "Spacer"
+msgstr "Распорка"
+
+#: settings.toml
+msgid "What stands on the panel and in what order. A spacer pushes the rest to the far edge."
+msgstr "Что стоит на панели и в каком порядке. Распорка отодвигает остальное к дальнему краю."
+
+#: settings.toml
+msgctxt "dock parts"
+msgid "Layout"
+msgstr "Раскладка частей"
+
+#: settings.toml
+msgid "Parts & order"
+msgstr "Части и порядок"
+
+#: settings.toml
+msgid "kvarts = the Kvarts logo, letter = a plain K, or any icon-theme name / path to an SVG or PNG."
+msgstr "kvarts — логотип Kvarts, letter — буква K, либо имя иконки из темы / путь к SVG или PNG."
+
+#: settings.toml
+msgid "Icon"
+msgstr "Иконка"
+
+#: settings.toml
+msgid "The Kvarts logo is always tinted."
+msgstr "Логотип Kvarts красится всегда."
+
+#: settings.toml
+msgid "Tint custom icons with the theme"
+msgstr "Красить свои иконки цветом темы"
+
+#: settings.toml
+msgid "Start button"
+msgstr "Кнопка пуска"
+
+#: settings.toml
+msgid "Date under the clock"
+msgstr "Дата под часами"
+
+#: settings.toml
+msgid "Qt format: dd.MM.yyyy, ddd d MMM …"
+msgstr "Формат Qt: dd.MM.yyyy, ddd d MMM …"
+
+#: settings.toml
+msgid "Date format"
+msgstr "Формат даты"
+
+#: settings.toml
 msgid "Right-click an icon: adds a button that stops a program that no longer answers. It asks first. Pin / unpin is done in that menu or by dropping a .desktop file on the bar."
 msgstr "ПКМ по иконке: кнопка, которая останавливает зависшую программу; перед этим спрашивает. Закреплять и откреплять — в этом же меню или перетаскиванием .desktop-файла на панель."
 
@@ -313,79 +386,6 @@ msgstr "Ширина миниатюры"
 #: settings.toml
 msgid "Hints and previews"
 msgstr "Подсказки и миниатюры"
-
-#: settings.toml
-msgid "kvarts = the Kvarts logo, letter = a plain K, or any icon-theme name / path to an SVG or PNG."
-msgstr "kvarts — логотип Kvarts, letter — буква K, либо имя иконки из темы / путь к SVG или PNG."
-
-#: settings.toml
-msgid "Icon"
-msgstr "Иконка"
-
-#: settings.toml
-msgid "The Kvarts logo is always tinted."
-msgstr "Логотип Kvarts красится всегда."
-
-#: settings.toml
-msgid "Tint custom icons with the theme"
-msgstr "Красить свои иконки цветом темы"
-
-#: settings.toml
-msgid "Start button"
-msgstr "Кнопка пуска"
-
-#: settings.toml
-msgid "App menu"
-msgstr "Меню программ"
-
-#: settings.toml
-msgid "Window list"
-msgstr "Список окон"
-
-#: settings.toml
-msgid "Status"
-msgstr "Состояние"
-
-#: settings.toml
-msgid "Keyboard layout"
-msgstr "Раскладка клавиатуры"
-
-#: settings.toml
-msgid "Clock"
-msgstr "Часы"
-
-#: settings.toml
-msgid "Divider"
-msgstr "Разделитель"
-
-#: settings.toml
-msgid "Spacer"
-msgstr "Распорка"
-
-#: settings.toml
-msgid "What stands on the panel and in what order. A spacer pushes the rest to the far edge."
-msgstr "Что стоит на панели и в каком порядке. Распорка отодвигает остальное к дальнему краю."
-
-#: settings.toml
-msgctxt "dock parts"
-msgid "Layout"
-msgstr "Раскладка частей"
-
-#: settings.toml
-msgid "Date under the clock"
-msgstr "Дата под часами"
-
-#: settings.toml
-msgid "Qt format: dd.MM.yyyy, ddd d MMM …"
-msgstr "Формат Qt: dd.MM.yyyy, ddd d MMM …"
-
-#: settings.toml
-msgid "Date format"
-msgstr "Формат даты"
-
-#: settings.toml
-msgid "Parts & order"
-msgstr "Части и порядок"
 
 #: settings.toml
 msgid "Effect"

@@ -28,7 +28,7 @@ msgstr "От сети"
 msgid "Battery"
 msgstr "Батарея"
 
-#: Main.qml
+#: Main.qml Popup.qml
 msgid "Brightness"
 msgstr "Яркость"
 
@@ -53,28 +53,16 @@ msgid "Low battery"
 msgstr "Низкий заряд"
 
 #: Popup.qml
-msgid "Power profile"
-msgstr "Режим питания"
-
-#: Popup.qml
-msgid "Performance"
-msgstr "Производительность"
-
-#: Popup.qml
-msgid "Balanced"
-msgstr "Сбалансированный"
-
-#: Popup.qml
-msgid "Power saver"
-msgstr "Экономия энергии"
-
-#: Popup.qml
-msgid "Screens"
-msgstr "Экраны"
+msgid "% charge"
+msgstr "% заряда"
 
 #: Popup.qml
 msgid "Built-in screen"
 msgstr "Встроенный экран"
+
+#: Popup.qml
+msgid "Power profile"
+msgstr "Режим питания"
 
 #: Popup.qml
 msgid "Night light"
@@ -87,6 +75,21 @@ msgstr "Тёплые цвета"
 #: Popup.qml
 msgid "Warmth"
 msgstr "Теплота"
+
+#: Popup.qml
+msgctxt "power"
+msgid "Performance"
+msgstr "Мощный"
+
+#: Popup.qml
+msgctxt "power"
+msgid "Balanced"
+msgstr "Обычный"
+
+#: Popup.qml
+msgctxt "power"
+msgid "Saver"
+msgstr "Экономный"
 
 #: kvarts.toml
 msgid "The battery or a sun on the panel. Click for the power profile, screen brightness and night light."
@@ -107,3 +110,15 @@ msgstr "Шаг яркости"
 #: settings.toml
 msgid "Battery and brightness applet"
 msgstr "Апплет батареи и яркости"
+
+#~ msgid "Performance"
+#~ msgstr "Производительность"
+
+#~ msgid "Balanced"
+#~ msgstr "Сбалансированный"
+
+#~ msgid "Power saver"
+#~ msgstr "Экономия энергии"
+
+#~ msgid "Screens"
+#~ msgstr "Экраны"

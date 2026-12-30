@@ -376,12 +376,15 @@ async fn open_all(saved: Vec<Saved>, ask: bool) -> Result<()> {
     weight(25);
     let work = async {
         for (n, s) in starts.iter().enumerate() { start(n, s).await; }
-        sleep(Duration::from_secs(3)).await;
     };
     let stopped = async { while note.answer().await != "cancel" {} };
-    tokio::select! { _ = work => {}, _ = stopped => send(Command::Expect { places: Vec::new() }) }
+    let cancelled = tokio::select! { _ = work => false, _ = stopped => true };
+    if cancelled { send(Command::Expect { places: Vec::new() }) }
+    // the last window is there and the processor is calm: nothing more to tell or to hold back
     note.close().await;
     weight(100);
+    // the guard stays a little longer: if the last program brings the session down, the next login asks first
+    if !cancelled { sleep(Duration::from_secs(3)).await; }
     let _ = std::fs::remove_file(guard());
     Ok(())
 }

@@ -1,0 +1,3 @@
+# Who may publish Kvarts: the public halves of the release keys, the main one and the spare one (docs/RELEASING.md).
+kvarts-release namespaces="git,kvarts-release" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJ2ZOk4M8AaZyXCv4Liapq+hO9kmSQOdqh7cHWQ+abyk kvarts-release
+kvarts-release namespaces="git,kvarts-release" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDOb7DOrUtuMlYRl7X44N2lq+2o6G52k9Q+w5RwZ8RTY kvarts-release-spare

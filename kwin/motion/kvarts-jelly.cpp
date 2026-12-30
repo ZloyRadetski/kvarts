@@ -4,8 +4,8 @@
 //
 // Instead of KWin's own "wobblywindows": that one folds a small window over itself, depends on the frame rate and
 // keeps wobbling in a move that starts right after a resize.
-// Options: kwinrc [Effect-kvartsjelly] Wobble, Move, Resize, Softness, Bounce, Glass, GlassResize, GlassBlur,
-// GlassColour (settings/71-animations.toml).
+// Options: kwinrc [Effect-kvartsjelly] Wobble, Move, Resize, Softness, Bounce, Glass, GlassResize, GlassColour
+// (settings/71-animations.toml). What the glass is made of comes from the look, `dragged` in glass.json.
 #include <core/output.h>
 #include <effect/effecthandler.h>
 #include <effect/effectwindow.h>
@@ -16,6 +16,7 @@
 #include <KConfigGroup>
 #include <KPluginFactory>
 #include <KSharedConfig>
+#include <QFile>
 #include <chrono>
 #include <memory>
 #include <unordered_map>
@@ -72,8 +73,7 @@ public:
         m_resize = wobble && group.readEntry("Resize", true);
         m_glassMove = group.readEntry("Glass", false);
         m_glassResize = group.readEntry("GlassResize", false);
-        m_look.blur = std::clamp(group.readEntry("GlassBlur", 35), 0, 100) / 100.f;
-        m_look.keep = std::clamp(group.readEntry("GlassColour", 35), 0, 100) / 100.f;
+        m_look.keep = std::clamp(group.readEntry("GlassColour", 5), 0, 100) / 100.f;
         if ((m_glassMove || m_glassResize) && !m_shaders) {
             effects->makeOpenGLContextCurrent();
             m_shaders = drag::Shaders::make();
@@ -126,14 +126,21 @@ public:
 
     bool paintScreen(const RenderTarget &target, const RenderViewport &viewport, int mask, const Region &region, LogicalOutput *screen) override
     {
+        m_painting = true;
         m_screenTarget = target.framebuffer();
         const bool ok = effects->paintScreen(target, viewport, mask, region, screen);
         m_screenTarget = nullptr;
+        m_painting = false;
         return ok;
     }
 
     bool drawWindow(const RenderTarget &target, const RenderViewport &viewport, EffectWindow *w, int mask, const Region &region, WindowPaintData &data) override
     {
+        // Outside of a picture of a screen another effect takes a copy of the window, to melt it into the next size
+        // (kwin/stretch). It has to be flat: a bend would be cut at the edges of that copy and stay in it.
+        if (!m_painting) {
+            return effects->drawWindow(target, viewport, w, mask, region, data);
+        }
         if (const auto it = m_soft.find(w); it != m_soft.end() && m_shaders) {
             // an effect that paints the window into a picture of its own has nothing behind it there
             const bool glass = target.framebuffer() == m_screenTarget && !effects->activeFullScreenEffect()
@@ -208,6 +215,14 @@ private:
         bool resize = false;
     };
 
+    void readMaterial()
+    {
+        QFile f(liquid::runtimeDir() + QStringLiteral("/glass.json"));
+        if (f.open(QIODevice::ReadOnly)) {
+            m_look.material = liquid::material(QJsonDocument::fromJson(f.read(1 << 20)).object().value(QLatin1String("dragged")).toObject());
+        }
+    }
+
     /// how far the window reaches out of its place
     static double slack(const jelly::Sheet &sheet)
     {
@@ -276,6 +291,9 @@ private:
         // without animations nothing wobbles; glass is not a movement, it only comes and goes at once
         const bool resize = w->isUserResize(), wanted = !plated && effects->animationTimeFactor() > 0 && (resize ? m_resize : m_move);
         const bool glass = !shell && (resize ? m_glassResize : m_glassMove) && m_shaders;
+        if (glass) {
+            readMaterial(); // as the look is now, a preview of it too
+        }
         auto it = m_soft.find(w);
         if (it == m_soft.end()) {
             if (!wanted && !glass) {
@@ -326,6 +344,7 @@ private:
     std::unique_ptr<drag::Shaders> m_shaders;
     RenderView *m_view = nullptr; // the picture being painted
     GLFramebuffer *m_screenTarget = nullptr;
+    bool m_painting = false; // between the start and the end of a picture of a screen
     std::unordered_map<EffectWindow *, std::unique_ptr<Soft>> m_soft;
 };
 

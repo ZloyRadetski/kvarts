@@ -11,16 +11,6 @@ Item {
     implicitWidth: button.implicitWidth
     implicitHeight: button.implicitHeight
 
-    // the menu's height for what is in it now (a menu does not change size while it is up); the screen limits it
-    function menuFit() {
-        const on = k => part.opt(k, true)
-        // header, margins, the main level; every section is its label (24 + 2 × 6 spacing) and its rows
-        let h = Theme.headH + 22 + Theme.levelH
-        if (on("apps") && Audio.streams.length) h += 36 + Audio.streams.length * 46
-        if (on("outputs") && Audio.sinks.length > 1) h += 36 + Audio.sinks.length * (Theme.itemH + 2)
-        if (on("inputs") && Audio.micAvailable) h += 36 + 46 + (Audio.sources.length > 1 ? Audio.sources.length * (Theme.itemH + 2) : 0)
-        return h
-    }
     AppletButton {
         id: button
         anchors.fill: parent
@@ -35,8 +25,9 @@ Item {
             .concat([{ sep: true },
                      { text: Audio.muted ? I18n.tr("Unmute") : I18n.tr("Mute"), run: () => Audio.toggleMute() }],
                     Audio.micAvailable ? [{ text: Audio.micMuted ? I18n.tr("Unmute the microphone") : I18n.tr("Mute the microphone"), run: () => Audio.toggleMicMute() }] : [],
-                    [{ text: I18n.tr("Sound settings…"), run: () => Shell.openSettings("sound") }])
-        onClicked: { if (!menu.open) menu.menuHeight = part.menuFit(); menu.toggle() }
+                    [{ text: I18n.tr("Open Equalizer…"), run: () => Audio.openEqualizer() },
+                     { text: I18n.tr("Sound settings…"), run: () => Shell.openSettings("sound") }])
+        onClicked: menu.toggle()
         onMiddleClicked: {
             const what = part.opt("middle", "mute")
             if (what === "mute") Audio.toggleMute()
@@ -44,12 +35,14 @@ Item {
         }
         onWheel: steps => { if (part.opt("wheel", true)) Audio.changeVolume(steps * part.step) }
     }
+    // asked once before the menu opens, so that its height has room for the equalizer
+    HoverHandler { onHoveredChanged: if (hovered && !Audio.equalizer.presets.length && part.opt("equalizer", true)) Audio.refreshEqualizer() }
     PanelPopup {
         id: menu
         item: part
         bar: part.bar
         menuWidth: part.opt("width", 420)
-        menuHeight: 420      // set on opening, see menuFit()
+        menuHeight: 360; fit: true
         title: I18n.tr("Sound")
         actions: Component { AppletButton { bar: ({ slot: 30, vertical: false }); icon: "preferences-system-symbolic"; tip: I18n.tr("Sound settings…"); onClicked: { menu.open = false; Shell.openSettings("sound") } } }
         content: Component { Popup { step: part.step } }

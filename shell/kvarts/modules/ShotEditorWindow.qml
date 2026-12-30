@@ -1156,6 +1156,7 @@ Item {
                             width: Math.min(300, qrRow.implicitWidth + 18)
                             radius: Theme.radius
                             color: qrArea.containsMouse ? Theme.raised : Theme.paper
+                            Glide { on: qrArea.containsMouse }
                             border.color: Theme.gold
                             border.width: Theme.border
                             Behavior on color { ColorAnimation { duration: Anim.fast } }
@@ -1322,6 +1323,7 @@ Item {
                         Surface {
                             height: Theme.ctlH; width: escLbl.implicitWidth + 14; radius: Theme.radius * Style.button.radius; border.width: 0
                             color: escArea.containsMouse ? Style.quiet.hover.fill : Style.quiet.fill
+                            Glide { on: escArea.containsMouse }
                             Behavior on color { ColorAnimation { duration: Anim.fast } }
                             anchors.verticalCenter: parent.verticalCenter
                             Text { id: escLbl; anchors.centerIn: parent; text: "ESC"; color: Theme.faint; font.family: Theme.fontMono; font.pixelSize: Theme.fLabel }

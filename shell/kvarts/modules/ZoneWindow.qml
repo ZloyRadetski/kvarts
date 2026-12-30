@@ -38,6 +38,7 @@ PickWindow {
             width: list.width; height: Theme.itemH
             size: Theme.radius * Style.row.radius
             fill: (on ? Style.row.on : hit.containsMouse ? Style.row.hover : Style.row).fill
+            Glide { on: hit.containsMouse }
             lineWidth: Style.tile.on.line_width; line: on ? Style.tile.on.line : "transparent"
             Text {
                 x: 10; width: parent.width - away.width - 28; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight

@@ -47,6 +47,14 @@ title = "Everywhere"
   desc = "Menus, panels and windows fade instead of flying, springing and growing, whatever the rice says."
 
   [[section.field]]
+  key = "anim.flow"
+  when = { key = "anim.enabled", is = true }
+  kind = "toggle"
+  default = true
+  title = "Highlight runs between buttons"
+  desc = "Under the pointer and with the keyboard, the highlight runs from one button to the next instead of jumping."
+
+  [[section.field]]
   key = "anim.startup"
   when = { key = "anim.enabled", is = true }
   kind = "toggle"
@@ -230,46 +238,6 @@ title = "Opening and closing windows"
   title = "Fade: disappearing"
 
 [[section]]
-id = "menus"
-when = { key = "anim.enabled", is = true }
-column = 1
-title = "Dropdown and context menus"
-
-  [[section.field]]
-  key = "anim.menu"
-  kind = "choice"
-  source = "animations"
-  default = "cascade"
-  title = "Menu effect"
-  desc = "Applies to all context menus, cascading submenus, panel menus, and popovers."
-
-  [[section.field]]
-  key = "anim.menu_ms"
-  kind = "slider"
-  default = 160
-  min = 0
-  max = 800
-  step = 10
-  unit = "ms"
-  title = "Menu duration"
-
-  [[section.field]]
-  key = "anim.menu_curve"
-  kind = "choice"
-  default = "OutQuint"
-  title = "Menu curve"
-  choices = [
-    { value = "OutQuint", label = "Quick, long stop" },
-    { value = "OutCubic", label = "Smooth stop" },
-    { value = "OutExpo", label = "Snappy expo" },
-    { value = "OutBack", label = "Overshoot (Back)" },
-    { value = "OutElastic", label = "Spring" },
-    { value = "OutBounce", label = "Bounce" },
-    { value = "InOutSine", label = "Soft in and out" },
-    { value = "Linear", label = "Linear" },
-  ]
-
-[[section]]
 id = "kwin_other"
 when = { key = "anim.enabled", is = true }
 collapsed = false
@@ -300,25 +268,6 @@ title = "Minimising and desktops"
   unit = "ms"
   apply = "kvarts-kwinopt Effect-fadedesktop AnimationDuration {anim.desktop_ms} fadedesktop"
   title = "Fade between desktops: duration"
-
-[[section]]
-id = "unlock"
-when = [{ key = "anim.enabled", is = true }, { key = "anim.kwin_unlock", is = true }]
-collapsed = false
-column = 1
-title = "Unlocking"
-
-  [[section.field]]
-  key = "anim.unlock_ms"
-  kind = "slider"
-  default = 560
-  min = 100
-  max = 2000
-  step = 20
-  unit = "ms"
-  apply = "kvarts-kwinopt Effect-kvartsunlock Duration {anim.unlock_ms} kvartsunlock"
-  title = "Duration"
-  desc = "How long the lock screen takes to open into the desktop."
 
 [[section]]
 id = "stretch"
@@ -420,21 +369,9 @@ title = "Glass windows"
   desc = "The same while you change the size of a window."
 
   [[section.field]]
-  key = "anim.drag_glass_blur"
-  kind = "slider"
-  default = 35
-  min = 0
-  max = 100
-  step = 5
-  unit = "%"
-  apply = "kvarts-kwinopt Effect-kvartsjelly GlassBlur {anim.drag_glass_blur} kvartsjelly"
-  title = "Blur"
-  desc = "0: clear glass. 100: only soft spots of colour show through."
-
-  [[section.field]]
   key = "anim.drag_glass_colour"
   kind = "slider"
-  default = 35
+  default = 5
   min = 0
   max = 100
   step = 5
@@ -442,3 +379,123 @@ title = "Glass windows"
   apply = "kvarts-kwinopt Effect-kvartsjelly GlassColour {anim.drag_glass_colour} kvartsjelly"
   title = "Colour of the window"
   desc = "How much of its own background colour the window keeps. More makes its text easier to read."
+
+[[section]]
+id = "menus"
+when = { key = "anim.enabled", is = true }
+column = 1
+title = "Dropdown and context menus"
+
+  [[section.field]]
+  key = "anim.menu"
+  kind = "choice"
+  source = "animations"
+  default = "cascade"
+  title = "Menu effect"
+  desc = "Applies to all context menus, cascading submenus, panel menus, and popovers."
+
+  [[section.field]]
+  key = "anim.menu_ms"
+  kind = "slider"
+  default = 160
+  min = 0
+  max = 800
+  step = 10
+  unit = "ms"
+  title = "Menu duration"
+
+  [[section.field]]
+  key = "anim.menu_curve"
+  kind = "choice"
+  default = "OutQuint"
+  title = "Menu curve"
+  choices = [
+    { value = "OutQuint", label = "Quick, long stop" },
+    { value = "OutCubic", label = "Smooth stop" },
+    { value = "OutExpo", label = "Snappy expo" },
+    { value = "OutBack", label = "Overshoot (Back)" },
+    { value = "OutElastic", label = "Spring" },
+    { value = "OutBounce", label = "Bounce" },
+    { value = "InOutSine", label = "Soft in and out" },
+    { value = "Linear", label = "Linear" },
+  ]
+
+[[section]]
+id = "login"
+when = { key = "anim.enabled", is = true }
+collapsed = false
+column = 1
+title = "Signing in"
+
+  [[section.field]]
+  key = "anim.login"
+  when = { key = "anim.startup", is = true }
+  kind = "choice"
+  default = "glitch"
+  title = "From the login screen to the desktop"
+  desc = "Takes effect when the login screen is applied again."
+  choices = [
+    { value = "glitch", label = "Glitch, dark, desktop opens" },
+    { value = "wave", label = "Straight into the wallpaper" },
+  ]
+
+  [[section.field]]
+  key = "anim.login_open"
+  when = [{ key = "anim.startup", is = true }, { key = "anim.login", is = "glitch" }]
+  kind = "choice"
+  default = "iris"
+  title = "How the desktop opens"
+  desc = "The wallpaper comes out of the dark, then the panel and the widgets. With “Less motion” it fades in."
+  choices = [
+    { value = "iris", label = "Circle" },
+    { value = "tv", label = "Old television" },
+    { value = "burn", label = "Burn" },
+    { value = "ripple", label = "Water drop" },
+    { value = "glitch", label = "Glitch" },
+    { value = "pixels", label = "Pixels" },
+    { value = "vortex", label = "Whirlpool" },
+    { value = "heart", label = "Heart" },
+    { value = "curtain", label = "Curtain" },
+    { value = "fade", label = "Fade" },
+  ]
+
+  [[section.field]]
+  key = "anim.login_open_ms"
+  when = [{ key = "anim.startup", is = true }, { key = "anim.login", is = "glitch" }]
+  kind = "slider"
+  default = 1000
+  min = 200
+  max = 3000
+  step = 50
+  unit = "ms"
+  title = "Opening: duration"
+
+  [[section.field]]
+  key = "anim.login_ms"
+  kind = "slider"
+  default = 360
+  min = 0
+  max = 2000
+  step = 20
+  unit = "ms"
+  title = "Leaving the login screen"
+  desc = "The desktop starts only after this, so shorter is faster. Takes effect when the login screen is applied again."
+
+[[section]]
+id = "unlock"
+when = [{ key = "anim.enabled", is = true }, { key = "anim.kwin_unlock", is = true }]
+collapsed = false
+column = 1
+title = "Unlocking"
+
+  [[section.field]]
+  key = "anim.unlock_ms"
+  kind = "slider"
+  default = 560
+  min = 100
+  max = 2000
+  step = 20
+  unit = "ms"
+  apply = "kvarts-kwinopt Effect-kvartsunlock Duration {anim.unlock_ms} kvartsunlock"
+  title = "Duration"
+  desc = "How long the lock screen takes to open into the desktop."

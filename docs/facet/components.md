@@ -27,10 +27,12 @@ General rules:
 | `Tree` | numbered tree with lines | `items`, `current`, `opened`, `picked()` |
 | `Tag` | a word in a small frame | `text`, `on`, `danger` |
 | `KeyCaps` | a keyboard shortcut drawn as keys, "Meta" as Super; `words()` gives the names on the caps | `keys` ("Meta+Shift+S", "Meta+LMB"), `bright`, `words(keys)` |
+| `Glide` | the highlight that runs to this control from its neighbour under the pointer (see [motion.md](motion.md)) | `on`, `radius`, `reach` |
 | `Corners` | four brackets: focus, picture, chosen area | `shown`, `gap`, `arm`, `thick`, `color` |
 | `EdgeFloat` | a small plate over everything that the user drags to any edge of the screen | `screen`, `shown`, `edge`, `at`, `room`, `delegate`, `placed(edge, at)` |
 | `CrossGrid` | crosses on empty background, large windows only | `cell`, `arm`, `color` |
-| `Calendar` | a month | `month`, `today`, `turned()` |
+| `Calendar` | a month; with `picks` its days can be chosen, by the arrow keys too | `month`, `today`, `dayHeight`, `picks`, `picked`, `chose(date)`, `turned()` |
+| `CalendarMenu` | the menu under the clock: the day in grain, a ruler of the year, a month | `today`, `day`, `show(date)` |
 
 ### How a rice reaches the parts
 
@@ -49,9 +51,9 @@ parts and not with a plate of its own:
 
 | Part | For | Properties and signals |
 |---|---|---|
-| `TextButton` | button; `on` is the main action or switched on, `chosen` the current one of several | `text`, `on`, `chosen`, `quiet`, `asWritten`, `labelFont`, `lit`, `tip`, `shortcut`, `clicked()` |
+| `TextButton` | button; `sign`: an icon before the words; `on` is the main action or switched on, `chosen` the current one of several | `text`, `on`, `chosen`, `quiet`, `asWritten`, `labelFont`, `lit`, `tip`, `shortcut`, `clicked()` |
 | `GlyphButton` | a `TextButton` that shows a glyph instead of words (undo, remove, move up); with `quiet` it has no plate until the pointer is on it (back, close, more). It always has a `tip`: what it does, with the shortcut | `icon`, and everything `TextButton` has |
-| `Tile` | one of several, chosen by its looks; the sample goes inside | `title`, `note`, `chosen`, `sample`, `clicked()` |
+| `Tile` | one of several, chosen by its looks; the sample goes inside | `title`, `note`, `chosen`, `sample`, `lines` (how many the name may take), `bare` (the sample has no frame of its own), `clicked()` |
 | `Segmented` | one of a few, all visible; an option may be a word, a glyph or both; how it moves: [motion.md](motion.md) | `options` (`id`, `text`, `icon`, `tip`, `shortcut`), `current`, `name` (spoken), `picked()` |
 | `ChoiceRow` | one of a list too long for Segmented | `text`, `options`, `current`, `opened`, `picked()` |
 | `ThumbDrag` | a `MouseArea` for a thing that is clicked or pulled sideways (`Toggle`, `Segmented`) | `along`, `dragging`, `from`, `to`, `tapped()`, `pulled()`, `dropped()`, `settled()` |
@@ -77,12 +79,12 @@ parts and not with a plate of its own:
 
 | Part | For | Properties and signals |
 |---|---|---|
-| `LevelSlider` | a level 0..1 on a ruler | `value`, `step`, `dim`, `name` (spoken), `dragging`, `shown`, `moved()`, `released()`, `canceled()` |
-| `LevelRow` | the same with a name, value and icon | `text`, `icon`, `fallback`, `app`, `value`, `step`, `dim`, `iconClicks`, `iconName` (what the icon button is called), `label`, `big`, `moved()`, `released()`, `canceled()`, `iconClicked()` |
+| `LevelSlider` | a level 0..1 on a ruler | `value`, `step`, `dim`, `name` (spoken), `face` (another look on the same behaviour, see below), `vertical`, `dragging`, `shown`, `moved()`, `released()`, `canceled()` |
+| `LevelRow` | the same with a name, value and icon | `text`, `icon`, `fallback`, `app`, `value`, `step`, `dim`, `face`, `iconClicks`, `iconName` (what the icon button is called), `label`, `big`, `moved()`, `released()`, `canceled()`, `iconClicked()` |
 | `TickRuler` | a ruler with a mark, only shows | `value`, `from`, `vertical`, `marked`, `lively`, `gap`, `major`, `tick`, `color`, `track`, `markColor` |
 | `ProgressBar` | known or unknown progress | `value`, `indeterminate` (stands still with animations off), `paused`, `barHeight`, `name` (spoken) |
 | `ShareBar` | what something is made of: parts as long as their shares, one can be chosen | `parts`, `current`, `least`, `slim`, `picked(id)` |
-| `SpeedGraph` | a graph of live samples | `samples`, `maxPoints`, `limit`, `paused`, `speedLabel`, `lineColor` |
+| `SpeedGraph` | a graph of live samples | `samples`, `maxPoints`, `limit`, `paused`, `speedLabel`, `lineColor`, `bare` (no frame and no words: a small one beside a figure) |
 | `Figure` | digits that fill their box | `text`, `sample`, `color`, `family`, `weight`, `align` |
 | `Picture` | a picture with the theme's corners | `source`, `sourceSize`, `status`, `whole`, `disc`, `turn`, `radius` |
 | `Knob` | what is held and moved: dense at rest, a drop of glass while held if the style wants it | `color`, `radius`, `lens`, `held`, `over` (the track), `swell` |
@@ -93,12 +95,39 @@ parts and not with a plate of its own:
 | `CellGrid` | many small squares, each a day or an item | `count`, `columns`, `levels`, `mark`, `gap`, `interactive`, `name`, `cellName(i)`, `cursor`, `clicked(index)` |
 | `Icon` | an icon of the theme in our colour | `name`, `fallback`, `color`, `size`, `weight` |
 
+## Grain
+
+Cells on one grid, small where little is said and full where much is. They are diamonds, and dots when the corners of the
+theme are round. All of it is drawn by one shader, so a picture costs one rectangle; it grows in once and then stands still.
+Grain always shows a real value: a level, a charge, a sound, a picture.
+
+| Part | For | Properties and signals |
+|---|---|---|
+| `Grain` | any picture of cells | `cols`, `rows`, `grain`, `cell(x, y, w, h)`: what stands in a cell, or `null` for nothing, `of` (what the cells depend on), `level`, `color`, `endColor`, `offColor`, `arrives`, `play()` |
+| `GrainDigits` | a large number | `text`, `dot`, `fine`, `replays` |
+| `GrainSlider` | a `LevelSlider` drawn in grain: the picture itself is dragged | everything `LevelSlider` has, and `grain`, `cell`, `of`, `color`, `endColor`, `offColor`, `arrives` |
+| `GrainLevel` | a row with such a level | as `LevelRow`, and `named`, `endColor` |
+| `GrainCover` | a picture in grain; its lower edge may show the sound | `source`, `grain`, `bands`, `beat`, `color` |
+| `GrainDevice` | a device that is as full as its battery | `kind`, `charge`, `on` |
+| `MarkedScale` | a ruler that is lit up to the value | `value`, `steps`, `major`, `marked`, `color`, `track` |
+
+The picture only draws; `LevelSlider` under it keeps the pointer, the wheel, the keys and what a screen reader says. For a
+picture of your own give `LevelSlider` a `face`:
+
+```qml
+GrainSlider {
+    value: Audio.volume; name: I18n.tr("Volume"); onMoved: v => Audio.setVolume(v)
+    cell: (x, y, w, h) => y > h * (1 - x / w) ? [5, 1.5, x / w] : null      // a slope
+}
+```
+
 ## Menus and hints
 
 | Part | For | Properties and signals |
 |---|---|---|
-| `PanelPopup` | the menu of a part of the panel | `item`, `bar`, `title`, `content`, `actions`, `menuWidth`, `menuHeight`, `open`, `closedAt` |
-| `MenuPane` | its head and scrolling body | `title`, `content`, `actions`, `live` |
+| `PanelPopup` | the menu of a part of the panel | `item`, `bar`, `title`, `content`, `actions`, `hero`, `foot`, `menuWidth`, `menuHeight`, `fit` (as tall as its contents when it opens, up to `most`), `open`, `closedAt` |
+| `MenuNeck` | the shape that ties an open menu to its button; `PanelPopup` has it already | `pane`, `edge`, `gap`, `middle`, `wide` |
+| `MenuPane` | its head, its picture that does not scroll, its scrolling body and its foot | `title`, `content`, `actions`, `hero`, `foot`, `live`, `wanted()`, `play()` |
 | `MenuRow` | a row of it | `text`, `sub`, `trail`, `current`, `danger`, `indent`, `checkable`, `checked`, `radio`, `branch`, `hovered`, `fg`, `lead`, `clicked()`, `pointed()` |
 | `MenuNote` | what it says when empty | `text`, `icon` |
 | `ScrollFade` | beside a `Flickable`: what goes on past an edge melts there instead of being cut, if the style says (`fade` of `[part.scroll]`); `reveal` scrolls a row clear of it | `of`, `scrolls`, `size`, `on`, `reveal(y, height, room)` |
@@ -114,7 +143,8 @@ parts and not with a plate of its own:
 
 Beside these there are parts for applets of the panel (`BarMenu`, `BarEditor`, `AppletButton`, `AppletHost`, `TrayItem`, `TaskMenu`,
 `TaskTip`; see `docs/APPLETS.md`), for the player (`Player`, `CoverArt`, `MediaButtons`, `MediaProgress`), for clocks
-(`Clock`, `TickRing`, `TickScale`) and for dragging (`DragHandle`, `DragCard`, `ExternalDrag`). `qmldir` lists all of them. `TaskMenu` puts "Force quit" last, behind a line,
+(`Clock`, `TickRing`, `TickScale`), for resizing (`ResizeGrips`: the edges and corners with their pointer shapes; windows and
+desktop widgets use it, the owner does the resizing) and for dragging (`DragHandle`, `DragCard`, `ExternalDrag`). `qmldir` lists all of them. `TaskMenu` puts "Force quit" last, behind a line,
 and asks in the menu itself before it acts. `PickerStrip`, `PickerSwatches` and `PickerFormats` (inside the colour window) work
 from the keyboard: Tab between them, arrows within.
 
@@ -137,7 +167,18 @@ from the keyboard: Tab between them, arrows within.
 `kit.slint` has `Cut`, `Cropped`, `Corners`, `CrossGrid`, `Tag`, `TickRuler`, `SectionHead`, `MetaStrip`, `Halftone`,
 `TreeGroup`, `TreePage`, `TreeSection`, `Tile`, `Btn`, `SmallBtn`, `ResetBtn`, `Ask`, `ToggleCtl`, `Segmented`, `Dropdown`,
 `Stepper`, `SliderCtl`, `TextCtl`, `SearchCtl`, `Press` and
-`Folding` (folds what is in it away and back smoothly: `open`, `grow`, `live`).
+`Folding` (folds what is in it away and back smoothly: `open`, `grow`, `live`). `Flows`, `Runner`, `MenuSheet` and `Hints`
+are the running highlight and the menu of a window (see [motion.md](motion.md)).
+
+`Stepper` with `editable` also takes a typed value: `edited(text)` on Return or on leaving the field, Escape gives it up.
+`Dropdown` says `opened()` when its list is about to show: the place to read the list anew.
+
+Graphs, only in Slint so far:
+
+| Part | For | Properties and signals |
+|---|---|---|
+| `CurveEditor` | a curve shaped by dragging its points; also by keys, the wheel and a double click | `points` (`CurvePoint`: x, y 0..1, label, name, value), `columns`, `rows` (`CurveMark`), `curve`, `area`, `guides`, `backdrop` (SVG commands in a square of 1000), `selected`, `free` (points move sideways too), `numbered`, `title`; `picked`, `moved`, `released`, `nudged`, `added`, `cleared`, `removed`, `wheeled`. Change the rows of `points` in place while one is dragged |
+| `LevelMeter` | how loud something is now, standing; no QML or lying form yet | `level`, `peak` (0..1), `over`, `title` |
 
 For windows with settings, these follow `part.section`, `part.nav`, `part.page` and `part.tint` of the style:
 

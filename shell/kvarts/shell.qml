@@ -18,6 +18,7 @@ ShellRoot {
     // KVARTS_SLOT=panel; "aux" hosts lightweight software utility slots; "launcher" also hosts notifications (shares GL context for ShaderEffect animations like `ink`)
     readonly property string slot: Quickshell.env("KVARTS_SLOT") || "all"
     readonly property var auxSlots: ["osd", "session-menu", "clipboard", "shelf", "overview", "recorder", "shortcuts", "file-picker", "file-manager"]
+    readonly property alias opening: opening
     readonly property string builtin: "file://" + Quickshell.env("HOME") + "/.local/share/kvarts/builtin/"
     function on(s) {
         return slot === "all"
@@ -69,7 +70,8 @@ ShellRoot {
 
     // heartbeat: while the main thread runs, the supervisor hears from us; silence means hung
     Timer {
-        interval: 2000; repeat: true; running: true; triggeredOnStart: true
+        // the wallpaper reports once the desktop has opened out of the dark: the panel waits for that report (Shell.revealed)
+        interval: 2000; repeat: true; running: !root.on("wallpaper") || opening.open; triggeredOnStart: true
         onTriggered: Shell.alive(root.slot)
     }
 
@@ -85,8 +87,9 @@ ShellRoot {
     }
     Variants {
         model: root.on("wallpaper") ? Quickshell.screens : []
-        Wallpaper { required property var modelData; screen: modelData }
+        Wallpaper { required property var modelData; screen: modelData; opening: root.opening }
     }
+    Opening { id: opening; active: root.on("wallpaper") }
     // the system picker windows (colour, font) live beside the desktop: that process is always there
     Variants {
         model: root.on("wallpaper") ? [0] : []

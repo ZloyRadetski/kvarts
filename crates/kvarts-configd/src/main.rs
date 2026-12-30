@@ -370,11 +370,16 @@ fn glass_json(values: &serde_json::Value) -> serde_json::Value {
     let turns_light = |v: &serde_json::Value| v.pointer("/slots/panel/turns_light").and_then(|v| v.as_bool()).unwrap_or(false);
     let screens = values.get("screens").and_then(|v| v.as_object()).into_iter().flat_map(|o| o.values());
     let turns = turns_light(values) && screens.filter_map(|s| s.get("values")).all(turns_light) && !is("/theme/light") && !is("/general/less_transparency");
+    let of_glass = ["kind", "blur", "refraction", "edge", "dim", "saturation", "rim", "shadow", "spill", "depth"];
+    let made_of = |m: &serde_json::Value| -> serde_json::Map<String, serde_json::Value> { of_glass.iter().filter_map(|k| Some((k.to_string(), m.get(k)?.clone()))).collect() };
+    // a window in hand (kwin/motion) is made of what the menus are, and of Liquid Glass's where those are not glass
+    let menu = values.pointer("/style/material/menu").filter(|m| matches!(m["kind"].as_str(), Some("glass" | "frosted")));
+    let mut dragged = made_of(&menu.cloned().unwrap_or_else(|| kvarts_config::style::liquid_menu(values.pointer("/theme/transparency"))));
+    dragged.remove("shadow"); // a window casts its own
     let mut materials = serde_json::Map::new();
     for name in kvarts_config::style::MATERIALS {
         let Some(m) = values.pointer(&format!("/style/material/{name}")) else { continue };
-        let of_glass = ["kind", "blur", "refraction", "edge", "dim", "saturation", "rim", "shadow", "spill", "depth"];
-        let mut out: serde_json::Map<String, serde_json::Value> = of_glass.iter().filter_map(|k| Some((k.to_string(), m.get(k)?.clone()))).collect();
+        let mut out = made_of(m);
         // light glass needs a panel that turns its colours with it, and a light theme has nothing to turn
         if name == "panel" && turns {
             out.extend(m.get("flip").map(|v| ("flip".to_string(), v.clone())));
@@ -395,6 +400,7 @@ fn glass_json(values: &serde_json::Value) -> serde_json::Value {
         "continuous": num("/theme/shape/continuous", 0.0) != 0.0,
         "fade": if moving { (260.0 * num("/anim/scale", 1.0)).round() } else { 0.0 },
         "materials": materials,
+        "dragged": dragged,
         "popups": { "material": "menu" },
         "windows": { "material": "window" },
         "surfaces": surfaces,
@@ -802,6 +808,13 @@ mod tests {
         });
         let g = glass_json(&values);
         assert_eq!(g["materials"], json!({ "panel": { "kind": "glass", "blur": 0.7 } }), "the tint is the shell's own");
+        // menus that are not glass: a window in hand is made of Liquid Glass's, which the transparency of glass thins too
+        let dense = g["dragged"]["blur"].as_f64().unwrap();
+        assert_eq!((&g["dragged"]["kind"], g["dragged"].get("shadow")), (&json!("glass"), None));
+        values["theme"]["transparency"] = json!(100);
+        assert!(glass_json(&values)["dragged"]["blur"].as_f64().unwrap() < dense);
+        values["style"]["material"]["menu"] = json!({ "kind": "frosted", "blur": 0.4, "shadow": 0.3 });
+        assert_eq!(glass_json(&values)["dragged"], json!({ "kind": "frosted", "blur": 0.4 }));
         assert_eq!((&g["off"], &g["cut"], &g["fade"]), (&json!(false), &json!(true), &json!(130.0)));
         assert_eq!(g["continuous"], json!(false));
         values["theme"]["shape"]["continuous"] = json!(1.0);

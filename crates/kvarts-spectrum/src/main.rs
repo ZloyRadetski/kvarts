@@ -2,6 +2,7 @@
 //! output by itself), for widgets such as the sound bar.
 //!
 //!   kvarts-spectrum        one line of JSON about 30 times a second: {"b": [64 levels 0..1000, low to high], "p": peak 0..1000}
+//!   kvarts-spectrum --of <node>   the same of what one node puts out (the equalizer's window, behind its curve)
 //!
 //! The shell starts it when a widget asks and stops it when none does (SIGTERM; the audio child dies with it).
 //! Sound is taken by `pw-record` (a monitor stream of the default sink), so the machine needs nothing but PipeWire.
@@ -92,7 +93,14 @@ pub fn analyse(window: &[f32], hann: &[f32], edges: &[(usize, usize)]) -> Vec<f3
 fn main() -> Result<()> {
     let mut cmd = Command::new("pw-record");
     // `-a`: raw samples; without it pw-record writes an AU container (a header, and big-endian samples)
-    cmd.args(["-a", "-P", "stream.capture.sink=true", "-P", "node.name=kvarts-spectrum", "--rate", "44100", "--channels", "1", "--format", "s16", "--latency", "33ms", "-"])
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    match args.iter().map(String::as_str).collect::<Vec<_>>()[..] {
+        // without `dont-fallback` a node that is not there would give the microphone instead
+        ["--of", node] => cmd.args(["-a", "--target", node, "-P", "node.dont-fallback=true", "-P", "node.name=kvarts-spectrum-of"]),
+        [] => cmd.args(["-a", "-P", "stream.capture.sink=true", "-P", "node.name=kvarts-spectrum"]),
+        _ => anyhow::bail!("usage: kvarts-spectrum [--of <node>]"),
+    };
+    cmd.args(["--rate", "44100", "--channels", "1", "--format", "s16", "--latency", "33ms", "-"])
         .stdout(Stdio::piped())
         .stderr(Stdio::null());
     // when this program goes (the shell stops it), the recorder goes too

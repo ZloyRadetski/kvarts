@@ -260,6 +260,7 @@ PanelWindow {
                             Layout.preferredHeight: 24
                             radius: Theme.rTag; border.width: 0
                             color: closeArea.hovered ? Theme.red : "transparent"
+                            Glide { on: closeArea.hovered }
                             Text {
                                 anchors.centerIn: parent
                                 text: "×"

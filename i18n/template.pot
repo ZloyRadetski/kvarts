@@ -202,7 +202,7 @@ msgstr ""
 msgid "None"
 msgstr ""
 
-#: crates/kvarts-config/src/source.rs settings/20-appearance.toml
+#: crates/kvarts-config/src/source.rs settings/20-appearance.toml settings/71-animations.toml
 msgid "Fade"
 msgstr ""
 
@@ -253,6 +253,261 @@ msgstr ""
 #: crates/kvarts-dialog/src/lib.rs crates/kvarts-filed/src/queue.rs shell/kvarts/modules/FileWindow.qml
 msgid "Choose a file"
 msgstr ""
+
+#: crates/kvarts-equalizer/src/model.rs
+msgid "My preset"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/model.rs
+msgid "No change"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/model.rs
+msgid "More bass"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/model.rs
+msgid "Voice in calls"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/model.rs
+msgid "Softer at night"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs crates/kvarts-settings/src/main.rs
+msgid "Hz"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "kHz"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "dB"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "The settings could not be saved:"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "The sound filter does not start. Details: journalctl --user -u kvarts-equalizer"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "Point"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "This file has no AutoEq filters. Take the “ParametricEQ” text file."
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "Only the first {n} filters of the file fit."
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs settings/62-sound.toml
+msgid "Output device"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "Choose an AutoEq file"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "The file window could not be opened."
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs settings/62-sound.toml
+msgid "Equalizer"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs settings/72-proxy.toml
+msgid "Mode"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "Preset"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "Compare two curves"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs shell/kvarts/modules/EditorPresets.qml shell/kvarts/modules/FileManagerWindow.qml shell/kvarts/modules/ShotEditorWindow.qml shell/kvarts/modules/WidgetEditor.qml shell/kvarts/modules/Widgets.qml shell/qml/Kvarts/Controls/BarEditor.qml shell/qml/Kvarts/Controls/ListField.qml shell/showcase/shell.qml
+msgid "Undo"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "Equalizer curve"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "Drag the points up and down. A double click puts a point back to zero"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "Open in Pro"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs shell/showcase/shell.qml
+msgid "Reset"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "Output level"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "Points"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "+ Point"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs crates/kvarts-settings/src/main.rs shell/kvarts/modules/EditorDepth.qml
+msgid "Delete"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "No points. Double-click the graph to add one."
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "Double click: new point · wheel: width · Shift: finer"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "Import AutoEq…"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "Low shelf"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "Bell"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "High shelf"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "Low cut"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "High cut"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "Notch"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "Sub-bass"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "Bass"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "Low mids"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "Mids"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "Presence"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "Air"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "k"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "Simple"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "Pro"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "On"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "Off"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "headroom"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "Shape"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "Frequency"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "Gain"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "Width Q"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgctxt "equalizer"
+msgid "Listen"
+msgstr ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "{n} more point from the Pro mode"
+msgid_plural "{n} more points from the Pro mode"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/kvarts-equalizer/src/ui.rs
+msgid "{n} filter taken from the file."
+msgid_plural "{n} filters taken from the file."
+msgstr[0] ""
+msgstr[1] ""
 
 #: crates/kvarts-filed/src/archive.rs
 msgid "The archive is protected with a password"
@@ -434,7 +689,7 @@ msgstr ""
 msgid "Select folder"
 msgstr ""
 
-#: crates/kvarts-filed/src/queue.rs crates/kvarts-settings/src/main.rs crates/kvarts-settings/src/net.rs crates/kvarts-wmd/src/reopen.rs settings/15-rices.toml shell/kvarts/modules/FileManagerWindow.qml shell/kvarts/modules/FileWindow.qml shell/qml/Kvarts/Controls/TrayItem.qml shell/qml/Kvarts/Notifications.qml shell/showcase/shell.qml
+#: crates/kvarts-filed/src/queue.rs crates/kvarts-settings/src/main.rs crates/kvarts-settings/src/net.rs crates/kvarts-wmd/src/reopen.rs settings/15-rices.toml settings/62-sound.toml shell/kvarts/modules/FileManagerWindow.qml shell/kvarts/modules/FileWindow.qml shell/qml/Kvarts/Controls/TrayItem.qml shell/qml/Kvarts/Notifications.qml shell/showcase/shell.qml
 msgid "Open"
 msgstr ""
 
@@ -786,10 +1041,6 @@ msgstr ""
 msgid "(off)"
 msgstr ""
 
-#: crates/kvarts-settings/src/main.rs
-msgid "Hz"
-msgstr ""
-
 #: crates/kvarts-settings/src/main.rs crates/kvarts-taskmgr/src/main.rs
 msgid "Normal"
 msgstr ""
@@ -862,7 +1113,7 @@ msgstr ""
 msgid "Install failed"
 msgstr ""
 
-#: crates/kvarts-settings/src/main.rs settings/41-osd.toml
+#: crates/kvarts-settings/src/main.rs settings/42-hidden.toml
 msgid "All monitors"
 msgstr ""
 
@@ -896,10 +1147,6 @@ msgstr ""
 
 #: crates/kvarts-settings/src/main.rs
 msgid "Its settings are removed for good."
-msgstr ""
-
-#: crates/kvarts-settings/src/main.rs shell/kvarts/modules/EditorDepth.qml
-msgid "Delete"
 msgstr ""
 
 #: crates/kvarts-settings/src/main.rs
@@ -994,7 +1241,7 @@ msgstr ""
 msgid "Revert"
 msgstr ""
 
-#: crates/kvarts-settings/src/main.rs settings/77-recording.toml shell/kvarts/modules/FileManagerWindow.qml shell/showcase/shell.qml
+#: crates/kvarts-settings/src/main.rs settings/18-file-picker.toml settings/77-recording.toml shell/kvarts/modules/FileManagerWindow.qml shell/showcase/shell.qml
 msgid "Files"
 msgstr ""
 
@@ -2421,11 +2668,15 @@ msgid "Desktop"
 msgstr ""
 
 #: settings/00-groups.toml
-msgid "Personal data"
+msgid "Privacy & login"
 msgstr ""
 
 #: settings/00-groups.toml
 msgid "Applications"
+msgstr ""
+
+#: settings/00-groups.toml
+msgid "Tools"
 msgstr ""
 
 #: settings/12-locale.toml
@@ -2540,11 +2791,11 @@ msgstr ""
 msgid "Installed themes"
 msgstr ""
 
-#: settings/16-colors.toml settings/20-appearance.toml shell/kvarts/modules/WidgetOptions.qml shell/showcase/shell.qml
+#: settings/16-colors.toml settings/32-widgets.toml shell/kvarts/modules/WidgetOptions.qml shell/showcase/shell.qml
 msgid "Dark"
 msgstr ""
 
-#: settings/16-colors.toml settings/20-appearance.toml shell/kvarts/modules/WidgetOptions.qml shell/showcase/shell.qml
+#: settings/16-colors.toml settings/32-widgets.toml shell/kvarts/modules/WidgetOptions.qml shell/showcase/shell.qml
 msgid "Light"
 msgstr ""
 
@@ -2592,7 +2843,7 @@ msgstr ""
 msgid "Whose wallpaper gives the colours. Automatic: the first monitor with a picture."
 msgstr ""
 
-#: settings/16-colors.toml settings/41-osd.toml settings/77-recording.toml
+#: settings/16-colors.toml settings/42-hidden.toml settings/77-recording.toml
 msgid "Monitor"
 msgstr ""
 
@@ -2665,7 +2916,7 @@ msgid "Surfaces"
 msgstr ""
 
 #: settings/16-colors.toml
-msgid "For looks with glass, such as Liquid Glass. 50 is how the look was made. More shows the picture behind almost untouched, but text over a bright one gets harder to read."
+msgid "For looks with glass, such as Liquid Glass, and for windows that turn to glass in the hand. 50 is how the look was made. More shows the picture behind almost untouched, but text over a bright one gets harder to read."
 msgstr ""
 
 #: settings/16-colors.toml
@@ -2785,15 +3036,19 @@ msgid "Your theme"
 msgstr ""
 
 #: settings/17-picker.toml
+msgid "The window in which a colour is chosen, here and in the widgets."
+msgstr ""
+
+#: settings/17-picker.toml
+msgid "Colour picker"
+msgstr ""
+
+#: settings/17-picker.toml
 msgid "A QML package in ~/.local/share/kvarts/color-pickers."
 msgstr ""
 
 #: settings/17-picker.toml
 msgid "Colour picker package"
-msgstr ""
-
-#: settings/17-picker.toml
-msgid "Colour picker"
 msgstr ""
 
 #: settings/17-picker.toml settings/18-file-picker.toml
@@ -2897,11 +3152,7 @@ msgid "Ready colours"
 msgstr ""
 
 #: settings/18-file-picker.toml
-msgid "The file browser of Kvarts Files and the system file chooser, and the colour picker. They follow the theme and run in their own process."
-msgstr ""
-
-#: settings/18-file-picker.toml
-msgid "Files & pickers"
+msgid "The file manager, and the window in which programs ask for a file."
 msgstr ""
 
 #: settings/18-file-picker.toml
@@ -3025,7 +3276,7 @@ msgid "Preview"
 msgstr ""
 
 #: settings/20-appearance.toml
-msgid "The desktop background. Colours, shape and fonts are on the Colours & fonts page."
+msgid "The picture of the desktop, how it changes and how it moves."
 msgstr ""
 
 #: settings/20-appearance.toml shell/kvarts/modules/WidgetOptions.qml
@@ -3033,87 +3284,35 @@ msgid "Wallpaper"
 msgstr ""
 
 #: settings/20-appearance.toml
-msgid "Desktop widgets"
-msgstr ""
-
-#: settings/20-appearance.toml settings/30-dock.toml shell/qml/Kvarts/Notifications.qml
-msgid "Edit"
-msgstr ""
-
-#: settings/20-appearance.toml
-msgid "Opens the editor on the desktop itself: add widgets, move them, change their settings. Also in the desktop's right-click menu."
-msgstr ""
-
-#: settings/20-appearance.toml shell/kvarts/modules/Widgets.qml
-msgid "Edit widgets"
-msgstr ""
-
-#: settings/20-appearance.toml
-msgid "Widgets can hide behind what is in the foreground of the wallpaper. The neural net for it is downloaded in the widget editor."
-msgstr ""
-
-#: settings/20-appearance.toml shell/kvarts/modules/EditorDepth.qml
-msgid "Depth effect"
-msgstr ""
-
-#: settings/20-appearance.toml shell/kvarts/modules/EditorDepth.qml
-msgid "Fast model"
-msgstr ""
-
-#: settings/20-appearance.toml shell/kvarts/modules/EditorDepth.qml
-msgid "Quality model"
-msgstr ""
-
-#: settings/20-appearance.toml shell/kvarts/modules/EditorDepth.qml
-msgid "Precise model"
-msgstr ""
-
-#: settings/20-appearance.toml
-msgid "Depth model"
-msgstr ""
-
-#: settings/20-appearance.toml shell/kvarts/modules/EditorDepth.qml
-msgid "The desktop drifts a little as the pointer moves over it."
-msgstr ""
-
-#: settings/20-appearance.toml shell/kvarts/modules/EditorDepth.qml
-msgid "Parallax"
-msgstr ""
-
-#: settings/20-appearance.toml shell/kvarts/modules/EditorDepth.qml
-msgid "Weak"
-msgstr ""
-
-#: settings/20-appearance.toml shell/kvarts/modules/EditorDepth.qml
-msgid "Strong"
-msgstr ""
-
-#: settings/20-appearance.toml
-msgid "Parallax strength"
-msgstr ""
-
-#: settings/20-appearance.toml
-msgid "Keeps the text of a widget readable over any picture. Off saves graphics memory and power on a weak computer."
-msgstr ""
-
-#: settings/20-appearance.toml
-msgid "Shadow under widgets"
-msgstr ""
-
-#: settings/20-appearance.toml
-msgid "By the wallpaper"
-msgstr ""
-
-#: settings/20-appearance.toml
-msgid "A clock or a date with nothing under it is light or dark by how bright the wallpaper is in that place. A colour set for one widget stays."
-msgstr ""
-
-#: settings/20-appearance.toml
-msgid "Text of widgets without a plate"
-msgstr ""
-
-#: settings/20-appearance.toml
 msgid "Built-in, yours (~/.local/share/wallpapers) and the system's. Add a picture, a folder of them or a KDE wallpaper package."
+msgstr ""
+
+#: settings/20-appearance.toml
+msgid "Goes through the pictures of a folder."
+msgstr ""
+
+#: settings/20-appearance.toml
+msgid "Change the picture by itself"
+msgstr ""
+
+#: settings/20-appearance.toml
+msgid "Empty: the folder of the chosen wallpaper."
+msgstr ""
+
+#: settings/20-appearance.toml settings/77-recording.toml shell/showcase/shell.qml
+msgid "Folder"
+msgstr ""
+
+#: settings/20-appearance.toml
+msgid "Every"
+msgstr ""
+
+#: settings/20-appearance.toml
+msgid "In random order"
+msgstr ""
+
+#: settings/20-appearance.toml
+msgid "Slideshow"
 msgstr ""
 
 #: settings/20-appearance.toml
@@ -3124,8 +3323,60 @@ msgstr ""
 msgid "Wipe"
 msgstr ""
 
-#: settings/20-appearance.toml
+#: settings/20-appearance.toml settings/71-animations.toml
 msgid "Circle"
+msgstr ""
+
+#: settings/20-appearance.toml
+msgid "Melt"
+msgstr ""
+
+#: settings/20-appearance.toml settings/71-animations.toml
+msgid "Pixels"
+msgstr ""
+
+#: settings/20-appearance.toml settings/71-animations.toml
+msgid "Glitch"
+msgstr ""
+
+#: settings/20-appearance.toml settings/71-animations.toml
+msgid "Old television"
+msgstr ""
+
+#: settings/20-appearance.toml settings/71-animations.toml
+msgid "Burn"
+msgstr ""
+
+#: settings/20-appearance.toml settings/71-animations.toml
+msgid "Whirlpool"
+msgstr ""
+
+#: settings/20-appearance.toml settings/71-animations.toml
+msgid "Water drop"
+msgstr ""
+
+#: settings/20-appearance.toml
+msgid "Shatter"
+msgstr ""
+
+#: settings/20-appearance.toml
+msgid "Bouncing drop"
+msgstr ""
+
+#: settings/20-appearance.toml settings/71-animations.toml
+msgid "Heart"
+msgstr ""
+
+#: settings/20-appearance.toml settings/71-animations.toml
+msgid "Curtain"
+msgstr ""
+
+#: settings/20-appearance.toml
+msgid "Paper plane"
+msgstr ""
+
+#: settings/20-appearance.toml
+msgid "Random"
 msgstr ""
 
 #: settings/20-appearance.toml
@@ -3173,35 +3424,79 @@ msgid "Changing pictures"
 msgstr ""
 
 #: settings/20-appearance.toml
-msgid "Goes through the pictures of a folder."
+msgid "Widgets can hide behind what is in the foreground of the wallpaper. The neural net for it is downloaded in the widget editor."
+msgstr ""
+
+#: settings/20-appearance.toml shell/kvarts/modules/EditorDepth.qml
+msgid "Depth effect"
+msgstr ""
+
+#: settings/20-appearance.toml shell/kvarts/modules/EditorDepth.qml
+msgid "Fast model"
+msgstr ""
+
+#: settings/20-appearance.toml shell/kvarts/modules/EditorDepth.qml
+msgid "Quality model"
+msgstr ""
+
+#: settings/20-appearance.toml shell/kvarts/modules/EditorDepth.qml
+msgid "Precise model"
 msgstr ""
 
 #: settings/20-appearance.toml
-msgid "Change the picture by itself"
+msgid "Depth model"
+msgstr ""
+
+#: settings/20-appearance.toml shell/kvarts/modules/EditorDepth.qml
+msgid "The desktop drifts a little as the pointer moves over it."
+msgstr ""
+
+#: settings/20-appearance.toml shell/kvarts/modules/EditorDepth.qml
+msgid "Parallax"
+msgstr ""
+
+#: settings/20-appearance.toml shell/kvarts/modules/EditorDepth.qml
+msgid "Weak"
+msgstr ""
+
+#: settings/20-appearance.toml shell/kvarts/modules/EditorDepth.qml
+msgid "Strong"
 msgstr ""
 
 #: settings/20-appearance.toml
-msgid "Empty: the folder of the chosen wallpaper."
+msgid "Parallax strength"
 msgstr ""
 
-#: settings/20-appearance.toml settings/77-recording.toml shell/showcase/shell.qml
-msgid "Folder"
+#: settings/20-appearance.toml shell/kvarts/modules/EditorDepth.qml
+msgid "In layers"
 msgstr ""
 
-#: settings/20-appearance.toml
-msgid "Every"
-msgstr ""
-
-#: settings/20-appearance.toml
-msgid "In random order"
+#: settings/20-appearance.toml shell/kvarts/modules/EditorDepth.qml
+msgid "With volume"
 msgstr ""
 
 #: settings/20-appearance.toml
-msgid "Slideshow"
+msgid "With volume every point of the wallpaper moves by its depth. The neural net for it is downloaded in the widget editor."
+msgstr ""
+
+#: settings/20-appearance.toml
+msgid "Parallax kind"
+msgstr ""
+
+#: settings/20-appearance.toml shell/kvarts/modules/EditorDepth.qml
+msgid "Depth Anything V2 Base and Large are under CC BY-NC 4.0: for non-commercial use only."
+msgstr ""
+
+#: settings/20-appearance.toml
+msgid "Depth map model"
+msgstr ""
+
+#: settings/20-appearance.toml
+msgid "Depth & parallax"
 msgstr ""
 
 #: settings/30-dock.toml
-msgid "Where it sits, how it looks and which parts it has — in what order."
+msgid "Where it sits, how it looks and which parts it has. The parts themselves are on the Taskbar applets page."
 msgstr ""
 
 #: settings/30-dock.toml shell/kvarts/modules/Widgets.qml shell/showcase/shell.qml
@@ -3221,14 +3516,6 @@ msgid "Panel style"
 msgstr ""
 
 #: settings/30-dock.toml
-msgid "Drag its parts to their places, add and remove them, hide programs and tray icons. Also in the panel's right-click menu."
-msgstr ""
-
-#: settings/30-dock.toml
-msgid "Edit on the panel itself"
-msgstr ""
-
-#: settings/30-dock.toml
 msgid "Their windows stay open and are reached with Alt+Tab. One that asks for attention still shows up."
 msgstr ""
 
@@ -3236,16 +3523,76 @@ msgstr ""
 msgid "Programs hidden from the taskbar"
 msgstr ""
 
-#: settings/30-dock.toml
+#: settings/30-dock.toml settings/31-applets.toml
 msgid "What is on the panel"
 msgstr ""
 
-#: settings/40-notifications.toml
-msgid "Popups of programs, and the card shown for the volume, keyboard layout and media keys."
+#: settings/31-applets.toml
+msgid "Options of the volume, network, tray and other parts that stand on the taskbar now. Which parts there are is chosen on the Taskbar page."
+msgstr ""
+
+#: settings/31-applets.toml
+msgid "Taskbar applets"
+msgstr ""
+
+#: settings/31-applets.toml settings/32-widgets.toml shell/qml/Kvarts/Notifications.qml
+msgid "Edit"
+msgstr ""
+
+#: settings/31-applets.toml
+msgid "Drag its parts to their places, add and remove them, hide programs and tray icons. Also in the panel's right-click menu."
+msgstr ""
+
+#: settings/31-applets.toml
+msgid "Edit on the panel itself"
+msgstr ""
+
+#: settings/32-widgets.toml
+msgid "Clocks, notes and other things that stand on the wallpaper. Each widget has its own settings in the editor."
+msgstr ""
+
+#: settings/32-widgets.toml shell/kvarts/modules/WidgetEditor.qml
+msgid "Widgets"
+msgstr ""
+
+#: settings/32-widgets.toml
+msgid "Desktop widgets"
+msgstr ""
+
+#: settings/32-widgets.toml
+msgid "Opens the editor on the desktop itself: add widgets, move them, change their settings. Also in the desktop's right-click menu."
+msgstr ""
+
+#: settings/32-widgets.toml shell/kvarts/modules/Widgets.qml
+msgid "Edit widgets"
+msgstr ""
+
+#: settings/32-widgets.toml
+msgid "Keeps the text of a widget readable over any picture. Off saves graphics memory and power on a weak computer."
+msgstr ""
+
+#: settings/32-widgets.toml
+msgid "Shadow under widgets"
+msgstr ""
+
+#: settings/32-widgets.toml
+msgid "By the wallpaper"
+msgstr ""
+
+#: settings/32-widgets.toml
+msgid "A clock or a date with nothing under it is light or dark by how bright the wallpaper is in that place. A colour set for one widget stays."
+msgstr ""
+
+#: settings/32-widgets.toml
+msgid "Text of widgets without a plate"
 msgstr ""
 
 #: settings/40-notifications.toml
-msgid "Notifications & indicators"
+msgid "Messages of programs: how they look, how long they stay and what is kept."
+msgstr ""
+
+#: settings/40-notifications.toml
+msgid "Notifications"
 msgstr ""
 
 #: settings/40-notifications.toml
@@ -3297,7 +3644,15 @@ msgid "Notifications kept in the history"
 msgstr ""
 
 #: settings/40-notifications.toml
-msgid "Lifetime"
+msgid "Behaviour"
+msgstr ""
+
+#: settings/41-osd.toml
+msgid "The card that shows up for a moment when you change the volume, brightness or keyboard layout."
+msgstr ""
+
+#: settings/41-osd.toml
+msgid "On-screen indicator"
 msgstr ""
 
 #: settings/41-osd.toml
@@ -3312,80 +3667,52 @@ msgstr ""
 msgid "Indicator style"
 msgstr ""
 
-#: settings/41-osd.toml
-msgid "Show marks in a screen corner above all windows while the microphone (a diamond), the camera (a round dot) or your screen (a square) is in use."
-msgstr ""
-
-#: settings/41-osd.toml
-msgid "Microphone, camera & screen indicators"
-msgstr ""
-
-#: settings/41-osd.toml
-msgid "Screen sharing and recording. The instant replay does not light the dot."
-msgstr ""
-
-#: settings/41-osd.toml
-msgid "Show when the screen is being watched"
-msgstr ""
-
-#: settings/41-osd.toml
-msgid "Primary monitor"
-msgstr ""
-
-#: settings/41-osd.toml
-msgid "Chosen monitor"
-msgstr ""
-
-#: settings/41-osd.toml
-msgid "Monitors"
-msgstr ""
-
-#: settings/41-osd.toml
-msgid "Top right"
-msgstr ""
-
-#: settings/41-osd.toml
-msgid "Top left"
-msgstr ""
-
-#: settings/41-osd.toml
-msgid "Bottom right"
-msgstr ""
-
-#: settings/41-osd.toml
-msgid "Bottom left"
-msgstr ""
-
-#: settings/41-osd.toml
-msgid "Corner"
-msgstr ""
-
-#: settings/41-osd.toml
-msgid "Dot size"
-msgstr ""
-
-#: settings/41-osd.toml
-msgid "Microphone colour"
-msgstr ""
-
-#: settings/41-osd.toml
-msgid "Camera colour"
-msgstr ""
-
-#: settings/41-osd.toml
-msgid "Screen colour"
-msgstr ""
-
-#: settings/41-osd.toml
-msgid "Privacy indicators"
-msgstr ""
-
 #: settings/42-hidden.toml
-msgid "What others do not see when you share or record the screen, and what they see instead."
+msgid "What others see when you share or record the screen, and how you see that the microphone, camera or screen is in use."
 msgstr ""
 
 #: settings/42-hidden.toml
 msgid "Privacy"
+msgstr ""
+
+#: settings/42-hidden.toml
+msgid "Their windows are missing from screen shares, recordings and screenshots, yours included. One window is hidden from its menu on the panel. A program that shares that very window still shows it."
+msgstr ""
+
+#: settings/42-hidden.toml
+msgid "Always hide these programs"
+msgstr ""
+
+#: settings/42-hidden.toml
+msgid "KeePassXC, Bitwarden, 1Password, Proton Pass, Enpass, Passwords and Keys."
+msgstr ""
+
+#: settings/42-hidden.toml
+msgid "Hide password managers"
+msgstr ""
+
+#: settings/42-hidden.toml
+msgid "Except these"
+msgstr ""
+
+#: settings/42-hidden.toml
+msgid "You see them, those who watch your screen do not."
+msgstr ""
+
+#: settings/42-hidden.toml
+msgid "Hide notifications"
+msgstr ""
+
+#: settings/42-hidden.toml
+msgid "The panel shows the program's name instead."
+msgstr ""
+
+#: settings/42-hidden.toml
+msgid "Hide the titles of hidden windows"
+msgstr ""
+
+#: settings/42-hidden.toml
+msgid "Hidden from screen sharing"
 msgstr ""
 
 #: settings/42-hidden.toml settings/66-windows.toml settings/78-weather.toml
@@ -3429,43 +3756,79 @@ msgid "What others see instead of a hidden window"
 msgstr ""
 
 #: settings/42-hidden.toml
-msgid "Their windows are missing from screen shares, recordings and screenshots, yours included. One window is hidden from its menu on the panel. A program that shares that very window still shows it."
+msgid "Show marks in a screen corner above all windows while the microphone (a diamond), the camera (a round dot) or your screen (a square) is in use."
 msgstr ""
 
 #: settings/42-hidden.toml
-msgid "Always hide these programs"
+msgid "Microphone, camera & screen indicators"
 msgstr ""
 
 #: settings/42-hidden.toml
-msgid "KeePassXC, Bitwarden, 1Password, Proton Pass, Enpass, Passwords and Keys."
+msgid "Screen sharing and recording. The instant replay does not light the dot."
 msgstr ""
 
 #: settings/42-hidden.toml
-msgid "Hide password managers"
+msgid "Show when the screen is being watched"
 msgstr ""
 
 #: settings/42-hidden.toml
-msgid "Except these"
+msgid "Primary monitor"
 msgstr ""
 
 #: settings/42-hidden.toml
-msgid "You see them, those who watch your screen do not."
+msgid "Chosen monitor"
 msgstr ""
 
 #: settings/42-hidden.toml
-msgid "Hide notifications"
+msgid "Monitors"
 msgstr ""
 
 #: settings/42-hidden.toml
-msgid "The panel shows the program's name instead."
+msgid "Top right"
 msgstr ""
 
 #: settings/42-hidden.toml
-msgid "Hide the titles of hidden windows"
+msgid "Top left"
 msgstr ""
 
 #: settings/42-hidden.toml
-msgid "Hidden from screen sharing"
+msgid "Bottom right"
+msgstr ""
+
+#: settings/42-hidden.toml
+msgid "Bottom left"
+msgstr ""
+
+#: settings/42-hidden.toml
+msgid "Corner"
+msgstr ""
+
+#: settings/42-hidden.toml
+msgid "Dot size"
+msgstr ""
+
+#: settings/42-hidden.toml
+msgid "Microphone colour"
+msgstr ""
+
+#: settings/42-hidden.toml
+msgid "Camera colour"
+msgstr ""
+
+#: settings/42-hidden.toml
+msgid "Screen colour"
+msgstr ""
+
+#: settings/42-hidden.toml
+msgid "Privacy indicators"
+msgstr ""
+
+#: settings/42-polkit.toml
+msgid "The window that asks for your password when a program needs administrator rights."
+msgstr ""
+
+#: settings/42-polkit.toml
+msgid "Password window"
 msgstr ""
 
 #: settings/42-polkit.toml
@@ -3484,8 +3847,16 @@ msgstr ""
 msgid "English layout, Caps Lock off"
 msgstr ""
 
-#: settings/42-polkit.toml
-msgid "Password window"
+#: settings/42-polkit.toml settings/43-session-menu.toml settings/66-frames.toml settings/73-lockscreen.toml
+msgid "Style"
+msgstr ""
+
+#: settings/43-session-menu.toml
+msgid "The menu with sleep, restart, shut down and log out."
+msgstr ""
+
+#: settings/43-session-menu.toml
+msgid "Session menu"
 msgstr ""
 
 #: settings/43-session-menu.toml
@@ -3494,10 +3865,6 @@ msgstr ""
 
 #: settings/43-session-menu.toml
 msgid "Session menu package"
-msgstr ""
-
-#: settings/43-session-menu.toml
-msgid "Session menu"
 msgstr ""
 
 #: settings/44-clipboard.toml
@@ -3549,6 +3916,26 @@ msgid "Menu style"
 msgstr ""
 
 #: settings/45-looks.toml
+msgid "Cards over the whole screen to change the rice, theme or profile at once. Its key is on the Shortcuts page."
+msgstr ""
+
+#: settings/45-looks.toml
+msgid "Look switcher"
+msgstr ""
+
+#: settings/45-looks.toml
+msgid "A QML package in ~/.local/share/kvarts/look-switchers."
+msgstr ""
+
+#: settings/45-looks.toml
+msgid "Switcher package"
+msgstr ""
+
+#: settings/45-looks.toml
+msgid "Switcher look"
+msgstr ""
+
+#: settings/45-looks.toml
 msgid "Opens on"
 msgstr ""
 
@@ -3594,18 +3981,6 @@ msgstr ""
 
 #: settings/45-looks.toml
 msgid "Card of this profile"
-msgstr ""
-
-#: settings/45-looks.toml
-msgid "A QML package in ~/.local/share/kvarts/look-switchers."
-msgstr ""
-
-#: settings/45-looks.toml
-msgid "Switcher package"
-msgstr ""
-
-#: settings/45-looks.toml
-msgid "Switcher look"
 msgstr ""
 
 #: settings/46-shelf.toml
@@ -3840,7 +4215,7 @@ msgstr ""
 msgid "Time before a held key starts repeating."
 msgstr ""
 
-#: settings/60-keyboard.toml
+#: settings/60-keyboard.toml settings/66-windows.toml
 msgid "Delay"
 msgstr ""
 
@@ -3936,10 +4311,6 @@ msgstr ""
 msgid "Sound"
 msgstr ""
 
-#: settings/62-sound.toml
-msgid "Output device"
-msgstr ""
-
 #: settings/62-sound.toml shell/qml/Kvarts/Controls/OsdPopup.qml shell/showcase/shell.qml
 msgid "Volume"
 msgstr ""
@@ -3948,8 +4319,12 @@ msgstr ""
 msgid "Silences the output device."
 msgstr ""
 
-#: settings/62-sound.toml settings/75-shortcuts.toml shell/qml/Kvarts/Controls/LevelRow.qml
+#: settings/62-sound.toml settings/75-shortcuts.toml shell/qml/Kvarts/Controls/GrainLevel.qml shell/qml/Kvarts/Controls/LevelRow.qml
 msgid "Mute"
+msgstr ""
+
+#: settings/62-sound.toml
+msgid "One equalizer for all the sound of the system."
 msgstr ""
 
 #: settings/62-sound.toml shell/showcase/shell.qml
@@ -4033,7 +4408,7 @@ msgid "Adapter"
 msgstr ""
 
 #: settings/65-wifi.toml
-msgid "Wireless, wired and VPN connections through NetworkManager, and the system proxy."
+msgid "Wireless, wired and VPN connections through NetworkManager."
 msgstr ""
 
 #: settings/65-wifi.toml
@@ -4044,56 +4419,64 @@ msgstr ""
 msgid "Network"
 msgstr ""
 
-#: settings/66-windows.toml
+#: settings/66-frames.toml
 msgid "The frame around windows. Styles are packages: pick one, install more (Kvarts styles or KDE Store Aurorae themes), or write your own."
+msgstr ""
+
+#: settings/66-frames.toml
+msgid "Window frames"
+msgstr ""
+
+#: settings/66-frames.toml
+msgid "Your own style: a folder with kvarts.toml, Frame.qml and Button.qml in ~/.local/share/kvarts/decorations (copy a built-in one to start)."
+msgstr ""
+
+#: settings/66-frames.toml
+msgid "Window frame"
+msgstr ""
+
+#: settings/66-frames.toml
+msgid "−1: as the style intends (or the global theme's rounding, if the style leaves it open)."
+msgstr ""
+
+#: settings/66-frames.toml
+msgid "Window corner rounding"
+msgstr ""
+
+#: settings/66-frames.toml
+msgid "Corners"
+msgstr ""
+
+#: settings/66-frames.toml
+msgid "Outline windows kept above others or pinned to all desktops."
+msgstr ""
+
+#: settings/66-frames.toml
+msgid "Border around pinned windows"
+msgstr ""
+
+#: settings/66-frames.toml
+msgid "Border thickness"
+msgstr ""
+
+#: settings/66-frames.toml
+msgid "Empty: follow the theme accent colour."
+msgstr ""
+
+#: settings/66-frames.toml
+msgid "Border colour"
+msgstr ""
+
+#: settings/66-frames.toml
+msgid "Pinned windows"
+msgstr ""
+
+#: settings/66-windows.toml
+msgid "Snapping to the edges, Alt+Tab, the overview of all windows and which window is active."
 msgstr ""
 
 #: settings/66-windows.toml settings/75-shortcuts.toml
 msgid "Windows"
-msgstr ""
-
-#: settings/66-windows.toml
-msgid "Your own style: a folder with kvarts.toml, Frame.qml and Button.qml in ~/.local/share/kvarts/decorations (copy a built-in one to start)."
-msgstr ""
-
-#: settings/66-windows.toml
-msgid "Window frame"
-msgstr ""
-
-#: settings/66-windows.toml
-msgid "Style"
-msgstr ""
-
-#: settings/66-windows.toml
-msgid "−1: as the style intends (or the global theme's rounding, if the style leaves it open)."
-msgstr ""
-
-#: settings/66-windows.toml
-msgid "Window corner rounding"
-msgstr ""
-
-#: settings/66-windows.toml
-msgid "Corners"
-msgstr ""
-
-#: settings/66-windows.toml
-msgid "The picture shown while Alt is held. Put your own in ~/.local/share/kvarts/switchers."
-msgstr ""
-
-#: settings/66-windows.toml
-msgid "Alt+Tab switcher"
-msgstr ""
-
-#: settings/66-windows.toml
-msgid "Height of the chosen window's thumbnail, as a part of the screen's height. With many windows they get smaller by themselves."
-msgstr ""
-
-#: settings/66-windows.toml
-msgid "Size of the thumbnails"
-msgstr ""
-
-#: settings/66-windows.toml
-msgid "Window switcher"
 msgstr ""
 
 #: settings/66-windows.toml
@@ -4165,6 +4548,26 @@ msgid "Window snapping"
 msgstr ""
 
 #: settings/66-windows.toml
+msgid "The picture shown while Alt is held. Put your own in ~/.local/share/kvarts/switchers."
+msgstr ""
+
+#: settings/66-windows.toml
+msgid "Alt+Tab switcher"
+msgstr ""
+
+#: settings/66-windows.toml
+msgid "Height of the chosen window's thumbnail, as a part of the screen's height. With many windows they get smaller by themselves."
+msgstr ""
+
+#: settings/66-windows.toml
+msgid "Size of the thumbnails"
+msgstr ""
+
+#: settings/66-windows.toml
+msgid "Window switcher"
+msgstr ""
+
+#: settings/66-windows.toml
 msgid "Customizable thumbnail grid of open windows (kvarts/overview shortcut). Put your own in ~/.local/share/kvarts/overview."
 msgstr ""
 
@@ -4177,6 +4580,30 @@ msgid "Window overview"
 msgstr ""
 
 #: settings/66-windows.toml
+msgid "The window under the pointer becomes active by itself, without a click. Over the desktop or a panel the last window stays active."
+msgstr ""
+
+#: settings/66-windows.toml
+msgid "Follows the pointer"
+msgstr ""
+
+#: settings/66-windows.toml
+msgid "How long the pointer has to stay over a window. With no delay every window on the way becomes active."
+msgstr ""
+
+#: settings/66-windows.toml
+msgid "Otherwise the active window stays where it is among the others, and a click raises it."
+msgstr ""
+
+#: settings/66-windows.toml
+msgid "Bring it to the front"
+msgstr ""
+
+#: settings/66-windows.toml
+msgid "Active window"
+msgstr ""
+
+#: settings/66-windows.toml
 msgid "How far outside a window's edge the pointer still resizes it — also for windows without a frame."
 msgstr ""
 
@@ -4186,30 +4613,6 @@ msgstr ""
 
 #: settings/66-windows.toml
 msgid "Resizing"
-msgstr ""
-
-#: settings/66-windows.toml
-msgid "Outline windows kept above others or pinned to all desktops."
-msgstr ""
-
-#: settings/66-windows.toml
-msgid "Border around pinned windows"
-msgstr ""
-
-#: settings/66-windows.toml
-msgid "Border thickness"
-msgstr ""
-
-#: settings/66-windows.toml
-msgid "Empty: follow the theme accent colour."
-msgstr ""
-
-#: settings/66-windows.toml
-msgid "Border colour"
-msgstr ""
-
-#: settings/66-windows.toml
-msgid "Pinned windows"
 msgstr ""
 
 #: settings/67-icons.toml
@@ -4413,6 +4816,14 @@ msgid "Less motion"
 msgstr ""
 
 #: settings/71-animations.toml
+msgid "Under the pointer and with the keyboard, the highlight runs from one button to the next instead of jumping."
+msgstr ""
+
+#: settings/71-animations.toml
+msgid "Highlight runs between buttons"
+msgstr ""
+
+#: settings/71-animations.toml
 msgid "Smoothly reveal the login screen, lock screen, wallpaper, panel and widgets on startup."
 msgstr ""
 
@@ -4549,38 +4960,6 @@ msgid "Opening and closing windows"
 msgstr ""
 
 #: settings/71-animations.toml
-msgid "Applies to all context menus, cascading submenus, panel menus, and popovers."
-msgstr ""
-
-#: settings/71-animations.toml
-msgid "Menu effect"
-msgstr ""
-
-#: settings/71-animations.toml
-msgid "Menu duration"
-msgstr ""
-
-#: settings/71-animations.toml
-msgid "Snappy expo"
-msgstr ""
-
-#: settings/71-animations.toml
-msgid "Spring"
-msgstr ""
-
-#: settings/71-animations.toml
-msgid "Bounce"
-msgstr ""
-
-#: settings/71-animations.toml
-msgid "Menu curve"
-msgstr ""
-
-#: settings/71-animations.toml
-msgid "Dropdown and context menus"
-msgstr ""
-
-#: settings/71-animations.toml
 msgid "The window flows into its taskbar icon."
 msgstr ""
 
@@ -4597,19 +4976,15 @@ msgid "Minimising and desktops"
 msgstr ""
 
 #: settings/71-animations.toml
-msgid "How long the lock screen takes to open into the desktop."
-msgstr ""
-
-#: settings/71-animations.toml
-msgid "Unlocking"
-msgstr ""
-
-#: settings/71-animations.toml
 msgid "The window glides to its new size and place."
 msgstr ""
 
 #: settings/71-animations.toml
 msgid "Smooth start and stop"
+msgstr ""
+
+#: settings/71-animations.toml
+msgid "Snappy expo"
 msgstr ""
 
 #: settings/71-animations.toml
@@ -4637,6 +5012,10 @@ msgid "0: it settles without swinging. 100: it swings for a long time."
 msgstr ""
 
 #: settings/71-animations.toml
+msgid "Bounce"
+msgstr ""
+
+#: settings/71-animations.toml
 msgid "The background of a window turns into liquid glass while you drag it. Text, icons and pictures stay as they are."
 msgstr ""
 
@@ -4653,14 +5032,6 @@ msgid "Glass while resizing"
 msgstr ""
 
 #: settings/71-animations.toml
-msgid "0: clear glass. 100: only soft spots of colour show through."
-msgstr ""
-
-#: settings/71-animations.toml
-msgid "Blur"
-msgstr ""
-
-#: settings/71-animations.toml
 msgid "How much of its own background colour the window keeps. More makes its text easier to read."
 msgstr ""
 
@@ -4670,6 +5041,86 @@ msgstr ""
 
 #: settings/71-animations.toml
 msgid "Glass windows"
+msgstr ""
+
+#: settings/71-animations.toml
+msgid "Applies to all context menus, cascading submenus, panel menus, and popovers."
+msgstr ""
+
+#: settings/71-animations.toml
+msgid "Menu effect"
+msgstr ""
+
+#: settings/71-animations.toml
+msgid "Menu duration"
+msgstr ""
+
+#: settings/71-animations.toml
+msgid "Spring"
+msgstr ""
+
+#: settings/71-animations.toml
+msgid "Menu curve"
+msgstr ""
+
+#: settings/71-animations.toml
+msgid "Dropdown and context menus"
+msgstr ""
+
+#: settings/71-animations.toml
+msgid "Glitch, dark, desktop opens"
+msgstr ""
+
+#: settings/71-animations.toml
+msgid "Straight into the wallpaper"
+msgstr ""
+
+#: settings/71-animations.toml
+msgid "Takes effect when the login screen is applied again."
+msgstr ""
+
+#: settings/71-animations.toml
+msgid "From the login screen to the desktop"
+msgstr ""
+
+#: settings/71-animations.toml
+msgid "The wallpaper comes out of the dark, then the panel and the widgets. With “Less motion” it fades in."
+msgstr ""
+
+#: settings/71-animations.toml
+msgid "How the desktop opens"
+msgstr ""
+
+#: settings/71-animations.toml
+msgid "Opening: duration"
+msgstr ""
+
+#: settings/71-animations.toml
+msgid "The desktop starts only after this, so shorter is faster. Takes effect when the login screen is applied again."
+msgstr ""
+
+#: settings/71-animations.toml
+msgid "Leaving the login screen"
+msgstr ""
+
+#: settings/71-animations.toml
+msgid "Signing in"
+msgstr ""
+
+#: settings/71-animations.toml
+msgid "How long the lock screen takes to open into the desktop."
+msgstr ""
+
+#: settings/71-animations.toml
+msgid "Unlocking"
+msgstr ""
+
+#: settings/72-proxy.toml
+msgid "One proxy for the whole session: programs, terminals and developer tools."
+msgstr ""
+
+#: settings/72-proxy.toml
+msgid "Proxy"
 msgstr ""
 
 #: settings/72-proxy.toml
@@ -4682,10 +5133,6 @@ msgstr ""
 
 #: settings/72-proxy.toml
 msgid "Off removes everything Kvarts set. A script (PAC) is used by programs that understand it; terminals only get the manual kind."
-msgstr ""
-
-#: settings/72-proxy.toml
-msgid "Mode"
 msgstr ""
 
 #: settings/72-proxy.toml
@@ -4851,35 +5298,11 @@ msgid "Check the proxy"
 msgstr ""
 
 #: settings/73-boot.toml
-msgid "The boot splash, the login and lock screens, the session menu and the administrator password window."
+msgid "What is shown while the computer starts."
 msgstr ""
 
 #: settings/73-boot.toml
-msgid "Login & lock"
-msgstr ""
-
-#: settings/73-boot.toml
-msgid "A QML package in ~/.local/share/kvarts/greeter."
-msgstr ""
-
-#: settings/73-boot.toml
-msgid "Login screen package"
-msgstr ""
-
-#: settings/73-boot.toml
-msgid "Login screen"
-msgstr ""
-
-#: settings/73-boot.toml
-msgid "A pure QtQuick package in ~/.local/share/kvarts/lockscreen (no plasma-workspace)."
-msgstr ""
-
-#: settings/73-boot.toml
-msgid "Lock screen package"
-msgstr ""
-
-#: settings/73-boot.toml
-msgid "Screen lock"
+msgid "Boot splash"
 msgstr ""
 
 #: settings/73-boot.toml
@@ -4890,8 +5313,40 @@ msgstr ""
 msgid "Splash package"
 msgstr ""
 
-#: settings/73-boot.toml
-msgid "Boot splash"
+#: settings/73-lockscreen.toml
+msgid "When the screen locks itself and what the lock screen looks like."
+msgstr ""
+
+#: settings/73-lockscreen.toml
+msgid "Screen lock"
+msgstr ""
+
+#: settings/73-lockscreen.toml
+msgid "When to lock"
+msgstr ""
+
+#: settings/73-lockscreen.toml
+msgid "A pure QtQuick package in ~/.local/share/kvarts/lockscreen (no plasma-workspace)."
+msgstr ""
+
+#: settings/73-lockscreen.toml
+msgid "Lock screen package"
+msgstr ""
+
+#: settings/73-login.toml
+msgid "What is shown before you sign in."
+msgstr ""
+
+#: settings/73-login.toml
+msgid "Login screen"
+msgstr ""
+
+#: settings/73-login.toml
+msgid "A QML package in ~/.local/share/kvarts/greeter."
+msgstr ""
+
+#: settings/73-login.toml
+msgid "Login screen package"
 msgstr ""
 
 #: settings/74-power.toml
@@ -5310,8 +5765,8 @@ msgstr ""
 msgid "Instant replay keeps the last moments of a game, screen recording writes everything. Super+Alt+R opens the same settings over a game; the keys are on the Shortcuts page."
 msgstr ""
 
-#: settings/77-recording.toml
-msgid "Recording"
+#: settings/77-recording.toml shell/kvarts/modules/ScreenPickOverlay.qml
+msgid "Screen recording"
 msgstr ""
 
 #: settings/77-recording.toml
@@ -5574,40 +6029,48 @@ msgstr ""
 msgid "While recording"
 msgstr ""
 
-#: settings/77-recording.toml
+#: settings/77-screenshots.toml
+msgid "What happens with a picture of the screen. The keys are on the Shortcuts page."
+msgstr ""
+
+#: settings/77-screenshots.toml
+msgid "Screenshots"
+msgstr ""
+
+#: settings/77-screenshots.toml
 msgid "Click it to find the file, or to draw on a shot that was only copied; drag it into another program."
 msgstr ""
 
-#: settings/77-recording.toml
+#: settings/77-screenshots.toml
 msgid "Show the shot in a notification"
 msgstr ""
 
-#: settings/77-recording.toml
+#: settings/77-screenshots.toml
 msgid "RapidOCR (neural network)"
 msgstr ""
 
-#: settings/77-recording.toml
+#: settings/77-screenshots.toml
 msgid "Tesseract"
 msgstr ""
 
-#: settings/77-recording.toml
+#: settings/77-screenshots.toml
 msgid "What reads the text of a screenshot. Both work without the internet."
 msgstr ""
 
-#: settings/77-recording.toml
+#: settings/77-screenshots.toml
 msgid "Text recognition"
 msgstr ""
 
-#: settings/77-recording.toml
+#: settings/77-screenshots.toml
 msgid "The picture is sent to Google. Off: the screenshot editor asks once."
 msgstr ""
 
-#: settings/77-recording.toml
+#: settings/77-screenshots.toml
 msgid "Search by picture without asking"
 msgstr ""
 
-#: settings/77-recording.toml
-msgid "Screenshots"
+#: settings/77-screenshots.toml
+msgid "After the shot"
 msgstr ""
 
 #: settings/78-weather.toml
@@ -5983,6 +6446,22 @@ msgid "The layers under the desktop and the X-ray show what is behind the subjec
 msgstr ""
 
 #: shell/kvarts/modules/EditorDepth.qml
+msgid "Animations are off, so nothing moves."
+msgstr ""
+
+#: shell/kvarts/modules/EditorDepth.qml
+msgid "Measuring the depth of the picture…"
+msgstr ""
+
+#: shell/kvarts/modules/EditorDepth.qml
+msgid "This picture has no depth to it, so it moves as a whole."
+msgstr ""
+
+#: shell/kvarts/modules/EditorDepth.qml
+msgid "Near things move further than far ones. Close the editor and move the pointer over the bare desktop."
+msgstr ""
+
+#: shell/kvarts/modules/EditorDepth.qml
 msgid "Widgets can hide behind what is in the foreground of the wallpaper."
 msgstr ""
 
@@ -6010,16 +6489,24 @@ msgstr ""
 msgid "To use it again, {mb} MB have to be downloaded once more."
 msgstr ""
 
+#: shell/kvarts/modules/EditorDepth.qml
+msgid "non-commercial"
+msgstr ""
+
+#: shell/kvarts/modules/EditorDepth.qml
+msgid "It needs about 3 GB of free memory for a few seconds per picture."
+msgstr ""
+
+#: shell/kvarts/modules/EditorDepth.qml
+msgid "Download"
+msgstr ""
+
 #: shell/kvarts/modules/EditorPresets.qml
 msgid "Preset applied"
 msgstr ""
 
 #: shell/kvarts/modules/EditorPresets.qml
 msgid "Preset saved over"
-msgstr ""
-
-#: shell/kvarts/modules/EditorPresets.qml shell/kvarts/modules/FileManagerWindow.qml shell/kvarts/modules/ShotEditorWindow.qml shell/kvarts/modules/WidgetEditor.qml shell/kvarts/modules/Widgets.qml shell/qml/Kvarts/Controls/BarEditor.qml shell/qml/Kvarts/Controls/ListField.qml shell/showcase/shell.qml
-msgid "Undo"
 msgstr ""
 
 #: shell/kvarts/modules/EditorPresets.qml
@@ -6509,10 +6996,6 @@ msgid "This window is hidden. If you share it, it will be seen."
 msgstr ""
 
 #: shell/kvarts/modules/ScreenPickOverlay.qml
-msgid "Screen recording"
-msgstr ""
-
-#: shell/kvarts/modules/ScreenPickOverlay.qml
 msgid "Sharing starts as soon as the area is drawn"
 msgstr ""
 
@@ -6845,10 +7328,6 @@ msgid "Depth"
 msgstr ""
 
 #: shell/kvarts/modules/WidgetEditor.qml
-msgid "Widgets"
-msgstr ""
-
-#: shell/kvarts/modules/WidgetEditor.qml
 msgid "Presets"
 msgstr ""
 
@@ -6857,7 +7336,7 @@ msgid "Drag a widget onto the desktop, or click to add it. Drag one back here to
 msgstr ""
 
 #: shell/kvarts/modules/WidgetEditor.qml
-msgid "Alt while dragging: off the grid. Tab takes the next widget, the arrows move it, Enter opens its settings."
+msgid "Widgets stick to the edges of the screen and of each other; hold Alt to place one freely. Tab takes the next widget, the arrows move it, Enter opens its settings."
 msgstr ""
 
 #: shell/kvarts/modules/WidgetEditor.qml
@@ -7031,21 +7510,53 @@ msgstr ""
 msgid "Taskbar settings…"
 msgstr ""
 
-#: shell/qml/Kvarts/Controls/CalendarPopup.qml
+#: shell/qml/Kvarts/Controls/CalendarMenu.qml
+msgid "today"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/CalendarMenu.qml
+msgid "tomorrow"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/CalendarMenu.qml
+msgid "yesterday"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/CalendarMenu.qml
+msgid "day %1"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/CalendarMenu.qml
+msgid "week %1"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/CalendarMenu.qml
 msgid "Previous month"
 msgstr ""
 
-#: shell/qml/Kvarts/Controls/CalendarPopup.qml
-msgid "or the wheel over the days"
+#: shell/qml/Kvarts/Controls/CalendarMenu.qml
+msgid "Today"
 msgstr ""
 
-#: shell/qml/Kvarts/Controls/CalendarPopup.qml
+#: shell/qml/Kvarts/Controls/CalendarMenu.qml
 msgid "This month"
 msgstr ""
 
-#: shell/qml/Kvarts/Controls/CalendarPopup.qml
+#: shell/qml/Kvarts/Controls/CalendarMenu.qml
 msgid "Next month"
 msgstr ""
+
+#: shell/qml/Kvarts/Controls/CalendarMenu.qml
+msgid "in {n} day"
+msgid_plural "in {n} days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: shell/qml/Kvarts/Controls/CalendarMenu.qml
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] ""
+msgstr[1] ""
 
 #: shell/qml/Kvarts/Controls/CellGrid.qml
 msgid "%1 of %2"
@@ -7086,6 +7597,10 @@ msgstr ""
 #: shell/qml/Kvarts/Controls/Field.qml
 msgctxt "field"
 msgid "Clear"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/GrainLevel.qml
+msgid "Unmute"
 msgstr ""
 
 #: shell/qml/Kvarts/Controls/KbLayout.qml
@@ -7387,7 +7902,16 @@ msgid "Repeat"
 msgstr ""
 
 #: shell/qml/Kvarts/Controls/MediaProgress.qml
+msgctxt "playback"
 msgid "Position"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/MediaWatch.qml
+msgid "Song title"
+msgstr ""
+
+#: shell/qml/Kvarts/Controls/MediaWatch.qml
+msgid "Artist"
 msgstr ""
 
 #: shell/qml/Kvarts/Controls/MenuPane.qml
@@ -7833,10 +8357,6 @@ msgid "Do not show"
 msgstr ""
 
 #: shell/showcase/shell.qml
-msgid "Reset"
-msgstr ""
-
-#: shell/showcase/shell.qml
 msgid "Moscow"
 msgstr ""
 
@@ -7958,6 +8478,22 @@ msgstr ""
 
 #: shell/showcase/shell.qml
 msgid "1 MB"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Digits in grain"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "A level in grain"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "Charge of a device"
+msgstr ""
+
+#: shell/showcase/shell.qml
+msgid "A lit ruler"
 msgstr ""
 
 #: shell/showcase/shell.qml

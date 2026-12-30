@@ -12,11 +12,11 @@ msgstr "Звук"
 msgid "muted"
 msgstr "выключен"
 
-#: Main.qml
+#: Main.qml Popup.qml
 msgid "Unmute"
 msgstr "Включить звук"
 
-#: Main.qml settings.toml
+#: Main.qml Popup.qml settings.toml
 msgid "Mute"
 msgstr "Выключить звук"
 
@@ -28,9 +28,21 @@ msgstr "Включить микрофон"
 msgid "Mute the microphone"
 msgstr "Выключить микрофон"
 
+#: Main.qml Popup.qml
+msgid "Open Equalizer…"
+msgstr "Открыть эквалайзер…"
+
 #: Main.qml
 msgid "Sound settings…"
 msgstr "Настройки звука…"
+
+#: Popup.qml kvarts.toml
+msgid "Volume"
+msgstr "Громкость"
+
+#: Popup.qml
+msgid "The sound is off"
+msgstr "Звук выключен"
 
 #: Popup.qml
 msgid "Programs"
@@ -41,16 +53,20 @@ msgid "Output"
 msgstr "Выход"
 
 #: Popup.qml
+msgid "Equalizer"
+msgstr "Эквалайзер"
+
+#: Popup.qml
+msgid "Preset"
+msgstr "Пресет"
+
+#: Popup.qml
 msgid "Microphone"
 msgstr "Микрофон"
 
 #: kvarts.toml
 msgid "The speaker on the panel. Click for outputs, the microphone and the volume of each program."
 msgstr "Значок звука на панели. Щелчок открывает выходы, микрофон и громкость каждой программы."
-
-#: kvarts.toml
-msgid "Volume"
-msgstr "Громкость"
 
 #: settings.toml
 msgid "Volume percent next to the icon"
@@ -91,6 +107,10 @@ msgstr "Меню: микрофон"
 #: settings.toml
 msgid "Menu: volume of each program"
 msgstr "Меню: громкость программ"
+
+#: settings.toml
+msgid "Menu: equalizer"
+msgstr "Меню: эквалайзер"
 
 #: settings.toml
 msgid "Volume applet"

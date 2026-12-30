@@ -29,14 +29,14 @@ Item {
         tipSub: part.names.join(", ")
         contextRows: Privacy.shares.map(c => ({ text: I18n.tr("Stop: %1").arg(Privacy.appName(c.app)), danger: true, run: () => Privacy.stop(c.id) }))
             .concat(Privacy.microphone ? [{ text: Audio.micMuted ? I18n.tr("Unmute the microphone") : I18n.tr("Mute the microphone"), run: () => Audio.toggleMicMute() }] : [])
-            .concat([{ sep: true }, { text: I18n.tr("Indicator settings…"), run: () => Shell.openSettings("notifications") }])
+            .concat([{ sep: true }, { text: I18n.tr("Indicator settings…"), run: () => Shell.openSettings("indicators") }])
         onClicked: { if (!menu.open) menu.menuHeight = part.menuFit(); menu.toggle() }
     }
     PanelPopup {
         id: menu
         item: part
         bar: part.bar
-        menuWidth: 380
+        menuWidth: 440; menuHeight: 360; fit: true
         title: I18n.tr("Privacy")
         content: Component { Popup {} }
     }

@@ -4,6 +4,18 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
+#: Main.qml
+msgid "Program"
+msgstr "Программа"
+
+#: Main.qml
+msgid "Notification title"
+msgstr "Заголовок уведомления"
+
+#: Main.qml
+msgid "Notification text"
+msgstr "Текст уведомления"
+
 #: Main.qml kvarts.toml
 msgid "Notifications"
 msgstr "Уведомления"

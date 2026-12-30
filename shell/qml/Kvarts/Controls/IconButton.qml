@@ -68,6 +68,7 @@ Surface {
         opacity: root.value ? 1 : 0.4
     }
     Text { anchors.centerIn: parent; visible: !root.value && !root.fallback; text: "…"; color: Theme.dim; font.family: Theme.fontUi; font.pixelSize: Theme.fBody }
+    Glide { on: ma.containsMouse; radius: root.radius }
     Corners { shown: root.activeFocus }
     Press { down: ma.pressed }
     MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.open() }

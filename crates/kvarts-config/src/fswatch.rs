@@ -104,15 +104,18 @@ pub fn watch(who: &'static str, paths: impl Fn() -> Paths + Send + 'static, chan
             while begin.elapsed() < PATIENCE && w.poll(SETTLE.as_millis() as i32) {
                 real |= w.drain();
             }
-            if !real {
-                continue;
-            }
-            // the new watches first, so a change made while `changed` reads the disk is told again
+            // new watches in any case: a folder on the way to a missing one may be there now, and the next is made inside it.
+            // Before `changed`, so a change made while it reads the disk is told again
             match Watch::new(&paths()) {
-                Ok(n) => w = n,
+                Ok(n) => {
+                    real |= w.drain();   // what came, or came into being, while the new ones were set
+                    w = n;
+                }
                 Err(e) => eprintln!("{who}: inotify: {e}"),
             }
-            changed();
+            if real {
+                changed();
+            }
         }
     });
 }
@@ -165,7 +168,10 @@ mod tests {
         fs::write(d.join("x"), "1").unwrap();
         fs::rename(d.join("x"), busy.join("later")).unwrap();
         told("a single file back, by a rename");
-        fs::create_dir_all(&late).unwrap();
+        // one step at a time: the folder above it is there long before it
+        fs::create_dir(late.parent().unwrap()).unwrap();
+        assert!(rx.recv_timeout(SETTLE * 3).is_err(), "only the folder above is there");
+        fs::create_dir(&late).unwrap();
         told("a folder that was missing");
         fs::write(late.join("c"), "1").unwrap();
         told("a file in it");

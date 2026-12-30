@@ -1,0 +1,22 @@
+[package]
+name = "kvarts-equalizer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Kvarts Equalizer: one equalizer for all the sound of the system, with a simple and a professional window"
+build = "build.rs"
+
+[dependencies]
+kvarts-config = { path = "../kvarts-config" }
+kvarts-ui = { path = "../kvarts-ui" }
+kvarts-dialog = { path = "../kvarts-dialog" }
+kvarts-proto = { path = "../kvarts-proto" }
+slint = { version = "1", default-features = false, features = ["std", "backend-winit-wayland", "renderer-femtovg", "renderer-software", "compat-1-2"] }
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+libc = "0.2"
+
+[build-dependencies]
+slint-build = "1"

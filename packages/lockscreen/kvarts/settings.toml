@@ -1,10 +1,10 @@
-# Settings of the Kvarts lock screen, on the Boot and login page while it is the chosen package.
-extends = "boot"
+# Settings of the Kvarts lock screen, on the Screen lock page while it is the chosen package.
+extends = "lockscreen"
 
 [[section]]
 id = "lock_content"
 column = 0
-title = "Lock screen"
+title = "Contents"
 
   [[section.field]]
   key = "lockscreen.kvarts.clock"
@@ -76,7 +76,7 @@ title = "Lock screen"
 [[section]]
 id = "lock_look"
 column = 1
-title = "Lock screen look"
+title = "Look"
 
   [[section.field]]
   key = "lockscreen.kvarts.tinted"

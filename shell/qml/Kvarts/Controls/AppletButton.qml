@@ -29,10 +29,11 @@ Item {
     implicitWidth: !shown ? 0 : vertical ? slot : (text || filled || icons.length > 1 ? row.implicitWidth + (filled ? 36 : 16) : 36)
     implicitHeight: !shown ? 0 : vertical && icons.length > 1 ? row.implicitHeight + 28 : slot
 
-    Cut { anchors.fill: parent; anchors.margins: root.slot < 36 ? 2 : 6; size: root.filled ? Theme.radius * Style.button.radius : Theme.rCtl
+    Cut { id: plate; anchors.fill: parent; anchors.margins: root.slot < 36 ? 2 : 6; size: root.filled ? Theme.radius * Style.button.radius : Theme.rCtl
           readonly property var look: root.filled ? Style.button : Style.quiet
           fill: Glass.ink(root.bar, (ma.pressed ? look.press : ma.hovered || context.open ? look.hover : look).fill)
-          line: Glass.ink(root.bar, look.line === undefined ? "transparent" : look.line) }
+          line: Glass.ink(root.bar, look.line === undefined ? "transparent" : look.line)
+          Glide { on: ma.hovered; radius: plate.size } }
     Grid {
         id: row
         anchors.centerIn: parent; spacing: root.icons.length > 1 ? 10 : 4
