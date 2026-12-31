@@ -226,9 +226,10 @@ impl Updater {
     fn own(&self) -> Result<Version, Fail> {
         let is = self.installed().ok_or_else(|| Fail::new("broken", "The last installation did not finish. Run install.sh again."))?;
         match is.how.as_str() {
-            "release" => Version::parse(&is.version).ok_or_else(|| Fail::new("broken", format!("unknown version {}", is.version))),
+            // from the sources: a finished build takes its place, and the copy session/install.sh kept is the way back
+            "release" | "source" => Version::parse(&is.version).ok_or_else(|| Fail::new("broken", format!("unknown version {}", is.version))),
             "pacman" => Err(Fail::new("pacman", "Kvarts was installed by pacman, which updates it too.")),
-            _ => Err(Fail::new("source", "This Kvarts was built from the sources. Update it there, or run install.sh for the finished builds.")),
+            _ => Err(Fail::new("broken", "It is not known how Kvarts was installed. Run install.sh again.")),
         }
     }
 
@@ -295,7 +296,9 @@ impl Updater {
     /// The version `rollback` would go to.
     fn way_back(&self) -> Option<String> {
         let broke = self.state.run.as_ref().filter(|r| r.broke()).map(|r| r.from.clone());
-        broke.or_else(|| self.state.previous.clone()).filter(|v| self.ready(v))
+        // install.sh may have put the version before in place since
+        let before = || self.state.previous.clone().filter(|v| self.installed().is_none_or(|is| is.version != *v));
+        broke.or_else(before).filter(|v| self.ready(v))
     }
 
     /// Does the running KWin still hold parts of another version?
@@ -345,7 +348,7 @@ fn say_status(u: &Updater) {
         }
     }
     match u.found() {
-        Some(d) => println!("New: {} of {}, {} MiB{}\n\n{}", d.version, d.date, d.size >> 20, if u.ready(&d.version) { ", downloaded" } else { "" }, d.notes_en.trim()),
+        Some(d) => println!("New: {} of {}, {} MiB{}{}\n\n{}", d.version, d.date, d.size >> 20, if u.ready(&d.version) { ", downloaded" } else { "" }, if u.installed().is_some_and(|r| r.how == "source") { "\n`apply` replaces your build from the sources with the finished one; the folder with the sources is not changed." } else { "" }, d.notes_en.trim()),
         None if u.state.checked > 0 && u.state.error.is_none() => println!("Nothing newer was found."),
         None => {}
     }
@@ -374,7 +377,7 @@ fn percent(p: u8) {
 
 fn run(args: &[&str]) -> Result<(), Fail> {
     match args {
-        // the timer: a source or pacman install is updated elsewhere, but it can lack packages too
+        // the timer: an install by pacman is updated elsewhere, but it can lack packages too
         ["check", "--timer"] => {
             let mut u = Updater::hold()?;
             let look = u.own().is_ok() && kvarts_config::Store::load().get_bool("updates.check", true);

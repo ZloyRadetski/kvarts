@@ -306,7 +306,6 @@ fn show(u: &UpdUi, seen: &Seen) {
     }
     if blocked && !found.is_empty() && !busy && !seen.checking {
         hint = match how.as_str() {
-            "source" => tr("This Kvarts was built from the sources. Update it there, or run install.sh for the finished builds"),
             "pacman" => tr("It comes with the updates of the system"),
             _ => tr("The last installation did not finish. Run install.sh again"),
         };
@@ -319,7 +318,14 @@ fn show(u: &UpdUi, seen: &Seen) {
     u.set_can_update(!blocked && !busy && !seen.checking && (!found.is_empty() || !s["broken"].is_null()));
 
     let adds = names(&s["adds"]);
-    u.set_adds(ss(if adds.is_empty() || busy { String::new() } else { fill(&tr("Also installs packages: {list}"), &[("list", &adds)]) }));
+    let mut also = Vec::new();
+    if how == "source" && !found.is_empty() && !busy && !seen.checking {
+        also.push(tr("Replaces your build from the sources with the finished one. The folder with the sources is not changed"));
+    }
+    if !adds.is_empty() && !busy {
+        also.push(fill(&tr("Also installs packages: {list}"), &[("list", &adds)]));
+    }
+    u.set_also(ss(also.join("\n")));
     u.set_missing(ss(names(&s["missing"])));
     u.set_login(s["login"] == true);
     let back = str(&s["rollback"]);

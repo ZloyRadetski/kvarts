@@ -36,13 +36,6 @@ for b in "${bins[@]}"; do [ -x "$T/kvarts-$b" ] || { echo "error: kvarts-$b was 
 mkdir -p "$(dirname "$OUT")"
 NEW=$(mktemp -d "$OUT.XXXXXX"); trap 'rm -rf "$NEW"' EXIT
 chmod 755 "$NEW"
-# the files git knows (and new ones it does not ignore), as they are now; not caches and leftovers
-(cd "$ROOT" && git ls-files -z --cached --others --exclude-standard -- "${tree[@]}" |
-  while IFS= read -r -d '' f; do [ ! -e "$f" ] && [ ! -L "$f" ] || printf '%s\0' "$f"; done |
-  tar --null --no-recursion -T - -cf -) | tar -xf - -C "$NEW"
-for p in "${tree[@]}"; do [ -e "$NEW/$p" ] || { echo "error: $p is missing from the tree" >&2; exit 1; }; done
-mkdir "$NEW/bin"
-for b in "${bins[@]}"; do install -m755 "$T/kvarts-$b" "$NEW/bin/"; done
-release_info "$ROOT" "$HOW" > "$NEW/release.toml"
+fill_tree "$ROOT" "$NEW" "$T" "$HOW"
 mv -T "$NEW" "$OUT"; trap - EXIT
 echo "Kvarts $(kvarts_version "$ROOT") is in $OUT"

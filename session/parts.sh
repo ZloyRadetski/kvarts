@@ -24,3 +24,16 @@ release_info() {
   fi
   printf 'version = "%s"\ncommit = "%s"\ndate = "%s"\nhow = "%s"\n' "$(kvarts_version "$1")" "$commit" "$date" "$2"
 }
+
+# fill_tree ROOT DIR PROGRAMS HOW: puts a finished tree into the empty folder DIR; the programs come from the folder PROGRAMS.
+fill_tree() {
+  local p
+  # the files git knows (and new ones it does not ignore), as they are now; not caches and leftovers
+  (set -o pipefail; cd "$1" && git ls-files -z --cached --others --exclude-standard -- "${tree[@]}" |
+    while IFS= read -r -d '' p; do [ ! -e "$p" ] && [ ! -L "$p" ] || printf '%s\0' "$p"; done |
+    tar --null --no-recursion -T - -cf - | tar -xf - -C "$2") || return 1
+  for p in "${tree[@]}"; do [ -e "$2/$p" ] || { echo "error: $p is missing from the tree" >&2; return 1; }; done
+  mkdir "$2/bin" || return 1
+  for p in "${bins[@]}"; do install -m755 "$3/kvarts-$p" "$2/bin/" || return 1; done
+  release_info "$1" "$4" > "$2/release.toml"
+}

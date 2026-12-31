@@ -2200,15 +2200,15 @@ msgid "Programs that are open take the changes when you start them again"
 msgstr ""
 
 #: crates/kvarts-settings/src/updates.rs
-msgid "This Kvarts was built from the sources. Update it there, or run install.sh for the finished builds"
-msgstr ""
-
-#: crates/kvarts-settings/src/updates.rs
 msgid "It comes with the updates of the system"
 msgstr ""
 
 #: crates/kvarts-settings/src/updates.rs
 msgid "The last installation did not finish. Run install.sh again"
+msgstr ""
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "Replaces your build from the sources with the finished one. The folder with the sources is not changed"
 msgstr ""
 
 #: crates/kvarts-settings/src/updates.rs

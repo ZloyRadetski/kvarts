@@ -19,6 +19,7 @@ The same list in Russian: [CHANGELOG.ru.md](CHANGELOG.ru.md); both change togeth
 
 ### Changed
 - Settings have one page per thing, in the group where it is looked for
+- A Kvarts built from the sources is updated by the same button, and can go back to that build
 - Desktop widgets move by the window shortcuts only in the widget editor
 - "About system" names the commit when Kvarts was built from the sources
 

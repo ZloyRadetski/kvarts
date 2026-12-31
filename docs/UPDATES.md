@@ -13,8 +13,9 @@ kvarts-update packages install         # the packages that Kvarts needs and this
 kvarts-update status
 ```
 
-This is for a Kvarts installed from a release. One built from the sources is updated where it was built, and a package by
-its package manager; `kvarts-update` says so and touches neither.
+A Kvarts built from the sources can be updated too: the finished build takes its place, and the folder with the sources is not
+changed. `session/install.sh` keeps a copy of what it installs, so `rollback` works there as well; run it again to be back on
+your own build. A Kvarts installed by pacman is updated by pacman; `kvarts-update` says so and does not touch it.
 
 ## What happens
 

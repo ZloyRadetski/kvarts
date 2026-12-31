@@ -200,15 +200,21 @@ for s in kvarts-tasks-helper kvarts-tray-helper kvarts-panel-sync; do
   mkdir -p "$U/$s.service.d"
   printf '[Unit]\nConditionPathExists=!%%t/kvarts/session-active\n' > "$U/$s.service.d/kvarts-session.conf"
 done
+# a copy stays: kvarts-update compares the next version with this one, and can come back to it
+keep=${XDG_STATE_HOME:-$HOME/.local/state}/kvarts/update/builds
+mkdir -p "$keep"
 if [ -e "$ROOT/release.toml" ]; then
-  # kvarts-update compares the next version with this one, and can come back to it
-  if grep -q '^how = "release"' "$ROOT/release.toml"; then
-    keep=${XDG_STATE_HOME:-$HOME/.local/state}/kvarts/update/builds
-    keep=$keep/$(sed -n 's/^version = "\(.*\)"/\1/p' "$ROOT/release.toml")
-    [ "$ROOT" -ef "$keep" ] || { mkdir -p "$(dirname "$keep")"; put "$ROOT" "$keep"; }
-  fi
+  keep=$keep/$(sed -n 's/^version = "\(.*\)"/\1/p' "$ROOT/release.toml")
+  [ "$ROOT" -ef "$keep" ] || put "$ROOT" "$keep"
   put "$ROOT/release.toml" ~/.local/share/kvarts/release.toml
-else release_info "$ROOT" source > ~/.local/share/kvarts/release.toml; fi
+else
+  keep=$keep/$(kvarts_version "$ROOT")
+  # one of the same version may be older than what is installed now
+  rm -rf "$keep" "$keep.new"; mkdir "$keep.new"
+  if fill_tree "$ROOT" "$keep.new" ~/.local/bin source; then mv -T "$keep.new" "$keep"
+  else rm -rf "$keep.new"; echo "warning: no copy was kept, kvarts-update cannot come back to this build" >&2; fi
+  release_info "$ROOT" source > ~/.local/share/kvarts/release.toml
+fi
 systemctl --user daemon-reload
 # a running Kvarts session moves to the new build at once (not KWin: restarting it would end the session)
 if systemctl --user is-active --quiet kvarts-session.target; then

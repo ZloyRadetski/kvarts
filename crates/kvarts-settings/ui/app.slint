@@ -231,7 +231,7 @@ export global UpdUi {
     in property <float> progress: -1;   // 0..1 while something is downloaded
     in property <bool> can-cancel;
     in property <bool> can-update;
-    in property <string> adds;
+    in property <string> also;          // what else the update does
     in property <string> missing;
     in property <bool> login;
     in property <string> back;          // the version to go back to
@@ -1372,9 +1372,9 @@ component UpdatesView inherits VerticalLayout {
                 padding-bottom: Style.section-pad;
                 TickRuler { to: UpdUi.progress; accessible-role: progress-indicator; accessible-label: UpdUi.state; accessible-value: round(UpdUi.progress * 100) + " %"; }
             }
-            if UpdUi.adds != "": VerticalLayout {
+            if UpdUi.also != "": VerticalLayout {
                 padding-bottom: Style.section-pad;
-                Text { text: UpdUi.adds; color: Pal.dim; font-size: Size.note; wrap: word-wrap; min-width: 0px; }
+                Text { text: UpdUi.also; color: Pal.dim; font-size: Size.note; wrap: word-wrap; min-width: 0px; }
             }
             if UpdUi.login: DRow {
                 title: UpdUi.t-login; hint: UpdUi.t-login-hint;
