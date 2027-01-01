@@ -1,6 +1,6 @@
 #!/bin/bash
 # Makes a release of Kvarts (docs/RELEASING.md). VERSION is 0.2.0, or 0.2.0-beta.1 for an early one.
-#   prepare VERSION          writes the version into Cargo.toml and, for a full release, into the lists of changes
+#   prepare VERSION          writes the version into Cargo.toml and into the lists of changes
 #   tag VERSION [COMMIT]     signs the tag vVERSION on COMMIT (origin/main by default); pushing it starts the build
 #   sign VERSION             checks what GitHub built, signs it with your key and publishes the draft
 # and for .github/workflows/release.yml:
@@ -17,7 +17,6 @@ SIGNERS=$HERE/allowed_signers
 say() { printf '· %s\n' "$*"; }
 die() { printf '× %s\n' "$*" >&2; exit 1; }
 g() { git -C "$ROOT" -c gpg.format=ssh -c gpg.ssh.allowedSignersFile="$SIGNERS" "$@"; }
-early() { [[ $V == *-* ]]; }
 clean() { [ -z "$(g status --porcelain)" ] || die "There are changes that are not committed."; }
 # field NAME < description: one value of the archive's description
 field() { sed -n "s/^$1 = \"\{0,1\}\([^\"]*\)\"\{0,1\}\$/\1/p"; }
@@ -31,8 +30,7 @@ prepare() {
   sed -i "/^\[workspace\.package\]/,/^\[/s/^version *= *\".*\"/version = \"$V\"/" "$ROOT/Cargo.toml"
   [ "$(kvarts_version "$ROOT")" = "$V" ] || die "Cargo.toml did not take the version."
   (cd "$ROOT" && cargo update --workspace --offline)
-  # what an early version brings stays under Unreleased until the full one
-  early || for f in CHANGELOG.md CHANGELOG.ru.md; do
+  for f in CHANGELOG.md CHANGELOG.ru.md; do
     sed -i "s/^## \[Unreleased\]\$/&\n\n## [$V] - $(date +%F)/" "$ROOT/$f"
     grep -q "^## \[${V//./\\.}\]" "$ROOT/$f" || die "$f has no Unreleased heading."
   done
@@ -98,7 +96,7 @@ $ru
 END
 }
 
-# notes COMMIT FILE: the part of a list of changes about this version; an early one takes what is not released yet
+# notes COMMIT FILE: the part of a list of changes about this version
 notes() {
   local text head="## [$V]"
   text=$(g show "$1:$2")
