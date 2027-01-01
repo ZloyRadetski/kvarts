@@ -1,20 +1,12 @@
 import QtQuick
 
 // The grey squares behind a colour that is not opaque
-Item {
+Image {
     id: root
     property int cell: 6
-    clip: true
-    Rectangle { anchors.fill: parent; color: "#ffffff" }   // data: the usual white and grey behind a see-through colour
-    Repeater {
-        model: (root.visible && root.width > 0 && root.height > 0) ? Math.ceil(root.width / root.cell) * Math.ceil(root.height / root.cell) : 0
-        delegate: Rectangle {
-            required property int index
-            readonly property int cols: Math.max(1, Math.ceil(root.width / root.cell))
-            x: (index % cols) * root.cell; y: Math.floor(index / cols) * root.cell
-            width: root.cell; height: root.cell
-            color: "#b0b0b0"     // data: as above
-            visible: (index % cols + Math.floor(index / cols)) % 2 === 1
-        }
-    }
+    fillMode: Image.Tile
+    smooth: false
+    cache: true
+    sourceSize: Qt.size(Math.max(2, cell * 2), Math.max(2, cell * 2))
+    source: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2 2' width='2' height='2'><rect width='2' height='2' fill='%23ffffff'/><rect x='1' width='1' height='1' fill='%23b0b0b0'/><rect y='1' width='1' height='1' fill='%23b0b0b0'/></svg>"   // data: the usual white and grey behind a see-through colour
 }

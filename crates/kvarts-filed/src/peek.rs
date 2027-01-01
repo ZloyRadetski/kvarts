@@ -64,7 +64,8 @@ fn image(path: &Path, out: &mut FilePeek) {
 
 fn dir(path: &Path, out: &mut FilePeek) {
     let Ok(rd) = std::fs::read_dir(path) else { return };
-    let mut pics = vec![];
+    // Keep only the PICS lexicographically smallest image names without allocating all 10k paths.
+    let mut best: Vec<String> = Vec::with_capacity(PICS + 1);
     for e in rd.take(MAX_ENTRIES).flatten() {
         let name = e.file_name();
         let name = name.to_string_lossy();
@@ -73,14 +74,16 @@ fn dir(path: &Path, out: &mut FilePeek) {
         }
         out.count += 1;
         let ext = Path::new(name.as_ref()).extension().and_then(|x| x.to_str()).unwrap_or("").to_ascii_lowercase();
-        if crate::fs::classify(&ext, false).0 == "image" && e.file_type().is_ok_and(|t| t.is_file()) {
-            pics.push(e.path().to_string_lossy().into_owned());
+        if crate::fs::classify(&ext, false).0 == "image"
+            && (best.len() < PICS || name.as_ref() < best[PICS - 1].as_str())
+            && e.file_type().is_ok_and(|t| t.is_file())
+        {
+            best.push(name.into_owned());
+            best.sort();
+            best.truncate(PICS);
         }
     }
-    // always the same ones, whatever order the disk gives them in
-    pics.sort();
-    pics.truncate(PICS);
-    out.pics = pics;
+    out.pics = best.into_iter().map(|n| path.join(n).to_string_lossy().into_owned()).collect();
 }
 
 fn text(path: &Path, out: &mut FilePeek) {

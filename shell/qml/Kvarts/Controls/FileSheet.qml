@@ -34,16 +34,18 @@ Item {
             return [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => `M${(i % 2 ? 60 : 52) * k} ${(10 + i * 10) * k}h${8 * k}v${6 * k}h${-8 * k}z`).join("")
         return ""
     }
+    readonly property int lineCount: root.kind === "audio" || root.kind === "archive" ? 0 : Math.min(9, (root.lines || []).length)
     Column {
         x: 13 * root.k; y: 16 * root.k; width: 94 * root.k; height: 100 * root.k
         clip: true
         Repeater {
-            model: root.kind === "audio" || root.kind === "archive" ? 0 : Math.min(9, (root.lines || []).length)
+            model: Slots { wanted: root.lineCount }
             Text {
                 required property int index
+                visible: index < root.lineCount
                 // the first lines go around the folded corner
                 width: (index < 2 ? 70 : 94) * root.k; height: 10.5 * root.k
-                text: root.lines[index].replace(/\t/g, "  "); textFormat: Text.PlainText; elide: Text.ElideRight
+                text: visible ? root.lines[index].replace(/\t/g, "  ") : ""; textFormat: Text.PlainText; elide: Text.ElideRight
                 color: Theme.dim; font.family: Theme.fontMono
                 font.pixelSize: Math.max(5, Math.round(7 * root.k))     // own: a picture of the page, as large as the page is
             }

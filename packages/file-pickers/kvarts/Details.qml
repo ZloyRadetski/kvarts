@@ -22,6 +22,9 @@ Rectangle {
 
     // the pictures of what is shown here: the views ask only for what they show themselves
     function wantThumbs() {
+        if (e && !known && picker.requestPeek && (e.is_dir || e.kind === "image" || e.kind === "text" || (e.kind === "video" && picker.videoThumbs))) {
+            picker.requestPeek([e.path])
+        }
         const want = known && known.pics ? known.pics.slice(0, 2) : chosen.slice(0, 3).filter(e => (e.kind === "image" || e.kind === "video") && !e.thumb).map(e => e.path)
         const missing = want.filter(p => !picker.thumbOf(p))
         if (missing.length > 0) picker.requestThumbs(missing)

@@ -73,48 +73,72 @@ Item {
         Behavior on rise { NumberAnimation { duration: Anim.appear; easing.type: Easing.OutCubic } }
         transform: Translate { y: -inside.rise }
 
-        // blank sheets: there is something, but no picture of it
-        Repeater {
-            model: root.shown ? 0 : Math.min(2, root.count)
-            Cut {
-                required property int index
-                readonly property bool behind: index === 0 && root.count > 1
-                x: Math.round((behind ? 22 : 30) * root.k)
-                y: Math.round((behind ? 30 : 38) * root.k)
-                width: Math.round((behind ? 148 : 146) * root.k); height: Math.round(40 * root.k)
-                size: root.c * 0.45 * root.k
-                fill: behind ? Qt.tint(root.paper, Qt.alpha(root.backTone, 0.45)) : Qt.tint(root.paper, Qt.alpha(root.backTone, 0.08))
-            }
+        // blank sheets: there is something, but no picture of it (fixed pair, no Repeater churn on scroll)
+        Cut {
+            visible: root.shown === 0 && root.count > 1
+            x: Math.round(22 * root.k); y: Math.round(30 * root.k)
+            width: Math.round(148 * root.k); height: Math.round(40 * root.k)
+            size: root.c * 0.45 * root.k
+            fill: visible ? Qt.tint(root.paper, Qt.alpha(root.backTone, 0.45)) : "transparent"
+        }
+        Cut {
+            visible: root.shown === 0 && root.count > 0
+            x: Math.round(30 * root.k); y: Math.round(38 * root.k)
+            width: Math.round(146 * root.k); height: Math.round(40 * root.k)
+            size: root.c * 0.45 * root.k
+            fill: visible ? Qt.tint(root.paper, Qt.alpha(root.backTone, 0.08)) : "transparent"
         }
 
         // prints: a light sheet with an even margin, so that a black or clear picture is still a picture
-        Repeater {
-            model: root.shown
-            Item {
-                id: photo
-                required property int index
-                readonly property bool alone: root.shown === 1
-                readonly property int margin: Math.max(1, Math.round(4.5 * root.k))
-                x: Math.round((alone ? 38 : index ? 90 : 20) * root.k)
-                y: Math.round((alone ? 11 : index ? 11 : 17) * root.k)
-                width: Math.round((alone ? 124 : 90) * root.k); height: Math.round(70 * root.k)
-                rotation: alone ? 0 : index ? 3.5 : -3.5
+        Item {
+            id: photo0
+            visible: root.shown >= 1
+            readonly property bool alone: root.shown === 1
+            readonly property int margin: Math.max(1, Math.round(4.5 * root.k))
+            x: Math.round((alone ? 38 : 20) * root.k)
+            y: Math.round((alone ? 11 : 17) * root.k)
+            width: Math.round((alone ? 124 : 90) * root.k); height: Math.round(70 * root.k)
+            rotation: alone ? 0 : -3.5
+            antialiasing: true
+            Cut {
+                anchors.fill: parent
                 antialiasing: true
-                Cut {
-                    anchors.fill: parent
-                    antialiasing: true
-                    size: root.c * 0.45 * root.k
-                    fill: root.paper
-                }
-                Image {
-                    x: photo.margin; y: photo.margin
-                    width: photo.width - 2 * photo.margin; height: Math.round(52 * root.k)
-                    source: root.pictures[photo.index] || ""
-                    sourceSize.width: 256
-                    asynchronous: true; fillMode: Image.PreserveAspectCrop
-                    clip: true
-                    antialiasing: true
-                }
+                size: root.c * 0.45 * root.k
+                fill: photo0.visible ? root.paper : "transparent"
+            }
+            Image {
+                x: photo0.margin; y: photo0.margin
+                width: photo0.width - 2 * photo0.margin; height: Math.round(52 * root.k)
+                source: photo0.visible ? (root.pictures[0] || "") : ""
+                sourceSize.width: 256
+                asynchronous: true; fillMode: Image.PreserveAspectCrop
+                clip: true
+                antialiasing: true
+            }
+        }
+        Item {
+            id: photo1
+            visible: root.shown >= 2
+            readonly property int margin: Math.max(1, Math.round(4.5 * root.k))
+            x: Math.round(90 * root.k)
+            y: Math.round(11 * root.k)
+            width: Math.round(90 * root.k); height: Math.round(70 * root.k)
+            rotation: 3.5
+            antialiasing: true
+            Cut {
+                anchors.fill: parent
+                antialiasing: true
+                size: root.c * 0.45 * root.k
+                fill: photo1.visible ? root.paper : "transparent"
+            }
+            Image {
+                x: photo1.margin; y: photo1.margin
+                width: photo1.width - 2 * photo1.margin; height: Math.round(52 * root.k)
+                source: photo1.visible ? (root.pictures[1] || "") : ""
+                sourceSize.width: 256
+                asynchronous: true; fillMode: Image.PreserveAspectCrop
+                clip: true
+                antialiasing: true
             }
         }
     }

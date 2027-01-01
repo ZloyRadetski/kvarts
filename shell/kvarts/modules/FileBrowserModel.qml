@@ -123,13 +123,17 @@ QtObject {
     property int _mountSeq: 0
     property int _diskSeq: 0
     property var _thumbs: ({})
+    property var _thumbsInFlight: ({})
     property var _dirMap: ({})
+    property var _entryMap: ({})
 
     signal thumbReady(string path, string thumb)
     signal splitRequested()
     signal besideListed(string dir, var entries)
     signal peeked()                                  // peekOf() knows more than before
+    signal peekItems(var updated, bool hasDimensions)
     property var _peek: ({})                         // path -> { mtime, width, height, duration_ms, count, pics, lines }
+    property var _peekInFlight: ({})
     property int peekRev: 0
     property int _peekSeq: 0
     signal mkdirDone(bool ok, string path, string error)
@@ -390,20 +394,35 @@ QtObject {
     }
 
     function peekOf(path) { return _peek[path] || null }
-    // ask for what is not known yet, or has changed since
-    function _askPeek(list) {
-        if (!host || !host.requestPeek) return
-        const want = []
+    // keep cached peeks whose mtime still matches; views ask lazily for what is on screen
+    function _resetPeek(list) {
         const next = {}
+        const mtimes = {}
         for (const e of list) {
+            mtimes[e.path] = e.mtime
             const old = _peek[e.path]
-            if (old && old.mtime === e.mtime) { next[e.path] = old; continue }
-            if (e.is_dir || e.kind === "image" || e.kind === "video" || e.kind === "text") want.push(e.path)
+            if (old && old.mtime === e.mtime) next[e.path] = old
         }
         _peek = next
-        _peekMtime = {}
-        for (const e of list) _peekMtime[e.path] = e.mtime
-        if (want.length > 0) _peekSeq = host.requestPeek(want, videoThumbs, watchKey)
+        _peekMtime = mtimes
+        _peekInFlight = ({})
+    }
+    function requestPeek(paths) {
+        if (!host || !host.requestPeek || !paths || paths.length === 0) return
+        const missing = []
+        let allInFlight = true
+        for (let i = 0; i < paths.length; i++) {
+            const p = paths[i]
+            if (!_peek[p]) {
+                missing.push(p)
+                if (!_peekInFlight[p]) allInFlight = false
+            }
+        }
+        if (missing.length === 0 || allInFlight) return
+        const nextFlight = {}
+        for (let i = 0; i < missing.length; i++) nextFlight[missing[i]] = true
+        _peekInFlight = nextFlight
+        _peekSeq = host.requestPeek(missing, videoThumbs, watchKey)
     }
     property var _peekMtime: ({})
     function setThumbSize(s) { thumbSize = (s === "small" || s === "large") ? s : "medium" }
@@ -806,11 +825,19 @@ QtObject {
     }
 
     function entryByPath(path) {
-        const list = entries || []
-        for (let i = 0; i < list.length; i++) {
-            if (list[i].path === path) return list[i]
+        return _entryMap[path] || null
+    }
+
+    function _sameEntries(a, b) {
+        if (!a || !b || a.length !== b.length) return false
+        for (let i = 0; i < a.length; i++) {
+            const x = a[i], y = b[i]
+            if (x.path !== y.path || x.size !== y.size || x.mtime !== y.mtime || x.is_dir !== y.is_dir || x.thumb !== y.thumb) return false
+            const xt = x.tags || [], yt = y.tags || []
+            if (xt.length !== yt.length) return false
+            for (let t = 0; t < xt.length; t++) if (xt[t] !== yt[t]) return false
         }
-        return null
+        return true
     }
 
     function cleanup() {
@@ -822,10 +849,18 @@ QtObject {
     function requestThumbs(paths) {
         if (!host || !paths || paths.length === 0) return
         const missing = []
+        let allInFlight = true
         for (let i = 0; i < paths.length; i++) {
-            if (!_thumbs[paths[i]]) missing.push(paths[i])
+            const p = paths[i]
+            if (!_thumbs[p]) {
+                missing.push(p)
+                if (!_thumbsInFlight[p]) allInFlight = false
+            }
         }
-        if (missing.length === 0) return
+        if (missing.length === 0 || allInFlight) return
+        const nextFlight = {}
+        for (let i = 0; i < missing.length; i++) nextFlight[missing[i]] = true
+        _thumbsInFlight = nextFlight
         const sz = thumbSize === "small" ? "normal" : "large"
         host.requestThumbs(missing, sz, videoThumbs, watchKey)
     }
@@ -839,7 +874,7 @@ QtObject {
         if (!host) return
         loading = true
         error = ""
-        if (resetThumbs) _thumbs = ({})
+        if (resetThumbs) { _thumbs = ({}); _thumbsInFlight = ({}) }
         const filterObj = (mode === "folder" || isManager || !activeFilterFn) ? null : activeFilterFn()
         _browseSeq = host.browse({
             dir: dir,
@@ -891,22 +926,25 @@ QtObject {
         }
         const list = msg.entries || []
         const dm = {}
+        const em = {}
         const tm = Object.assign({}, model._thumbs)
         for (let i = 0; i < list.length; i++) {
             const e = list[i]
+            em[e.path] = e
             if (e.is_dir) dm[e.path] = true
             if (e.thumb) tm[e.path] = e.thumb
         }
         model._dirMap = dm
+        model._entryMap = em
         model._thumbs = tm
-        const changed = !again || JSON.stringify(list) !== JSON.stringify(model._all)
+        const changed = !again || !model._sameEntries(list, model._all)
         if (changed) {
             const facts = model._factsOf(list)
             const moved = model._viewDir !== model.dir
             if (moved || (model.kindFilter !== "" && !facts.shares.some(s => s.kind === model.kindFilter))) model.kindFilter = ""
             model.facts = facts
             model._all = list
-            model._askPeek(list)
+            model._resetPeek(list)
             // an empty search says nothing about the folder: only another folder changes the look
             if (moved) {
                 // a walk along the columns stays in them, whatever was chosen in the folders on the way
@@ -958,15 +996,22 @@ QtObject {
         function onThumbReady(seq, path, thumb) {
             if (!path || !thumb) return
             model._thumbs[path] = thumb
+            delete model._thumbsInFlight[path]
             model.thumbReady(path, thumb)
         }
         function onPeekReady(seq, items) {
             if (seq !== model._peekSeq) return
+            const updated = {}
+            let hasDimensions = false
             for (const it of items) {
                 it.mtime = model._peekMtime[it.path]
                 model._peek[it.path] = it
+                delete model._peekInFlight[it.path]
+                updated[it.path] = it
+                if (it.width > 0 && it.height > 0) hasDimensions = true
             }
             model.peekRev += 1
+            model.peekItems(updated, hasDimensions)
             model.peeked()
         }
         function onMkdirResult(msg) {

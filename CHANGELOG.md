@@ -6,6 +6,8 @@ The same list in Russian: [CHANGELOG.ru.md](CHANGELOG.ru.md); both change togeth
 
 ## [Unreleased]
 
+## [0.2.0] - 2027-01-01
+
 ### New
 - An equalizer: one for all the sound of the system
 - Twelve more ways for the wallpaper to change, one of them a paper plane, and a random one every time
@@ -44,3 +46,5 @@ The same list in Russian: [CHANGELOG.ru.md](CHANGELOG.ru.md); both change togeth
 - A window maximised while it still wobbles is no longer drawn bent and cut off
 - A recording keeps its sound when the output device or a sound filter changes
 - Choosing a value in an unfolding row of a menu works again
+- The preview of a widget's settings works again
+- A large folder shown as tiles stays quick and light on memory instead of stalling while scrolling

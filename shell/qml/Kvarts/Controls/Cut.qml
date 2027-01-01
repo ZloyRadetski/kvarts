@@ -178,13 +178,25 @@ Item {
                 return `M${a} ${i}H${width - b}${to(Cut.TopRight, w, b)}V${height - c}${to(Cut.BottomRight, width - c, h)}`
                      + `H${d}${to(Cut.BottomLeft, i, height - d)}V${a}${to(Cut.TopLeft, a, i)}Z`
             }
+            // four corner masks alone, so the CPU renderer does not scanline-fill the whole picture area
+            function corners() {
+                const w = width, h = height
+                const a = cut.cornerAt(Cut.TopLeft), b = cut.cornerAt(Cut.TopRight), c = cut.cornerAt(Cut.BottomRight), d = cut.cornerAt(Cut.BottomLeft)
+                const cutMode = Theme.cutCorners
+                let p = ""
+                if (a > 0) p += cutMode ? `M0 0H${a}L0 ${a}Z` : `M0 0H${a}A${a} ${a} 0 0 0 0 ${a}Z`
+                if (b > 0) p += cutMode ? `M${w} 0V${b}L${w - b} 0Z` : `M${w} 0V${b}A${b} ${b} 0 0 0 ${w - b} 0Z`
+                if (c > 0) p += cutMode ? `M${w} ${h}H${w - c}L${w} ${h - c}Z` : `M${w} ${h}H${w - c}A${c} ${c} 0 0 0 ${w} ${h - c}Z`
+                if (d > 0) p += cutMode ? `M0 ${h}V${h - d}L${d} ${h}Z` : `M0 ${h}V${h - d}A${d} ${d} 0 0 0 ${d} ${h}Z`
+                return p
+            }
             ShapePath {
-                fillColor: cut.fill; strokeWidth: -1; fillRule: ShapePath.OddEvenFill
-                PathSvg { path: `M0 0H${hole.width}V${hole.height}H0Z` + hole.outline(0) }
+                fillColor: cut.fill; strokeWidth: -1
+                PathSvg { path: hole.corners() }
             }
             ShapePath {
                 fillColor: "transparent"; strokeColor: cut.lined && !cut.part ? cut.line : "transparent"; strokeWidth: cut.lined && !cut.part ? cut.lineWidth : -1
-                PathSvg { path: hole.outline(cut.lineWidth / 2) }
+                PathSvg { path: cut.lined && !cut.part ? hole.outline(cut.lineWidth / 2) : "" }
             }
         }
     }

@@ -8,6 +8,7 @@ FileScroll {
     signal menuRequested(var rows, real gx, real gy)
     signal sortRequested(real gx, real gy)
 
+    relaysOnPeek: true
     readonly property real size: (picker.thumbSize === "small" ? 0.72 : picker.thumbSize === "large" ? 1.4 : 1) * (picker.zoom || 1)
     readonly property real pad: width < 520 ? 8 : Theme.s4 - 8    // the tiles have 8 of their own
     readonly property real base: Math.round(142 * size)          // own: the height of a picture before its row is stretched
@@ -28,7 +29,8 @@ FileScroll {
         // folders first, or everything mixed when they are not sorted apart
         let dirs = 0
         while (dirs < list.length && list[dirs].is_dir) dirs++
-        const apart = !list.slice(dirs).some(e => e.is_dir)
+        let apart = true
+        for (let i = dirs; i < list.length; i++) if (list[i].is_dir) { apart = false; break }
         if (!apart) dirs = 0
         if (dirs > 0) {
             put({ kind: "section", title: I18n.tr("Folders"), note: String(dirs), sorts: dirs === list.length, h: 46 })
@@ -120,7 +122,6 @@ FileScroll {
                 readonly property bool selected: !!e && root.picker.selRev >= 0 && root.picker.isSelected(e.path)
                 readonly property bool target: !!cell && root.dropAt === cell.i
                 readonly property bool lit: !!cell && root.hovered === cell.i
-                readonly property var known: e && root.picker.peekRev >= 0 ? root.picker.peekOf(e.path) : null
                 visible: !!cell
                 x: cell ? cell.x : 0
                 width: cell ? cell.w : 0; height: line.row ? line.row.h - Theme.s1 : 0
@@ -153,7 +154,7 @@ FileScroll {
                     Text {
                         id: lasts
                         anchors.centerIn: parent
-                        text: tile.known ? root.say.duration(tile.known.duration_ms) : ""
+                        text: art.known ? root.say.duration(art.known.duration_ms) : ""
                         color: Theme.inkBright
                         font.family: Theme.fontMono; font.pixelSize: Theme.fLabel
                     }
@@ -182,8 +183,8 @@ FileScroll {
                     elide: Text.ElideRight
                     text: {
                         if (!tile.e) return ""
-                        if (tile.e.is_dir) return tile.known ? root.say.items(tile.known.count || 0) : ""
-                        const px = tile.known && tile.known.width > 0 && tile.width > 180 ? " · " + tile.known.width + "×" + tile.known.height : ""
+                        if (tile.e.is_dir) return art.known ? root.say.items(art.known.count || 0) : ""
+                        const px = art.known && art.known.width > 0 && tile.width > 180 ? " · " + art.known.width + "×" + art.known.height : ""
                         return root.say.size(tile.e.size) + px
                     }
                     color: Theme.dim

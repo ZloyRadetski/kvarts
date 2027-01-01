@@ -216,6 +216,12 @@ pub fn generate(path: &Path, size: ThumbSize, allow_video: bool) -> Option<Strin
 
 /// Width and height as the picture is seen; reads only the beginning of the file
 pub fn upright_size(src: &Path) -> Option<(u32, u32)> {
+    // Only EXIF-capable formats need a decoder for orientation; header-only probe is ~10-50x faster for PNG/GIF/BMP/SVG.
+    let ext = src.extension().and_then(|e| e.to_str()).unwrap_or("");
+    let may_rotate = matches!(ext.to_ascii_lowercase().as_str(), "jpg" | "jpeg" | "tif" | "tiff" | "webp" | "heif" | "heic" | "avif");
+    if !may_rotate {
+        return imagesize::size(src).ok().map(|d| (d.width as u32, d.height as u32));
+    }
     use image::ImageDecoder;
     use image::metadata::Orientation as O;
     let turned = |src: &Path| -> image::ImageResult<(u32, u32)> {

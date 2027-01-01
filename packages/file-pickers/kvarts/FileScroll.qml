@@ -18,6 +18,7 @@ Item {
     property var build: () => ({ rows: [], tall: 0 })
     property Component line
     property bool active: visible
+    property bool relaysOnPeek: false
     property var gripAt: (cell, x, y) => true
     readonly property bool oneClick: picker.isManager && Config.get("file_picker.one_click", false) === true
     property real inset: 0                     // the height of what is pinned over the top (a header)
@@ -73,13 +74,30 @@ Item {
     // another tab is another picker: its files were read long ago, so nothing below would say that they changed
     onPickerChanged: relay()
 
+    Timer {
+        id: peekRelayTimer
+        interval: 80
+        onTriggered: root.relay()
+    }
     Connections {
         target: root.picker
         function onEntriesChanged() { root.relay() }
         function onDirsFirstChanged() { root.later() }
         function onThumbSizeChanged() { root.later() }
         function onZoomChanged() { root.later() }
-        function onPeeked() { root.later() }
+        function onPeekItems(updated, hasDimensions) {
+            if (root.relaysOnPeek && hasDimensions) peekRelayTimer.restart()
+            if (root.picker.viewMode === "grid" && root.rows.length > 0) {
+                for (let r = Math.max(0, root.first - 2); r <= Math.min(root.rows.length - 1, root.last + 4); r++) {
+                    for (const c of root.rows[r].cells || []) {
+                        if (c.e.is_dir && updated[c.e.path] && (updated[c.e.path].pics || []).length > 0) {
+                            thumbTimer.restart()
+                            return
+                        }
+                    }
+                }
+            }
+        }
         function onRevealRequested(index) { Qt.callLater(root.reveal, index) }
     }
 
@@ -363,22 +381,34 @@ Item {
         if (e) picker.activate(e)
     }
 
-    // ---- thumbnails: of what is seen and a little further
+    // ---- thumbnails & peek: of what is seen and a little further
     Timer {
         id: thumbTimer
         interval: 60
         onTriggered: {
-            if (!root.active) return
+            if (!root.active || !root.rows.length) return
             const want = []
+            const wantPeek = []
             const add = p => { if (!root.picker.thumbOf(p)) want.push(p) }
-            for (let r = Math.max(0, root.first - 2); r <= Math.min(root.rows.length - 1, root.last + 4); r++) {
+            const grid = root.picker.viewMode === "grid"
+            const rMin = Math.max(0, root.first - 2)
+            const rMaxThumb = Math.min(root.rows.length - 1, root.last + 4)
+            const rMaxPeek = Math.min(root.rows.length - 1, root.last + 6)
+            for (let r = rMin; r <= rMaxPeek; r++) {
                 for (const c of root.rows[r].cells || []) {
-                    if (c.e.is_dir) {
-                        const known = root.picker.peekOf(c.e.path)
-                        if (known && root.picker.viewMode === "grid") (known.pics || []).forEach(add)
-                    } else if (!c.e.thumb && (c.e.kind === "image" || (c.e.kind === "video" && root.picker.videoThumbs))) add(c.e.path)
+                    const e = c.e
+                    const known = root.picker.peekOf(e.path)
+                    if (!known && (e.is_dir || e.kind === "image" || (grid && e.kind === "text") || (e.kind === "video" && root.picker.videoThumbs))) {
+                        wantPeek.push(e.path)
+                    }
+                    if (r <= rMaxThumb) {
+                        if (e.is_dir) {
+                            if (known && grid) (known.pics || []).forEach(add)
+                        } else if (!e.thumb && (e.kind === "image" || (e.kind === "video" && root.picker.videoThumbs))) add(e.path)
+                    }
                 }
             }
+            if (wantPeek.length > 0 && root.picker.requestPeek) root.picker.requestPeek(wantPeek)
             if (want.length > 0) root.picker.requestThumbs(want)
         }
     }
