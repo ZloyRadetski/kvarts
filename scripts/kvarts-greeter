@@ -31,6 +31,12 @@ user = "greeter"
 # the login screen's KWin starts with the same picture (kwin/curtain), and only then the splash quits. When anything of this
 # fails, the splash quits as it always did
 HANDOVER = Path('/run/kvarts-greeter')
+SPLASH = Path('/usr/share/plymouth/themes/kvarts/splash.script')     # written by kvarts-splash
+LEAVE = 'kvarts-leave'      # a splash that knows this word ends on a picture made to go on from, within LEAVE_TIME
+LEAVE_TIME = 0.5            # its 10 ticks take 0.2 s at best; with two large monitors Plymouth draws at half that speed
+WAKE_TIME = 1500            # ms a monitor may stay dark after its mode or HDR changed; nothing moves before that
+# `kvarts-splash trial on`: the splash ran in the login screen's mode and HDR already. There is a file per such monitor
+EARLY_SCREENS = Path('/run/kvarts-early-screen')
 UNITS = {
     'plymouth-quit-wait.service': '[Service]\nExecStart=\nExecStart=-/usr/local/bin/kvarts-greeter splash-hold\nTimeoutStartSec=15\n',
     'plymouth-quit.service': '[Unit]\nAfter=plymouth-quit-wait.service\n\n'
@@ -313,6 +319,38 @@ def plymouth(*args):
         return False
 
 
+def splash_facts():
+    """the settings of the installed boot splash, for a login screen that goes on from its picture; None = not one of ours,
+    or one that stops at any moment"""
+    try:
+        conf = Path('/etc/plymouth/plymouthd.conf').read_text()
+        text = SPLASH.read_text()
+    except (OSError, ValueError):
+        return None
+    if not re.search(r'(?m)^Theme=kvarts\s*$', conf) or LEAVE not in text:
+        return None
+    facts, colours, cells = {'dir': str(SPLASH.parent)}, {}, []
+    for line in text.split('\n\n', 1)[0].splitlines():
+        if m := re.fullmatch(r'cfg\.cells\[\d+\] = (\d+);', line):
+            cells.append(int(m[1]))
+        elif m := re.fullmatch(r'cfg\.(\w+)\.([rgb]) = ([\d.]+);', line):
+            colours.setdefault(m[1], {})[m[2]] = round(float(m[3]) * 255)
+        elif m := re.fullmatch(r'cfg\.(\w+) = (?:"(.*)"|(-?[\d.]+));', line):
+            facts[m[1]] = m[2] if m[3] is None else float(m[3])
+    if not cells or 'package' not in facts:
+        return None
+    return facts | {k: '#%02x%02x%02x' % (c['r'], c['g'], c['b']) for k, c in colours.items() if len(c) == 3} | {'cells': cells}
+
+
+def text_console(tty):
+    """greetd left the console as the splash had it (early-screen/console.c), where no text shows"""
+    try:
+        with open(tty, 'wb', buffering=0) as f:
+            fcntl.ioctl(f, 0x4B3A, 0)       # KDSETMODE, KD_TEXT
+    except OSError as e:
+        print(f'kvarts-greeter: {tty}: {e}', file=sys.stderr)
+
+
 def splash_hold():
     """before greetd: the splash stops drawing and lets go of the graphics card, its last frame stays"""
     if not plymouth('--ping'):
@@ -324,8 +362,13 @@ def splash_hold():
         shutil.chown(HANDOVER / 'greeter', 'greeter')
     except LookupError:
         pass
+    # the splash comes to rest on its last picture; one that does not know the word is not waited for
+    if splash_facts() and plymouth('update', f'--status={LEAVE}'):
+        time.sleep(LEAVE_TIME)
     if not plymouth('deactivate'):
         plymouth('quit')
+    elif EARLY_SCREENS.is_dir():
+        (HANDOVER / 'keep-picture').touch()
 
 
 def splash_end():
@@ -337,6 +380,10 @@ def splash_end():
             save_frames(card, HANDOVER / 'frame')
     except (OSError, ValueError, struct.error) as e:
         print(f'kvarts-greeter: no picture of the splash: {e}', file=sys.stderr)
+    try:
+        (HANDOVER / 'frame/done').touch()       # the curtain waits for this
+    except OSError:
+        pass
     until = time.monotonic() + 20
     while time.monotonic() < until and not (HANDOVER / 'greeter/text').exists():
         if subprocess.run(['systemctl', '-q', 'is-failed', 'greetd.service']).returncode == 0:
@@ -345,7 +392,17 @@ def splash_end():
             plymouth('quit', '--retain-splash')
             return
         time.sleep(0.1)
+    text_console('/dev/tty1')
     plymouth('quit')    # no login screen: the text console must be visible again
+
+
+def copy_frame(fd, offset, pitch, fb_h, x, y, width, height, to):
+    with mmap.mmap(fd, pitch * fb_h, mmap.MAP_SHARED, mmap.PROT_READ, offset=offset) as screen:
+        rows = b''.join(screen[(y + r) * pitch + x * 4:(y + r) * pitch + (x + width) * 4] for r in range(height))
+    head = struct.pack('<2sIIIIiiHHIIiiII', b'BM', 54 + len(rows), 0, 54, 40, width, -height, 1, 32, 0, len(rows), 0, 0, 0, 0)
+    part = to.with_suffix('.part')
+    part.write_bytes(head + rows)
+    part.rename(to)
 
 
 def save_frames(card, out):
@@ -356,6 +413,7 @@ def save_frames(card, out):
         return struct.unpack(layout, data)
 
     fd = os.open(card, os.O_RDWR | os.O_CLOEXEC)
+    copies = []
     try:
         try:
             fcntl.ioctl(fd, 0x641f)  # DRM_IOCTL_DROP_MASTER: the login screen's KWin must get it
@@ -382,14 +440,20 @@ def save_frames(card, out):
             if bpp != 32 or not handle or x + width > fb_w or y + height > fb_h:
                 continue
             offset = ask(0xb3, '=2IQ', handle, 0, 0)[2]
-            with mmap.mmap(fd, pitch * fb_h, mmap.MAP_SHARED, mmap.PROT_READ, offset=offset) as screen:
-                rows = b''.join(screen[(y + r) * pitch + x * 4:(y + r) * pitch + (x + width) * 4] for r in range(height))
-            head = struct.pack('<2sIIIIiiHHIIiiII', b'BM', 54 + len(rows), 0, 54, 40, width, -height, 1, 32, 0, len(rows), 0, 0, 0, 0)
-            part = out / (place.name + '.part')
-            part.write_bytes(head + rows)
-            part.rename(out / (place.name.removeprefix(card.name + '-') + '.bmp'))
+            name = place.name.removeprefix(card.name + '-')
+            (out / f'{name}.clock').write_text(str(struct.unpack_from('=I', got[8])[0]))
+            # reading the card's memory is slow (0.4 s for a large monitor), so all monitors are read at once
+            if child := os.fork():
+                copies.append(child)
+                continue
+            try:
+                copy_frame(fd, offset, pitch, fb_h, x, y, width, height, out / f'{name}.bmp')
+            finally:
+                os._exit(0)
     finally:
         os.close(fd)
+        for child in copies:
+            os.waitpid(child, 0)
 
 
 def handover(on):
@@ -404,10 +468,36 @@ def handover(on):
     subprocess.run(['systemctl', 'daemon-reload'], check=True)
 
 
+def splash_shown(frames, config):
+    """what the login screen goes on from, None = nothing. Asked only inside its KWin: the curtain has waited for the frames
+    there, while `session` starts before they are written"""
+    if not any(frames.glob('*.bmp')) or not (facts := splash_facts()):
+        return None
+    facts['settle'] = 0
+    try:
+        for o in monitors(json.loads(config.read_text())):
+            was = frames / f"{o.get('connectorName')}.clock"
+            if was.exists():
+                clock = ((o.get('mode') or {}).get('cvt') or {}).get('clock')
+                hdr = o.get('highDynamicRange') and not (EARLY_SCREENS / o['connectorName']).exists()
+                if hdr or clock and clock != int(was.read_text()):
+                    facts['settle'] = WAKE_TIME
+    except (OSError, ValueError, AttributeError, TypeError):
+        pass
+    return facts
+
+
 def ui():
     """inside the login screen's KWin: run the host, give up if it shows nothing in time"""
     home = Path(os.environ['HOME'])
-    host = subprocess.Popen(['quickshell', '-p', os.environ['KVARTS_GREETER_DIR'] + '/host'],
+    env = dict(os.environ)
+    if frames := env.get('KVARTS_CURTAIN_DIR'):
+        env['KVARTS_GREETER_SPLASH'] = json.dumps(splash_shown(Path(frames), home / '.config/kwinoutputconfig.json'))
+        try:    # the login screen has no log: this tells afterwards what it went on from
+            (HANDOVER / 'greeter/splash.json').write_text(env['KVARTS_GREETER_SPLASH'])
+        except OSError:
+            pass
+    host = subprocess.Popen(['quickshell', '-p', os.environ['KVARTS_GREETER_DIR'] + '/host'], env=env,
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     watchdog = threading.Timer(20, host.kill)
     watchdog.start()
@@ -458,6 +548,7 @@ def session():
                     return
         except OSError as e:
             print(f'kvarts-greeter: {e}', file=sys.stderr)
+    text_console('/dev/tty')
     tell_splash('text')
     fallback = os.environ.get('KVARTS_GREETER_FALLBACK', 'agreety --cmd /usr/local/bin/kvarts-session').split()
     os.execvp(fallback[0], fallback)
@@ -527,6 +618,12 @@ def enable():
 
 def disable():
     handover(False)
+    # `kvarts-splash trial`: only our login screen surely takes the colour table of that splash away
+    if Path('/etc/kvarts/trial-entry').exists():
+        subprocess.run(['limine-entry-tool', '--remove-kernel', 'kvarts-trial'], check=True)
+        for kernel in {p.read_text().strip() for p in Path('/usr/lib/modules').glob('*/pkgbase')}:
+            if kernel.endswith('-eac'):     # with our login screen off its image is built without that splash
+                subprocess.run(['limine-mkinitcpio', kernel], check=True)
     subprocess.run(['systemctl', 'disable', 'greetd.service'], check=True)
     if unit_exists('plasmalogin.service'):
         subprocess.run(['systemctl', 'enable', 'plasmalogin.service'], check=True)

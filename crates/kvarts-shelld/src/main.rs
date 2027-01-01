@@ -94,8 +94,9 @@ struct State {
     open: Open,
     /// the screen under the pointer when a popup's shortcut was pressed; "" when opened another way
     output: String,
-    /// configd's last snapshot
-    config: Value,
+    /// only the slot tables extracted from configd's snapshot (global + per-screen)
+    slot_global: HashMap<String, (String, String)>,
+    slot_screens: HashMap<String, Vec<(String, String)>>,
     /// per slot: the packages in use (to notice a change)
     sigs: HashMap<String, String>,
     /// per slot: (pid, when it last beat)
@@ -181,14 +182,34 @@ impl Core {
         let mut restart = vec![];
         {
             let mut st = self.st.lock().unwrap();
+            let mut slot_global = HashMap::new();
+            let mut slot_screens: HashMap<String, Vec<(String, String)>> = HashMap::new();
             for slot in slot_names().iter().filter(|s| values["slots"][s.as_str()].is_object()) {
                 let sig = signature(&values, slot);
                 match st.sigs.insert(slot.to_string(), sig.clone()) {
                     Some(old) if old != sig => restart.push(slot.clone()),
                     _ => {}
                 }
+                let s = &values["slots"][slot.as_str()];
+                slot_global.insert(
+                    slot.clone(),
+                    (s["package"].as_str().unwrap_or("").to_string(), s["file"].as_str().unwrap_or("").to_string()),
+                );
+                if let Some(o) = values["screens"].as_object() {
+                    let entries: Vec<(String, String)> = o
+                        .values()
+                        .filter_map(|scr| {
+                            let ss = &scr["values"]["slots"][slot.as_str()];
+                            ss.is_object().then(|| (ss["package"].as_str().unwrap_or("").to_string(), ss["file"].as_str().unwrap_or("").to_string()))
+                        })
+                        .collect();
+                    if !entries.is_empty() {
+                        slot_screens.insert(slot.clone(), entries);
+                    }
+                }
             }
-            st.config = values;
+            st.slot_global = slot_global;
+            st.slot_screens = slot_screens;
         }
         for slot in restart {
             tokio::task::spawn_blocking(move || restart_slot(&slot));
@@ -199,12 +220,21 @@ impl Core {
     fn package_of(&self, slot: &str, url: &str) -> (String, String, Option<String>) {
         let st = self.st.lock().unwrap();
         let default = kvarts_config::slots::Slots::load().get(slot).map(|s| s.default.clone()).unwrap_or_default();
-        let mut candidates = vec![st.config["slots"][slot].clone()];
-        if let Some(o) = st.config["screens"].as_object() {
-            candidates.extend(o.values().map(|s| s["values"]["slots"][slot].clone()));
-        }
-        let current = st.config["slots"][slot]["package"].as_str().unwrap_or("").to_string();
-        let by_url = candidates.iter().find(|c| !url.is_empty() && c["file"].as_str() == Some(url)).and_then(|c| c["package"].as_str()).map(String::from);
+        let current = st.slot_global.get(slot).map(|(p, _)| p.clone()).unwrap_or_default();
+        let by_url = if url.is_empty() {
+            None
+        } else {
+            st.slot_global
+                .get(slot)
+                .filter(|(_, f)| f == url)
+                .map(|(p, _)| p.clone())
+                .or_else(|| {
+                    st.slot_screens
+                        .get(slot)
+                        .and_then(|v| v.iter().find(|(_, f)| f == url).map(|(p, _)| p.clone()))
+                })
+                .filter(|p| !p.is_empty())
+        };
         (current, default, by_url)
     }
 }
@@ -494,7 +524,7 @@ impl Core {
         }
     }
 
-    async fn handle(&self, c: ShellCommand, peer: Option<u32>) {
+    async fn handle(&self, c: ShellCommand, peer: Option<u32>, peer_slot: Option<String>) {
         match c {
             ShellCommand::Toggle { popup } => {
                 self.st.lock().unwrap().output.clear();
@@ -507,11 +537,12 @@ impl Core {
                 }
             }
             ShellCommand::Alive { slot, pid: _ } => {
-                // the pid the client claims is ignored: the kernel's peer pid must be in that slot's own unit
-                let Some(pid) = peer.filter(|p| in_slot_unit(*p, &slot)) else { return };
-                if !slot_names().iter().any(|s| *s == slot) {
-                    return;
-                }
+                // the pid the client claims is ignored: the kernel's peer credentials (already verified at accept)
+                // must belong to that slot's own unit
+                let valid = peer_slot
+                    .as_deref()
+                    .is_some_and(|s| slot_names().iter().any(|k| k == &slot) && format!("kvarts-slot@{s}.service") == unit(&slot));
+                let Some(pid) = peer.filter(|_| valid) else { return };
                 let mut st = self.st.lock().unwrap();
                 st.beats.insert(slot, (pid, Instant::now()));
                 if !st.revealed && st.beats.contains_key("wallpaper") && st.beats.contains_key("panel") {
@@ -544,17 +575,13 @@ impl Core {
     }
 }
 
-/// is `pid` running inside `kvarts-slot@<slot>.service`? (only known slot names, no path tricks)
-fn in_slot_unit(pid: u32, slot: &str) -> bool {
-    slot_names().iter().any(|s| s == slot) && cgroup_has_slot(&std::fs::read_to_string(format!("/proc/{pid}/cgroup")).unwrap_or_default(), slot)
-}
-
+#[cfg(test)]
 fn cgroup_has_slot(cgroup: &str, slot: &str) -> bool {
     let want = unit(slot);
     cgroup.split('/').any(|p| p.trim() == want)
 }
 
-#[tokio::main]
+#[tokio::main(flavor = "current_thread")]
 async fn main() -> Result<()> {
     let (events, _) = broadcast::channel(8);
     let core = Arc::new(Core { st: Mutex::new(State::default()), events: events.clone(), bus: Default::default(), popups: kvarts_config::slots::Slots::load().popups(), picker: Default::default(), screen_picker: Default::default() });
@@ -589,13 +616,13 @@ async fn main() -> Result<()> {
     tokio::spawn(core.clone().watch_actions());
     tokio::spawn(core.clone().watch_hangs());
 
-    let (tx, mut rx) = mpsc::unbounded_channel::<(ShellCommand, Option<u32>)>();
+    let (tx, mut rx) = mpsc::unbounded_channel::<(ShellCommand, Option<u32>, Option<String>)>();
     let c = core.clone();
     tokio::spawn(async move {
-        while let Some((cmd, peer)) = rx.recv().await {
+        while let Some((cmd, peer, slot)) = rx.recv().await {
             // a failure notification can take a while: do not hold up the next command
             let c = c.clone();
-            tokio::spawn(async move { c.handle(cmd, peer).await });
+            tokio::spawn(async move { c.handle(cmd, peer, slot).await });
         }
     });
     let c = core.clone();
@@ -618,7 +645,7 @@ async fn main() -> Result<()> {
         // the picker's commands are handled here, in order with each other and with the connection closing
         if let Some(c) = pick.picker.lock().unwrap().handle(c, from) {
             if let Some(c) = pick.screen_picker.lock().unwrap().handle(c, from) {
-                let _ = tx.send((c, from.pid));
+                let _ = tx.send((c, from.pid, from.slot.clone()));
             }
         }
     });
@@ -776,10 +803,10 @@ mod more_tests {
     async fn a_launch_is_told_to_every_slot() {
         let (c, mut rx) = core(&[]);
         for bad in ["", "a\nb", &"x".repeat(256)] {
-            c.handle(ShellCommand::Launched { app: bad.into() }, None).await;
+            c.handle(ShellCommand::Launched { app: bad.into() }, None, None).await;
         }
         assert!(rx.try_recv().is_err());
-        c.handle(ShellCommand::Launched { app: "firefox".into() }, None).await;
+        c.handle(ShellCommand::Launched { app: "firefox".into() }, None, None).await;
         assert_eq!(rx.try_recv().unwrap(), ShellEvent::Launched { app: "firefox".into() });
     }
     #[test]

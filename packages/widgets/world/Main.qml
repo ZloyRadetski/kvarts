@@ -11,11 +11,15 @@ Item {
     readonly property int minCols: 12
     readonly property int minRows: 7
     readonly property bool front: true
+    property bool covered: false
     property var cfg: ({})
     property date now: new Date()
     readonly property var zones: cfg.zones || ["Europe/London", "America/New_York", "Asia/Tokyo"]
     readonly property int back: 6                 // hours shown before now
-    Timer { interval: 5000; repeat: true; running: root.visible; triggeredOnStart: true; onTriggered: root.now = new Date() }
+    Timer {
+        interval: 15000; repeat: true; running: root.visible && !root.covered; triggeredOnStart: true
+        onTriggered: { const d = new Date(); if (d.getMinutes() !== root.now.getMinutes() || d.getHours() !== root.now.getHours()) root.now = d }
+    }
 
     WidgetCard { id: card; anchors.fill: parent; title: I18n.tr("World time"); note: root.now.toLocaleTimeString(Qt.locale(I18n.lang), "HH:mm") }
     Column {

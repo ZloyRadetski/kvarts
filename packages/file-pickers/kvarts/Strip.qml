@@ -3,7 +3,8 @@ import Kvarts 1.0
 import Kvarts.Controls 1.0
 
 // The strip over the files, in three groups: where one was (back, forward, up), where one is (the path), and what is seen of
-// it (the search, the views, the menu with everything else). `extras` are the buttons a person put here through that menu.
+// it (the search, the views, the menu with everything else). The search is a button until it is wanted: the room goes to
+// the path. `extras` are the buttons a person put here through that menu.
 //
 // The path: a name goes to that folder, the arrow after it lists the folders inside, "…" stands for the middle of a long
 // way. A click on the empty rest of the line, or Ctrl+L, lets one type the path; the last name opens a menu of its own.
@@ -204,7 +205,8 @@ Item {
 
         Field {
             id: filter
-            visible: root.roomy || inputFocus || text !== ""
+            // open while it is typed in or something is being looked for
+            visible: inputFocus || text !== ""
             anchors.verticalCenter: parent.verticalCenter
             width: root.roomy ? Math.max(160, Math.min(260, root.width * 0.24)) : 150
             icon: "find"; clearable: true

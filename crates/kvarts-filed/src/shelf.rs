@@ -172,6 +172,8 @@ impl Shelf {
             new.push(item);
         }
         if paths.is_empty() && !text.is_empty() {
+            // cap shelf text items at 128 KiB so huge pastes cannot bloat RAM or shelf.json
+            let text = if text.len() > 128 * 1024 { &text[..text.floor_char_boundary(128 * 1024)] } else { text };
             let kind = if is_link(text) { ShelfKind::Link } else { ShelfKind::Text };
             match st.items.iter().position(|i| i.kind == kind && i.text == text) {
                 Some(at) => new.push(st.items.remove(at)),

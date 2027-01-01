@@ -41,6 +41,7 @@
 #include <cmath>
 #include <memory>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 namespace KWin
@@ -74,6 +75,11 @@ public:
     bool blocksDirectScanout() const override
     {
         return false;
+    }
+
+    bool isActive() const override
+    {
+        return (!m_hidden.empty() || !m_veils.empty()) && !(m_look == Absent && m_apps.isEmpty() && m_windows.isEmpty());
     }
 
     void reconfigure(ReconfigureFlags) override
@@ -205,16 +211,29 @@ private:
 
     void watch(Window *w)
     {
+        if (w->excludeFromCapture()) {
+            m_hidden.insert(w);
+        }
         connect(w, &Window::damaged, this, [this, w] {
             if (auto it = m_blurred.find(w); it != m_blurred.end()) {
                 it->second.changed = true;
             }
         });
-        connect(w, &Window::excludeFromCaptureChanged, this, [this, w] { forget(w); });
+        connect(w, &Window::excludeFromCaptureChanged, this, [this, w] {
+            if (w->excludeFromCapture()) {
+                m_hidden.insert(w);
+            } else {
+                m_hidden.erase(w);
+            }
+            forget(w);
+        });
     }
 
     void forget(Window *w)
     {
+        if (!w->excludeFromCapture() || w->isDeleted()) {
+            m_hidden.erase(w);
+        }
         if (m_blurred.contains(w)) {
             effects->makeOpenGLContextCurrent();
             m_blurred.erase(w);
@@ -418,6 +437,7 @@ private:
     SceneView *m_view = nullptr;
     std::vector<Veil> m_veils; // bottom to top
     std::unordered_map<const Window *, size_t> m_order;
+    std::unordered_set<const Window *> m_hidden;
     size_t m_next = 0;
     Region m_region;
 

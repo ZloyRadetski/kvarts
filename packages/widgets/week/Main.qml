@@ -10,6 +10,7 @@ Item {
     readonly property int minCols: 11
     readonly property int minRows: 5
     readonly property bool front: true
+    property bool covered: false
     property date today: new Date()
     property int away: 0
     readonly property var loc: Qt.locale(I18n.lang)
@@ -23,7 +24,7 @@ Item {
         t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7))
         return Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 86400000 + 1) / 7)
     }
-    Timer { interval: 30000; repeat: true; running: true; onTriggered: { const d = new Date(); if (d.getDate() !== root.today.getDate()) root.today = d } }
+    Timer { interval: 60000; repeat: true; running: root.visible && !root.covered; triggeredOnStart: true; onTriggered: { const d = new Date(); if (d.getDate() !== root.today.getDate()) root.today = d } }
 
     WidgetCard {
         id: card

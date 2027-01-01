@@ -26,6 +26,7 @@
 #include <QtWidgets/QApplication>
 #include <QtGui/QTextDocumentFragment>
 #include <QtWidgets/QLabel>
+#include <QtWidgets/QMainWindow>
 #include <QtWidgets/QMenu>
 #include <QtWidgets/QMenuBar>
 #include <QtWidgets/QPushButton>
@@ -105,7 +106,7 @@ public:
             if (!e->spontaneous()) if (auto *m = qobject_cast<QMenu *>(o)) opening(m);
             break;
         case QEvent::Hide:
-            if (unseen.remove(o)) static_cast<QWidget *>(o)->setAttribute(Qt::WA_DontShowOnScreen, false);
+            if (!unseen.isEmpty() && unseen.remove(o)) static_cast<QWidget *>(o)->setAttribute(Qt::WA_DontShowOnScreen, false);
             if (top && o == top) forget();                      // the program closed it itself
             break;
         case QEvent::ShortcutOverride:
@@ -245,8 +246,14 @@ private:
         // not: over another popup, away from the pointer (its place would be a guess), in a menu bar (that one goes from
         // menu to menu by itself)
         if (!owner || !owner->underMouse() || QApplication::activePopupWidget() || m->graphicsProxyWidget() || !m->isWindow() || m->windowType() != Qt::Popup) return false;
-        const auto bars = owner->findChildren<QMenuBar *>();
-        for (const auto *bar : bars) if (bar->activeAction() && bar->activeAction()->menu() == m) return false;
+        if (auto *mw = qobject_cast<QMainWindow *>(owner)) {
+            if (const auto *bar = mw->findChild<QMenuBar *>(QString(), Qt::FindDirectChildrenOnly)) {
+                if (bar->activeAction() && bar->activeAction()->menu() == m) return false;
+            }
+        } else {
+            const auto bars = owner->findChildren<QMenuBar *>();
+            for (const auto *bar : bars) if (bar->activeAction() && bar->activeAction()->menu() == m) return false;
+        }
 
         since.start();
         rows.clear();

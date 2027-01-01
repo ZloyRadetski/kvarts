@@ -14,15 +14,17 @@ Item {
     property bool hovered: false
     property int delay: 450
     property var card: null
+    property Item leaving: null          // dismissed and fading out
     readonly property bool wanted: text !== "" && hovered && !!item && item.visible
     visible: false
     onWantedChanged: if (wanted) wait.restart(); else dismiss()
-    Component.onDestruction: if (card) card.destroy()
+    // a hint cannot outlive its thing: what it does by itself stops with the thing, and it would stay on the window
+    Component.onDestruction: { if (card) card.destroy(); if (leaving) leaving.destroy() }
     Timer { id: wait; interval: root.delay; onTriggered: root.show() }
 
     function dismiss() {
         wait.stop()
-        if (card) card.up = false
+        if (card) { card.up = false; leaving = card }
         card = null
     }
     function show() {

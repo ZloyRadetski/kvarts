@@ -38,6 +38,7 @@
 #include <QFile>
 #include <QImage>
 #include <QStandardPaths>
+#include <QThread>
 #include <QTimer>
 #include <QVariantAnimation>
 
@@ -86,6 +87,7 @@ private:
     static constexpr int LONGEST = 5000;
     static constexpr int TOGETHER = 500; // how long a finished monitor waits for the others
     static constexpr int FADE = 200;
+    static constexpr int WAIT = 1000; // for the boot splash's last frame
 
     // the wallpaper's window reads this when it starts
     void tell(bool opening)
@@ -115,20 +117,34 @@ private:
             ? QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + QLatin1String("/kvarts/curtain/")
             : m_login + QLatin1Char('/');
         m_dark = m_login.isEmpty() && QFile::exists(dir + QLatin1String("dark"));
+        // The splash's frame is saved while this KWin starts. KWin must not draw before that: there would be black instead
+        // of the splash, and the frame would be read from a monitor that shows KWin's own picture.
+        for (int waited = 0; !m_login.isEmpty() && waited < WAIT && !QFile::exists(dir + QLatin1String("done")); waited += 5) {
+            QThread::msleep(5);
+        }
         if (m_dark) {
             tell(true);
         }
         for (LogicalOutput *o : workspace()->outputs()) {
-            QImage picture(dir + o->name() + QLatin1String(".bmp"));
-            if (picture.isNull()) {
-                continue;
-            }
+            const QString path = dir + o->name() + QLatin1String(".bmp");
+            QImage picture;
             if (m_dark) {
-                picture = QImage(1, 1, QImage::Format_RGB32);
+                if (!QFile::exists(path)) {
+                    continue;
+                }
+                picture = QImage(1, 1, QImage::Format_RGBA8888_Premultiplied);
                 picture.fill(Qt::black);
+            } else {
+                picture = QImage(path);
+                if (picture.isNull()) {
+                    continue;
+                }
+                if (picture.format() != QImage::Format_RGBA8888_Premultiplied) {
+                    picture = picture.convertToFormat(QImage::Format_RGBA8888_Premultiplied);
+                }
             }
             auto item = std::make_unique<ImageItem>(kwinApp()->scene()->overlayItem());
-            item->setImage(picture.convertToFormat(QImage::Format_RGBA8888_Premultiplied));
+            item->setImage(picture);
             item->setZ(1000);
             m_pictures[o] = std::move(item);
         }

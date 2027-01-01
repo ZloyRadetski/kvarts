@@ -13,6 +13,7 @@
 //! * QML / JS: `I18n.tr("…")`, `I18n.trc("context", "…")`, `I18n.trn("one", "other", n)`;
 //! * Rust: `tr("…")`, `trc("context", "…")`, `trn("one", "other", n)`, `tr_noop("…")` (also as methods), and the
 //!   helpers that translate their first argument: `fs::say("…", …)`, `made("…", …)`;
+//! * the scripts of Kvarts (`scripts/kvarts-…`): `tr("…")`;
 //! * TOML (settings manifests, themes, package manifests): the values of `title subtitle desc label
 //!   button name description`, as a string or `{ text = "…", context = "…" }`.
 //!
@@ -58,6 +59,11 @@ impl Messages {
     }
 }
 
+/// the Python and shell programs of Kvarts have no extension: `scripts/kvarts-…`
+fn script(p: &Path) -> bool {
+    p.extension().is_none() && p.parent().is_some_and(|d| d.ends_with("scripts"))
+}
+
 fn files(root: &Path, out: &mut Vec<PathBuf>) {
     let Ok(rd) = std::fs::read_dir(root) else { return };
     let mut v: Vec<_> = rd.flatten().map(|e| e.path()).collect();
@@ -68,7 +74,7 @@ fn files(root: &Path, out: &mut Vec<PathBuf>) {
             if !SKIP_DIRS.contains(&name) && !name.starts_with('.') {
                 files(&p, out);
             }
-        } else if matches!(p.extension().and_then(|e| e.to_str()), Some("qml" | "js" | "rs" | "toml")) && name != "Cargo.toml" {
+        } else if matches!(p.extension().and_then(|e| e.to_str()), Some("qml" | "js" | "rs" | "toml")) && name != "Cargo.toml" || script(&p) {
             out.push(p);
         }
     }
@@ -228,6 +234,7 @@ fn collect(root: &Path) -> Result<Messages> {
             Some("qml" | "js") => scan_code(&text, &rel, true, &mut m),
             // this tool's own sources only talk about the functions
             Some("rs") if !rel.contains("kvarts-i18n") && !rel.ends_with("i18n.rs") => scan_code(&text, &rel, false, &mut m),
+            None => scan_code(&text, &rel, false, &mut m),
             Some("toml") => {
                 let v: toml::Value = toml::from_str(&text).with_context(|| format!("{rel} is not valid TOML"))?;
                 scan_toml(&v, None, &rel, &mut m);

@@ -10,6 +10,7 @@ Item {
     readonly property int minCols: 8
     readonly property int minRows: 6
     readonly property bool front: true
+    property bool covered: false
     property var cfg: ({})
     property var store: null
     property date now: new Date()
@@ -35,7 +36,7 @@ Item {
     }
     onStoreChanged: begin()
     onKeyChanged: begin()
-    Timer { interval: 30000; repeat: true; running: true; onTriggered: { const d = new Date(); if (d.getDate() !== root.now.getDate()) root.now = d } }
+    Timer { interval: 60000; repeat: true; running: root.visible && !root.covered; triggeredOnStart: true; onTriggered: { const d = new Date(); if (d.getDate() !== root.now.getDate()) root.now = d } }
 
     WidgetCard {
         id: card

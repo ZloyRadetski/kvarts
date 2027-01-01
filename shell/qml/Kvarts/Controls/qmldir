@@ -99,6 +99,7 @@ Shake 1.0 Shake.qml
 ShareBar 1.0 ShareBar.qml
 singleton Popups 1.0 Popups.qml
 SlidePlate 1.0 SlidePlate.qml
+Slots 1.0 Slots.qml
 SpeedGraph 1.0 SpeedGraph.qml
 Surface 1.0 Surface.qml
 SwitchRow 1.0 SwitchRow.qml

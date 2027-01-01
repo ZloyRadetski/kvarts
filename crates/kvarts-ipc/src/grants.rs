@@ -3,7 +3,12 @@
 //! in use; the daemons refuse a slot's process what its packages did not declare. Everyone else
 //! (Settings, `kvarts-ctl`, programs started from the panel) is not limited. This is transparency,
 //! not a sandbox: QML can do what the slot process can.
-use std::{collections::BTreeMap, path::Path, sync::Mutex, time::SystemTime};
+use std::{
+    collections::BTreeMap,
+    path::{Path, PathBuf},
+    sync::{Arc, Mutex},
+    time::SystemTime,
+};
 
 /// what each restricted slot may do
 pub type Grants = BTreeMap<String, Vec<String>>;
@@ -28,15 +33,31 @@ pub fn slot_of_pid(pid: i32) -> Option<String> {
     slot_of_cgroup(&read("cgroup")?).map(str::to_string)
 }
 
-fn current() -> Grants {
-    static CACHE: Mutex<Option<(SystemTime, Grants)>> = Mutex::new(None);
-    let Ok(changed) = std::fs::metadata(file()).and_then(|m| m.modified()) else { return Grants::new() };
+struct Cached {
+    path: PathBuf,
+    mtime: Option<SystemTime>,
+    grants: Arc<Grants>,
+}
+
+fn current() -> Arc<Grants> {
+    static CACHE: Mutex<Option<Cached>> = Mutex::new(None);
+    let path = file();
     let mut cache = CACHE.lock().unwrap();
-    if cache.as_ref().is_none_or(|(t, _)| *t != changed) {
-        let g = std::fs::read_to_string(file()).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default();
-        *cache = Some((changed, g));
+    // looked at every time: what is taken away must not be usable a moment longer
+    let mtime = std::fs::metadata(&path).and_then(|m| m.modified()).ok();
+    if let Some(c) = cache.as_ref() {
+        if c.path == path && c.mtime == mtime {
+            return Arc::clone(&c.grants);
+        }
     }
-    cache.as_ref().map(|c| c.1.clone()).unwrap_or_default()
+    let grants = Arc::new(
+        mtime
+            .and_then(|_| std::fs::read_to_string(&path).ok())
+            .and_then(|t| serde_json::from_str(&t).ok())
+            .unwrap_or_default(),
+    );
+    *cache = Some(Cached { path, mtime, grants: Arc::clone(&grants) });
+    grants
 }
 
 /// a slot that is not listed (no packages: the wallpaper; or configd has not written yet) is not limited

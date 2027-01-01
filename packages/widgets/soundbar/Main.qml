@@ -58,26 +58,26 @@ Item {
     // or curves, so a frame is a handful of uniforms whatever the size and the number of bars.
     readonly property int bandCount: 64
     property var lv: new Array(64).fill(0)
+    property var _work: new Array(64).fill(0)
     property int count: 0
     property bool silent: true      // every band at rest
     function step() {
         const k = bandCount, b = Spectrum.bands, act = Spectrum.active
-        const cur = lv, next = new Array(k)
+        const cur = lv
         let moving = false, any = false
         for (let j = 0; j < k; j++) {
             // the highs are quieter by nature
             const want = act ? Math.min(1, b[j] * sens * (0.8 + 0.5 * j / k)) : 0
             const was = cur[j]
             // up quickly, down by the smoothing
-            const now = want > was ? was + (want - was) * 0.7 : was * smooth + want * (1 - smooth)
-            next[j] = now < 0.002 ? 0 : now
-            if (next[j] !== was) moving = true
-            if (next[j] !== 0) any = true
+            let now = want > was ? was + (want - was) * 0.7 : was * smooth + want * (1 - smooth)
+            if (now < 0.002) now = 0
+            if (now !== was) { cur[j] = now; moving = true }
+            if (now !== 0) any = true
         }
         // nothing moves and nothing shows: nothing is sent to the GPU
         if (!moving) return
         silent = !any
-        lv = next
         if (drifts && Anim.on) phase = (phase + 0.03 + 0.12 * mean()) % (200 * Math.PI)
         push()
     }
@@ -87,7 +87,8 @@ Item {
         const k = bandCount, n = count
         let v = lv
         if (columns && n <= k) {
-            v = new Array(k).fill(0)
+            v = _work
+            for (let i = 0; i < k; i++) v[i] = 0
             for (let i = 0; i < n; i++) {
                 const lo = Math.floor(i * k / n), hi = Math.max(lo + 1, Math.floor((i + 1) * k / n))
                 let m = 0
@@ -95,8 +96,13 @@ Item {
                 v[i] = m
             }
         } else if (flowing) {
+            v = _work
             // weights 1 2 3 4 3 2 1 over the neighbours; past the ends the last band goes on
-            v = v.map((_, i) => { let s = 0; for (let d = -3; d <= 3; d++) s += (4 - Math.abs(d)) * lv[Math.max(0, Math.min(k - 1, i + d))]; return s / 16 })
+            for (let i = 0; i < k; i++) {
+                let s = 0
+                for (let d = -3; d <= 3; d++) s += (4 - Math.abs(d)) * lv[Math.max(0, Math.min(k - 1, i + d))]
+                v[i] = s / 16
+            }
         }
         const e = eff
         e.p3 = Qt.vector4d(phase, mean(), 0, 0)
@@ -104,7 +110,7 @@ Item {
     }
     onCountChanged: push()
     onLookChanged: push()
-    Connections { target: Spectrum; enabled: !root.preview; function onBandsChanged() { root.step() } }
+    Connections { target: Spectrum; enabled: !root.quiet; function onBandsChanged() { root.step() } }
     // silence is reported once and then nothing comes: the fall to rest is timed here
     Timer {
         interval: 33; repeat: true

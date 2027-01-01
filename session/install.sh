@@ -151,6 +151,8 @@ put "$ROOT/kwin/motion" ~/.local/share/kvarts/kwin-motion
 # the wallpaper from KWin's first frame, until the desktop is there: a KWin plugin
 put "$ROOT/kwin/curtain" ~/.local/share/kvarts/kwin-curtain
 ~/.local/share/kvarts/kwin-curtain/build.sh ~/.local/lib/kvarts/plugins || echo "warning: the KWin curtain plugin did not build (needs g++)" >&2
+# HDR before the boot splash: built and used only by `kvarts-splash trial on`
+put "$ROOT/early-screen" ~/.local/share/kvarts/early-screen
 install -m644 "$ROOT/session/kvarts-settings.desktop" ~/.local/share/applications/kvarts-settings.desktop
 install -D -m644 "$ROOT/session/kvarts-settings.svg" ~/.local/share/icons/hicolor/scalable/apps/kvarts-settings.svg
 install -m644 "$ROOT/session/kvarts-taskmgr.desktop" ~/.local/share/applications/kvarts-taskmgr.desktop

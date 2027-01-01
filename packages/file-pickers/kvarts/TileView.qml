@@ -102,13 +102,19 @@ FileScroll {
                 onActed: { const p = head.mapToItem(root, head.width, head.height); root.sortRequested(p.x, p.y) }
             }
         }
+        // the tiles stay when a line gets fewer: made anew at every width, they made the window follow the hand in jumps
         Repeater {
-            model: line.kind === "cells" ? line.row.cells.length : 0
+            model: Slots { wanted: line.kind === "cells" ? line.row.cells.length : 0 }
             Surface {
                 id: tile
                 required property int index
                 readonly property var cell: line.row && line.row.cells ? line.row.cells[index] || null : null
-                readonly property var e: cell ? cell.e : null
+                // taken over only when it is another file: rows are laid anew at every width, and the name, the picture
+                // and the marks have no reason to be worked out again
+                property var e: null
+                function take() { const now = cell ? cell.e : null; if (now !== e) e = now }
+                onCellChanged: take()
+                Component.onCompleted: take()
                 readonly property real edge: line.row && line.row.edge || 8
                 readonly property real art: line.row && line.row.art || 0
                 readonly property bool selected: !!e && root.picker.selRev >= 0 && root.picker.isSelected(e.path)

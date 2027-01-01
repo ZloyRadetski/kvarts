@@ -4,7 +4,7 @@ use crate::{home, matching::norm};
 use std::path::{Path, PathBuf};
 
 /// the catalog configd wrote for the current language; English is the text itself
-#[derive(Default)]
+#[derive(Default, Clone)]
 pub struct Lang {
     pub code: String,
     messages: serde_json::Value,

@@ -11,6 +11,7 @@ ExecStart=%h/.local/bin/kvarts-wmd
 # does nothing while KWin runs; after it, borrowed shortcuts are returned to the file Plasma reads
 ExecStopPost=%h/.local/bin/kvarts-wmd restore-keys
 Environment=MALLOC_ARENA_MAX=2
+Environment=MALLOC_TRIM_THRESHOLD_=65536
 # a daemon that hangs is restarted too: it reports to systemd itself (kvarts-ipc, alive.rs)
 NotifyAccess=main
 Restart=on-failure

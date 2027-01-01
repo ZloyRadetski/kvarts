@@ -18,7 +18,13 @@ Scope {
             required property var modelData
             builtin: root.builtin
             pictures: root.pictures
-            onGone: root.alive = false
+            onGone: {
+                // release QQuickItemGrabResult bitmaps so they do not accumulate in kvarts-slot@wallpaper
+                root.pictures.urls = {}
+                root.pictures.taken = {}
+                root.pictures.held = {}
+                root.alive = false
+            }
         }
     }
 }

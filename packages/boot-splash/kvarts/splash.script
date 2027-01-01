@@ -1,5 +1,6 @@
-# The mark is made of dots on the same grid as the login screen: 144 dots from top to bottom, the mark in the middle.
-# Whatever frame is on the screen when the login screen takes over, it goes on from there without a jump.
+# A calm light passes over the three facets of the mark, one after another; under it a thin line of progress.
+# Before the login screen comes, the mark lights up whole and the line fills. The login screen goes on from that picture:
+# packages/greeter/kvarts/FromSplash.qml repeats the arithmetic of the places here, change both together.
 Window.SetBackgroundTopColor(cfg.background.r, cfg.background.g, cfg.background.b);
 Window.SetBackgroundBottomColor(cfg.background.r, cfg.background.g, cfg.background.b);
 
@@ -7,7 +8,7 @@ W = Window.GetWidth(); H = Window.GetHeight();
 cx = Window.GetX() + Math.Int(W / 2);
 cy = Window.GetY() + Math.Int(H / 2);
 
-# the dot size that fits this screen best
+# the pictures that fit this screen best: 144 cells from top to bottom
 CELL = cfg.cells[0];
 for (i = 1; cfg.cells[i]; i++) {
     a = H / 144 - cfg.cells[i]; if (a < 0) a = 0 - a;
@@ -15,42 +16,74 @@ for (i = 1; cfg.cells[i]; i++) {
     if (a < b) CELL = cfg.cells[i];
 }
 
-# the mark grows from its middle, then now and then a ripple runs through it
-INTRO = 14; WAVE = 34; PAUSE = 30;
-SIDE = 36 * CELL;
+# times in ticks, 50 a second. The light comes to a facet, leaves it, and the mark rests until the next round
+REST = 0.42; COME = 84; LEAVE = 96; ROUND = 300; NEXT = 55; ENTER = 40;
+SIDE = 32 * CELL;
 if (cfg.mark) {
-    for (i = 0; i < INTRO + WAVE; i++) frames[i] = Image("mark-" + CELL + "-" + i + ".png");
-    mark.sprite = Sprite(frames[0]);
-    mark.sprite.SetPosition(cx - SIDE / 2, cy - SIDE / 2, 10);
+    facet[0].sprite = Sprite(Image("mark-left-" + CELL + ".png"));
+    facet[1].sprite = Sprite(Image("mark-top-" + CELL + ".png"));
+    facet[2].sprite = Sprite(Image("mark-bottom-" + CELL + ".png"));
+    for (i = 0; i < 3; i++) {
+        facet[i].sprite.SetPosition(cx - SIDE / 2, cy - SIDE / 2, 10);
+        facet[i].sprite.SetOpacity(0);
+    }
+}
+fun soft(x) { return 0.5 - 0.5 * Math.Cos(x * Math.Pi); }
+fun light(t) {
+    if (t < 0) return REST;
+    t = t % ROUND;
+    if (t < COME) return REST + (1 - REST) * soft(t / COME);
+    if (t < COME + LEAVE) return 1 - (1 - REST) * soft((t - COME) / LEAVE);
+    return REST;
 }
 
-word.image = Image("wordmark.png");
-wy = cy + SIDE / 2 + CELL;
-if (!cfg.mark) wy = cy - word.image.GetHeight();
-word.sprite = Sprite(word.image);
-word.sprite.SetPosition(cx - Math.Int(word.image.GetWidth() / 2), wy, 10);
-word.sprite.SetOpacity(0);
+# the drawn mark ends 0.27 of its picture under the middle
+below = cy;
+if (cfg.mark) below = cy + Math.Int(SIDE * 0.27);
+if (cfg.wordmark != "") {
+    word.image = Image("wordmark.png");
+    word.sprite = Sprite(word.image);
+    below += 5 * CELL;
+    word.sprite.SetPosition(cx - Math.Int(word.image.GetWidth() / 2), below, 10);
+    word.sprite.SetOpacity(0);
+    below += word.image.GetHeight();
+}
 
-tick = 0; shown = 0;
+# `kvarts-greeter splash-hold` says it is time and waits for this: LEAVING ticks to the last picture
+tick = 0; leaving = 0; LEAVING = 10; bar_was = 0;
+for (i = 0; i < 3; i++) { lit[i] = 0; was[i] = 0; }
+fun status_cb(status) {
+    if (status != "kvarts-leave" || leaving) return;
+    leaving = 1; bar_was = at;
+    for (i = 0; i < 3; i++) was[i] = lit[i];
+}
+Plymouth.SetUpdateStatusFunction(status_cb);
+fun leave() {
+    k = 1;
+    if (leaving < LEAVING) k = soft(leaving / LEAVING);
+    leaving++;
+    if (cfg.mark) for (i = 0; i < 3; i++) facet[i].sprite.SetOpacity(was[i] + (1 - was[i]) * k);
+    if (cfg.wordmark != "") word.sprite.SetOpacity(1);
+    if (cfg.progress) { at = bar_was + (1 - bar_was) * k; draw_bar(); }
+}
 fun refresh_cb() {
+    if (leaving) { leave(); return; }
     tick++;
     if (cfg.progress) slide_bar();
-    if (tick <= 40) word.sprite.SetOpacity(tick / 40);
-    if (!cfg.mark || tick % 2) return;
-    f = Math.Int(tick / 2);
-    if (f >= INTRO) {
-        f = (f - INTRO) % (WAVE + PAUSE);
-        # the pause comes first: the whole mark stands still for a moment before the first ripple
-        if (f < PAUSE) f = INTRO + WAVE - 1; else f = INTRO + f - PAUSE;
+    enter = 1;
+    if (tick < ENTER) enter = soft(tick / ENTER);
+    if (cfg.wordmark != "" && tick <= ENTER) word.sprite.SetOpacity(enter);
+    if (cfg.mark) for (i = 0; i < 3; i++) {
+        lit[i] = enter * light(tick - ENTER / 2 - i * NEXT);
+        facet[i].sprite.SetOpacity(lit[i]);
     }
-    if (f != shown) { mark.sprite.SetImage(frames[f]); shown = f; }
 }
 
 # progress: a plain bar. Plymouth guesses it from the last boot and may jump, so the bar slides after the guess
-BAR = Math.Int(H / 270); if (BAR < 4) BAR = 4;
+BAR = Math.Int(H / 360 + 0.5); if (BAR < 2) BAR = 2;
 BW = Math.Int(cfg.bar_width * H / 1080); if (BW > W * 0.8) BW = Math.Int(W * 0.8);
 bx = cx - Math.Int(BW / 2);
-by = wy + word.image.GetHeight() + 3 * CELL;
+by = below + 10 * CELL;
 want = 0; at = 0; drawn = 0;
 if (cfg.progress) {
     fillimg = Image("rule.png");
@@ -63,8 +96,8 @@ fun progress_cb(duration, progress) {
     if (progress > 1) progress = 1;
     if (progress > want) want = progress;
 }
-fun slide_bar() {
-    at += (want - at) * 0.08;
+fun slide_bar() { at += (want - at) * 0.08; draw_bar(); }
+fun draw_bar() {
     w = Math.Int(BW * at + 0.5);
     if (w > drawn) { fill.sprite.SetImage(fillimg.Scale(w, BAR)); drawn = w; }
 }

@@ -13,11 +13,18 @@ Item {
     property bool covered: false
     // drawn for a preset's picture: it asks the system for nothing and shows made-up content
     readonly property bool preview: !!parent && parent.preview === true
+    readonly property bool seen: visible && !covered && !preview
+    property bool watching: false
+    function sync() {
+        if (seen && !watching) { watching = true; SystemLoad.watch() }
+        else if (!seen && watching) { watching = false; SystemLoad.unwatch() }
+    }
+    onSeenChanged: sync()
     readonly property var load: preview ? ({ down: 4.2e6, up: 6.1e5,
         downHistory: Array.from({ length: 60 }, (_, i) => 3e6 + 1.8e6 * Math.sin(i / 5) + 8e5 * Math.sin(i / 1.7)),
         upHistory: Array.from({ length: 60 }, (_, i) => 5e5 + 2.5e5 * Math.sin(i / 7) + 1.5e5 * Math.sin(i / 2.3)) }) : SystemLoad
-    Component.onCompleted: if (!preview) SystemLoad.watch()
-    Component.onDestruction: if (!preview) SystemLoad.unwatch()
+    Component.onCompleted: sync()
+    Component.onDestruction: if (watching) SystemLoad.unwatch()
 
     WidgetCard { id: card; anchors.fill: parent; title: I18n.tr("Network") }
     component Way: Item {

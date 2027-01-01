@@ -133,11 +133,26 @@ fn write_private(path: &std::path::Path, data: &[u8]) -> std::io::Result<()> {
     r
 }
 
-/// the user's language, if configd wrote a catalog
+/// the user's language, if configd wrote a catalog (cached by mtime so multiple lookups don't re-parse JSON)
 fn tr(s: &str) -> String {
-    let text = std::fs::read_to_string(kvarts_ipc::runtime_dir().join("i18n.json")).unwrap_or_default();
-    let dict: serde_json::Value = serde_json::from_str(&text).unwrap_or_default();
-    dict["messages"][s].as_str().unwrap_or(s).to_string()
+    static CACHE: Mutex<Option<(std::time::SystemTime, HashMap<String, String>)>> = Mutex::new(None);
+    let path = kvarts_ipc::runtime_dir().join("i18n.json");
+    let mtime = std::fs::metadata(&path).and_then(|m| m.modified()).ok();
+    let mut cache = CACHE.lock().unwrap_or_else(|e| e.into_inner());
+    match mtime {
+        Some(mt) => {
+            if cache.as_ref().is_none_or(|(t, _)| *t != mt) {
+                let map = std::fs::read_to_string(&path)
+                    .ok()
+                    .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
+                    .and_then(|v| v.get("messages").and_then(|m| serde_json::from_value::<HashMap<String, String>>(m.clone()).ok()))
+                    .unwrap_or_default();
+                *cache = Some((mt, map));
+            }
+            cache.as_ref().and_then(|(_, m)| m.get(s)).cloned().unwrap_or_else(|| s.to_string())
+        }
+        None => s.to_string(),
+    }
 }
 
 fn notify(title: &str, body: &str) {
@@ -292,7 +307,7 @@ async fn watch_idle(holders: awake::Shared, mut awake_changed: mpsc::UnboundedRe
                     idle.arm(&rules);
                 }
             }
-            _ = night_tick.tick() => {
+            _ = night_tick.tick(), if night.needs_tick() => {
                 night.tick();
             }
             Some(()) = awake_changed.recv() => {
@@ -319,7 +334,7 @@ async fn watch_idle(holders: awake::Shared, mut awake_changed: mpsc::UnboundedRe
     }
 }
 
-#[tokio::main]
+#[tokio::main(flavor = "current_thread")]
 async fn main() -> Result<()> {
     let (events, _) = broadcast::channel::<SessionEvent>(8);
     let saved = std::fs::read_to_string(timer_file()).ok().and_then(|s| s.trim().parse().ok());

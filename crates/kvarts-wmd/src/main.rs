@@ -95,10 +95,24 @@ fn rebrand_slot_window(w: &mut Window) {
     if w.pid == 0 || (w.wm_class != "org.quickshell" && w.app != "org.quickshell") {
         return;
     }
-    let Ok(raw) = std::fs::read(format!("/proc/{}/environ", w.pid)) else { return };
-    let is_fm_slot = raw
-        .split(|&b| b == 0)
-        .any(|entry| entry == b"KVARTS_SLOT=file-manager" || entry == b"KVARTS_SLOT=aux");
+    static CACHE: std::sync::LazyLock<std::sync::Mutex<std::collections::HashMap<u32, bool>>> =
+        std::sync::LazyLock::new(Default::default);
+    let is_fm_slot = {
+        let mut cache = CACHE.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(&cached) = cache.get(&w.pid) {
+            cached
+        } else {
+            let Ok(raw) = std::fs::read(format!("/proc/{}/environ", w.pid)) else { return };
+            let v = raw
+                .split(|&b| b == 0)
+                .any(|entry| entry == b"KVARTS_SLOT=file-manager" || entry == b"KVARTS_SLOT=aux");
+            if cache.len() >= 128 {
+                cache.clear();
+            }
+            cache.insert(w.pid, v);
+            v
+        }
+    };
     if is_fm_slot && !w.title.starts_with("kvarts-") {
         w.app = "kvarts-files".into();
         w.wm_class = "kvarts-files".into();
@@ -374,7 +388,7 @@ fn main() -> Result<()> {
     run()
 }
 
-#[tokio::main]
+#[tokio::main(flavor = "multi_thread", worker_threads = 2)]
 async fn run() -> Result<()> {
     kvarts_ipc::ensure_free("wm")?;
     let (events, _) = broadcast::channel(256);
@@ -466,7 +480,11 @@ async fn run() -> Result<()> {
     let snap_sh = sh.clone();
     let coming = reopen::expected(&conn).await;
     let snapshot: kvarts_ipc::Snapshot<Event> = Arc::new(move || {
-        snap_sh.state.lock().unwrap().snapshot()
+        let st = snap_sh.state.lock().unwrap();
+        if kvarts_ipc::alive::probing() {
+            return Event::Snapshot { windows: Vec::new(), active: String::new(), current_layout: 0, layouts: Vec::new(), pointer: String::new(), expected: Vec::new() };
+        }
+        st.snapshot()
     });
     let tx = sh.cmd_tx.clone();
     let wm = sh.clone();

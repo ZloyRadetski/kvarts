@@ -148,7 +148,7 @@ PopupWindow {
         HoverHandler { id: cardHover }
         DragHover { id: cardDrag; anchors.fill: parent; armed: false }
 
-        Loader { id: content; sourceComponent: root.showWindows ? windowsC : hintC }
+        Loader { id: content; active: root.visible; sourceComponent: root.showWindows ? windowsC : hintC }
     }
 
     Component { id: hintC

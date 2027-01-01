@@ -242,7 +242,12 @@ PanelWindow {
             win.now = new Date(); win.filter = "all"; win.expanded = win.grid; win.show("search"); field.forceActiveFocus()
         }
     }
-    Timer { interval: 1000; repeat: true; running: Shell.isOpen("launcher"); onTriggered: win.now = new Date() }
+    // ticks on the minute (or the second) itself, so the header is never late
+    SystemClock {
+        precision: win.mode === "timer" ? SystemClock.Seconds : SystemClock.Minutes
+        enabled: Shell.isOpen("launcher")
+        onDateChanged: win.now = date
+    }
 
     // ---- the picture of the header (Settings → App Launcher)
     readonly property string builtinPictures: Quickshell.env("HOME") + "/.local/share/kvarts/builtin/wallpapers"
@@ -334,7 +339,7 @@ PanelWindow {
                 Image {
                     id: picture
                     visible: win.art
-                    anchors { fill: parent; margins: Theme.s2; bottomMargin: 0 } source: win.art ? win.fileUrl(win.picture) : ""; fillMode: Image.PreserveAspectCrop
+                    anchors { fill: parent; margins: Theme.s2; bottomMargin: 0 } source: win.visible && win.art ? win.fileUrl(win.picture) : ""; fillMode: Image.PreserveAspectCrop
                     sourceSize.width: 1280; asynchronous: true; cache: false; opacity: 0.7
                 }
                 Rectangle {

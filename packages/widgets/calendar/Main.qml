@@ -10,10 +10,14 @@ Item {
     readonly property int minCols: 12
     readonly property int minRows: 12
     readonly property bool front: true
+    property bool covered: false
     property date today: new Date()
     property int away: 0
     readonly property date month: new Date(today.getFullYear(), today.getMonth() + away, 1)
-    Timer { interval: 60000; repeat: true; running: true; onTriggered: root.today = new Date() }
+    Timer {
+        interval: 60000; repeat: true; running: root.visible && !root.covered; triggeredOnStart: true
+        onTriggered: { const d = new Date(); if (d.getDate() !== root.today.getDate() || d.getMonth() !== root.today.getMonth()) root.today = d }
+    }
 
     WidgetCard { anchors.fill: parent }
 

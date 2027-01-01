@@ -1,17 +1,25 @@
 import QtQuick
+import Quickshell
 import Kvarts 1.0
 
 // A desktop widget: the desktop gives it a size (in cells of its grid) and the widget fills it.
 // cols/rows: the size it is added with; minCols/minRows: the smallest it can be resized to.
 Item {
+    id: root
     readonly property int cols: 16
     readonly property int rows: 6
     readonly property int minCols: 6
     readonly property int minRows: 3
     property var cfg: ({})          // the widget's settings (options.toml), set by the desktop
     readonly property bool bare: true       // text on the wallpaper: the desktop picks its colour
+    property bool covered: false
     property date now: new Date()
-    Timer { interval: 1000; running: parent.visible; repeat: true; onTriggered: parent.now = new Date() }
+    // ticks on the minute itself, so the face is never late; asleep while nothing of it is seen
+    SystemClock {
+        precision: root.cfg.seconds ? SystemClock.Seconds : SystemClock.Minutes
+        enabled: root.visible && !root.covered
+        onDateChanged: root.now = date
+    }
 
     readonly property var zones: cfg.zones || []
     readonly property string format: cfg.seconds ? "HH:mm:ss" : "HH:mm"

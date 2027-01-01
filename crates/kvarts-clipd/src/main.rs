@@ -7,7 +7,7 @@ use kvarts_proto::{ClipCommand, ClipEvent, ClipItem, ConfigEvent};
 use std::{
     io::{Read, Write},
     path::PathBuf,
-    process::{Child, Command, Stdio},
+    process::{Command, Stdio},
     sync::{
         atomic::{AtomicBool, Ordering},
         Arc, Mutex,
@@ -149,10 +149,10 @@ impl List {
         let max_images = self.max_images;
         self.items.retain(|it| {
             let mut keep = it.pinned || { loose += 1; loose <= max_items };
+            // what is pinned stays, whatever it weighs: the user asked for it to be kept
             if keep && !it.pinned && it.kind == "image" {
-                let size = std::fs::metadata(&it.path).map_or(0, |m| m.len());
                 images += 1;
-                image_bytes += size;
+                image_bytes += std::fs::metadata(&it.path).map_or(0, |m| m.len());
                 keep = images <= max_images && image_bytes <= MAX_IMAGE_TOTAL;
             }
             if !keep {
@@ -342,7 +342,7 @@ fn main() -> anyhow::Result<()> {
     if std::env::args().nth(1).as_deref() == Some("push") {
         return push();
     }
-    tokio::runtime::Builder::new_multi_thread().enable_all().build()?.block_on(daemon())
+    tokio::runtime::Builder::new_current_thread().enable_all().build()?.block_on(daemon())
 }
 
 async fn daemon() -> anyhow::Result<()> {
@@ -371,15 +371,13 @@ async fn daemon() -> anyhow::Result<()> {
         }
     };
     let enabled = Arc::new(AtomicBool::new(true));
-    let watcher_child: Arc<Mutex<Option<Child>>> = Arc::new(Mutex::new(None));
     let watcher_wake = Arc::new(Notify::new());
 
     // Watch config.sock for clipboard.enabled, clipboard.max_items, clipboard.max_images
     {
-        let (list, enabled, watcher_child, watcher_wake, tell) = (
+        let (list, enabled, watcher_wake, tell) = (
             list.clone(),
             enabled.clone(),
-            watcher_child.clone(),
             watcher_wake.clone(),
             tell.clone(),
         );
@@ -394,14 +392,7 @@ async fn daemon() -> anyhow::Result<()> {
                         let cfg = ClipConfig::from_snapshot(&values);
                         let prev = enabled.swap(cfg.enabled, Ordering::SeqCst);
                         if prev != cfg.enabled {
-                            if !cfg.enabled {
-                                if let Some(mut ch) = watcher_child.lock().unwrap().take() {
-                                    let _ = ch.kill();
-                                    let _ = ch.wait();
-                                }
-                            } else {
-                                watcher_wake.notify_one();
-                            }
+                            watcher_wake.notify_one();
                         }
                         let (trimmed, gone) = {
                             let mut l = list.lock().unwrap();
@@ -421,52 +412,37 @@ async fn daemon() -> anyhow::Result<()> {
 
     // the watcher lives only while `clipboard.enabled` is true; if it dies (no Wayland yet) it is started again
     {
-        let (enabled, watcher_child, watcher_wake) = (enabled.clone(), watcher_child.clone(), watcher_wake.clone());
+        let (enabled, watcher_wake) = (enabled.clone(), watcher_wake.clone());
         tokio::spawn(async move {
             loop {
                 if !enabled.load(Ordering::SeqCst) {
                     watcher_wake.notified().await;
                     continue;
                 }
-                let me_c = me.clone();
-                let child_slot = watcher_child.clone();
-                let en = enabled.clone();
-                let _ = tokio::task::spawn_blocking(move || {
-                    if !en.load(Ordering::SeqCst) {
-                        return;
-                    }
-                    let Ok(child) = Command::new("wl-paste")
-                        .arg("--no-newline")
-                        .arg("--watch")
-                        .arg(&me_c)
-                        .arg("push")
-                        .stdout(Stdio::null())
-                        .spawn()
-                    else {
-                        return;
-                    };
-                    *child_slot.lock().unwrap() = Some(child);
-                    loop {
-                        let done = {
-                            let mut guard = child_slot.lock().unwrap();
-                            match guard.as_mut() {
-                                Some(ch) => match ch.try_wait() {
-                                    Ok(Some(_)) | Err(_) => {
-                                        *guard = None;
-                                        true
-                                    }
-                                    Ok(None) => false,
-                                },
-                                None => true,
+                let Ok(mut child) = tokio::process::Command::new("wl-paste")
+                    .arg("--no-newline")
+                    .arg("--watch")
+                    .arg(&me)
+                    .arg("push")
+                    .stdout(Stdio::null())
+                    .kill_on_drop(true)
+                    .spawn()
+                else {
+                    tokio::time::sleep(std::time::Duration::from_secs(2)).await;
+                    continue;
+                };
+                loop {
+                    tokio::select! {
+                        _ = child.wait() => break,
+                        _ = watcher_wake.notified() => {
+                            if !enabled.load(Ordering::SeqCst) {
+                                let _ = child.kill().await;
+                                let _ = child.wait().await;
+                                break;
                             }
-                        };
-                        if done {
-                            break;
                         }
-                        std::thread::sleep(std::time::Duration::from_millis(250));
                     }
-                })
-                .await;
+                }
                 if enabled.load(Ordering::SeqCst) {
                     tokio::time::sleep(std::time::Duration::from_secs(2)).await;
                 }
@@ -475,7 +451,13 @@ async fn daemon() -> anyhow::Result<()> {
     }
     let snapshot: kvarts_ipc::Snapshot<ClipEvent> = {
         let list = list.clone();
-        Arc::new(move || ClipEvent::Items { items: list.lock().unwrap().items.clone() })
+        Arc::new(move || {
+            let l = list.lock().unwrap();
+            if kvarts_ipc::alive::probing() {
+                return ClipEvent::Items { items: Vec::new() };
+            }
+            ClipEvent::Items { items: l.items.clone() }
+        })
     };
     // what was deleted or cleared last
     let removed: Arc<Undo<Vec<ClipItem>>> = Arc::default();
@@ -486,6 +468,7 @@ async fn daemon() -> anyhow::Result<()> {
             let mut l = list.lock().unwrap();
             let mut copy = None;
             let mut taken = Vec::new();
+            let mut pinned_dirty = false;
             let changed = match c {
                 ClipCommand::Push { text, kind, path } => {
                     if enabled.load(Ordering::SeqCst) {
@@ -496,6 +479,7 @@ async fn daemon() -> anyhow::Result<()> {
                 }
                 ClipCommand::Copy { id } => match l.take(id) {
                     Some(it) => {
+                        pinned_dirty = it.pinned && it.kind != "image";
                         copy = Some(it);
                         true
                     }
@@ -503,10 +487,18 @@ async fn daemon() -> anyhow::Result<()> {
                 },
                 ClipCommand::Delete { id } => {
                     taken = l.remove(|i| i.id == id);
+                    pinned_dirty = taken.iter().any(|i| i.pinned && i.kind != "image");
                     !taken.is_empty()
                 }
                 ClipCommand::Pin { id, pinned } => {
-                    l.items.iter_mut().filter(|i| i.id == id).for_each(|i| i.pinned = pinned);
+                    for i in l.items.iter_mut().filter(|i| i.id == id) {
+                        if i.pinned != pinned {
+                            i.pinned = pinned;
+                            if i.kind != "image" {
+                                pinned_dirty = true;
+                            }
+                        }
+                    }
                     true
                 }
                 ClipCommand::Clear => {
@@ -514,7 +506,10 @@ async fn daemon() -> anyhow::Result<()> {
                     !taken.is_empty()
                 }
                 ClipCommand::Undo => match removed.take() {
-                    Ok(Some(items)) => l.restore(items),
+                    Ok(Some(items)) => {
+                        pinned_dirty = items.iter().any(|i| i.pinned && i.kind != "image");
+                        l.restore(items)
+                    }
                     Ok(None) => false,
                     Err(late) => {
                         l.gone.extend(late);
@@ -531,24 +526,30 @@ async fn daemon() -> anyhow::Result<()> {
             let gone = std::mem::take(&mut l.gone);
             let gone = l.unused(gone);
             // file I/O and spawning happen with the list released
-            let pinned = changed.then(|| l.pinned_json());
+            let pinned = (changed && pinned_dirty).then(|| l.pinned_json());
             drop(l);
-            forget(&gone);
+            if !gone.is_empty() {
+                runtime.spawn_blocking(move || forget(&gone));
+            }
             if let Some(n) = expiring {
                 let (list, removed) = (list.clone(), removed.clone());
                 runtime.spawn(async move {
                     tokio::time::sleep(UNDO_FOR).await;
                     if let Some(items) = removed.expire(n) {
                         let gone = list.lock().unwrap().unused(items);
-                        forget(&gone);
+                        if !gone.is_empty() {
+                            let _ = tokio::task::spawn_blocking(move || forget(&gone)).await;
+                        }
                     }
                 });
             }
             if let Some(it) = copy {
-                put_on_clipboard(&it);
+                runtime.spawn_blocking(move || put_on_clipboard(&it));
             }
             if let Some(json) = pinned {
-                save_pinned(&json);
+                runtime.spawn_blocking(move || save_pinned(&json));
+            }
+            if changed {
                 tell();
             }
         })

@@ -25,11 +25,18 @@ PanelWindow {
     readonly property bool glass: false         // the picture is in this window, there is nothing behind it to blur
     // …so the widgets bend this small copy of it. Drawn again only when the picture changes, and only for a rice with glass cards
     readonly property var glassPicture: small.item
+    function refreshGlass() { if (small.item) Qt.callLater(small.item.scheduleUpdate) }
+    onWidthChanged: refreshGlass()
+    onHeightChanged: refreshGlass()
+    onTopChanged: refreshGlass()
     Loader {
         id: small
         active: Glass.active && !!Style.matter.card?.glass && !win.held
+        onLoaded: win.refreshGlass()
         sourceComponent: ShaderEffectSource {
             sourceItem: pictures; visible: false; width: 0; height: 0
+            // stay live only during active wallpaper transitions or parallax motion; static wallpaper costs 0 GPU passes
+            live: win.prog < 1 || (widgets.item?.volume ?? 0) > 0 || (widgets.item?.drift ?? 0) > 0
             textureSize: Qt.size(Math.ceil(win.width / 4), Math.ceil(win.height / 4))
         }
     }
@@ -188,7 +195,7 @@ PanelWindow {
         target: win.opening
         function onOpenChanged() { win.maybeReveal() }
     }
-    onPicReadyChanged: { if (picReady) held = false; maybeReveal() }
+    onPicReadyChanged: { if (picReady) held = false; maybeReveal(); refreshGlass() }
     // The first picture is the ready copy below (the one KWin's curtain shows): it is there in a few milliseconds, before the
     // configuration, while the original takes a few hundred to decode. The original takes its place, unseen, once it is ready.
     readonly property string curtainFile: win.curtainDir + "/" + (win.screen ? win.screen.name : "") + ".bmp"
@@ -264,6 +271,8 @@ PanelWindow {
                         PictureChange {
                             from: picA.incoming ? picB : picA
                             to: picA.incoming ? picA : picB
+                            still: true
+                            stillTo: true
                             effect: win.playing
                             seed: win.seed
                             progress: win.prog
@@ -274,6 +283,7 @@ PanelWindow {
                         PaperPlane {
                             from: picA.incoming ? picB : picA
                             to: picA.incoming ? picA : picB
+                            stillTo: true
                             seed: win.seed
                             progress: win.prog
                         }

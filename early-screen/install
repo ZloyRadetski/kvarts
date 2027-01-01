@@ -1,0 +1,9 @@
+#!/bin/bash
+# mkinitcpio: installed as /etc/initcpio/install/kvarts-early-screen by `kvarts-splash trial on`. Two images have it: the one of
+# the line kvarts-trial, which names it by itself, and the one of the kernel for anti-cheats (mkinitcpio.conf beside this file)
+build() {
+  add_binary /usr/local/lib/kvarts/early-screen.so /usr/lib/kvarts/early-screen.so
+  add_file /etc/kvarts/early-screen
+  add_file /usr/local/lib/kvarts/plymouth-start.conf /usr/lib/systemd/system/plymouth-start.service.d/kvarts-early-screen.conf
+}
+help() { echo "The boot splash starts in the refresh rate and HDR of the login screen."; }

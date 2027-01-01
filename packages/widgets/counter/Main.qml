@@ -20,7 +20,8 @@ Item {
     property string today: Qt.formatDate(new Date(), "yyyy-MM-dd")
     readonly property int shown: cfg.daily === true && day !== today ? 0 : count
     readonly property int goal: cfg.goal ?? 0
-    Timer { interval: 30000; repeat: true; running: root.cfg.daily === true; triggeredOnStart: true; onTriggered: root.today = Qt.formatDate(new Date(), "yyyy-MM-dd") }
+    property bool covered: false
+    Timer { interval: 60000; repeat: true; running: root.visible && !root.covered && root.cfg.daily === true; triggeredOnStart: true; onTriggered: { const s = Qt.formatDate(new Date(), "yyyy-MM-dd"); if (s !== root.today) root.today = s } }
     onStoreChanged: take()
     Connections { target: root.store; ignoreUnknownSignals: true; function onReread() { root.take() } }
     function take() { if (store) { count = store.data.count || 0; day = store.data.day || "" } }

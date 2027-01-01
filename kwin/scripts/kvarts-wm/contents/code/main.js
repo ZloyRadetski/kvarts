@@ -84,39 +84,62 @@ function reset() {
     call("Reset", JSON.stringify(list.map(info)), activeId());
 }
 
+let lastActiveId = "";
 workspace.windowList().forEach(watchDrag);
 workspace.windowAdded.connect(w => { watchDrag(w); watch(w); upsert(w); });
-workspace.windowRemoved.connect(w => { watched.delete(w); sentInfo.delete(w); if (w) call("Remove", String(w.internalId).replace(/[{}]/g, "")); });
-workspace.windowActivated.connect(() => call("Active", activeId()));
+workspace.windowRemoved.connect(w => {
+    watched.delete(w);
+    if (sentInfo.delete(w) && w) call("Remove", String(w.internalId).replace(/[{}]/g, ""));
+});
+workspace.windowActivated.connect(() => {
+    const id = activeId();
+    if (id !== lastActiveId) { lastActiveId = id; call("Active", id); }
+});
 
 // global shortcuts live in kvarts-wmd (settings/75-shortcuts.toml); it opens things on the screen under
 // the pointer, which only this script knows
 // screen rectangles are cached (this runs on every pointer motion); the last hit is tested first
-let screenRects = [], lastRect = null;
+let screenRects = [], lastRect = null, trackingCursor = false;
+let pointerOutput = "";
+function inside(s, p) { return p.x >= s.x && p.x < s.r && p.y >= s.y && p.y < s.b; }
 function loadScreens() {
     screenRects = workspace.screens.map(o => { const g = o.geometry; return { name: String(o.name), x: g.x, y: g.y, r: g.x + g.width, b: g.y + g.height }; });
     lastRect = null;
+    // On single-monitor setups the pointer output never changes: avoid 125-1000 Hz JS invocations on cursorPosChanged
+    const want = screenRects.length > 1;
+    if (want && !trackingCursor) {
+        workspace.cursorPosChanged.connect(pointerMoved);
+        trackingCursor = true;
+    } else if (!want && trackingCursor) {
+        workspace.cursorPosChanged.disconnect(pointerMoved);
+        trackingCursor = false;
+    }
+    if (!want && screenRects.length === 1 && pointerOutput !== screenRects[0].name) {
+        pointerOutput = screenRects[0].name;
+        call("Pointer", pointerOutput);
+    }
+}
+function rectAt(p) {
+    if (lastRect && inside(lastRect, p)) return lastRect;
+    let hit = screenRects.find(s => inside(s, p));
+    if (!hit) { loadScreens(); hit = screenRects.find(s => inside(s, p)); }   // geometry changed under us
+    lastRect = hit || null;
+    return lastRect;
+}
+function cursorOutput() {
+    if (screenRects.length === 1) return screenRects[0].name;
+    const s = rectAt(workspace.cursorPos);
+    return s ? s.name : "";
+}
+// which screen the pointer is on, for what pops up there (the volume indicator): said only when it changes
+function pointerMoved() {
+    const name = cursorOutput();
+    if (name !== pointerOutput) { pointerOutput = name; call("Pointer", name); }
 }
 loadScreens();
 for (const sig of ["screensChanged", "virtualScreenGeometryChanged", "virtualScreenSizeChanged"]) {
     if (workspace[sig]) workspace[sig].connect(loadScreens);
 }
-function rectAt(p) {
-    const inside = s => p.x >= s.x && p.x < s.r && p.y >= s.y && p.y < s.b;
-    if (lastRect && inside(lastRect)) return lastRect;
-    let hit = screenRects.find(inside);
-    if (!hit) { loadScreens(); hit = screenRects.find(inside); }   // geometry changed under us
-    lastRect = hit || null;
-    return lastRect;
-}
-function cursorOutput() { const s = rectAt(workspace.cursorPos); return s ? s.name : ""; }
-// which screen the pointer is on, for what pops up there (the volume indicator): said only when it changes
-let pointerOutput = "";
-function pointerMoved() {
-    const name = cursorOutput();
-    if (name !== pointerOutput) { pointerOutput = name; call("Pointer", name); }
-}
-workspace.cursorPosChanged.connect(pointerMoved);
 pointerMoved();
 // The clipboard history (Super+V) and the colour picker are real windows, so KWin moves and closes them with the
 // user's own bindings. They are found by their titles (packages/clipboard/kvarts/Main.qml,

@@ -24,6 +24,7 @@ FloatingWindow {
     readonly property string needle: field.text.trim().toLowerCase()
     // pinned first, then by time (the daemon keeps the list newest first)
     readonly property var shown: {
+        if (!win.visible) return []
         const all = Clipboard.items.filter(it => needle === "" || it.text.toLowerCase().indexOf(needle) >= 0)
         return all.filter(it => it.pinned).concat(all.filter(it => !it.pinned))
     }
@@ -134,7 +135,7 @@ FloatingWindow {
                     visible: row.modelData.kind === "image"
                     anchors { left: parent.left; leftMargin: 12; top: parent.top; topMargin: 6; bottom: parent.bottom; bottomMargin: 18 }
                     width: list.width - 130
-                    source: visible ? "file://" + row.modelData.path : ""
+                    source: win.visible && visible ? "file://" + row.modelData.path : ""
                     sourceSize.height: 96; fillMode: Image.PreserveAspectFit; horizontalAlignment: Image.AlignLeft; asynchronous: true; cache: false
                 }
                 Cut { visible: pic.visible && pic.status === Image.Ready; x: pic.x; y: pic.y; width: pic.paintedWidth; height: pic.paintedHeight

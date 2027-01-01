@@ -115,6 +115,9 @@ void main()
     float corner = cut > 0.0 ? cut : radius;
     float d = distanceTo(p, plate.zw, corner);
     if (shadow > 0.0) {
+        if (d <= -0.5) {
+            discard;
+        }
         // two of them: a wide one that lies lower and a narrow one that marks the edge
         float wide = clamp(1.0 - (distanceTo(p - vec2(0.0, reach * 0.25), plate.zw, corner) + reach * 0.2) / (reach * 0.95), 0.0, 1.0);
         float close = clamp(1.0 - d / (reach * 0.22), 0.0, 1.0);
@@ -401,6 +404,7 @@ private:
         SurfaceInterface *surface = nullptr;             // the one that tells them
         QMetaObject::Connection tells, asks;             // a surface may outlive its window and get another one
         double transform[7] = {0, 0, 1, 1, 1, 1, 1};
+        std::deque<std::pair<quint64, RectF>> was;      // where it has been shown, one for each move
     };
 
     static constexpr int LOOK = 120, ARRIVES = 40; // ms: between two looks, and until the first try to read one
@@ -441,6 +445,15 @@ private:
     /// true: something changed; a file that cannot be read as JSON leaves the last good one
     bool loadConfig()
     {
+        const QFileInfo info(m_file);
+        const QDateTime mtime = info.exists() ? info.lastModified() : QDateTime();
+        const qint64 size = info.exists() ? info.size() : -1;
+        if (m_loadedOnce && mtime == m_fileMtime && size == m_fileSize) {
+            return false;
+        }
+        m_loadedOnce = true;
+        m_fileMtime = mtime;
+        m_fileSize = size;
         QFile f(m_file);
         const QByteArray text = f.open(QIODevice::ReadOnly) ? f.read(1 << 20) : QByteArrayLiteral("{}");
         if (text == m_text) {
@@ -496,7 +509,12 @@ private:
             return;
         }
         Window *window = w->window();
-        const auto moved = [this, w] { m_stamps[w].moved = ++m_clock; };
+        const auto moved = [this, w, window, alive = QPointer<EffectWindow>(w)] {
+            if (alive) {
+                Stamp &s = m_stamps[w];
+                noteMove(s, shownArea(w, s.transform) | window->frameGeometry());
+            }
+        };
         // KWin still tells of damage while it takes the window apart, when what `w` points at may be gone: asking
         // it anything then would end KWin, so look first whether it is still there.
         connect(window, &Window::damaged, this, [this, w, alive = QPointer<EffectWindow>(w)] {
@@ -809,7 +827,11 @@ private:
             g.item = std::make_unique<BackgroundEffectItem>(w->windowItem());
         }
         g.item->setEffectBoundingRect(boundsOf(g).translated(surfaceAt(w)));
-        g.item->setPixelsToExpandRepaintsBelowOpaqueRegions(REACH[liquid::levelsFor(std::min(1.0f, material.blur * liquid::thickness(1000, material.depth)))]);
+        double maxMinor = 0;
+        for (const Plate &p : g.plates) {
+            maxMinor = std::max(maxMinor, std::min<double>(p.box.width(), p.box.height()));
+        }
+        g.item->setPixelsToExpandRepaintsBelowOpaqueRegions(REACH[liquid::levelsFor(std::min(1.0f, material.blur * liquid::thickness(maxMinor > 0 ? maxMinor : 48.0, material.depth)))]);
         effects->addRepaint(had ? before | areaOf(w, g) : areaOf(w, g));
     }
 
@@ -1038,6 +1060,40 @@ private:
         }
     }
 
+    /// where a window is on screen, with what an animation adds
+    static RectF shownArea(const EffectWindow *w, const double t[7])
+    {
+        const RectF r = w->expandedGeometry();
+        const QPointF at = w->pos();
+        return RectF(at.x() + (r.x() - at.x()) * t[2] + t[0], at.y() + (r.y() - at.y()) * t[3] + t[1], r.width() * t[2], r.height() * t[3]);
+    }
+
+    void noteMove(Stamp &s, const RectF &area)
+    {
+        s.moved = ++m_clock;
+        s.was.emplace_back(s.moved, area);
+        if (s.was.size() > 64) {
+            s.was.pop_front();
+        }
+    }
+
+    /// is it over the area now, was it at any move since then, or did it stand there at that time?
+    static bool movedOver(const EffectWindow *w, const Stamp &s, const RectF &area, quint64 since)
+    {
+        if (shownArea(w, s.transform).intersects(area)) {
+            return true;
+        }
+        for (auto it = s.was.rbegin(); it != s.was.rend(); ++it) {
+            if (it->second.intersects(area)) {
+                return true;
+            }
+            if (it->first <= since) {
+                return false;
+            }
+        }
+        return true; // too long ago to tell
+    }
+
     /// an animation moves or fades a window without any damage
     void noteTransform(EffectWindow *w, const WindowPaintData &data)
     {
@@ -1045,7 +1101,7 @@ private:
         Stamp &s = m_stamps[w];
         if (!std::equal(now, now + 7, s.transform)) {
             std::copy(now, now + 7, s.transform);
-            s.moved = ++m_clock;
+            noteMove(s, shownArea(w, s.transform));
         }
     }
 
@@ -1078,7 +1134,7 @@ private:
             const Stamp &s = it->second;
             const bool changed = s.moved > since || s.damaged > since || (!s.parts.empty() && s.parts.back().first > since);
             explained = explained || changed;
-            if (below && changed && (s.moved > since || damagedSince(w, s, area, since))) {
+            if (below && changed && ((s.moved > since && movedOver(w, s, area, since)) || damagedSince(w, s, area, since))) {
                 return false;
             }
         }
@@ -1153,15 +1209,17 @@ private:
 
             // what is behind, as far as it was painted just now
             const Region dirty = deviceRegion == Region::infinite() ? Region(capture) : viewport.mapFromDeviceCoordinatesContained(deviceRegion) & capture;
-            for (const Rect &r : dirty.rects()) {
-                c.framebuffers[0]->blitFromRenderTarget(target, viewport, r, r.translated(-capture.x(), -capture.y()));
+            c.plate = plate;
+            const bool again = fresh || moved || !c.valid || !unchanged(w, RectF(capture.x(), capture.y(), capture.width(), capture.height()), c.at);
+            if (again) {
+                for (const Rect &r : dirty.rects()) {
+                    c.framebuffers[0]->blitFromRenderTarget(target, viewport, r, r.translated(-capture.x(), -capture.y()));
+                }
             }
             // a new or moved picture needs all of it: ask once
             if ((fresh || moved) && !(Region(capture) - dirty).isEmpty()) {
                 m_view->addDeviceRepaint(device.adjusted(-1, -1, 1, 1));
             }
-            c.plate = plate;
-            const bool again = fresh || moved || !c.valid || !unchanged(w, RectF(capture.x(), capture.y(), capture.width(), capture.height()), c.at);
             work.push_back({i, plate, capture, device, clip, again});
             anew = anew || again;
         }
@@ -1226,7 +1284,7 @@ private:
                 QMatrix4x4 projection = viewport.projectionMatrix();
                 projection.translate(pixels.x(), pixels.y());
                 m_glass->setUniform("modelViewProjectionMatrix", projection);
-                m_glass->setUniform("offset", c.offset);
+                m_glass->setUniform("offset", 0.0f);
                 m_glass->setUniform("halfpixel", QVector2D(0.5 / source->width(), 0.5 / source->height()));
                 m_glass->setUniform("size", QVector2D(scaled.width(), scaled.height()));
                 m_glass->setUniform("plate", QVector4D(box.x() + half[0], box.y() + half[1], half[0], half[1]));
@@ -1285,7 +1343,9 @@ private:
         c.at = m_clock;
     }
 
-    bool m_valid = false, m_capability = false, m_off = false, m_cut = false, m_continuous = false;
+    bool m_valid = false, m_capability = false, m_off = false, m_cut = false, m_continuous = false, m_loadedOnce = false;
+    QDateTime m_fileMtime;
+    qint64 m_fileSize = -1;
     QString m_popups, m_toplevels; // the materials of popups and ordinary windows
     QString m_file, m_active, m_lights;
     QByteArray m_text, m_told;

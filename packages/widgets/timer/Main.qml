@@ -73,9 +73,10 @@ Item {
         const two = n => String(n).padStart(2, "0")
         return (s >= 3600 ? Math.floor(s / 3600) + ":" : "") + two(Math.floor(s / 60) % 60) + ":" + two(s % 60)
     }
+    property bool covered: false
     Timer {
         // the countdown rings also while the stopwatch is looked at
-        interval: root.watch && root.watchSince === 0 ? 1000 : 200; repeat: true; running: (root.since > 0 || root.watch && root.watchSince > 0) && root.visible
+        interval: root.covered || (root.watch && root.watchSince === 0) ? 1000 : 500; repeat: true; running: (root.since > 0 || root.watch && root.watchSince > 0) && root.visible
         onTriggered: {
             root.now = Date.now()
             if (root.since === 0 || !root.rang) return

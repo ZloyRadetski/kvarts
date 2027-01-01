@@ -32,7 +32,7 @@ PanelWindow {
     // where the keys start; Esc from anything Tab has reached goes up to the card
     Item { id: keys; focus: true; Keys.onEscapePressed: win.close() }
     MouseArea { anchors.fill: parent; onClicked: win.close() }
-    Fx { id: fx; target: card; shown: win.open; event: "launcher"; edge: "none" }
+    Fx { id: fx; target: cardLoader; shown: win.open; event: "launcher"; edge: "none" }
 
     component Big: Surface {
         id: big
@@ -58,12 +58,15 @@ PanelWindow {
         width: parent ? parent.width : 0; elide: Text.ElideRight; topPadding: 4
     }
 
-    Surface {
-        material: "menu"
-        id: card
+    Loader {
+        id: cardLoader
         anchors.centerIn: parent
-        width: Math.min(1060, win.width - 40)
-        height: Math.min(body.height + 40, win.height - 40)
+        active: win.visible
+        sourceComponent: Surface {
+            material: "menu"
+            id: card
+            width: Math.min(1060, win.width - 40)
+            height: Math.min(body.height + 40, win.height - 40)
         MouseArea { anchors.fill: parent }
         Keys.onEscapePressed: win.close()
 
@@ -252,5 +255,6 @@ PanelWindow {
                 }
             }
         }
+    }
     }
 }

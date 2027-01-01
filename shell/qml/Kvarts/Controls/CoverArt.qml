@@ -1,9 +1,9 @@
 import QtQuick
-import QtQuick.Effects
 import Kvarts 1.0
 
 // A cover with the theme's corners. A new picture fades in over the old one; with no picture a note is drawn.
 // `note`: another icon for "no picture". `bars`: three small bars in the corner dance while it plays.
+// Uses Picture (zero-FBO shader) instead of layer.enabled + MultiEffect + Cut mask.
 //     CoverArt { source: Media.art; playing: Media.playing; width: 64; height: 64 }
 Item {
     id: root
@@ -12,7 +12,6 @@ Item {
     property bool playing: false
     property bool bars: false
     property real radius: Theme.rTile
-    readonly property bool sw: GraphicsInfo.api === GraphicsInfo.Software
     readonly property bool ready: front.status === Image.Ready
 
     onSourceChanged: {
@@ -23,23 +22,22 @@ Item {
     }
     Component.onCompleted: { front.source = source; front.opacity = 1 }
 
-    Item {
-        id: art
-        anchors.fill: parent
-        layer.enabled: !root.sw && root.radius > 0
-        layer.effect: MultiEffect { maskEnabled: true; maskSource: mask; maskThresholdMin: 0.5; maskSpreadAtMin: 1 }
-        Rectangle { anchors.fill: parent; color: Theme.raised }
-        Icon { anchors.centerIn: parent; visible: !root.ready && back.status !== Image.Ready; name: root.note
-               size: Math.max(14, Math.min(root.width, root.height) * 0.38); color: Theme.faint }
-        Image { id: back; anchors.fill: parent; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize: Qt.size(root.width * 2, root.height * 2) }
-        Image {
-            id: front; anchors.fill: parent; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize: Qt.size(root.width * 2, root.height * 2)
-            onStatusChanged: if (status === Image.Ready) fade.restart()
-        }
-        NumberAnimation { id: fade; target: front; property: "opacity"; to: 1; duration: Anim.ms(360); easing.type: Easing.OutCubic
-                          onFinished: back.source = "" }
+    Cut { anchors.fill: parent; fill: Theme.raised; size: root.radius }
+    Icon { anchors.centerIn: parent; visible: !root.ready && back.status !== Image.Ready; name: root.note
+           size: Math.max(14, Math.min(root.width, root.height) * 0.38); color: Theme.faint }
+    Picture {
+        id: back; anchors.fill: parent; radius: root.radius
+        visible: source.toString() !== "" && status === Image.Ready
+        sourceSize: Qt.size(Math.max(1, Math.ceil(root.width * 2)), Math.max(1, Math.ceil(root.height * 2)))
     }
-    Cut { id: mask; anchors.fill: parent; fill: "white"; size: root.radius; visible: false; layer.enabled: true }   // data: a mask
+    Picture {
+        id: front; anchors.fill: parent; radius: root.radius
+        visible: source.toString() !== "" && status === Image.Ready
+        sourceSize: Qt.size(Math.max(1, Math.ceil(root.width * 2)), Math.max(1, Math.ceil(root.height * 2)))
+        onStatusChanged: if (status === Image.Ready) fade.restart()
+    }
+    NumberAnimation { id: fade; target: front; property: "opacity"; to: 1; duration: Anim.ms(360); easing.type: Easing.OutCubic
+                      onFinished: back.source = "" }
 
     Row {
         visible: root.bars
@@ -56,7 +54,8 @@ Item {
                 anchors.bottom: parent.bottom
                 height: peak * 0.4
                 SequentialAnimation on height {
-                    running: root.bars && root.playing && root.visible && Anim.on; loops: Animation.Infinite
+                    running: root.bars && root.playing && root.visible && Anim.on && root.Window.visibility !== Window.Hidden
+                    loops: Animation.Infinite
                     NumberAnimation { to: peak; duration: 260 + index * 90; easing.type: Easing.InOutSine }
                     NumberAnimation { to: peak * 0.3; duration: 300 + index * 70; easing.type: Easing.InOutSine }
                 }

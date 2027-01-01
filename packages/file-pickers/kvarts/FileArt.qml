@@ -75,7 +75,9 @@ Item {
             asynchronous: true
             cache: false
             smooth: true
-            sourceSize: root.file !== root.thumb ? Qt.size(Math.ceil(root.width / 200) * 200, 0) : undefined
+            sourceSize: root.file !== root.thumb
+                ? Qt.size(Math.max(200, Math.ceil(root.width / 200) * 200), Math.max(200, Math.ceil(root.height / 200) * 200) * 2)
+                : undefined
             source: root.file !== "" ? FilePick.url(root.file) : ""
         }
         Cut {

@@ -565,7 +565,7 @@ async fn follow(name: &'static str, tx: mpsc::UnboundedSender<String>) {
     }
 }
 
-#[tokio::main]
+#[tokio::main(flavor = "current_thread")]
 async fn main() -> Result<()> {
     let (events, _) = broadcast::channel(16);
     let core = Arc::new(Core { st: Mutex::new(State::default()), events: events.clone(), paths: Paths::from_env(), bus: Default::default(), apply: Default::default() });

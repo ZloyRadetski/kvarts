@@ -7,13 +7,14 @@ import QtQuick.Shapes
 // At rest nothing here moves: no frame is drawn until the time shown changes or a key is pressed.
 Item {
     id: scene
-    // now, user, layout, waiting, failed, leaving, info, fromMark, fontUi, fontMono, red, textScale,
+    // now, user, layout, waiting, failed, leaving, info, splash, fontUi, fontMono, red, textScale,
     // words: { password, checking, wrong, name, other, caps } (translated by the face),
     // opt(key, default), ms(duration), submit(text), clear(),
     // nextLayout(): null = the layout is only shown, it cannot be switched from here
     // users: names to choose from (null = nobody else), selectUser(i), otherUser(name)
     // left / right: [{ text, run }], the links in the bottom corners; { text, choices, chosen, pick(i) } opens a list
     // tones (optional): colours of the theme { background, ink, dim, line, clock, plate }, used instead of the chosen ones
+    // splash: the boot splash this screen goes on from (FromSplash.qml), null = none
     // leds (optional): the folder of the keyboard lights, for Caps Lock
     required property var face
 
@@ -43,9 +44,15 @@ Item {
     property bool entered: false
     // somebody typed before the entrance was over: what one types is shown at once
     property bool hurried: false
-    function hurry() { if (!entered) { hurried = true; entered = true } }
+    function hurry() {
+        if (entered && !entrance.running) return
+        if (!entered) { hurried = true; entered = true }
+        if (splash) { entrance.stop(); cutShort.start() }
+    }
+    readonly property var splash: face.splash || null
     Component.onCompleted: {
-        entrance.start(); field.forceActiveFocus()
+        if (!splash) entrance.start()
+        field.forceActiveFocus()
         if (face.users && face.user === "") { naming = true; namer.forceActiveFocus() }
         // the keyboard lights cannot be listed from QML: every input number is tried once
         for (let i = 0; i < 256; i++) readLamp((face.leds || "/sys/class/leds/") + "input" + i + "::capslock/brightness")
@@ -75,17 +82,29 @@ Item {
         wave()
         event.accepted = true
     }
+    // after the boot splash everything waits for the first frame on the monitor and for KWin's curtain, which fades from
+    // the splash's own picture into this one (kwin/curtain, FADE)
     SequentialAnimation {
         id: entrance
-        PauseAnimation { duration: scene.face.fromMark ? scene.face.ms(80) : 0 }
+        // `settle`: the monitor is dark for a while after its mode or HDR changed, and would miss it all
+        PauseAnimation { duration: scene.splash && scene.face.ms(200) > 0 ? scene.face.ms(200) + (scene.splash.settle || 0) : 0 }
         ParallelAnimation {
-            NumberAnimation { target: sheet; property: "gone"; from: 0; to: 1; duration: scene.face.fromMark ? scene.face.ms(520) : 0; easing.type: Easing.InOutQuad }
+            NumberAnimation { target: from; property: "go"; to: 1; duration: scene.splash ? scene.face.ms(680) : 0; easing.type: Easing.InOutCubic }
             SequentialAnimation {
-                PauseAnimation { duration: scene.face.fromMark ? scene.face.ms(200) : 0 }
+                PauseAnimation { duration: scene.splash ? scene.face.ms(300) : 0 }
                 ScriptAction { script: scene.entered = true }
             }
         }
+        // the line under it comes up meanwhile and is the same; a plate has none, so there this one goes out
+        PauseAnimation { duration: scene.splash && !scene.onPlate ? scene.face.ms(220) : 0 }
+        NumberAnimation { target: from; property: "opacity"; to: 0; duration: scene.splash && scene.onPlate ? scene.face.ms(170) : 0 }
     }
+    NumberAnimation { id: cutShort; target: from; property: "opacity"; to: 0; duration: scene.face.ms(100) }
+    Connections {
+        target: scene.splash && !entrance.running && !scene.entered ? scene.Window.window : null
+        function onFrameSwapped() { if (!scene.entered) entrance.start() }
+    }
+    Timer { interval: 600; running: Boolean(scene.splash); onTriggered: if (!scene.entered) entrance.start() }   // whatever happens to that frame
 
     // --- waves: a key, a check, a refusal --------------------------------------------------------------------------
     // always from the middle of the line: where a wave starts must not tell which key was pressed
@@ -125,21 +144,11 @@ Item {
         Behavior on opacity { NumberAnimation { duration: scene.face.ms(600); easing.type: Easing.OutCubic } }
     }
 
-    // whole device pixels per dot, 144 dots from top to bottom: the boot splash uses the same grid, so its mark is
-    // already in place
+    // whole device pixels per dot, 144 dots from top to bottom
     readonly property real dpr: Screen.devicePixelRatio || 1
     readonly property real cell: Math.max(4, Math.round(height * dpr / 144)) / dpr
     readonly property int cols: 2 * Math.ceil(width / cell / 2)
     readonly property int rows: 2 * Math.ceil(height / cell / 2)
-    Item {
-        id: markPage
-        width: scene.cols; height: scene.rows
-        Image {
-            visible: Boolean(scene.face.fromMark)
-            anchors.centerIn: parent; width: 36; height: 36
-            sourceSize: Qt.size(36, 36); source: "mark.svg"
-        }
-    }
     Item {   // the picture as the waves see it
         id: artPage
         width: scene.cols * 2; height: scene.rows * 2
@@ -151,18 +160,16 @@ Item {
     }
     ShaderEffect {
         id: sheet
-        visible: !scene.plain && (gone < 1 || rings.x + rings.y + rings.z + rings.w > 0)
+        visible: !scene.plain && rings.x + rings.y + rings.z + rings.w > 0
         width: scene.cols * scene.cell; height: scene.rows * scene.cell
         x: (scene.width - width) / 2; y: (scene.height - height) / 2
         fragmentShader: "wave.frag.qsb"
-        property var mark: ShaderEffectSource { sourceItem: markPage; hideSource: true; smooth: false; textureSize: Qt.size(scene.cols, scene.rows) }
         property var art: ShaderEffectSource { sourceItem: artPage; hideSource: true; smooth: false; textureSize: Qt.size(artPage.width, artPage.height) }
         property real cell: scene.cell
         property size area: Qt.size(width, height)
         property point origin: Qt.point(entry.x + entry.width / 2 - x, entry.y + lineAt.y - y)
         property vector4d rings: Qt.vector4d(ring0.at % 1, ring1.at % 1, ring2.at % 1, ring3.at % 1)
         property color ink: scene.ink
-        property real gone: 0
         property real light: ground.status === Image.Ready ? 1 - scene.shade : 0
     }
 
@@ -251,6 +258,16 @@ Item {
         Digits { id: now; text: digit.shown; font.pixelSize: Math.max(1, clock.size); opacity: digit.turn * 2 - 1; y: (1 - digit.turn) * clock.size * 0.25 }
         Digits { visible: digit.turn < 1; text: digit.old; font.pixelSize: now.font.pixelSize; opacity: 1 - digit.turn * 2; y: -digit.turn * clock.size * 0.25 }
     }
+    Loader {
+        id: from
+        property real go: 0
+        anchors.fill: parent
+        active: Boolean(scene.splash) && opacity > 0
+        sourceComponent: FromSplash {
+            splash: scene.splash; go: from.go; ink: scene.ink
+            line: Qt.rect(entry.x, entry.y + lineAt.y, entry.width, lineAt.height)
+        }
+    }
     MouseArea { anchors.fill: parent; onClicked: field.forceActiveFocus() }
     Keys.onEscapePressed: field.forceActiveFocus()   // from any link, back to the password
 
@@ -258,7 +275,7 @@ Item {
         id: words
         anchors.fill: parent
         opacity: scene.entered && !scene.face.leaving ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: scene.face.ms(scene.face.leaving ? 170 : scene.hurried ? 100 : scene.face.fromMark ? 300 : 600); easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: scene.face.ms(scene.face.leaving ? 170 : scene.hurried ? 100 : scene.splash ? 380 : 600); easing.type: Easing.OutCubic } }
 
         // "20:48:07" → 20:48 and a small 07. A digit that changes is pushed up by the next one; the seconds just change
         Item {
@@ -331,6 +348,10 @@ Item {
 
         Item {
             id: entry
+            // the splash's line comes down through this place: the words wait until it lies where it belongs
+            readonly property bool free: !scene.splash || !scene.splash.progress || scene.hurried || from.go > 0.97
+            opacity: free ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: scene.face.ms(scene.hurried ? 100 : 200); easing.type: Easing.OutCubic } }
             width: Math.min(scene.width - 2 * scene.edge, Math.round(440 * scene.u)); height: Math.round(120 * scene.u)
             y: Math.round(scene.height * 0.79)
             x: Math.round((scene.side === "left" ? scene.edge : scene.side === "right" ? scene.width - width - scene.edge : (scene.width - width) / 2) + shake.at * 14)
@@ -492,7 +513,7 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter; height: parent.height
                     width: scene.entered ? parent.width : 0
                     color: scene.failed ? scene.face.red : scene.ink
-                    Behavior on width { NumberAnimation { duration: scene.face.ms(900); easing.type: Easing.OutCubic } }
+                    Behavior on width { enabled: !scene.splash; NumberAnimation { duration: scene.face.ms(900); easing.type: Easing.OutCubic } }
                     Behavior on color { ColorAnimation { duration: scene.face.ms(170) } }
                 }
             }

@@ -280,7 +280,7 @@ Item {
         y: -Math.round(root.scroll)
         width: parent.width
         Repeater {
-            model: root.pool
+            model: Slots { wanted: root.pool }
             Loader {
                 required property int index
                 readonly property int at: root.pool > 0 ? root.first + ((index - root.first) % root.pool + root.pool) % root.pool : -1

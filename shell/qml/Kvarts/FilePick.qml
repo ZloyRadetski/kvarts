@@ -1,6 +1,7 @@
 pragma Singleton
 import Quickshell
 import QtQuick
+import "Controls/fileurl.js" as FileUrl
 
 // The Kvarts file chooser, served by kvarts-filed (`files.sock`). Most code wants FileButton
 // (Kvarts.Controls); this is for custom controls:
@@ -38,7 +39,7 @@ Singleton {
     function cancel(tag) { pickCalls.cancel(tag) }
 
     // a path as the address Image and the like take: "%", "#" and "?" in names stay part of the name
-    function url(path) { return path ? "file://" + String(path).split("/").map(encodeURIComponent).join("/") : "" }
+    function url(path) { return FileUrl.of(path) }
 
     PickCalls {
         id: pickCalls

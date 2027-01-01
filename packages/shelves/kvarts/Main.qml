@@ -248,8 +248,8 @@ PanelWindow {
             id: photo
             anchors.fill: parent
             visible: !!look.it.thumb && !look.it.missing
-            source: visible ? FilePick.url(look.it.thumb) : ""
-            fillMode: Image.PreserveAspectCrop; asynchronous: true; smooth: true
+            source: win.visible && visible ? FilePick.url(look.it.thumb) : ""
+            fillMode: Image.PreserveAspectCrop; asynchronous: true; smooth: true; cache: false
             sourceSize: Qt.size(256, 256)
         }
         Cut { visible: photo.visible; anchors.fill: parent; hole: true; size: look.radius; fill: look.behind; line: Theme.plate }
@@ -266,8 +266,8 @@ PanelWindow {
             anchors.centerIn: parent
             visible: !look.it.thumb && look.it.kind !== "text" && !look.it.missing
             width: Math.min(48, look.width * 0.6); height: width
-            sourceSize: Qt.size(width, width)
-            source: !visible ? "" : themed ? FilePick.url(themed) : Quickshell.iconPath(named, true)
+            sourceSize: Qt.size(64, 64)
+            source: !(win.visible && visible) ? "" : themed ? FilePick.url(themed) : Quickshell.iconPath(named, true)
         }
         Icon { anchors.centerIn: parent; visible: look.it.missing === true; name: "dialog-warning-symbolic"; size: 22; color: Theme.redBright }
         Surface {
@@ -442,7 +442,8 @@ PanelWindow {
                 clip: true; boundsBehavior: Flickable.StopAtBounds
                 readonly property int columns: Math.max(1, Math.floor(width / (win.tile + 8)))
                 cellWidth: Math.floor(width / columns); cellHeight: win.tile + 28
-                model: win.grid ? win.items : []
+                readonly property var chosenItems: win.chosen.length ? win.items.filter(i => win.chosen.includes(i.id)) : []
+                model: win.visible && win.grid ? win.items : []
                 delegate: Item {
                     id: cell
                     required property var modelData
@@ -465,7 +466,7 @@ PanelWindow {
                     Pull {
                         id: hold
                         // the chosen ones go together; one that is not among them goes alone
-                        list: cell.on ? win.items.filter(i => win.chosen.includes(i.id)) : [cell.modelData]
+                        list: cell.on ? cells.chosenItems : [cell.modelData]
                         onClicked: m => {
                             if (m.button === Qt.RightButton) { win.menuFor(cell, list); return }
                             win.chosen = cell.on ? win.chosen.filter(i => i !== cell.modelData.id) : win.chosen.concat(cell.modelData.id)

@@ -15,7 +15,7 @@ title = "Contents"
   [[section.field]]
   key = "boot-splash.kvarts.wordmark"
   kind = "text"
-  default = "KVARTS"
+  default = ""
   title = "Name under the mark"
 
   [[section.field]]
@@ -37,7 +37,7 @@ title = "Contents"
   [[section.field]]
   key = "boot-splash.kvarts.bar_width"
   kind = "slider"
-  default = 180
+  default = 420
   title = "Progress line width"
   min = 80
   max = 600

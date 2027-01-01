@@ -9,6 +9,7 @@ StartLimitIntervalSec=0
 [Service]
 # glibc keeps a heap per thread otherwise, and a long-running daemon with short-lived threads grows
 Environment=MALLOC_ARENA_MAX=2
+Environment=MALLOC_TRIM_THRESHOLD_=65536
 ExecStart=%h/.local/bin/kvarts-searchd
 # a daemon that hangs is restarted too: it reports to systemd itself (kvarts-ipc, alive.rs)
 NotifyAccess=main

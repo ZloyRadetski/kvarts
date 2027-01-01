@@ -25,11 +25,10 @@ Item {
         if (!shown) { Memory.leave("keys", root); return }
         const from = Memory.arrive("keys", root, Infinity)
         if (!from || Anim.change <= 0 || Anim.less || !Config.get("anim.flow", true)) return
-        const drop = Qt.createComponent("GlideDrop.qml").createObject(from.top, { slot: "keys", from: from.rect, target: root })
+        const drop = Memory.send("keys", from.top, { from: from.rect, target: root })
         if (!drop) return
         running = true
         drop.arrived.connect(() => root.running = false)
-        Memory.fly("keys", drop)
     }
     Loader {
         anchors.fill: parent

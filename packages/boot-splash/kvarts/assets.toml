@@ -1,11 +1,20 @@
 # images drawn from the settings before the script runs; "$name" is a setting
-# `dots`: the picture as so many round dots each way, in frames (mark-<cell>-<frame>.png, see cfg.cells in the script)
+# `cells`: the side of the picture in dots of the login screen's grid, 144 of them from top to bottom of a screen. It is
+# drawn once for every size of screen (<file>-<cell>.png, see cfg.cells in the script), so it is never scaled
 [[image]]
-file = "mark"
-svg = "logo.svg"
-dots = 36
-intro = 14
-wave = 34
+file = "mark-left"
+svg = "mark-left.svg"
+cells = 32
+color = "$ink"
+[[image]]
+file = "mark-top"
+svg = "mark-top.svg"
+cells = 32
+color = "$ink"
+[[image]]
+file = "mark-bottom"
+svg = "mark-bottom.svg"
+cells = 32
 color = "$ink"
 [[image]]
 file = "dot"
@@ -18,7 +27,6 @@ color = "$line"
 [[image]]
 file = "wordmark"
 text = "$wordmark"
-fallback = "KVARTS"
 color = "$ink"
 size = 46
 bold = true

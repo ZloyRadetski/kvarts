@@ -562,11 +562,19 @@ fn stamp(file: &Path) -> Option<Stamp> {
     Some((file.into(), m.mtime(), m.mtime_nsec(), m.len()))
 }
 
-static INDEXES: Mutex<Vec<(Stamp, Arc<Index>)>> = Mutex::new(vec![]);
+const MAX_CACHED_INDEXES: usize = 6;
+const MAX_CACHED_ENTRIES: usize = 100_000;
+const INDEX_TTL: std::time::Duration = std::time::Duration::from_secs(300);
+
+static INDEXES: Mutex<Vec<(Stamp, std::time::Instant, Arc<Index>)>> = Mutex::new(vec![]);
 
 fn known(file: &Path) -> Option<Arc<Index>> {
     let s = stamp(file)?;
-    INDEXES.lock().unwrap().iter().find(|(k, _)| *k == s).map(|(_, i)| i.clone())
+    let mut all = INDEXES.lock().unwrap();
+    all.retain(|(_, at, _)| at.elapsed() < INDEX_TTL);
+    let pos = all.iter().position(|(k, _, _)| *k == s)?;
+    all[pos].1 = std::time::Instant::now();
+    Some(all[pos].2.clone())
 }
 
 fn index(file: &Path, tick: &mut Tick) -> Result<Arc<Index>, Fail> {
@@ -576,9 +584,19 @@ fn index(file: &Path, tick: &mut Tick) -> Result<Arc<Index>, Fail> {
     let made = Arc::new(read_index(file, tick)?);
     if let Some(s) = stamp(file) {
         let mut all = INDEXES.lock().unwrap();
-        all.retain(|(k, _)| k.0 != file);
-        all.insert(0, (s, made.clone()));
-        all.truncate(6);
+        all.retain(|(k, at, _)| k.0 != file && at.elapsed() < INDEX_TTL);
+        all.insert(0, (s, std::time::Instant::now(), made.clone()));
+        let mut total = 0usize;
+        let mut keep = 0usize;
+        for (_, _, ix) in all.iter() {
+            let n = ix.entries.len().max(1);
+            if keep > 0 && (keep >= MAX_CACHED_INDEXES || total + n > MAX_CACHED_ENTRIES) {
+                break;
+            }
+            total += n;
+            keep += 1;
+        }
+        all.truncate(keep);
     }
     Ok(made)
 }

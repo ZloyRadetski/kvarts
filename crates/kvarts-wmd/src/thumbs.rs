@@ -66,7 +66,11 @@ pub fn start(conn: Connection, events: broadcast::Sender<Event>) -> mpsc::Unboun
                 let path = dir.join(format!("{id}-{serial}.png"));
                 let shot = tokio::time::timeout(Duration::from_secs(3), capture(&conn, &id));
                 let saved = match shot.await.context("KWin did not answer in time").and_then(|r| r) {
-                    Ok(img) => save(&dir, &path, &img),
+                    Ok(img) => {
+                        let d = dir.clone();
+                        let p = path.clone();
+                        tokio::task::spawn_blocking(move || save(&d, &p, &img)).await.unwrap_or_else(|e| Err(e.into()))
+                    }
                     Err(e) => Err(e),
                 };
                 match saved {
@@ -131,11 +135,12 @@ async fn capture(conn: &Connection, id: &str) -> Result<Image> {
     let (w, h, stride, format) = (num("width")?, num("height")?, num("stride")?, num("format")?);
     if w as u64 * h as u64 * 4 > CAP || stride as u64 * h as u64 > CAP { bail!("picture too large ({w}×{h})") }
     let raw = reader.await??;
-    convert(&raw, w, h, stride, format)
+    tokio::task::spawn_blocking(move || convert_owned(raw, w, h, stride, format)).await?
 }
 
 /// KWin sends QImage data: ARGB32 (premultiplied or not) is B,G,R,A in memory, RGBA8888 is R,G,B,A.
-pub(crate) fn convert(raw: &[u8], w: u32, h: u32, stride: u32, format: u32) -> Result<Image> {
+/// Mutates `raw` in-place to avoid allocating a second full-resolution buffer (saves 33–128 MiB peak).
+pub(crate) fn convert_owned(mut raw: Vec<u8>, w: u32, h: u32, stride: u32, format: u32) -> Result<Image> {
     let bgr = match format {
         4..=6 => true,    // RGB32, ARGB32, ARGB32_Premultiplied
         16..=18 => false, // RGBX8888, RGBA8888, RGBA8888_Premultiplied
@@ -146,14 +151,35 @@ pub(crate) fn convert(raw: &[u8], w: u32, h: u32, stride: u32, format: u32) -> R
         bail!("short picture ({} bytes for {w}×{h})", raw.len());
     }
     if w as u64 * h as u64 * 4 > CAP { bail!("picture too large ({w}×{h})") }
-    let mut px = Vec::with_capacity((w as u64 * h as u64 * 4) as usize);
-    for row in raw.chunks(stride as usize).take(h as usize) {
-        for p in row[..w as usize * 4].chunks_exact(4) {
-            let (r, b) = if bgr { (p[2], p[0]) } else { (p[0], p[2]) };
-            px.extend_from_slice(&[r, p[1], b, if opaque { 255 } else { p[3] }]);
+    let row_bytes = w as usize * 4;
+    let stride_u = stride as usize;
+    let h_u = h as usize;
+    if stride_u > row_bytes {
+        for y in 0..h_u {
+            let src = y * stride_u;
+            let dst = y * row_bytes;
+            if src != dst {
+                raw.copy_within(src..src + row_bytes, dst);
+            }
         }
     }
-    Ok(Image { w, h, px })
+    raw.truncate(row_bytes * h_u);
+    if bgr || opaque {
+        for p in raw.chunks_exact_mut(4) {
+            if bgr {
+                p.swap(0, 2);
+            }
+            if opaque {
+                p[3] = 255;
+            }
+        }
+    }
+    Ok(Image { w, h, px: raw })
+}
+
+#[cfg(test)]
+pub(crate) fn convert(raw: &[u8], w: u32, h: u32, stride: u32, format: u32) -> Result<Image> {
+    convert_owned(raw.to_vec(), w, h, stride, format)
 }
 
 /// area-average down to fit MAX; never scales up
@@ -190,14 +216,10 @@ pub(crate) fn shrink_to(img: &Image, max: (u32, u32)) -> Image {
 
 pub(crate) fn save(dir: &Path, path: &Path, img: &Image) -> Result<()> {
     let small = shrink(img);
-    save_full(dir, path, &small)
+    save_full_owned(dir, path, small)
 }
 
-/// Save `img` as PNG at its full native resolution (no downscaling).
-pub(crate) fn save_full(dir: &Path, path: &Path, img: &Image) -> Result<()> {
-    use std::os::unix::fs::DirBuilderExt;
-    std::fs::DirBuilder::new().recursive(true).mode(0o700).create(dir)?;
-    let mut px = img.px.clone();
+fn unpremultiply_in_place(px: &mut [u8]) {
     // PNG wants straight alpha
     for p in px.chunks_exact_mut(4) {
         let a = p[3] as u32;
@@ -207,13 +229,31 @@ pub(crate) fn save_full(dir: &Path, path: &Path, img: &Image) -> Result<()> {
             }
         }
     }
+}
+
+fn write_png(dir: &Path, path: &Path, w: u32, h: u32, px: &[u8]) -> Result<()> {
+    use std::os::unix::fs::DirBuilderExt;
+    std::fs::DirBuilder::new().recursive(true).mode(0o700).create(dir)?;
     let file = std::io::BufWriter::new(std::fs::File::create(path)?);
-    let mut enc = png::Encoder::new(file, img.w, img.h);
+    let mut enc = png::Encoder::new(file, w, h);
     enc.set_color(png::ColorType::Rgba);
     enc.set_depth(png::BitDepth::Eight);
     enc.set_compression(png::Compression::Fast);
-    enc.write_header()?.write_image_data(&px)?;
+    enc.write_header()?.write_image_data(px)?;
     Ok(())
+}
+
+/// Save `img` as PNG at its full native resolution, mutating `img.px` in-place to avoid cloning 33–128 MiB.
+pub(crate) fn save_full_owned(dir: &Path, path: &Path, mut img: Image) -> Result<()> {
+    unpremultiply_in_place(&mut img.px);
+    write_png(dir, path, img.w, img.h, &img.px)
+}
+
+/// Save `img` as PNG at its full native resolution (no downscaling).
+pub(crate) fn save_full(dir: &Path, path: &Path, img: &Image) -> Result<()> {
+    let mut px = img.px.clone();
+    unpremultiply_in_place(&mut px);
+    write_png(dir, path, img.w, img.h, &px)
 }
 
 #[cfg(test)]

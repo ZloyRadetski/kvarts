@@ -11,11 +11,12 @@ Item {
     readonly property int minRows: 2
     property var cfg: ({})
     readonly property bool bare: true       // text on the wallpaper: the desktop picks its colour
+    property bool covered: false
     property date now: new Date()
     readonly property var loc: Qt.locale(I18n.lang)
     readonly property color ink: cfg.color || Theme.inkBright
     readonly property real air: Math.max(6, height * 0.16)
-    Timer { interval: 10000; running: true; repeat: true; onTriggered: { const d = new Date(); if (d.getDate() !== root.now.getDate()) root.now = d } }
+    Timer { interval: 60000; running: root.visible && !root.covered; repeat: true; triggeredOnStart: true; onTriggered: { const d = new Date(); if (d.getDate() !== root.now.getDate()) root.now = d } }
 
     Row {
         anchors.centerIn: parent

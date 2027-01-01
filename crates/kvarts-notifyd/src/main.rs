@@ -737,9 +737,9 @@ fn may_do(what: FileAct, kind: &str) -> bool {
     }
 }
 
-#[tokio::main]
+#[tokio::main(flavor = "current_thread")]
 async fn main() -> Result<()> {
-    let (events, _) = broadcast::channel(256);
+    let (events, _) = broadcast::channel(32);
     let history = History::load(history::path());
     // ids go on from the kept ones: a new notification must not take the place of an old entry
     let next_id = history.items.iter().map(|x| x.notification.id).max().unwrap_or(0);
@@ -780,6 +780,9 @@ async fn main() -> Result<()> {
     let c2 = core.clone();
     let snapshot: kvarts_ipc::Snapshot<NotifEvent> = Arc::new(move || {
         let i = c2.inner.lock().unwrap();
+        if kvarts_ipc::alive::probing() {
+            return NotifEvent::Snapshot { notifications: Vec::new(), history: Vec::new(), dnd: i.history.dnd };
+        }
         NotifEvent::Snapshot { notifications: i.list.iter().map(|x| i.sent(x)).collect(), history: i.history.items.clone(), dnd: i.history.dnd }
     });
     let on_cmd: kvarts_ipc::OnCommand<NotifCommand> = Arc::new(move |c| { let _ = tx.send(c); });

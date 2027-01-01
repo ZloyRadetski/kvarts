@@ -72,6 +72,7 @@ PanelWindow {
     // goes on in the next column under its own name again, never with fewer than three rows on either side.
     readonly property int columns: Math.max(1, Math.min(3, Math.floor((sheet.width - Theme.s4) / (330 * Theme.fBody / 13))))
     readonly property var laid: {
+        if (!win.visible) return []
         const groups = found.map(g => ({ title: g.title, items: fold(g.items) }))
         const tall = i => Math.max(i.keys.length, i.title.length > 30 ? 1.4 : 1)
         const pour = max => {
@@ -93,9 +94,15 @@ PanelWindow {
             }
             return cols
         }
-        let max = 8
-        while (pour(max).length > columns) max++
-        return pour(max)
+        let total = 8
+        for (const g of groups) { total += 2; for (const i of g.items) total += tall(i) }
+        let lo = 8, hi = Math.max(8, Math.ceil(total))
+        while (lo < hi) {
+            const mid = (lo + hi) >> 1
+            if (pour(mid).length > columns) lo = mid + 1
+            else hi = mid
+        }
+        return pour(lo)
     }
 
     Fx { id: fx; target: sheet; event: "launcher"; shown: win.open }

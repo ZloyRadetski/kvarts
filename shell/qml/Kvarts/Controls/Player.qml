@@ -33,7 +33,8 @@ Item {
     Row {
         visible: !root.vertical
         anchors.fill: parent; anchors.margins: 8; spacing: 8
-        CoverArt { width: parent.height; height: parent.height; radius: Theme.rCtl; source: Media.art; playing: Media.playing; bars: true }
+        CoverArt { width: parent.height; height: parent.height; radius: Theme.rCtl
+                   source: !root.vertical && root.shown ? Media.art : ""; playing: Media.playing; bars: !root.vertical && cardArea.hovered }
         Column {
             width: parent.width - parent.height * 2 - 16
             anchors.verticalCenter: parent.verticalCenter
@@ -69,7 +70,7 @@ Item {
         anchors.fill: parent
         CoverArt {
             anchors.centerIn: parent; width: Math.min(parent.width, parent.height) - 4; height: width
-            source: Media.art; playing: Media.playing
+            source: root.vertical && root.shown ? Media.art : ""; playing: Media.playing
             Cut { anchors.fill: parent; size: parent.radius; fill: "#000"     // data: black over the cover picture
                         opacity: miniMa.hovered ? 0.45 : (Media.playing ? 0 : 0.35)
                         Behavior on opacity { NumberAnimation { duration: Anim.fast } } }
@@ -125,7 +126,8 @@ Item {
             HoverHandler { id: cardHover }
             Row {
                 anchors.fill: parent; anchors.margins: 8; spacing: 8
-                CoverArt { width: parent.height; height: width; radius: Theme.rCtl; source: Media.art; playing: Media.playing; bars: cardFx.active }
+                CoverArt { width: parent.height; height: width; radius: Theme.rCtl
+                           source: cardFx.active ? Media.art : ""; playing: Media.playing; bars: cardFx.active }
                 Column {
                     width: parent.width - parent.height - 8
                     anchors.verticalCenter: parent.verticalCenter; spacing: 1

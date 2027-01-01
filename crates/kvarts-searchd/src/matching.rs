@@ -42,20 +42,23 @@ fn translit(s: &str) -> String {
     s.chars().map(|c| C.chars().position(|x| x == c).map(|i| T[i].to_string()).unwrap_or_else(|| c.to_string())).collect()
 }
 
-/// The readings of a query, each with what it costs to assume it.
-pub struct Query(Vec<(String, u32)>);
+/// The readings of a query, each with what it costs to assume it, plus precomputed char lengths.
+pub struct Query(Vec<(String, u32)>, Vec<usize>);
 
 impl Query {
     pub fn new(text: &str) -> Query {
         let low = text.to_lowercase();
-        let mut v: Vec<(String, u32)> = vec![(norm(text), 0)];
+        let first = norm(text);
+        let mut lens = vec![first.chars().count()];
+        let mut v: Vec<(String, u32)> = vec![(first, 0)];
         for (s, cost) in [(swap(&low, EN, RU), 20), (swap(&low, RU, EN), 20), (translit(&low), 30)] {
             let s = norm(&s);
             if !v.iter().any(|(x, _)| *x == s) {
+                lens.push(s.chars().count());
                 v.push((s, cost));
             }
         }
-        Query(v)
+        Query(v, lens)
     }
 
     pub fn is_empty(&self) -> bool {
@@ -66,10 +69,10 @@ impl Query {
     /// `fuzzy` allows typos and skipped letters (not for long file lists: too much noise).
     pub fn score<'a>(&self, names: impl IntoIterator<Item = &'a str> + Clone, fuzzy: bool) -> u32 {
         let mut best = 0;
-        for (q, cost) in &self.0 {
+        for ((q, cost), &qlen) in self.0.iter().zip(&self.1) {
             for (i, n) in names.clone().into_iter().enumerate() {
                 // the first name is the title, the rest are keywords
-                let s = score_one(q, n, fuzzy && *cost == 0).saturating_sub(cost + if i == 0 { 0 } else { 60 });
+                let s = score_one_len(q, qlen, n, fuzzy && *cost == 0).saturating_sub(cost + if i == 0 { 0 } else { 60 });
                 best = best.max(s);
             }
         }
@@ -81,7 +84,12 @@ fn words(s: &str) -> impl Iterator<Item = &str> {
     s.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty())
 }
 
+#[cfg(test)]
 fn score_one(q: &str, n: &str, fuzzy: bool) -> u32 {
+    score_one_len(q, q.chars().count(), n, fuzzy)
+}
+
+fn score_one_len(q: &str, len: usize, n: &str, fuzzy: bool) -> u32 {
     if q.is_empty() || n.is_empty() {
         return 0;
     }
@@ -94,13 +102,12 @@ fn score_one(q: &str, n: &str, fuzzy: bool) -> u32 {
     if words(n).any(|w| w.starts_with(q)) {
         return 800;
     }
-    if q.chars().count() >= 2 && n.contains(q) {
+    if len >= 2 && n.contains(q) {
         return 700;
     }
     if q.contains(' ') && q.split(' ').all(|p| n.contains(p)) {
         return 650;
     }
-    let len = q.chars().count();
     if !fuzzy || len < 4 {
         return 0;
     }

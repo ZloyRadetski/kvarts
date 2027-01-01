@@ -26,11 +26,27 @@
 #include <QStyleOption>
 #include <QStylePlugin>
 #include <QTimer>
+#include <cstring>
+#include <string_view>
+#include <unordered_map>
+#include <vector>
 
 namespace {
+struct ParsedVal {
+    QString raw;
+    bool hasBool = false;
+    bool b = false;
+    bool hasNum = false;
+    int n = 0;
+    qreal r = 0;
+    QColor c;
+};
+
 qreal Radius = 6;
 bool Cut = false;
 QHash<QString, QString> Parts;      // "slider.hover.thumb_size" → "18"; empty under a colour scheme that is not ours
+std::vector<QByteArray> ParsedKeys;
+std::unordered_map<std::string_view, ParsedVal> Parsed;
 
 void readShape()
 {
@@ -40,52 +56,97 @@ void readShape()
     Radius = qBound(0.0, s.value(QStringLiteral("Kvarts/Radius"), 6).toDouble(), 40.0);
     // a comma would come as a list, but the word has none
     Parts.clear();
+    Parsed.clear();
+    ParsedKeys.clear();
     const QStringList parts = s.value(QStringLiteral("Kvarts/Style")).toString().split(QLatin1Char(':'), Qt::SkipEmptyParts);
-    for (const QString &p : parts)
-        Parts.insert(p.section(QLatin1Char('='), 0, 0), p.section(QLatin1Char('='), 1));
+    ParsedKeys.reserve(parts.size());
+    Parsed.reserve(parts.size());
+    for (const QString &p : parts) {
+        const QString k = p.section(QLatin1Char('='), 0, 0);
+        const QString v = p.section(QLatin1Char('='), 1);
+        Parts.insert(k, v);
+        ParsedVal pv;
+        pv.raw = v;
+        if (!v.isEmpty()) {
+            pv.hasBool = true;
+            pv.b = (v == QLatin1String("true"));
+            bool ok = false;
+            const double d = v.toDouble(&ok);
+            if (ok) {
+                pv.hasNum = true;
+                pv.r = d;
+                pv.n = qBound(0, qRound(d), 200);
+            }
+            if (v.size() == 9 && v.at(0) == QLatin1Char('#')) {
+                const QColor c(QLatin1Char('#') + v.mid(7, 2) + v.mid(1, 6));
+                if (c.isValid())
+                    pv.c = c;
+            }
+        }
+        ParsedKeys.push_back(k.toUtf8());
+        const QByteArray &stored = ParsedKeys.back();
+        Parsed.emplace(std::string_view(stored.constData(), stored.size()), std::move(pv));
+    }
+}
+
+const ParsedVal *findParsed(std::string_view key)
+{
+    const auto it = Parsed.find(key);
+    return it == Parsed.end() ? nullptr : &it->second;
 }
 
 // A value of the style in use, or what the part looked like before there were styles.
-QString part(const char *key) { return Parts.value(QLatin1String(key)); }
+QString part(const char *key)
+{
+    const ParsedVal *pv = findParsed(key);
+    return pv ? pv->raw : QString();
+}
 bool flag(const char *key, bool otherwise)
 {
-    const QString v = part(key);
-    return v.isEmpty() ? otherwise : v == QLatin1String("true");
+    const ParsedVal *pv = findParsed(key);
+    return pv && pv->hasBool ? pv->b : otherwise;
 }
 int number(const char *key, int otherwise)
 {
-    bool ok = false;
-    const double v = part(key).toDouble(&ok);
-    return ok ? qBound(0, qRound(v), 200) : otherwise;
+    const ParsedVal *pv = findParsed(key);
+    return pv && pv->hasNum ? pv->n : otherwise;
 }
-QColor colour(const char *key, const QColor &otherwise)
+QColor colour(std::string_view key, const QColor &otherwise)
 {
-    const QString v = part(key);        // #rrggbbaa; Qt reads #aarrggbb
-    if (v.size() != 9)
-        return otherwise;
-    const QColor c(QLatin1Char('#') + v.mid(7, 2) + v.mid(1, 6));
-    return c.isValid() ? c : otherwise;
+    const ParsedVal *pv = findParsed(key);
+    return pv && pv->c.isValid() ? pv->c : otherwise;
 }
 
 qreal real(const char *key, qreal otherwise)
 {
-    bool ok = false;
-    const double v = part(key).toDouble(&ok);
-    return ok ? v : otherwise;
+    const ParsedVal *pv = findParsed(key);
+    return pv && pv->hasNum ? pv->r : otherwise;
 }
 // The corner of a part: its share of the theme's radius.
 qreal corner(const char *key, qreal otherwise)
 {
-    const qreal share = real(key, -1);
-    return share < 0 ? otherwise : share * Radius;
+    const ParsedVal *pv = findParsed(key);
+    return !pv || !pv->hasNum || pv->r < 0 ? otherwise : pv->r * Radius;
 }
 // "button.fill" as it is while pointed at, pressed, on…: "button.hover.fill". An empty state is the part at rest.
 QColor look(const char *key, const char *state, const QColor &otherwise)
 {
-    QByteArray k(key);
-    if (*state)
-        k.insert(k.indexOf('.'), QByteArray(".") + state);
-    return colour(k.constData(), otherwise);
+    if (!*state)
+        return colour(key, otherwise);
+    const char *dot = std::strchr(key, '.');
+    if (!dot)
+        return colour(key, otherwise);
+    const size_t prefix = size_t(dot - key);
+    const size_t slen = std::strlen(state);
+    const size_t rest = std::strlen(dot);
+    char buf[96];
+    if (prefix + 1 + slen + rest >= sizeof(buf))
+        return otherwise;
+    std::memcpy(buf, key, prefix);
+    buf[prefix] = '.';
+    std::memcpy(buf + prefix + 1, state, slen);
+    std::memcpy(buf + prefix + 1 + slen, dot, rest);
+    return colour(std::string_view(buf, prefix + 1 + slen + rest), otherwise);
 }
 const char *stateOf(bool on, bool down, bool hover) { return on ? "on" : down ? "press" : hover ? "hover" : ""; }
 

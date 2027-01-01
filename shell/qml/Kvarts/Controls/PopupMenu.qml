@@ -175,6 +175,7 @@ Item {
             onShowingChanged: if (index === 0) root.up = showing
             property bool used: false
             onWantedChanged: if (wanted) used = true
+            Connections { target: root; function onUpChanged() { if (!root.up && !root.open) slot.used = false } }
             active: index === 0 || used
             sourceComponent: Card { level: slot.index; before: slot.index > 0 ? cards.itemAt(slot.index - 1).item : null }
             function reset() { if (item) item.fx.reset() }

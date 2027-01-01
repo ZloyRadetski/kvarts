@@ -8,8 +8,22 @@ import "style.js" as Standard
 //   Style.slider.hover.track      the same under the pointer; also press, focus, off (not available), on
 // The controls ask here; a package seldom needs to.
 Singleton {
-    // every change of any setting brings new objects. As a text it stays equal, so nothing that shows a part wakes up
-    readonly property string text: JSON.stringify(Config.get("style", Standard.data))
+    id: root
+    // Skip re-stringifying the ~25 KB style object whenever unrelated Config keys change during preview/updates
+    readonly property var rawStyle: Config.get("style", Standard.data)
+    property var _lastRaw: null
+    property string text: JSON.stringify(Standard.data)
+    onRawStyleChanged: {
+        if (rawStyle === _lastRaw) return
+        _lastRaw = rawStyle
+        const next = JSON.stringify(rawStyle)
+        if (next !== text) text = next
+    }
+    Component.onCompleted: {
+        _lastRaw = rawStyle
+        const next = JSON.stringify(rawStyle)
+        if (next !== text) text = next
+    }
     readonly property var data: JSON.parse(text)
 
     readonly property var size: data.size              // gaps, heights, corners; packages ask Theme for them

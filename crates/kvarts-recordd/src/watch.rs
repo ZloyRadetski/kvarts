@@ -41,28 +41,55 @@ pub struct Screens {
 }
 
 impl Screens {
-    fn put(&mut self, w: Window) {
+    fn put(&mut self, w: Window) -> bool {
+        if let Some(cur) = self.windows.get_mut(&w.id) {
+            if cur.0 == w.game && cur.1 == w.output {
+                return false;
+            }
+            cur.0 = w.game;
+            cur.1 = w.output;
+            return true;
+        }
         self.windows.insert(w.id, (w.game, w.output));
+        true
     }
 
     /// true = something changed
     fn apply(&mut self, e: Event) -> bool {
-        let before = self.clone();
         match e {
             Event::Snapshot { windows, active, pointer, .. } => {
-                self.windows.clear();
-                windows.into_iter().for_each(|w| self.put(w));
-                (self.active, self.pointer) = (active, pointer);
+                let mut next = HashMap::with_capacity(windows.len());
+                for w in windows {
+                    next.insert(w.id, (w.game, w.output));
+                }
+                let changed = next != self.windows || self.active != active || self.pointer != pointer;
+                if changed {
+                    self.windows = next;
+                    self.active = active;
+                    self.pointer = pointer;
+                }
+                changed
             }
             Event::Upsert { window } => self.put(window),
-            Event::Remove { id } => {
-                self.windows.remove(&id);
+            Event::Remove { id } => self.windows.remove(&id).is_some(),
+            Event::Active { id } => {
+                if self.active == id {
+                    false
+                } else {
+                    self.active = id;
+                    true
+                }
             }
-            Event::Active { id } => self.active = id,
-            Event::Pointer { output } => self.pointer = output,
-            _ => {}
+            Event::Pointer { output } => {
+                if self.pointer == output {
+                    false
+                } else {
+                    self.pointer = output;
+                    true
+                }
+            }
+            _ => false,
         }
-        *self != before
     }
 
     pub fn game(&self) -> bool {

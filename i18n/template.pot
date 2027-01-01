@@ -2965,6 +2965,30 @@ msgstr ""
 msgid "claude"
 msgstr ""
 
+#: scripts/kvarts-splash
+msgid "The monitor settings have changed"
+msgstr ""
+
+#: scripts/kvarts-splash
+msgid "The boot screen and the login screen are being renewed. It needs your password."
+msgstr ""
+
+#: scripts/kvarts-splash
+msgid "The boot screen and the login screen are renewed"
+msgstr ""
+
+#: scripts/kvarts-splash
+msgid "The screen may go dark for a moment before the login screen until the boot screen is renewed."
+msgstr ""
+
+#: scripts/kvarts-splash
+msgid "Renew"
+msgstr ""
+
+#: scripts/kvarts-splash
+msgid "The boot screen was not renewed"
+msgstr ""
+
 #: settings/00-groups.toml
 msgid "Connections"
 msgstr ""

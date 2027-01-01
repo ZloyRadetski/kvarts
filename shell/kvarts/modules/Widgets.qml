@@ -702,7 +702,7 @@ Item {
             Binding { target: body.item; property: "palette"; value: tones.palette; when: body.item && "palette" in body.item; restoreMode: Binding.RestoreNone }
             // and while the options window offers them
             readonly property bool wantsPalette: settings.wantsPalette
-                || optionsWindow.visible && settings.optionList.some(o => o.sources && o.sources.includes("wallpaper"))
+                || (optionsLoader.item && optionsLoader.item.visible && settings.optionList.some(o => o.sources && o.sources.includes("wallpaper")))
             onWantsPaletteChanged: desk.paletteUsers += wantsPalette ? 1 : -1
             // a widget with a `covered` property is told when a window hides all of it, and can stop its work (the sound bar stops listening)
             property bool supportsCovered: false
@@ -748,109 +748,114 @@ Item {
                 fill: "#80000000"; line: "#ccffffff"; lineWidth: 2   // data: black and white, seen anywhere
             }
 
-            // ---- editing
-            Item {
+            // ---- editing (lazy-loaded only while editing desktop widgets)
+            Loader {
                 anchors.fill: parent
-                visible: desk.editing
-                // dark under light: seen over any wallpaper
-                // cut at the edge of the small desktop, not seen between the panels
-                Item {
-                    readonly property real rim: 6 * desk.px
-                    x: Math.max(0, -w.x) - rim; y: Math.max(0, -w.y) - rim
-                    width: Math.min(w.width, desk.width - w.x) + rim - x
-                    height: Math.min(w.height, desk.height - w.y) + rim - y
-                    clip: w.x < 0 || w.y < 0 || w.x + w.width > desk.width || w.y + w.height > desk.height
+                active: desk.editing
+                sourceComponent: Item {
+                    // dark under light: seen over any wallpaper
+                    // cut at the edge of the small desktop, not seen between the panels
                     Item {
-                        id: lines
-                        x: -parent.x; y: -parent.y; width: w.width; height: w.height
-                        Cut { anchors.fill: lines; anchors.margins: -desk.px; fill: "transparent"; line: Theme.paper; lineWidth: (w.picked ? 4 : 3) * desk.px; opacity: 0.55 }
-                        Cut { anchors.fill: lines; fill: "transparent"; line: Theme.accent; lineWidth: (w.picked ? 2 : 1) * desk.px }
-                        Corners { shown: w.picked; color: Theme.accent; gap: 4 * desk.px; arm: 9 * desk.px; thick: 2 * desk.px }
-                    }
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
-                    acceptedButtons: pressed ? Qt.LeftButton | Qt.RightButton : Qt.LeftButton
-                    property point from
-                    property bool carried: false    // on the X-ray it changes its layer, not its place
-                    onPressed: m => {
-                        if (m.button !== Qt.LeftButton) return
-                        desk.forceActiveFocus()
-                        desk.selected = w.uid
-                        if (desk.xray) { carried = true; from = mapToItem(null, m.x, m.y); return }
-                        from = mapToItem(desk, m.x, m.y); w.grab(0)
-                    }
-                    onPositionChanged: m => {
-                        const at = mapToItem(null, m.x, m.y)
-                        if (carried) {
-                            if (desk.hand || Math.hypot(at.x - from.x, at.y - from.y) > 6) desk.carry({ uid: w.uid, kind: w.kind }, at)
-                            return
+                        readonly property real rim: 6 * desk.px
+                        x: Math.max(0, -w.x) - rim; y: Math.max(0, -w.y) - rim
+                        width: Math.min(w.width, desk.width - w.x) + rim - x
+                        height: Math.min(w.height, desk.height - w.y) + rim - y
+                        clip: w.x < 0 || w.y < 0 || w.x + w.width > desk.width || w.y + w.height > desk.height
+                        Item {
+                            id: editLines
+                            x: -parent.x; y: -parent.y; width: w.width; height: w.height
+                            Cut { anchors.fill: editLines; anchors.margins: -desk.px; fill: "transparent"; line: Theme.paper; lineWidth: (w.picked ? 4 : 3) * desk.px; opacity: 0.55 }
+                            Cut { anchors.fill: editLines; fill: "transparent"; line: Theme.accent; lineWidth: (w.picked ? 2 : 1) * desk.px }
+                            Corners { shown: w.picked; color: Theme.accent; gap: 4 * desk.px; arm: 9 * desk.px; thick: 2 * desk.px }
                         }
-                        if (!w.held) return
-                        const p = mapToItem(desk, m.x, m.y)
-                        w.shift(p.x - from.x, p.y - from.y, !(m.modifiers & Qt.AltModifier))
-                        const to = desk.overlay ? desk.overlay.landingAt(at, true) : null
-                        desk.landing = to && to.layer === "remove" ? to : null
                     }
-                    onReleased: m => { if (m.button !== Qt.LeftButton) return; if (carried) { carried = false; desk.letGo() } else w.release() }
-                    onCanceled: { if (carried) { carried = false; desk.landing = null; desk.letGo() } else { desk.landing = null; w.release() } }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+                        acceptedButtons: pressed ? Qt.LeftButton | Qt.RightButton : Qt.LeftButton
+                        property point from
+                        property bool carried: false    // on the X-ray it changes its layer, not its place
+                        onPressed: m => {
+                            if (m.button !== Qt.LeftButton) return
+                            desk.forceActiveFocus()
+                            desk.selected = w.uid
+                            if (desk.xray) { carried = true; from = mapToItem(null, m.x, m.y); return }
+                            from = mapToItem(desk, m.x, m.y); w.grab(0)
+                        }
+                        onPositionChanged: m => {
+                            const at = mapToItem(null, m.x, m.y)
+                            if (carried) {
+                                if (desk.hand || Math.hypot(at.x - from.x, at.y - from.y) > 6) desk.carry({ uid: w.uid, kind: w.kind }, at)
+                                return
+                            }
+                            if (!w.held) return
+                            const p = mapToItem(desk, m.x, m.y)
+                            w.shift(p.x - from.x, p.y - from.y, !(m.modifiers & Qt.AltModifier))
+                            const to = desk.overlay ? desk.overlay.landingAt(at, true) : null
+                            desk.landing = to && to.layer === "remove" ? to : null
+                        }
+                        onReleased: m => { if (m.button !== Qt.LeftButton) return; if (carried) { carried = false; desk.letGo() } else w.release() }
+                        onCanceled: { if (carried) { carried = false; desk.landing = null; desk.letGo() } else { desk.landing = null; w.release() } }
+                    }
+                    Surface {
+                        material: "menu"
+                        id: bar
+                        parent: desk.overlay || desk        // at full size, over every widget
+                        z: 5
+                        visible: desk.editing && desk.shrink === 1 && !desk.xray && !w.held && !desk.dragging && (w.picked || hover.hovered || barHover.hovered)
+                        // over the top edge, clear of its resize zone; inside the widget when there is no room above it. Always within
+                        // the small desktop
+                        readonly property point corner: desk.toWindow(w.x, w.y)
+                        x: Math.round(desk.clamp(corner.x + (w.width * desk.viewK - width) / 2, desk.viewX, desk.viewX + desk.width * desk.viewK - width))
+                        y: Math.round(desk.clamp(corner.y - height - 6 < desk.viewY ? corner.y + 14 : corner.y - height - 6, desk.viewY, desk.viewY + desk.height * desk.viewK - height))
+                        width: buttons.width + 8; height: buttons.height + 8
+                        HoverHandler { id: barHover }
+                        MouseArea { anchors.fill: parent }
+                        Row {
+                            id: buttons
+                            anchors.centerIn: parent
+                            spacing: 4
+                            GlyphButton { icon: "go-up-symbolic"; tip: I18n.tr("Raise above"); enabled: items.count > 1 && desk.neighbour(w.index, 1) >= 0; onClicked: desk.restack(w.index, 1) }
+                            GlyphButton { icon: "go-down-symbolic"; tip: I18n.tr("Put under"); enabled: items.count > 1 && desk.neighbour(w.index, -1) >= 0; onClicked: desk.restack(w.index, -1) }
+                            TextButton {
+                                visible: net.on && net.installed
+                                text: w.behind ? I18n.tr("Behind subject") : I18n.tr("In front of subject")
+                                onClicked: { items.setProperty(w.index, "behind", !w.behind); desk.save() }
+                            }
+                            TextButton {
+                                visible: settings.optionList.length > 0
+                                text: I18n.tr("Settings")
+                                chosen: desk.opened === w.uid
+                                onClicked: { desk.selected = w.uid; desk.opened = desk.opened === w.uid ? "" : w.uid }
+                            }
+                            GlyphButton { icon: "window-close-symbolic"; tip: I18n.tr("Remove widget"); shortcut: "Delete"; onClicked: desk.remove(w.index) }
+                        }
+                    }
                 }
             }
-
-            Surface {
-                material: "menu"
-                id: bar
-                parent: desk.overlay || desk        // at full size, over every widget
-                z: 5
-                visible: desk.editing && desk.shrink === 1 && !desk.xray && !w.held && !desk.dragging && (w.picked || hover.hovered || barHover.hovered)
-                // over the top edge, clear of its resize zone; inside the widget when there is no room above it. Always within
-                // the small desktop
-                readonly property point corner: desk.toWindow(w.x, w.y)
-                x: Math.round(desk.clamp(corner.x + (w.width * desk.viewK - width) / 2, desk.viewX, desk.viewX + desk.width * desk.viewK - width))
-                y: Math.round(desk.clamp(corner.y - height - 6 < desk.viewY ? corner.y + 14 : corner.y - height - 6, desk.viewY, desk.viewY + desk.height * desk.viewK - height))
-                width: buttons.width + 8; height: buttons.height + 8
-                HoverHandler { id: barHover }
-                MouseArea { anchors.fill: parent }
-                Row {
-                    id: buttons
-                    anchors.centerIn: parent
-                    spacing: 4
-                    GlyphButton { icon: "go-up-symbolic"; tip: I18n.tr("Raise above"); enabled: items.count > 1 && desk.neighbour(w.index, 1) >= 0; onClicked: desk.restack(w.index, 1) }
-                    GlyphButton { icon: "go-down-symbolic"; tip: I18n.tr("Put under"); enabled: items.count > 1 && desk.neighbour(w.index, -1) >= 0; onClicked: desk.restack(w.index, -1) }
-                    TextButton {
-                        visible: net.on && net.installed
-                        text: w.behind ? I18n.tr("Behind subject") : I18n.tr("In front of subject")
-                        onClicked: { items.setProperty(w.index, "behind", !w.behind); desk.save() }
+            // the widget's options, in the panel of the editor (lazy-loaded only for the opened widget)
+            Loader {
+                id: optionsLoader
+                active: desk.editing && desk.opened === w.uid
+                sourceComponent: WidgetOptions {
+                    id: optionsWindow
+                    readonly property Item slot: desk.overlay ? desk.overlay.optionsSlot : null
+                    parent: slot || desk
+                    width: slot ? slot.width : 0
+                    visible: desk.editing && slot !== null && desk.opened === w.uid
+                    options: settings.optionList
+                    values: settings.chosen
+                    themeColors: tones.themeColors
+                    wallpaperColors: tones.palette
+                    maxHeight: slot ? slot.height : 0
+                    // a widget with `function action(key)` (or a signal) hears its buttons
+                    onActed: key => { if (body.item && "action" in body.item) body.item.action(key) }
+                    onChanged: (key, value) => kept.putOptions(OptionSource.write(settings.optionList, kept.options, key, value))
+                    Connections {
+                        target: desk
+                        // once the rows are shown: to the first of them
+                        function onIntoOptions(uid) { if (uid === w.uid) Qt.callLater(() => { const first = optionsWindow.nextItemInFocusChain(true); if (first) first.forceActiveFocus(Qt.TabFocusReason) }) }
                     }
-                    TextButton {
-                        visible: settings.optionList.length > 0
-                        text: I18n.tr("Settings")
-                        chosen: desk.opened === w.uid
-                        onClicked: { desk.selected = w.uid; desk.opened = desk.opened === w.uid ? "" : w.uid }
-                    }
-                    GlyphButton { icon: "window-close-symbolic"; tip: I18n.tr("Remove widget"); shortcut: "Delete"; onClicked: desk.remove(w.index) }
-                }
-            }
-            // the widget's options, in the panel of the editor
-            WidgetOptions {
-                id: optionsWindow
-                readonly property Item slot: desk.overlay ? desk.overlay.optionsSlot : null
-                parent: slot || desk
-                width: slot ? slot.width : 0
-                visible: desk.editing && slot !== null && desk.opened === w.uid
-                options: settings.optionList
-                values: settings.chosen
-                themeColors: tones.themeColors
-                wallpaperColors: tones.palette
-                maxHeight: slot ? slot.height : 0
-                // a widget with `function action(key)` (or a signal) hears its buttons
-                onActed: key => { if (body.item && "action" in body.item) body.item.action(key) }
-                onChanged: (key, value) => kept.putOptions(OptionSource.write(settings.optionList, kept.options, key, value))
-                Connections {
-                    target: desk
-                    // once the rows are shown: to the first of them
-                    function onIntoOptions(uid) { if (uid === w.uid) Qt.callLater(() => { const first = optionsWindow.nextItemInFocusChain(true); if (first) first.forceActiveFocus(Qt.TabFocusReason) }) }
                 }
             }
         }

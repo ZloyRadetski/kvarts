@@ -113,5 +113,7 @@ Item {
         stdout: SplitParser { onRead: line => depth.take(line) }
         onExited: { depth.fetching = ""; depth.refresh() }
     }
-    Component.onCompleted: refresh()
+    onOnChanged: if (on && Object.keys(models).length === 0) refresh()
+    onMovingChanged: if (moving && Object.keys(models).length === 0) refresh()
+    Component.onCompleted: if (on || moving) refresh()
 }

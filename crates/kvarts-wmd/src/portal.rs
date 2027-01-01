@@ -103,7 +103,7 @@ async fn kwin_shot_opts(conn: &zbus::Connection, method: &str, target: ShotTarge
     let num = |k: &str| -> Result<u32> { info.get(k).and_then(|v| u32::try_from(v).ok()).with_context(|| format!("missing {k}")) };
     let (w, h, stride, format) = (num("width")?, num("height")?, num("stride")?, num("format")?);
     let raw = reader.await??;
-    thumbs::convert(&raw, w, h, stride, format)
+    tokio::task::spawn_blocking(move || thumbs::convert_owned(raw, w, h, stride, format)).await?
 }
 
 enum ShotTarget {
@@ -143,7 +143,12 @@ async fn save_shot(img: thumbs::Image) -> Result<PathBuf> {
     let seq = SERIAL.fetch_add(1, Ordering::Relaxed);
     let path = dir.join(format!("shot-{ts}-{seq}.png"));
     let p = path.clone();
-    tokio::task::spawn_blocking(move || thumbs::save_full(&dir, &p, &img)).await??;
+    tokio::task::spawn_blocking(move || {
+        let r = thumbs::save_full_owned(&dir, &p, img);
+        unsafe { libc::malloc_trim(0) };
+        r
+    })
+    .await??;
     Ok(path)
 }
 
@@ -567,9 +572,10 @@ impl CaptureApi {
         let bp = blur_path.clone();
         let d = dir.clone();
         if let Err(e) = tokio::task::spawn_blocking(move || -> Result<()> {
-            thumbs::save_full(&d, &p, &img)?;
             let mosaic = make_mosaic(&img, 12);
-            thumbs::save_full(&d, &bp, &mosaic)?;
+            thumbs::save_full_owned(&d, &p, img)?;
+            thumbs::save_full_owned(&d, &bp, mosaic)?;
+            unsafe { libc::malloc_trim(0) };
             Ok(())
         })
         .await
@@ -611,7 +617,13 @@ impl CaptureApi {
             let dir = screenshots_dir();
             let path = dir.join(format!("kvarts-{}.png", timestamp_slug()));
             let p = path.clone();
-            if let Err(e) = tokio::task::spawn_blocking(move || thumbs::save_full(&dir, &p, &img)).await.unwrap_or_else(|e| Err(e.into())) {
+            if let Err(e) = tokio::task::spawn_blocking(move || {
+                let r = thumbs::save_full_owned(&dir, &p, img);
+                unsafe { libc::malloc_trim(0) };
+                r
+            })
+            .await
+            .unwrap_or_else(|e| Err(e.into())) {
                 self.shot_open.store(false, Ordering::SeqCst);
                 eprintln!("kvarts-wmd: screenshot save failed: {e:#}");
                 return String::new();

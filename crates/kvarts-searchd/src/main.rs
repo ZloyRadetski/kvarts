@@ -128,7 +128,14 @@ enum Found<'a> {
     File(&'a File),
 }
 
-impl Found<'_> {
+impl<'a> Found<'a> {
+    fn name(self) -> &'a str {
+        match self {
+            Found::Entry(e) => &e.name,
+            Found::File(f) => f.name(),
+        }
+    }
+
     fn hit(self) -> Hit {
         match self {
             Found::Entry(e) => hit(e),
@@ -197,7 +204,16 @@ fn search(ix: &Index, history: &History, recent: &[File], text: &str, filter: &s
     }
     // with nothing typed: what is used most, then by name (the sort is stable and apps come by name)
     let empty = q.is_empty() && filter != "rec" && filter != "img" && filter != "file";
-    found.sort_by(|a, b| b.0.cmp(&a.0).then(if empty { std::cmp::Ordering::Equal } else { b.1.cmp(&a.1) }));
+    // equals go by name: picking the best few does not keep the order they were found in
+    let cmp = |a: &(u32, u64, Found), b: &(u32, u64, Found)| {
+        b.0.cmp(&a.0).then_with(|| if empty { std::cmp::Ordering::Equal } else { b.1.cmp(&a.1).then_with(|| a.2.name().cmp(b.2.name())) })
+    };
+    if !empty && found.len() > limit {
+        // O(N) partial selection instead of O(N log N) full sort + merge buffer over up to 150k files
+        found.select_nth_unstable_by(limit, cmp);
+        found.truncate(limit);
+    }
+    found.sort_by(cmp);
     let mut hits: Vec<Hit> = found.iter().take(limit).map(|f| f.2.hit()).collect();
     // "Power" is always one step away
     if q.is_empty() && filter == "all" {
@@ -260,11 +276,12 @@ fn query(sh: &Arc<Shared>, seq: u64, text: &str, filter: &str, limit: usize) {
         });
     }
     let recent = if filter == "rec" { index::recent() } else { vec![] };
-    let (hits, ask) = {
+    let (hits, ask, lang) = {
         let ix = sh.index.lock().unwrap();
         let history = sh.history.lock().unwrap();
         let ask = (filter == "all").then(|| money::parse(text, home_currency(&ix.lang.code))).flatten();
-        (search(&ix, &history, &recent, text, filter, limit.clamp(1, 40)), ask)
+        let lang = ask.as_ref().map(|_| ix.lang.clone());
+        (search(&ix, &history, &recent, text, filter, limit.clamp(1, 40)), ask, lang)
     };
     if *sh.latest.lock().unwrap() != seq {
         return;
@@ -274,8 +291,7 @@ fn query(sh: &Arc<Shared>, seq: u64, text: &str, filter: &str, limit: usize) {
     };
     match ask {
         Some(ask) => {
-            // read only for a money answer: the file is not touched on an ordinary keystroke
-            let lang = Lang::load();
+            let lang = lang.unwrap_or_else(Lang::load);
             let cached = money::cached();
             let stale = cached.as_ref().is_none_or(|r| now().saturating_sub(r.fetched) > money::FRESH);
             let failing = stale && now() < sh.fail_until.load(Ordering::Relaxed);
@@ -374,7 +390,7 @@ fn seen(e: SearchEvent, may: &dyn Fn(&str) -> bool) -> Option<SearchEvent> {
     }
 }
 
-#[tokio::main]
+#[tokio::main(flavor = "current_thread")]
 async fn main() -> anyhow::Result<()> {
     let (events, _) = broadcast::channel(16);
     let history = std::fs::read_to_string(history_file()).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default();

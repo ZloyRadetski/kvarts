@@ -302,10 +302,13 @@ inline GLVertex2D *quad(GLVertex2D *v, const RectF &r, const QSizeF &of)
     return v;
 }
 
-/// The pictures of what is behind: [0] as it is, [1] the blurred result, the others are steps on the way.
+/// The pictures of what is behind: [0] as it is, [1..levels] are Kawase steps, `blurred` holds the final upsampled result
+/// so the glass shader samples `seen()` in 1 bilinear fetch instead of 8 (24 -> 3 fetches in `bent()`).
 struct Backdrop {
     std::vector<std::unique_ptr<GLTexture>> textures;
     std::vector<std::unique_ptr<GLFramebuffer>> framebuffers;
+    std::unique_ptr<GLTexture> blurred;
+    std::unique_ptr<GLFramebuffer> blurredFbo;
     Rect capture; // where it lies, logical pixels
     int levels = -1;
     float offset = 0;
@@ -321,6 +324,8 @@ struct Backdrop {
         if (fresh && !allocate(format)) {
             textures.clear();
             framebuffers.clear();
+            blurredFbo.reset();
+            blurred.reset();
             return false;
         }
         return true;
@@ -328,19 +333,19 @@ struct Backdrop {
 
     GLTexture *result() const
     {
-        return textures[levels ? 1 : 0].get();
+        return levels && blurred ? blurred.get() : textures[0].get();
     }
 
-    /// textures[0] down to textures[levels] and back up to textures[1]; the first six vertices cover the whole capture
+    /// textures[0] down to textures[levels] and back up to `blurred` (leaving textures[0] untouched for partial blits);
+    /// the first six vertices cover the whole capture
     void blur(GLShader *down, GLShader *up, GLVertexBuffer *vbo)
     {
         QMatrix4x4 projection;
         projection.ortho(QRectF(0, 0, capture.width(), capture.height()));
-        const auto pass = [&](GLShader *shader, int from, int to) {
-            const GLTexture *read = textures[from].get();
+        const auto pass = [&](GLShader *shader, GLTexture *read, GLFramebuffer *write) {
             shader->setUniform("halfpixel", QVector2D(0.5 / read->width(), 0.5 / read->height()));
-            textures[from]->bind();
-            GLFramebuffer::pushFramebuffer(framebuffers[to].get());
+            read->bind();
+            GLFramebuffer::pushFramebuffer(write);
             vbo->draw(GL_TRIANGLES, 0, 6);
             GLFramebuffer::popFramebuffer();
         };
@@ -351,11 +356,14 @@ struct Backdrop {
             shader->setUniform("offset", offset);
             if (shader == down) {
                 for (int i = 1; i <= levels; ++i) {
-                    pass(shader, i - 1, i);
+                    pass(shader, textures[i - 1].get(), framebuffers[i].get());
                 }
             } else {
                 for (int i = levels; i > 1; --i) {
-                    pass(shader, i, i - 1);
+                    pass(shader, textures[i].get(), framebuffers[i - 1].get());
+                }
+                if (levels >= 1 && blurredFbo) {
+                    pass(shader, textures[1].get(), blurredFbo.get());
                 }
             }
         }
@@ -366,6 +374,8 @@ private:
     {
         framebuffers.clear();
         textures.clear();
+        blurredFbo.reset();
+        blurred.reset();
         for (int i = 0; i <= levels; ++i) {
             auto texture = GLTexture::allocate(format, QSize(std::max(1, capture.width() >> i), std::max(1, capture.height() >> i)));
             if (!texture) {
@@ -383,6 +393,22 @@ private:
             GLFramebuffer::popFramebuffer();
             textures.push_back(std::move(texture));
             framebuffers.push_back(std::move(framebuffer));
+        }
+        if (levels >= 1) {
+            blurred = GLTexture::allocate(format, QSize(std::max(1, capture.width()), std::max(1, capture.height())));
+            if (!blurred) {
+                return false;
+            }
+            blurred->setFilter(GL_LINEAR);
+            blurred->setWrapMode(GL_CLAMP_TO_EDGE);
+            blurredFbo = std::make_unique<GLFramebuffer>(blurred.get());
+            if (!blurredFbo->valid()) {
+                return false;
+            }
+            GLFramebuffer::pushFramebuffer(blurredFbo.get());
+            glClearColor(0, 0, 0, 1);
+            glClear(GL_COLOR_BUFFER_BIT);
+            GLFramebuffer::popFramebuffer();
         }
         return true;
     }

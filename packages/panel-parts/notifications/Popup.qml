@@ -47,7 +47,13 @@ MenuColumn {
                         readonly property color tone: modelData.urgency === 2 ? Theme.redBright : newest ? Theme.inkBright : Theme.ink
                         x: Math.round((modelData.time - root.dawn) / 86400 * (day.width - 1)); height: day.height; z: newest ? 1 : 0
                         Rectangle { x: 0; y: 10; width: 1; height: parent.height - 10; color: mark.tone }
-                        Grain { grain: mark.newest ? 21 : 13; x: 0.5 - width / 2; y: 10 - height / 2; width: grain; height: grain; color: mark.tone; cell: () => [mark.newest ? 10 : 6, 0, 0] }
+                        Rectangle { // own: lightweight 6/9px timeline dot (replaces per-notification Grain)
+                            readonly property real dot: mark.newest ? 9 : 6
+                            x: 0.5 - width / 2; y: 10 - height / 2; width: dot; height: dot
+                            radius: Theme.cutCorners ? 0 : dot / 2
+                            rotation: Theme.cutCorners ? 45 : 0
+                            color: mark.tone
+                        }
                     }
                 }
             }

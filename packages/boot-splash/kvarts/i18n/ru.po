@@ -5,8 +5,8 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
 #: kvarts.toml
-msgid "The mark is made of dots, a ripple runs through it; the login screen goes on from it."
-msgstr "Знак собран из точек, по нему пробегает волна; экран входа продолжает с того же места."
+msgid "A calm light passes over the mark, facet by facet; the login screen goes on from it."
+msgstr "По граням знака спокойно проходит свет; экран входа продолжает с того же места."
 
 #: kvarts.toml
 msgid "Kvarts splash"

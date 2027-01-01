@@ -28,9 +28,10 @@ ShaderEffect {
     readonly property matrix4x4 f6: paper.m[6]
     readonly property matrix4x4 f7: paper.m[7]
     readonly property vector4d shade: paper.shade       // the shadow: where it falls, how soft and how dark it is
-    // the sheet does not change any more: taken once
+    // the sheets do not change any more: taken once
+    property bool stillTo: false
     property var oldPic: ShaderEffectSource { sourceItem: fx.from; hideSource: true; live: false }
-    property var newPic: ShaderEffectSource { sourceItem: fx.to; hideSource: true }
+    property var newPic: ShaderEffectSource { sourceItem: fx.to; hideSource: true; live: !fx.stillTo }
     fragmentShader: Qt.resolvedUrl("paperplane.frag.qsb")
 
     // 0 → 1 between a and b, soft at both ends

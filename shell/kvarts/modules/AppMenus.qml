@@ -10,9 +10,19 @@ import Kvarts.Controls 1.0
 Scope {
     id: host
     Component.onCompleted: MenuHost.serve()
+    // Keep fullscreen overlay windows alive only while an app menu is open (plus close fadeout)
+    property bool alive: false
+    Timer { id: rest; interval: 450; onTriggered: if (MenuHost.request === null) host.alive = false }
+    Connections {
+        target: MenuHost
+        function onRequestChanged() {
+            if (MenuHost.request !== null) { rest.stop(); host.alive = true }
+            else rest.restart()
+        }
+    }
 
     Variants {
-        model: Quickshell.screens
+        model: host.alive ? Quickshell.screens : []
         PanelWindow {
             id: win
             required property var modelData
@@ -32,7 +42,7 @@ Scope {
             mask: request !== null ? null : nothing
             Region { id: nothing }
 
-            onRequestChanged: {
+            function syncRequest() {
                 const r = MenuHost.request          // `request` and `mine` may not have followed yet
                 if (r && r.output === modelData.name) {
                     drawn = r
@@ -44,6 +54,8 @@ Scope {
                     menu.close()
                 }
             }
+            onRequestChanged: syncRequest()
+            Component.onCompleted: if (MenuHost.request !== null) syncRequest()
             property bool told: true
             Connections {
                 target: menu.Window.window

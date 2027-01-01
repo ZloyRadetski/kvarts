@@ -22,14 +22,15 @@ ShaderEffect {
         target: fx.drawn ? null : fx.Window.window
         function onFrameSwapped() { if (++fx.frames > 1) fx.drawn = true }
     }
-    // the old item stays as it was in the first frame, whatever it does meanwhile
+    // the old/new items stay as they were in the first frame, whatever they do meanwhile
     property bool still: false
+    property bool stillTo: false
     // only "glitch" and "fade" are wanted: a small shader that starts at once (the whole one takes the driver half a second
     // the first time)
     property bool quick: false
     readonly property real kind: kinds.indexOf(effect)
     readonly property size size: Qt.size(width, height)
     property var oldPic: ShaderEffectSource { sourceItem: fx.from; hideSource: true; live: !fx.still }
-    property var newPic: ShaderEffectSource { sourceItem: fx.to; hideSource: true }
+    property var newPic: ShaderEffectSource { sourceItem: fx.to; hideSource: true; live: !fx.stillTo }
     fragmentShader: Qt.resolvedUrl(quick ? "change.glitch.frag.qsb" : "change.frag.qsb")
 }

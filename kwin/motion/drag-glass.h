@@ -174,7 +174,12 @@ public:
         const RectF frame = w->frameGeometry().translated(data.xTranslation(), data.yTranslation()), outer = w->expandedGeometry();
         // a large plate is thicker, as in the shell; light falls in from what lies up to 30 px outside
         const float thick = liquid::thickness(std::min(frame.width(), frame.height()), m.depth);
-        const double around = slack + (m.spill > 0 ? 32 : 0);
+        // quantize `around` upward in 64 px steps with high-water mark so spring `slack` changes
+        // do not destroy and reallocate all 5+ GL textures & FBOs on every single drag frame
+        const double rawAround = slack + (m.spill > 0 ? 32.0 : 0.0);
+        const double stepped = std::ceil(std::max(64.0, rawAround) / 64.0) * 64.0;
+        m_maxAround = std::max(m_maxAround, stepped);
+        const double around = m_maxAround;
         const Rect capture = frame.adjusted(-around, -around, around, around).roundedOut().intersected(viewport.renderRect().roundedOut());
         if (m_colours->empty() || capture.width() < 1 || capture.height() < 1) {
             return false;
@@ -231,7 +236,7 @@ public:
         g->setUniform("level", m_level * m_level * (3 - 2 * m_level));
         g->setUniform("keep", look.keep);
         g->setUniform("white", white);
-        g->setUniform("offset", b.offset);
+        g->setUniform("offset", 0.0f);
         g->setUniform("halfpixel", QVector2D(0.5 / b.result()->width(), 0.5 / b.result()->height()));
         g->setUniform("size", QVector2D(taken.width(), taken.height()));
         g->setUniform("radius", std::min(float(radius * scale), most));
@@ -272,7 +277,7 @@ private:
     std::vector<backs::Colour> colours(EffectWindow *w)
     {
         const RectF frame = w->frameGeometry();
-        const double scale = std::min(1.0, 192 / std::max({frame.width(), frame.height(), 1.0}));
+        const double scale = std::min(1.0, 96 / std::max({frame.width(), frame.height(), 1.0}));
         const QSize size(std::max(1, int(frame.width() * scale)), std::max(1, int(frame.height() * scale)));
         auto texture = GLTexture::allocate(GL_RGBA8, size);
         if (!texture) {
@@ -300,6 +305,7 @@ private:
     }
 
     float m_level = 0;
+    double m_maxAround = 64.0;
     std::optional<std::vector<backs::Colour>> m_colours;
     QMatrix4x4 m_back;
     std::unordered_map<const RenderView *, liquid::Backdrop> m_behind; // a screen and a recording never share one

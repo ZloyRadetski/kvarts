@@ -17,12 +17,14 @@ Item {
     readonly property int minRows: 5
     readonly property bool front: true
     readonly property bool freeResize: true
+    property bool covered: false
     property var cfg: ({})
     // drawn for a preset's picture: it asks the system for nothing and shows made-up content
     readonly property bool preview: !!parent && parent.preview === true
     property var store: null
     // what a preset's picture shows in the place of what is kept
     readonly property var sample: {
+        if (!preview) return ({ days: {} })
         const days = {}
         for (let h = 1; h <= 12; h++) {
             days["h" + h] = {}
@@ -68,7 +70,7 @@ Item {
         const next = { days: days, habitIds: all, gone: gone, serial: serial }
         if (Object.keys(next).some(k => JSON.stringify(next[k]) !== JSON.stringify(d[k]))) store.set(next)
     }
-    Timer { interval: 30000; repeat: true; running: true; onTriggered: { const d = new Date(); if (d.getDate() !== root.today.getDate()) root.today = d } }
+    Timer { interval: 60000; repeat: true; running: root.visible && !root.covered; triggeredOnStart: true; onTriggered: { const d = new Date(); if (d.getDate() !== root.today.getDate()) root.today = d } }
 
     function key(back) { return Qt.formatDate(new Date(today.getFullYear(), today.getMonth(), today.getDate() - back), "yyyy-MM-dd") }
     function has(i, back) {

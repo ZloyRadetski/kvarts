@@ -45,7 +45,14 @@ static void begin_row(Walk *k)
 
 static gboolean is_a(GtkWidget *w, const char *type)
 {
-    GType t = g_type_from_name(type);     // private types: known only by name
+    static GType model_btn = 0;
+    GType t = 0;
+    if (strcmp(type, "GtkModelButton") == 0) {
+        if (!model_btn) model_btn = g_type_from_name(type);
+        t = model_btn;
+    } else {
+        t = g_type_from_name(type);     // private types: known only by name
+    }
     return t && g_type_is_a(G_OBJECT_TYPE(w), t);
 }
 

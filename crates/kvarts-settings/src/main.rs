@@ -1168,7 +1168,11 @@ impl App {
                     return Some(i.clone());
                 }
                 let i = slint::Image::load_from_path(path).ok()?;
-                self.images.borrow_mut().insert(path.clone(), i.clone());
+                let mut imgs = self.images.borrow_mut();
+                if imgs.len() >= 96 {
+                    imgs.clear();
+                }
+                imgs.insert(path.clone(), i.clone());
                 Some(i)
             }
             Pic::Rgba { w, h, px } => {

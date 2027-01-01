@@ -244,14 +244,37 @@ fn skipped(s: &Store) -> Vec<String> {
     s.get("session.reopen_skip").and_then(|v| serde_json::from_value::<Vec<String>>(v).ok()).unwrap_or_default().into_iter().map(|a| a.trim_end_matches(".desktop").to_string()).collect()
 }
 
+/// whether `session.reopen` is enabled; fed from `config.sock` so `remember()` does not wake every 60 s when "off"
+static ENABLED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+static WAKE: tokio::sync::Notify = tokio::sync::Notify::const_new();
+
+pub fn feed(values: &serde_json::Value) {
+    let on = values.pointer("/session/reopen").and_then(|v| v.as_str()).unwrap_or("off") != "off";
+    let prev = ENABLED.swap(on, std::sync::atomic::Ordering::Relaxed);
+    if !on {
+        let _ = std::fs::remove_file(file());
+    } else if !prev {
+        WAKE.notify_one();
+    }
+}
+
 pub fn remember(sh: Arc<Shared>, conn: Connection) {
     let mut events = sh.events.subscribe();
     tokio::spawn(async move {
+        use std::sync::atomic::Ordering;
         use tokio::sync::broadcast::error::RecvError;
         let (mut seen, mut last) = (Vec::<Place>::new(), None::<String>);
         let mut due = Instant::now() + TERMINALS;
         let mut ids = Ids::default();
         loop {
+            if !ENABLED.load(Ordering::Relaxed) {
+                last = None;
+                // drain broadcasts passively or wait until configd enables session.reopen
+                WAKE.notified().await;
+                seen.clear();
+                due = Instant::now() + SETTLE;
+                continue;
+            }
             match tokio::time::timeout_at(due, events.recv()).await {
                 Ok(Err(RecvError::Closed)) => return,
                 Ok(Ok(Event::Upsert { .. } | Event::Remove { .. } | Event::Snapshot { .. }) | Err(RecvError::Lagged(_))) => {
@@ -268,6 +291,7 @@ pub fn remember(sh: Arc<Shared>, conn: Connection) {
                 Ok(Ok(_)) => continue,
                 Err(_) => {}
             }
+            if !ENABLED.load(Ordering::Relaxed) { continue; }
             due = Instant::now() + TERMINALS;
             let windows = sh.state.lock().unwrap().windows.clone();
             let mut known = std::mem::take(&mut ids);

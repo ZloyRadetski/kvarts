@@ -741,7 +741,7 @@ impl Net {
                     let _ = self.events.send(NmEvent::Snapshot { state });
                 }
             }
-            let wait = Duration::from_millis(if watched { 1500 } else { 5000 });
+            let wait = Duration::from_millis(if watched { 1500 } else { 10000 });
             tokio::select! { _ = tokio::time::sleep(wait) => {} _ = self.again.notified() => {} }
         }
     }
@@ -765,10 +765,15 @@ pub async fn run() -> Result<()> {
         }
     });
     let n = net.clone();
+    let last_wake = Arc::new(Mutex::new(Option::<Instant>::None));
     let snapshot: kvarts_ipc::Snapshot<NmEvent> = Arc::new(move || {
-        // somebody new is listening: the state may be old
+        // rate-limit refresh triggers so short-lived snapshot clients (e.g. kvarts-taskmgr) do not storm NetworkManager
         if !kvarts_ipc::alive::probing() {
-            n.again.notify_one();
+            let mut lw = last_wake.lock().unwrap();
+            if lw.is_none_or(|t| t.elapsed() >= Duration::from_secs(5)) {
+                *lw = Some(Instant::now());
+                n.again.notify_one();
+            }
         }
         NmEvent::Snapshot { state: n.state.lock().unwrap().clone() }
     });

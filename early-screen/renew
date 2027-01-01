@@ -1,0 +1,48 @@
+#!/bin/bash
+# Kvarts: builds the boot menu line "kvarts-trial" for the kernel that is installed now. Put here by `kvarts-splash trial on`,
+# which runs it by hand; limine-mkinitcpio runs it as a hook every time it has rebuilt the usual lines (a new kernel or
+# graphics driver, another boot splash). A line that cannot be rebuilt is taken away: with the modules of its kernel gone it
+# would start a broken system, and without it the menu starts the usual line.
+# The hooks' lock is held and the checksum of the menu is written after this one, so inside a hook neither is touched.
+set -uo pipefail
+export PATH=/usr/bin
+name=kvarts-trial
+line=/etc/limine-entry-tool.d/90-kvarts-trial.conf
+inside=()
+case ${HOOK_CALLER:-} in
+  '') ;;
+  limine-mkinitcpio*) inside=(--no-mutex --no-hooks) ;;
+  *) exit 0 ;;      # also our own limine-entry-tool below
+esac
+
+give_up() {
+  echo "Kvarts: $1; the boot menu goes without $name" >&2
+  limine-entry-tool --remove-kernel "$name" "${inside[@]}" >&2
+  exit 1
+}
+
+[[ ! ${KVARTS_TRIAL:-} ]] || exit 0      # kvarts-splash has just built it and is at another kernel
+read -r kernel extra < /etc/kvarts/trial-entry || exit 0
+# the KWin of our login screen takes the colour table of the splash away; another one could leave wrong colours
+[[ -f /etc/systemd/system/plymouth-quit-wait.service.d/kvarts-greeter.conf ]] || give_up "the Kvarts login screen is off"
+modules=
+for dir in /usr/lib/modules/*/; do
+  [[ -f $dir/vmlinuz && $(cat "$dir/pkgbase" 2>/dev/null) == "$kernel" ]] && modules=${dir%/}
+done
+[[ $modules ]] || give_up "the kernel $kernel is not installed"
+version=${modules##*/}
+[[ ${HOOK_CALLER:-} != *-remove ]] || exit 0        # another kernel went, ours is as it was
+(($(df --output=avail -B1M /boot | tail -n 1) > 300)) || give_up "/boot is too full"
+usual=$(limine-entry-tool --get-cmdline "$kernel" --no-mutex --no-hooks | tail -n 1)
+[[ $usual == *root=* && $usual != *'"'* ]] || give_up "cannot tell the usual kernel parameters"
+
+mkdir -p "${line%/*}"
+printf '# written by `kvarts-splash trial on`, removed by `kvarts-splash trial off`\nKERNEL_CMDLINE[%s]="%s"\n' \
+  "$name" "$usual${extra:+ $extra}" > "$line" || give_up "cannot write $line"
+tmp=$(mktemp -d /tmp/kvarts-trial.XXXXXX) || give_up "no room in /tmp"
+trap 'rm -rf "$tmp"' EXIT
+echo "Kvarts: building $name for $version"
+/usr/bin/mkinitcpio -k "$version" --no-cmdline -A kvarts-early-screen -g "$tmp/initramfs" && [[ -s $tmp/initramfs ]] ||
+  give_up "the initramfs was not built"
+limine-entry-tool --add-kernel "$name" "$modules/vmlinuz" "$tmp/initramfs" "${inside[@]}" \
+  --comment "Kernel version: $version, one picture from the splash to the login screen" || give_up "the line was not added"

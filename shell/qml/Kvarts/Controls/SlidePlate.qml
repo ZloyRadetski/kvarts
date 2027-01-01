@@ -31,7 +31,7 @@ Surface {
     visible: item !== null && width > 0
     // item.x/y/width are read so that it follows the item when its row lays it out again
     // (asked of its parent: the item itself is shrunk while it is pressed, and the plate would stay beside its place)
-    readonly property point at: item && host ? (item.width, item.parent.x, item.parent.y, item.parent.mapToItem(host, item.x, item.y)) : Qt.point(0, 0)
+    readonly property point at: item && item.parent && host ? (item.width, item.parent.x, item.parent.y, item.parent.mapToItem(host, item.x, item.y)) : Qt.point(0, 0)
     readonly property rect goal: Qt.rect(at.x, at.y, item ? item.width : 0, item ? item.height : 0)
     property real begin: 0
     property real end: 0

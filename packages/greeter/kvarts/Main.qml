@@ -18,8 +18,8 @@ Scene {
         readonly property bool failed: g.failed
         readonly property bool leaving: Boolean(g.launching)
         readonly property string info: g.info || ""
-        // the boot splash ends with the mark in dots: it goes out here
-        readonly property bool fromMark: true
+        // only our own splash is known here; from any other one KWin fades by itself
+        readonly property var splash: g.splash && g.splash.package === "kvarts" ? g.splash : null
         readonly property string fontUi: Theme.fontUi
         readonly property string fontMono: Theme.fontMono
         readonly property color red: Theme.redBright

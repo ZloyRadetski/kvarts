@@ -46,9 +46,9 @@ static CHOSEN: LazyLock<Mutex<BTreeMap<String, Look>>> = LazyLock::new(|| Mutex:
 fn veil_file() -> std::path::PathBuf { kvarts_ipc::runtime_dir().join("veil.json") }
 
 /// until the settings arrive: what they say when the user changed nothing
-static LISTS: LazyLock<Mutex<Lists>> = LazyLock::new(|| Mutex::new(Lists::read(&Value::Null, &|_| None)));
+static LISTS: LazyLock<Mutex<Arc<Lists>>> = LazyLock::new(|| Mutex::new(Arc::new(Lists::read(&Value::Null, &|_| None))));
 
-fn lists() -> Lists { LISTS.lock().unwrap_or_else(|e| e.into_inner()).clone() }
+fn lists() -> Arc<Lists> { Arc::clone(&LISTS.lock().unwrap_or_else(|e| e.into_inner())) }
 
 fn low(app: &str) -> String { app.trim().trim_end_matches(".desktop").to_lowercase() }
 
@@ -102,7 +102,8 @@ pub fn judge(w: &mut Window, before: Option<&Window>) -> bool {
     let by = l.by(w);
     w.look = None;
     if !w.hidden.is_empty() {
-        w.look = Some(l.look(w, &chosen()));
+        let chosen = CHOSEN.lock().unwrap_or_else(|e| e.into_inner());
+        w.look = Some(l.look(w, &chosen));
         w.hidden = by.unwrap_or("window").into();
         return false;
     }
@@ -123,7 +124,7 @@ fn tell_effect(sh: &Shared) {
     let open: BTreeSet<String> = sh.state.lock().unwrap().windows.iter().map(|w| w.id.clone()).collect();
     let mut windows = chosen();
     if !open.is_empty() { windows.retain(|id, _| open.contains(id)); }
-    let Ok(text) = serde_json::to_string(&Veil { look: l.look, apps: l.looks, windows }) else { return };
+    let Ok(text) = serde_json::to_string(&Veil { look: l.look, apps: l.looks.clone(), windows }) else { return };
     if std::fs::read_to_string(veil_file()).is_ok_and(|now| now == text) { return }
     if let Err(e) = kvarts_config::store::write_atomic(&veil_file(), &text) { eprintln!("kvarts-wmd: veil.json: {e:#}"); }
     let _ = Process::new("busctl").args(["--user", "--timeout=5", "call", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects", "reconfigureEffect", "s", "kvartsveil"])
@@ -202,7 +203,7 @@ fn write_rule(pattern: &str) -> bool {
 /// `first`: the daemon has just started, and what the user chose by hand before that stays
 fn apply(sh: &Shared, new: Lists, first: bool) {
     let written = std::env::var_os("KVARTS_NO_APPLY").is_none() && write_rule(&new.pattern());
-    let old = std::mem::replace(&mut *LISTS.lock().unwrap_or_else(|e| e.into_inner()), new.clone());
+    let old = std::mem::replace(&mut *LISTS.lock().unwrap_or_else(|e| e.into_inner()), Arc::new(new.clone()));
     if first || old.notifications != new.notifications { greet(sh); }
     tell_effect(sh);
     relook(sh);
@@ -238,6 +239,7 @@ pub fn start(sh: Arc<Shared>) {
                 while let Ok(Some(line)) = lines.next_line().await {
                     let Ok(ConfigEvent::Snapshot { values, .. }) = serde_json::from_str(&line) else { continue };
                     crate::snow::feed(&values);
+                    crate::reopen::feed(&values);
                     let (sh, before) = (sh.clone(), last.take());
                     last = tokio::task::spawn_blocking(move || {
                         let new = Lists::read(&values, &class_of);

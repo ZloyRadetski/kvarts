@@ -79,6 +79,10 @@ impl Tracker {
         }
     }
 
+    pub fn needs_tick(&self) -> bool {
+        self.schedule.as_ref().is_some_and(|s| s.custom && s.on)
+    }
+
     pub fn tick(&mut self) {
         let Some(s) = &self.schedule else { return };
         if !s.custom {

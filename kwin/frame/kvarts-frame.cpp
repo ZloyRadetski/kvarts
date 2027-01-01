@@ -55,16 +55,23 @@ struct Theme {
 
     static std::shared_ptr<Theme> open(const QString &name)
     {
-        static QHash<QString, std::pair<QDateTime, std::shared_ptr<Theme>>> cache;
+        // weak_ptr cache + single active pin: alternating kvarts-deco-a / kvarts-deco-b themes
+        // no longer leak decoded QImages forever when the user switches themes
+        static QHash<QString, std::pair<QDateTime, std::weak_ptr<Theme>>> cache;
+        static std::shared_ptr<Theme> current;
         const QString json = QStandardPaths::locate(QStandardPaths::GenericDataLocation, QStringLiteral("aurorae/themes/%1/kvarts.json").arg(name));
         const QDateTime stamp = QFileInfo(json).lastModified();
         auto it = cache.find(json);
         if (it != cache.end() && it->first == stamp) {
-            return it->second;
+            if (auto locked = it->second.lock()) {
+                current = locked;
+                return locked;
+            }
         }
         auto t = std::make_shared<Theme>();
         t->load(json);
         cache.insert(json, {stamp, t});
+        current = t;
         return t;
     }
 
@@ -251,7 +258,10 @@ public:
             const QMarginsF m(t.corner, t.titleH, t.corner, t.bottom);
             paintNine(p, t.frame[act], t.scale, m, rect(), m);
             if (t.cut) {
-                cutCorners(p, t.frame[act], t.border);
+                const qreal c = t.radius + 2.0, w = size().width(), h = size().height();
+                if (repaintArea.left() < c || repaintArea.right() > w - c || repaintArea.top() < c || repaintArea.bottom() > h - c) {
+                    cutCorners(p, t.frame[act], t.border);
+                }
             }
         }
         p->restore();

@@ -14,7 +14,8 @@ Singleton {
     property var reported: []         // as kvarts-wmd sent them
     // the panel is in the picture even when the window is not: its title must not tell what is in it
     readonly property bool maskTitles: Config.get("privacy.hide_titles", true)
-    function programName(app) { const e = Apps.entry(app); return e && e.name ? e.name : app }
+    readonly property bool isPolkit: slot === "polkit"
+    function programName(app) { if (isPolkit) return app; const e = Apps.entry(app); return e && e.name ? e.name : app }
     property string active: ""
     // at login: where the windows of the last session will come up in a moment ([{app,output,x,y,w,h,...}], else empty).
     // A bar that takes its shape from the windows can start in the shape it is going to have.
@@ -31,6 +32,7 @@ Singleton {
     // Programs the user hid (`barHides`) are left out, except while one asks for attention.
     readonly property var groups: allGroups.filter(g => !barHides(g.app) || g.windows.some(w => w.attention))
     readonly property var allGroups: {
+        if (isPolkit) return []
         const order = [], map = {}
         for (const p of Apps.pinned) {
             const k = norm(p)
@@ -114,6 +116,7 @@ Singleton {
     }
     function group(key) { return groupMap.get(key) }
     onGroupsChanged: {
+        if (isPolkit) return
         const keys = groups.map(g => norm(g.app)), m = groupKeys
         for (let i = 0; i < keys.length; i++) {
             if (i < m.count && m.get(i).key === keys[i]) continue
@@ -123,10 +126,13 @@ Singleton {
         }
         while (m.count > keys.length) m.remove(m.count - 1)
     }
-    Component.onCompleted: groupsChanged()
+    Component.onCompleted: if (!isPolkit) groupsChanged()
 
-    // resolved icon file paths from kvarts-wmd (theme, .desktop, AppImage .DirIcon, Wine .exe), keyed by normalized app/id
-    readonly property var ownIcons: {
+    // resolved icon file paths from kvarts-wmd (theme, .desktop, AppImage .DirIcon, Wine .exe), keyed by normalized app/id.
+    // Mutated only when an entry actually changes so window geometry/title ticks do not invalidate every AppIcon.
+    property var ownIcons: ({})
+    function syncOwnIcons() {
+        if (isPolkit) return
         const m = {}
         for (const w of windows) {
             if (!w.icon) continue
@@ -138,8 +144,12 @@ Singleton {
             const id = e ? norm(e.id) : ""
             if (id && !m[id]) m[id] = w.icon
         }
-        return m
+        const prev = ownIcons
+        const keys = Object.keys(m)
+        if (keys.length === Object.keys(prev).length && keys.every(k => prev[k] === m[k])) return
+        ownIcons = m
     }
+    onWindowsChanged: syncOwnIcons()
     function iconFor(app) { return ownIcons[norm(app)] || "" }
     function launch(app) { Apps.launch(app) }
 
@@ -252,21 +262,28 @@ Singleton {
     // the user's own binding for moving, resizing or closing a window was used on a layer window: see WindowDrag
     signal surface(int serial, string act, real x, real y, string output)
 
+    // every field, so that a new one of the daemon's is not forgotten here
+    function sameWindow(a, b) {
+        const keys = Object.keys(b)
+        if (keys.length !== Object.keys(a).length) return false
+        return keys.every(k => a[k] === b[k] || (typeof a[k] === "object" && JSON.stringify(a[k]) === JSON.stringify(b[k])))
+    }
+
     function handle(e) {
-        if (e.type === "shortcuts") { Shortcuts.update(e.groups); return }
-        if (e.type === "icons") { Icons.refresh(); return }
-        if (e.type === "brightness") { Brightness.update(e.displays); return }
+        if (e.type === "shortcuts") { if (!isPolkit) Shortcuts.update(e.groups); return }
+        if (e.type === "icons") { if (!isPolkit) Icons.refresh(); return }
+        if (e.type === "brightness") { if (!isPolkit) Brightness.update(e.displays); return }
         if (e.type === "snapshot") { known = true; epoch++; reported = e.windows; active = e.active; pointerOutput = e.pointer || ""; expected = e.expected || []; Keyboard.update(e.current_layout, e.layouts) }
         else if (e.type === "layouts") Keyboard.update(e.current, e.layouts)
         else if (e.type === "upsert") {
             const i = reported.findIndex(w => w.id === e.window.id)
             // an event that changes nothing must not rebuild the list (and everything derived from it)
-            if (i >= 0 && JSON.stringify(reported[i]) === JSON.stringify(e.window)) return
+            if (i >= 0 && sameWindow(reported[i], e.window)) return
             const n = reported.slice(), was = i >= 0 ? reported[i] : null
             if (i >= 0) n[i] = e.window; else n.push(e.window)
             reported = n
             // skip_taskbar and the class may be known only a moment after the window
-            if (i < 0 || (was && (was.app !== e.window.app || was.skip_taskbar !== e.window.skip_taskbar))) launchSeen(e.window, true)
+            if (!isPolkit && (i < 0 || (was && (was.app !== e.window.app || was.skip_taskbar !== e.window.skip_taskbar)))) launchSeen(e.window, true)
         }
         else if (e.type === "remove") { reported = reported.filter(w => w.id !== e.id); setThumbnail(e.id, "") }
         else if (e.type === "color_picked") colorPicked(e.color || "")

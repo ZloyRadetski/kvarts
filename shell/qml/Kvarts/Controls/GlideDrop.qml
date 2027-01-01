@@ -14,6 +14,9 @@ Item {
 
     anchors.fill: parent
     z: 100000
+    onTargetChanged: if (!target) destroy()      // nowhere to go any more
+    // however it ends (also with its window), the memory must not keep what is no longer there
+    Component.onDestruction: Memory.landed(slot, root)
 
     property real lead: 0
     property real trail: 0
@@ -31,7 +34,7 @@ Item {
     NumberAnimation on lead { from: 0; to: 1; duration: Anim.change * 0.8; easing.type: Easing.OutCubic }
     NumberAnimation on trail {
         from: 0; to: 1; duration: Anim.change * 1.35; easing.type: Easing.OutCubic
-        onFinished: { root.arrived(); Memory.landed(root.slot, root); root.destroy() }
+        onFinished: { root.arrived(); root.destroy() }
     }
 
     Item {

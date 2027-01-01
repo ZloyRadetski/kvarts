@@ -25,6 +25,7 @@ ContextMenu {
                 { text: I18n.tr("Cancel"), focus: true, run: () => {} }]
     }
     onOpenChanged: if (!open) asking = false
+    onVisibleChanged: if (!visible && !open) key = ""
     onKeyChanged: asking = false
 
     function openFor(it, k) {
@@ -56,7 +57,7 @@ ContextMenu {
 
     rows: {
         const r = []
-        if (!group) return r
+        if ((!open && !visible) || !group) return r
         if (asking) return question()
         const acts = entry ? entry.actions : []
         for (const a of acts) r.push({ text: a.name, icon: a.icon, run: () => Apps.run(a, group ? group.app : "") })

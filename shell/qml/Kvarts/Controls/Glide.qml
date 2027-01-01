@@ -21,7 +21,6 @@ Item {
     function arrive() {
         const from = Memory.arrive("pointer", root, reach)
         if (!from || !live) return
-        const drop = Qt.createComponent("GlideDrop.qml").createObject(from.top, { from: from.rect, target: root, radius: radius })
-        if (drop) Memory.fly("pointer", drop)
+        Memory.send("pointer", from.top, { from: from.rect, target: root, radius: radius })
     }
 }

@@ -46,15 +46,31 @@ Item {
         if (leaving) { put(false); if (o >= 0.02) rest.restart(); return }
         if (!rest.running) follow()
     }
+    property int _x: -99999
+    property int _y: -99999
+    property int _w: -1
+    property int _h: -1
+    property int _r1: -1
+    property int _r2: -1
+    property int _r4: -1
+    property int _r8: -1
+
     function follow() {
         const r = plate.mapToItem(null, 0, 0, width, height)
         const x = Math.round(r.x), y = Math.round(r.y)
-        region.x = x; region.y = y
-        region.width = Math.round(r.x + r.width) - x; region.height = Math.round(r.y + r.height) - y
+        const w = Math.round(r.x + r.width) - x, h = Math.round(r.y + r.height) - y
         const scale = width > 0 ? r.width / width : 1
         const at = c => Math.round((corners & c ? size : others) * scale)
-        region.topLeftRadius = at(1); region.topRightRadius = at(2); region.bottomLeftRadius = at(4); region.bottomRightRadius = at(8)
-        put(region.width > 0 && region.height > 0)
+        const r1 = at(1), r2 = at(2), r4 = at(4), r8 = at(8)
+        if (x !== _x) { _x = x; region.x = x }
+        if (y !== _y) { _y = y; region.y = y }
+        if (w !== _w) { _w = w; region.width = w }
+        if (h !== _h) { _h = h; region.height = h }
+        if (r1 !== _r1) { _r1 = r1; region.topLeftRadius = r1 }
+        if (r2 !== _r2) { _r2 = r2; region.topRightRadius = r2 }
+        if (r4 !== _r4) { _r4 = r4; region.bottomLeftRadius = r4 }
+        if (r8 !== _r8) { _r8 = r8; region.bottomRightRadius = r8 }
+        put(w > 0 && h > 0)
     }
     Loader {
         anchors.fill: parent

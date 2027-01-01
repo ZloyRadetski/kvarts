@@ -1,11 +1,16 @@
 #!/usr/bin/python3 -I
-"""kvarts-splash build [--out DIR] | apply | restore
+"""kvarts-splash build [--out DIR] | apply | restore | trial on | trial default | trial off
 
 The boot splash (Plymouth) is a package of the `boot-splash` slot: splash.script, assets.toml and the files
 it names. Settings reach the script as `cfg.<name>`; images are drawn from them. Nothing of the package is
 run here. `apply` installs the result for the system and rebuilds the initramfs (asks for the password).
+
+`trial on` adds one more line to the boot menu (Limine), "kvarts-trial": there the splash runs in the refresh rate and the
+HDR of the login screen from the start, so no monitor goes dark between them. The usual lines and their initramfs stay
+as they are; `trial off` removes everything. `trial default` also makes it the line that starts by itself. A kernel update
+renews it (early-screen/renew); after a change of refresh rate or HDR a notification offers to (`trial check`).
 """
-import io, json, math, os, re, shutil, socket, stat, subprocess, sys, tempfile, tomllib
+import hashlib, json, os, re, shutil, socket, stat, subprocess, sys, tempfile, time, tomllib
 from pathlib import Path
 
 THEMES = Path('/usr/share/plymouth/themes')
@@ -17,6 +22,28 @@ EARLY = Path('/etc/mkinitcpio.conf.d/20-kvarts-early-graphics.conf')
 PLYMOUTHD = Path('/etc/plymouth/plymouthd.conf')
 DRIVERS = {'nvidia': 'nvidia? nvidia_modeset? nvidia_uvm? nvidia_drm?', 'amdgpu': 'amdgpu?', 'i915': 'i915?', 'xe': 'xe?'}
 SAFE = re.compile(r'[A-Za-z0-9_][A-Za-z0-9_.-]*')
+TRIAL = 'kvarts-trial'
+TRIAL_LINE = Path('/etc/limine-entry-tool.d/90-kvarts-trial.conf')
+TRIAL_LIB = Path('/usr/local/lib/kvarts')
+TRIAL_HOOK = Path('/etc/initcpio/install/kvarts-early-screen')
+TRIAL_IMAGES = Path('/etc/mkinitcpio.conf.d/90-kvarts-early-screen.conf')     # the kernel for anti-cheats: only its initramfs
+TRIAL_SCREENS = Path('/etc/kvarts/early-screen')
+TRIAL_GREETD = Path('/etc/systemd/system/greetd.service.d/kvarts-early-screen.conf')
+TRIAL_ENTRY = Path('/etc/kvarts/trial-entry')   # the package of the kernel, then our own kernel parameters
+TRIAL_RENEW = Path('/etc/boot/hooks/post.d/50-kvarts-trial')    # before 90: that one writes the checksum of the menu
+LIMINE = Path('/etc/default/limine')            # beats every other settings file of limine-entry-tool
+LOGIN_ON = Path('/etc/systemd/system/plymouth-quit-wait.service.d/kvarts-greeter.conf')    # our login screen is on
+LOGIN_MONITORS = Path('/usr/local/share/kvarts-greeter/config/kwinoutputconfig.json')     # what `kvarts-greeter apply` copied
+LOGIN_SCREENS = Path('/var/lib/kvarts-greeter/screens.json')                              # belongs to who applied
+SETTLE = 20     # the settings must rest this long: a change tried out in Settings goes back by itself after 15 s
+ORDER = re.compile(r'^(BOOT_ORDER=")(.*)"$', re.M)
+ORDER_OURS = '# this line was added by `kvarts-splash trial default`\n'
+TRIAL_FILES = {'early-screen': (TRIAL_LIB / 'early-screen', 0o755), 'early-screen.so': (TRIAL_LIB / 'early-screen.so', 0o755),
+               'console.so': (TRIAL_LIB / 'console.so', 0o755), 'greetd.conf': (TRIAL_GREETD, 0o644),
+               'install': (TRIAL_HOOK, 0o644), 'mkinitcpio.conf': (TRIAL_IMAGES, 0o644),
+               'plymouth-start.conf': (TRIAL_LIB / 'plymouth-start.conf', 0o644), 'screens': (TRIAL_SCREENS, 0o644), 'renew': (TRIAL_RENEW, 0o755)}
+SCREEN = re.compile(r'[A-Za-z]+(?:-[A-Z])?-\d{1,3} \d{3,5}x\d{3,5}@\d{4,8} (?:-|(?:[0-9a-f]{2}){1,128}) \d{1,5}(?:\.\d+)?(?: (?:-|\d{1,9})){4}')
+VIDEO = re.compile(r'video=[A-Za-z]+(?:-[A-Z])?-\d{1,3}:\d{3,5}x\d{3,5}@\d{2,3}')
 PLYMOUTH = f'''[Plymouth Theme]
 Name=Kvarts
 Description=Kvarts boot splash
@@ -102,39 +129,6 @@ def disc(radius, cell, colour):
 FULL = 0.45     # radius of a full dot, in places
 
 
-def dots(image, svg, cfg, colour, out):
-    """a mark made of round dots, frame by frame: `intro` frames in which it grows from the middle, then `wave` frames
-    in which a ripple runs through it; the last one is the mark at rest"""
-    from PIL import Image
-    n = number(image['dots'], 4, 64)
-    intro, wave = number(image.get('intro', 0), 0, 40), number(image.get('wave', 0), 0, 80)
-    fine = subprocess.run(['rsvg-convert', '-w', str(n * 8), '-h', str(n * 8)], input=svg.encode(), check=True,
-                          capture_output=True).stdout
-    cover = Image.open(io.BytesIO(fine)).convert('RGBA').getchannel('A').resize((n, n), Image.BOX)
-    mark = []
-    for y in range(n):
-        for x in range(n):
-            a = cover.getpixel((x, y)) / 255
-            if a > 0.04:
-                mark.append((x, y, min(FULL, 0.5642 * math.sqrt(a)), math.hypot(x + 0.5 - n / 2, y + 0.5 - n / 2) / (n * 0.6)))
-    smooth = lambda t: (t := max(0.0, min(1.0, t))) * t * (3 - 2 * t)
-    for cell in cells():
-        stamps = {}
-        for f in range(max(1, intro + wave)):
-            im = Image.new('RGBA', (n * cell, n * cell), (0, 0, 0, 0))
-            for x, y, r, far in mark:
-                if f < intro:
-                    r *= smooth((f + 1) / intro * 1.9 - far * 0.9)
-                elif wave:
-                    r *= 1 - 0.55 * smooth(1 - abs(far - ((f - intro + 1) / wave * 1.6 - 0.3)) / 0.3)
-                step = round(r * 100)
-                if step:
-                    if step not in stamps:
-                        stamps[step] = disc(step / 100, cell, colour)
-                    im.paste(stamps[step], (x * cell, y * cell))
-            im.save(out / f'{image["file"]}-{cell}-{f}.png')
-
-
 def draw(image, pkg, cfg, theme, out):
     from PIL import Image, ImageDraw, ImageFont
     val = lambda v: cfg.get(v[1:], '') if isinstance(v, str) and v.startswith('$') else v
@@ -147,16 +141,18 @@ def draw(image, pkg, cfg, theme, out):
     if 'solid' in image:
         w, h = (number(x, 1, 4096) for x in image['solid'])
         Image.new('RGBA', (w, h), rgb(colour) + (255,)).save(path)
-    elif 'dots' in image:
-        dots(image, inside(pkg, image['svg']).read_text(), cfg, colour, out)
     elif image.get('dot'):
         for cell in cells():
             disc(FULL, cell, colour).save(out / f'{name}-{cell}.png')
     elif 'svg' in image:
-        size = str(number(val(image.get('size', 150)), 8, 2048))
         # a mark that is meant to be recoloured paints itself `currentColor`
-        svg = inside(pkg, image['svg']).read_text().replace('currentColor', '#%02x%02x%02x' % rgb(colour))
-        subprocess.run(['rsvg-convert', '-w', size, '-h', size, '-o', str(path)], input=svg.encode(), check=True)
+        svg = inside(pkg, image['svg']).read_text().replace('currentColor', '#%02x%02x%02x' % rgb(colour)).encode()
+        if 'cells' in image:     # one picture for every size of screen
+            sizes = {out / f'{name}-{cell}.png': number(image['cells'], 1, 144) * cell for cell in cells()}
+        else:
+            sizes = {path: number(val(image.get('size', 150)), 8, 2048)}
+        for file, size in sizes.items():
+            subprocess.run(['rsvg-convert', '-w', str(size), '-h', str(size), '-o', str(file)], input=svg, check=True)
     else:
         # text; `bold` for the family's bold face
         text = str(val(image.get('text', '')))[:80]
@@ -185,9 +181,10 @@ def literal(v):
     return '"' + re.sub(r'[\x00-\x1f"\\]', '', str(v)) + '"'
 
 
-def header(cfg):
-    lines = ['# generated by kvarts-splash']
-    # the sizes the dot pictures were drawn in: mark-<cell>-<frame>.png
+def header(cfg, package):
+    # the login screen reads these lines too (kvarts-greeter, splash_facts)
+    lines = ['# generated by kvarts-splash', f'cfg.package = {literal(package)};']
+    # the sizes the pictures were drawn in: <file>-<cell>.png
     lines += [f'cfg.cells[{i}] = {c};' for i, c in enumerate(cells())]
     for k, v in cfg.items():
         if isinstance(v, str) and re.fullmatch(r'#[0-9a-fA-F]{6}', v):
@@ -210,7 +207,7 @@ def build(out):
         old.unlink()
     for image in tomllib.loads(inside(pkg, 'assets.toml').read_text()).get('image', []):
         draw(image, pkg, cfg, theme, out)
-    (out / 'splash.script').write_text(header(cfg) + inside(pkg, 'splash.script').read_text())
+    (out / 'splash.script').write_text(header(cfg, pkg.name) + inside(pkg, 'splash.script').read_text())
     (out / f'{NAME}.plymouth').write_text(PLYMOUTH)
     return pkg.name
 
@@ -246,10 +243,9 @@ def rebuild_initramfs():
     subprocess.run([tool] if tool else ['mkinitcpio', '-P'], check=True)
 
 
-def root_install(source):
-    """run as root: takes only plain png and script files, writes the .plymouth file itself"""
-    # the folder belongs to the user: open it without following a link and read every file through that handle,
-    # so that nothing can be swapped for a link between the check and the copy
+def read_folder(source, wanted):
+    """the plain files of a folder that belongs to the user: it is opened without following a link and every file is read
+    through that handle, so that nothing can be swapped for a link between the check and the copy"""
     try:
         dfd = os.open(source, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     except OSError as e:
@@ -257,7 +253,7 @@ def root_install(source):
     contents = {}
     try:
         for name in os.listdir(dfd):
-            if not SAFE.fullmatch(name) or Path(name).suffix not in ('.png', '.script'):
+            if not SAFE.fullmatch(name) or not wanted(name):
                 continue
             try:
                 fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=dfd)
@@ -268,6 +264,12 @@ def root_install(source):
                     contents[name] = f.read()
     finally:
         os.close(dfd)
+    return contents
+
+
+def root_install(source):
+    """run as root: takes only plain png and script files, writes the .plymouth file itself"""
+    contents = read_folder(source, lambda name: Path(name).suffix in ('.png', '.script'))
     if 'splash.script' not in contents:
         fail('no splash.script to install')
     theme = THEMES / NAME
@@ -300,6 +302,299 @@ def root_restore():
     rebuild_initramfs()
 
 
+def trial_screens(tool):
+    """what the desktop shows now, as lines for early-screen and parameters for the kernel. Only an equal signal is no change
+    for a monitor, so the HDR data are the very bytes KWin sends"""
+    now = [line.split() for line in subprocess.run([tool, 'read'], capture_output=True, text=True, check=True).stdout.splitlines()]
+    try:
+        config = json.loads((Path.home() / '.config/kwinoutputconfig.json').read_text())
+    except (OSError, ValueError) as e:
+        fail(f'no monitor settings of KWin: {e}')
+    known = [o for part in config if part.get('name') == 'outputs' for o in part.get('data', [])]
+    lines, video = [], []
+    for name, size, hdr, *extra in now:
+        ids = {hashlib.md5(p.read_bytes()).hexdigest() for p in Path('/sys/class/drm').glob(f'card*-{name}/edid')}
+        own = next((o for o in known if o.get('connectorName') == name and o.get('edidHash') in ids), None)
+        mode = ((own or {}).get('mode') or {}).get('cvt')
+        if not mode or f"{mode['hdisplay']}x{mode['vdisplay']}@{mode['clock']}" != size:
+            continue
+        if not own['mode'].get('flags', 0) & 1:     # not the mode the monitor itself prefers: the kernel must be told
+            rate = round(mode['clock'] * 1000 / (mode['htotal'] * mode['vtotal']))
+            video.append(f"video={name}:{mode['hdisplay']}x{mode['vdisplay']}@{rate}")
+        white = round(own.get('sdrBrightness', 200) * own.get('brightness', 1), 2) if hdr != '-' else 0
+        lines.append(' '.join([name, size, hdr, str(white), *extra]))
+    return lines, video, {name for name, *_ in now}
+
+
+def trial_prepare(tmp):
+    """everything the root step of the boot line needs, made as the user into the folder `tmp`"""
+    if not shutil.which('limine-mkinitcpio') or not shutil.which('mkinitcpio'):
+        fail('the trial needs the Limine boot menu with limine-mkinitcpio')
+    # its KWin takes the colour table of the splash away; another login screen could leave wrong colours to the whole session
+    login = Path('/usr/local/bin/kvarts-greeter')
+    if not LOGIN_ON.is_file():
+        fail('the trial needs the Kvarts login screen')
+    if 'early-screen' not in login.read_text():
+        fail('the installed login screen is too old for the trial: run "kvarts-greeter apply" first')
+    source = Path.home() / '.local/share/kvarts/early-screen'
+    tool = tmp / 'early-screen'
+    flags = subprocess.run(['pkg-config', '--cflags', '--libs', 'libdrm'], capture_output=True, text=True, check=True).stdout.split()
+    for out, code, *how in ((tool, 'early-screen.c', '-DREAD', *flags), (f'{tool}.so', 'early-screen.c', '-shared', '-fPIC', *flags),
+                            (tmp / 'console.so', 'console.c', '-shared', '-fPIC')):
+        subprocess.run(['cc', '-std=gnu2x', '-O2', '-o', out, source / code, *how, '-lm'], check=True)
+    lines, video, _ = trial_screens(tool)
+    if not lines:
+        fail('KWin has no settings for the monitors that are on now')
+    for name in ('greetd.conf', 'install', 'mkinitcpio.conf', 'plymouth-start.conf', 'renew'):
+        shutil.copyfile(source / name, tmp / name)
+    (tmp / 'screens').write_text(''.join(f'{x}\n' for x in lines))
+    (tmp / 'video').write_text(' '.join(video))
+
+
+def trial(word):
+    me = [sys.executable, '-I', os.path.realpath(__file__)]
+    if word == 'off':
+        subprocess.run(['pkexec', *me, '--trial-off'], check=True)
+        return
+    with tempfile.TemporaryDirectory() as tmp:
+        trial_prepare(Path(tmp))
+        subprocess.run(['pkexec', *me, '--trial-default' if word == 'default' else '--trial-on', tmp], check=True)
+
+
+def layout(file):
+    """what of KWin's monitor settings the login screen has only from `kvarts-greeter apply`: brightness and HDR follow
+    by themselves (`kvarts-greeter screens`)"""
+    parts = {part.get('name'): part.get('data', []) for part in json.loads(file.read_text())}
+    outputs = parts.get('outputs', [])
+    names = [f"{o.get('connectorName')} {o.get('edidHash')}" for o in outputs]
+    keys = ('mode', 'scale', 'transform', 'vrrPolicy', 'rgbRange', 'colorProfileSource', 'iccProfilePath')
+    own = sorted(json.dumps([name, [o.get(k) for k in keys]], sort_keys=True) for name, o in zip(names, outputs))
+    setups = sorted(json.dumps([s.get('lidClosed'), sorted(
+        json.dumps([names[o['outputIndex']], o.get('enabled'), o.get('position'), o.get('priority'), o.get('replicationSource')],
+                   sort_keys=True) for o in s.get('outputs', []))]) for s in parts.get('setups', []))
+    return [own, setups]
+
+
+def login_behind():
+    """the monitors as the desktop uses them, when the login screen has them another way, else None"""
+    try:
+        if not LOGIN_ON.is_file() or LOGIN_SCREENS.stat().st_uid != os.getuid():
+            return None     # no login screen of ours, or another user's
+        now = layout(Path.home() / '.config/kwinoutputconfig.json')
+        return None if now == layout(LOGIN_MONITORS) else now
+    except (OSError, ValueError, AttributeError, TypeError, KeyError, IndexError):
+        return None
+
+
+def splash_behind():
+    """the monitors as the desktop uses them, when the boot line starts them another way, else None. Brightness does not
+    count, it darkens no monitor and changes all the time"""
+    try:
+        entry = TRIAL_ENTRY.read_text().split()[1:]
+        screens = TRIAL_SCREENS.read_text().splitlines()
+    except OSError:
+        return None
+    if not all(SCREEN.fullmatch(line) for line in screens):
+        return None     # built by an older Kvarts, whose tool speaks differently
+    try:
+        lines, video, here = trial_screens(TRIAL_LIB / 'early-screen')
+    except (OSError, subprocess.CalledProcessError) as e:
+        print(f'kvarts-splash: {e}', file=sys.stderr)
+        return None
+    of = lambda x: x.removeprefix('video=').split(':')[0]
+    parts = lambda line: line.split()[:3] + line.split()[4:]        # without the brightness
+    now = sorted(map(parts, lines)) + sorted(video)
+    built = sorted(x for x in map(parts, screens) if x[0] in here) + sorted(x for x in entry if of(x) in here)
+    return None if now == built else now
+
+
+def behind():
+    """what the boot line and the login screen do not have yet, as one string to compare; '' = both are up to date"""
+    both = splash_behind(), login_behind()
+    return '' if both == (None, None) else json.dumps(both, sort_keys=True)
+
+
+def later(unit, word):
+    # on its own, the caller must not wait; a unit of this name that still runs looks at the settings again by itself
+    subprocess.run(['systemd-run', '--user', '--quiet', '--collect', f'--unit={unit}', os.path.realpath(__file__), 'trial', word],
+                   check=False, stderr=subprocess.DEVNULL)
+
+
+def tried_file():
+    return Path.home() / '.cache/kvarts/trial-asked'
+
+
+def trial_check():
+    """run after every change of the monitors' settings: do the boot line and the login screen still have them? Renews
+    them if not; settings that could not be renewed are not tried again by themselves"""
+    now = behind()
+    tried = tried_file()
+    if not now:
+        tried.unlink(missing_ok=True)
+    elif not tried.is_file() or tried.read_text() != now:
+        later('kvarts-splash-renew', 'renew')
+
+
+def tr(text):
+    try:
+        return json.loads((Path(os.environ['XDG_RUNTIME_DIR']) / 'kvarts/i18n.json').read_text())['messages'].get(text) or text
+    except (OSError, KeyError, ValueError, AttributeError):
+        return text
+
+
+def notify(title, body=''):
+    subprocess.run(['notify-send', '-a', 'Kvarts', '-i', 'video-display', title, body], check=False)
+
+
+def renew():
+    """`kvarts-greeter apply` and, with a boot line, `kvarts-splash trial on` (a line that starts by itself stays so), as
+    one root step with one password"""
+    me = os.path.realpath(__file__)
+    greeter = str(Path(me).with_name('kvarts-greeter'))
+    with tempfile.TemporaryDirectory() as tmp:
+        login, boot = Path(tmp) / 'login', Path(tmp) / 'boot'
+        subprocess.run([sys.executable, '-I', greeter, 'export', str(login)], check=True)
+        roots = [str(login)]
+        if TRIAL_ENTRY.exists():
+            boot.mkdir()
+            trial_prepare(boot)
+            roots.append(str(boot))
+        notify(tr("The monitor settings have changed"), tr("The boot screen and the login screen are being renewed. It needs your password."))
+        subprocess.run(['pkexec', sys.executable, '-I', me, '--renew', *roots], check=True)
+    subprocess.run([sys.executable, '-I', greeter, 'screens'], check=True)
+    notify(tr("The boot screen and the login screen are renewed"))
+
+
+def renew_when_rested():
+    """the unit `kvarts-splash-renew`"""
+    config = Path.home() / '.config/kwinoutputconfig.json'
+    tried = tried_file()
+    while True:
+        while (rest := config.stat().st_mtime + SETTLE - time.time()) > 0:
+            time.sleep(min(rest, SETTLE))
+        now = behind()
+        if not now:
+            tried.unlink(missing_ok=True)
+            return
+        if tried.is_file() and tried.read_text() == now:
+            return      # they did not change while the last renewal ran, and it did not help
+        tried.parent.mkdir(parents=True, exist_ok=True)
+        tried.write_text(now)
+        try:
+            renew()
+        except (SystemExit, OSError, subprocess.CalledProcessError) as e:
+            print(f'kvarts-splash: {e}', file=sys.stderr)
+            later('kvarts-splash-retry', 'ask')
+            return
+
+
+def trial_ask():
+    """after a renewal that failed or whose password was not given: offers it once more"""
+    body = tr("The screen may go dark for a moment before the login screen until the boot screen is renewed.")
+    answer = subprocess.run(['notify-send', '-a', 'Kvarts', '-i', 'dialog-error', '-A', 'renew=' + tr("Renew"),
+                             tr("The boot screen was not renewed"), body], capture_output=True, text=True).stdout.strip()
+    if answer == 'renew':
+        tried_file().unlink(missing_ok=True)
+        later('kvarts-splash-renew', 'renew')
+
+
+def first_in_menu(on):
+    """`default_entry` of the menu is a number, so the line that starts by itself is the first kernel in BOOT_ORDER; without
+    our line the usual one is first again. limine.conf itself is not edited: its checksum is inside the boot loader"""
+    text = LIMINE.read_text()
+    found = ORDER.findall(text)
+    if on and not found:
+        orders = ORDER.findall(Path('/etc/limine-entry-tool.conf').read_text())
+        text += f'{"" if text.endswith(chr(10)) else chr(10)}{ORDER_OURS}BOOT_ORDER="{TRIAL}, {orders[-1][1] if orders else "*, *fallback, Snapshots"}"\n'
+    elif on and not found[-1][1].startswith(TRIAL + ','):
+        text = ORDER.sub(lambda m: f'{m[1]}{TRIAL}, {m[2]}"', text)
+    elif not on:
+        text = re.sub(re.escape(ORDER_OURS) + r'BOOT_ORDER=.*\n', '', text)
+        text = ORDER.sub(lambda m: f'{m[1]}{m[2].removeprefix(TRIAL + ", ")}"', text)
+    if text != LIMINE.read_text():
+        new = LIMINE.with_name('limine.kvarts-new')
+        new.write_text(text)
+        shutil.copystat(LIMINE, new)
+        new.replace(LIMINE)
+
+
+def rebuild_eac():
+    """the initramfs of the kernel for anti-cheats, if there is one: TRIAL_IMAGES says what is in it. The old image stays when
+    the new one cannot be built"""
+    kernels = {p.read_text().strip() for p in Path('/usr/lib/modules').glob('*/pkgbase')}
+    for kernel in sorted(k for k in kernels if k.endswith('-eac')):
+        # its hooks would build our line once more
+        if subprocess.run(['limine-mkinitcpio', kernel], env=os.environ | {'KVARTS_TRIAL': 'as it is'}).returncode:
+            print(f'kvarts-splash: the initramfs of {kernel} was not renewed, that kernel starts as before', file=sys.stderr)
+
+
+def root_trial_on(source, default):
+    contents = read_folder(source, lambda name: name in (*TRIAL_FILES, 'video'))
+    if contents.keys() != {*TRIAL_FILES, 'video'}:
+        fail('the trial is not complete')
+    video = contents['video'].decode().split()
+    if not all(SCREEN.fullmatch(x) for x in contents['screens'].decode().splitlines()) or not all(VIDEO.fullmatch(x) for x in video):
+        fail('the monitor settings make no sense')
+    try:    # renewed: the same kernel as before, whichever runs now
+        kernel = TRIAL_ENTRY.read_text().split()[0]
+    except (OSError, IndexError):
+        kernel = Path(f'/usr/lib/modules/{os.uname().release}/pkgbase')
+        if not kernel.is_file():
+            fail('the running kernel was updated: restart the computer first')
+        # the kernel for anti-cheats has its own entry; the line in the menu is for the usual one
+        kernel = kernel.read_text().strip().removesuffix('-eac')
+    if shutil.disk_usage('/boot').free < 500 * 2**20:
+        fail('/boot is too full for one more line in the menu')
+    try:
+        for name, (to, mode) in TRIAL_FILES.items():
+            to.parent.mkdir(parents=True, exist_ok=True)
+            to.write_bytes(contents[name])
+            to.chmod(mode)
+        TRIAL_ENTRY.write_text(' '.join([kernel, *video]) + '\n')
+        if default:
+            first_in_menu(True)
+        subprocess.run([TRIAL_RENEW], check=True)
+        rebuild_eac()
+    except (OSError, subprocess.CalledProcessError) as e:
+        print(f'kvarts-splash: {e}', file=sys.stderr)
+        root_trial_off()
+        fail(f'the boot menu has no line {TRIAL} now, the usual ones are as they were')
+    print(f'the boot menu has the line {TRIAL}')
+    if default:
+        menu = (Path('/boot/limine.conf').read_text() if Path('/boot/limine.conf').is_file() else '').lower()
+        if re.search(r'^\s*remember_last_entry:\s*yes', menu, re.M):
+            print('the menu remembers the line chosen last: choose it there once')
+        elif not re.search(r'^\s*default_entry:\s*2\s*$', menu, re.M):
+            print('the menu has its own default line (default_entry in limine.conf), that one still starts by itself')
+        else:
+            print('it starts by itself')
+
+
+def root_trial_off():
+    images = TRIAL_IMAGES.exists()
+    first_in_menu(False)
+    TRIAL_RENEW.unlink(missing_ok=True)
+    subprocess.run(['limine-entry-tool', '--remove-kernel', TRIAL], check=True)
+    for file in (TRIAL_LINE, TRIAL_ENTRY, *(to for to, _ in TRIAL_FILES.values())):
+        file.unlink(missing_ok=True)
+    for folder in (TRIAL_LINE.parent, TRIAL_LIB, TRIAL_SCREENS.parent, TRIAL_GREETD.parent):
+        try:
+            folder.rmdir()
+        except OSError:
+            pass    # not empty, somebody else's
+    if images:
+        rebuild_eac()
+
+
+def root_renew(login, boot=None):
+    """run as root: what `kvarts-greeter apply` and `kvarts-splash trial on` do as root, after one password"""
+    greeter = str(Path(os.path.realpath(__file__)).with_name('kvarts-greeter'))
+    # the login screen first: the boot line wants the installed one to be new enough
+    subprocess.run([sys.executable, '-I', greeter, '--install', login], check=True)
+    if boot:
+        root_trial_on(boot, False)
+
+
 def main():
     args = sys.argv[1:]
     me = os.path.realpath(__file__)
@@ -316,8 +611,22 @@ def main():
         root_install(args[1])
     elif args == ['--restore'] and os.geteuid() == 0:
         root_restore()
+    elif args in (['trial', 'on'], ['trial', 'default'], ['trial', 'off']):
+        trial(args[1])
+    elif args == ['trial', 'check']:
+        trial_check()
+    elif args == ['trial', 'ask']:
+        trial_ask()
+    elif args == ['trial', 'renew']:
+        renew_when_rested()
+    elif args[:1] == ['--renew'] and len(args) in (2, 3) and os.geteuid() == 0:
+        root_renew(*args[1:])
+    elif args[:1] in (['--trial-on'], ['--trial-default']) and len(args) == 2 and os.geteuid() == 0:
+        root_trial_on(args[1], args[0] == '--trial-default')
+    elif args == ['--trial-off'] and os.geteuid() == 0:
+        root_trial_off()
     else:
-        fail('usage: kvarts-splash build [--out DIR] | apply | restore')
+        fail('usage: kvarts-splash build [--out DIR] | apply | restore | trial on | trial default | trial off')
 
 
 main()

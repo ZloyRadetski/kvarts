@@ -292,7 +292,7 @@ async fn keep_registered(conn: zbus::Connection) -> Result<()> {
     }
 }
 
-#[tokio::main]
+#[tokio::main(flavor = "current_thread")]
 async fn main() -> Result<()> {
     let core = Core::new();
     let conn = zbus::connection::Builder::system()?.serve_at(OBJECT, Agent(core.clone()))?.build().await?;

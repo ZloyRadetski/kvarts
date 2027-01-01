@@ -74,20 +74,39 @@ fn band_edges() -> Vec<(usize, usize)> {
         .collect()
 }
 
-/// levels 0..1 of the last FFT samples (a full window)
-pub fn analyse(window: &[f32], hann: &[f32], edges: &[(usize, usize)]) -> Vec<f32> {
-    let mut re: Vec<f32> = window.iter().zip(hann).map(|(s, w)| s * w).collect();
-    let mut im = vec![0.0; FFT];
-    fft(&mut re, &mut im);
+fn analyse_ring(hist: &[f32; FFT], pos: usize, hann: &[f32], edges: &[(usize, usize)], re: &mut [f32; FFT], im: &mut [f32; FFT], out: &mut [f32; BANDS]) {
+    let tail = FFT - pos;
+    for i in 0..tail {
+        re[i] = hist[pos + i] * hann[i];
+    }
+    for i in 0..pos {
+        re[tail + i] = hist[i] * hann[tail + i];
+    }
+    im.fill(0.0);
+    fft(re, im);
     // a full-scale sine gives magnitude FFT/4 with a Hann window
     let norm = 4.0 / FFT as f32;
-    edges
-        .iter()
-        .map(|&(lo, hi)| {
-            let m = (lo..hi).map(|k| (re[k] * re[k] + im[k] * im[k]).sqrt() * norm).fold(0.0f32, f32::max);
-            ((20.0 * m.max(1e-9).log10() + FLOOR_DB) / FLOOR_DB).clamp(0.0, 1.0)
-        })
-        .collect()
+    for (slot, &(lo, hi)) in out.iter_mut().zip(edges.iter()) {
+        let m = (lo..hi).map(|k| (re[k] * re[k] + im[k] * im[k]).sqrt() * norm).fold(0.0f32, f32::max);
+        *slot = ((20.0 * m.max(1e-9).log10() + FLOOR_DB) / FLOOR_DB).clamp(0.0, 1.0);
+    }
+}
+
+/// levels 0..1 of the last FFT samples (a full window)
+pub fn analyse(window: &[f32], hann: &[f32], edges: &[(usize, usize)]) -> Vec<f32> {
+    let mut re = [0.0f32; FFT];
+    let mut im = [0.0f32; FFT];
+    let mut out = [0.0f32; BANDS];
+    for (i, (&s, &w)) in window.iter().zip(hann).enumerate().take(FFT) {
+        re[i] = s * w;
+    }
+    fft(&mut re, &mut im);
+    let norm = 4.0 / FFT as f32;
+    for (slot, &(lo, hi)) in out.iter_mut().zip(edges.iter()) {
+        let m = (lo..hi).map(|k| (re[k] * re[k] + im[k] * im[k]).sqrt() * norm).fold(0.0f32, f32::max);
+        *slot = ((20.0 * m.max(1e-9).log10() + FLOOR_DB) / FLOOR_DB).clamp(0.0, 1.0);
+    }
+    out.to_vec()
 }
 
 fn main() -> Result<()> {
@@ -115,7 +134,11 @@ fn main() -> Result<()> {
 
     let hann: Vec<f32> = (0..FFT).map(|i| 0.5 - 0.5 * (2.0 * std::f32::consts::PI * i as f32 / FFT as f32).cos()).collect();
     let edges = band_edges();
-    let mut hist = vec![0.0f32; FFT];
+    let mut hist = [0.0f32; FFT];
+    let mut pos = 0usize;
+    let mut re = [0.0f32; FFT];
+    let mut im = [0.0f32; FFT];
+    let mut b = [0.0f32; BANDS];
     let mut buf = vec![0u8; 8192];
     let mut carry: Vec<u8> = vec![];
     let mut fresh = 0usize;
@@ -133,14 +156,18 @@ fn main() -> Result<()> {
         let whole = carry.len() / 2 * 2;
         for pair in carry[..whole].chunks_exact(2) {
             let s = i16::from_le_bytes([pair[0], pair[1]]) as f32 / 32768.0;
-            hist.push(s);
+            hist[pos] = s;
+            pos = (pos + 1) & (FFT - 1);
             peak = peak.max(s.abs());
             fresh += 1;
             if fresh >= HOP {
                 fresh = 0;
-                let b = analyse(&hist[hist.len() - FFT..], &hann, &edges);
-                hist.drain(..hist.len() - FFT);
-                // silence is said once, not 30 times a second: the shell treats a quiet pipe as silence anyway
+                // skip the FFT completely while already silent (the shell treats a quiet pipe as silence anyway)
+                if peak < 1e-4 && was_silent {
+                    peak = 0.0;
+                    continue;
+                }
+                analyse_ring(&hist, pos, &hann, &edges, &mut re, &mut im, &mut b);
                 let silent = peak < 1e-4 && b.iter().all(|v| *v == 0.0);
                 if silent && was_silent {
                     peak = 0.0;

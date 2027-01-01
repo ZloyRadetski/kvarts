@@ -6,6 +6,8 @@ After=kvarts-kwin.service
 StartLimitIntervalSec=0
 
 [Service]
+Environment=MALLOC_ARENA_MAX=1
+Environment=MALLOC_TRIM_THRESHOLD_=65536
 ExecStart=%h/.local/bin/kvarts-notifyd
 # a daemon that hangs is restarted too: it reports to systemd itself (kvarts-ipc, alive.rs)
 NotifyAccess=main

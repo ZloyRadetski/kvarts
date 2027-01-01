@@ -10,11 +10,12 @@ Item {
     readonly property int minCols: 9
     readonly property int minRows: 6
     readonly property bool front: true
+    property bool covered: false
     property date now: new Date()
     readonly property int year: now.getFullYear()
     readonly property int total: Math.round((Date.UTC(year + 1, 0, 1) - Date.UTC(year, 0, 1)) / 86400000)
     readonly property int today: Math.round((Date.UTC(year, now.getMonth(), now.getDate()) - Date.UTC(year, 0, 1)) / 86400000)
-    Timer { interval: 30000; repeat: true; running: true; onTriggered: { const d = new Date(); if (d.getDate() !== root.now.getDate()) root.now = d } }
+    Timer { interval: 60000; repeat: true; running: root.visible && !root.covered; triggeredOnStart: true; onTriggered: { const d = new Date(); if (d.getDate() !== root.now.getDate()) root.now = d } }
 
     WidgetCard { id: card; anchors.fill: parent; title: root.year; note: (root.today + 1) + "/" + root.total }
     Item {

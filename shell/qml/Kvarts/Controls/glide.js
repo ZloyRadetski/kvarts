@@ -3,6 +3,7 @@
 // Where the highlight is now and where it was a moment ago, for every `Glide` and `Corners` of the program. A slot is
 // one kind of highlight: "pointer" or "keys".
 var here = {}, last = {}, drops = {}
+var maker = null
 
 function top(item) { while (item.parent) item = item.parent; return item }
 
@@ -39,12 +40,22 @@ function leave(slot, item) {
     last[slot].time = Date.now()
 }
 
-function gone(slot, item) { if (here[slot] === item) here[slot] = null }
+function gone(slot, item) {
+    if (here[slot] === item) here[slot] = null
+    if (last[slot] && last[slot].top === top(item)) last[slot] = null
+}
 
-// one drop per slot: the new one replaces the old
-function fly(slot, drop) {
+// One drop per slot: the new one replaces the old. It is made here and not by the button it goes to: a thing lives in
+// the context of whoever made it, and a button may be gone before its drop has arrived (a list that is built anew),
+// which left the drop standing where it was for ever.
+function send(slot, parent, props) {
+    if (!maker) maker = Qt.createComponent("GlideDrop.qml")
+    props.slot = slot
+    const drop = maker.createObject(parent, props)
+    if (!drop) { console.warn(maker.errorString()); return null }
     if (drops[slot]) drops[slot].destroy()
     drops[slot] = drop
+    return drop
 }
 
 function landed(slot, drop) { if (drops[slot] === drop) drops[slot] = null }

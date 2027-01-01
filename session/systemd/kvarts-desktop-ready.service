@@ -11,10 +11,9 @@ RemainAfterExit=yes
 TimeoutStartSec=60
 # "-": whatever goes wrong here, the rest of the session still starts
 ExecStart=-%h/.local/bin/kvarts-ctl wait-desktop
-# the wallpaper, widgets and panel come in undisturbed
-ExecStartPost=-/usr/bin/sleep 0.3
+# the wallpaper, widgets and panel are already drawn; start late services immediately at low priority
 ExecStartPost=-/usr/bin/systemctl --user start --no-block kvarts-late.target
 # before the autostart programs: their windows go back to their places too. It opens nothing itself until they are up
 ExecStartPost=-/usr/bin/systemctl --user start --no-block kvarts-reopen.service
-ExecStartPost=-/usr/bin/sleep 0.7
+ExecStartPost=-/usr/bin/sleep 0.2
 ExecStartPost=-/usr/bin/systemctl --user start --no-block kvarts-autostart.target

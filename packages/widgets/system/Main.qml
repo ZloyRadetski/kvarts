@@ -15,10 +15,17 @@ Item {
 
     // drawn for a preset's picture: it asks the system for nothing and shows made-up content
     readonly property bool preview: !!parent && parent.preview === true
+    readonly property bool seen: visible && !covered && !preview
+    property bool watching: false
+    function sync() {
+        if (seen && !watching) { watching = true; SystemLoad.watch() }
+        else if (!seen && watching) { watching = false; SystemLoad.unwatch() }
+    }
+    onSeenChanged: sync()
     readonly property var load: preview ? ({ cpu: 0.34, temperature: 48, memory: 0.46, memoryUsed: 7.4e9, memoryTotal: 16.4e9, disk: 0.58, uptime: 12000,
         cpuHistory: Array.from({ length: 60 }, (_, i) => 0.3 + 0.16 * Math.sin(i / 6) + 0.09 * Math.sin(i / 1.9)) }) : SystemLoad
-    Component.onCompleted: if (!preview) SystemLoad.watch()
-    Component.onDestruction: if (!preview) SystemLoad.unwatch()
+    Component.onCompleted: sync()
+    Component.onDestruction: if (watching) SystemLoad.unwatch()
     function gb(b) { return (b / 1073741824).toFixed(b < 107374182400 ? 1 : 0) }
     function up(s) {
         const d = Math.floor(s / 86400), h = Math.floor(s / 3600) % 24, m = Math.floor(s / 60) % 60

@@ -113,7 +113,11 @@ FileScroll {
         id: line
         readonly property var row: parent ? parent.row : null
         readonly property string kind: row ? row.kind : ""
-        readonly property var e: row && row.cells ? row.cells[0].e : null
+        // taken over only when it is another file: rows are laid anew at every width (see TileView)
+        property var e: null
+        function take() { const now = row && row.cells ? row.cells[0].e : null; if (now !== e) e = now }
+        onRowChanged: take()
+        Component.onCompleted: take()
         readonly property int i: row && row.cells ? row.cells[0].i : -1
 
         Loader {

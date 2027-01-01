@@ -8,3 +8,6 @@ Type=oneshot
 # let the slider come to rest: one copy, not one for each step
 ExecStartPre=/usr/bin/sleep 1
 ExecStart=%h/.local/bin/kvarts-greeter screens
+# the login screen and the boot menu line of `kvarts-splash trial` have the monitor settings of their last build:
+# when those change, both are built again (asks for the password)
+ExecStart=-%h/.local/bin/kvarts-splash trial check

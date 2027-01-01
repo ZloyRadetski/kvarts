@@ -8,6 +8,6 @@ description = "Clipboard history for the shell (Super+V)"
 [dependencies]
 kvarts-proto = { path = "../kvarts-proto" }
 kvarts-ipc = { path = "../kvarts-ipc" }
-tokio.workspace = true
+tokio = { workspace = true, features = ["process"] }
 anyhow.workspace = true
 serde_json.workspace = true

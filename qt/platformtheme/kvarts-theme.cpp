@@ -114,6 +114,10 @@ private:
     mutable bool busy = false;
 };
 
+class StubTheme : public QPlatformTheme
+{
+};
+
 class KvartsThemePlugin : public QPlatformThemePlugin
 {
     Q_OBJECT
@@ -122,7 +126,9 @@ public:
     QPlatformTheme *create(const QString &key, const QStringList &) override
     {
         if (key.compare(QLatin1String("kvarts"), Qt::CaseInsensitive) != 0) return nullptr;
-        if (KvartsTheme::buildingPortal()) return QPlatformThemeFactory::create(QStringLiteral("qt6ct"));
+        // KvartsTheme only delegates FileDialog to xdgdesktopportal; returning a lightweight stub avoids
+        // instantiating a second Qt6CTPlatformTheme (double qt6ct.conf parse, palette, and inotify watch).
+        if (KvartsTheme::buildingPortal()) return new StubTheme();
         // without qt6ct there is nobody to pass the questions on to: Qt takes its own theme then
         QPlatformTheme *qt6ct = QPlatformThemeFactory::create(QStringLiteral("qt6ct"));
         return qt6ct ? new KvartsTheme(qt6ct) : nullptr;

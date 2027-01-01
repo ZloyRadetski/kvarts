@@ -38,6 +38,8 @@ struct Core {
     preview: Mutex<Previewing>,
     /// the time of the stored files that `store` holds: as last read, or as written by ourselves
     loaded: Mutex<Option<SystemTime>>,
+    /// cached effective_json from the latest publish/load so new client connects do not rescan packages/slots/profiles
+    cached_values: Mutex<Option<serde_json::Value>>,
 }
 
 #[derive(Default)]
@@ -54,14 +56,35 @@ impl Core {
     fn installed(&self) -> Arc<Installed> {
         self.installed.read().unwrap().clone()
     }
-    fn snapshot_with(&self, p: &Previewing) -> ConfigEvent {
+    fn snapshot_with(&self, p: &Previewing, fresh: bool) -> ConfigEvent {
         let i = self.installed();
         let mons = self.monitors.lock().unwrap().clone();
         let st = self.store.lock().unwrap();
-        ConfigEvent::Snapshot { values: st.effective_json(&i.reg, &i.themes, &mons), preview: shown(&st, &i.themes, &p.edits) }
+        let values = if !fresh {
+            if let Some(v) = self.cached_values.lock().unwrap().as_ref() {
+                v.clone()
+            } else {
+                let v = st.effective_json(&i.reg, &i.themes, &mons);
+                *self.cached_values.lock().unwrap() = Some(v.clone());
+                v
+            }
+        } else {
+            let v = st.effective_json(&i.reg, &i.themes, &mons);
+            *self.cached_values.lock().unwrap() = Some(v.clone());
+            v
+        };
+        ConfigEvent::Snapshot { values, preview: shown(&st, &i.themes, &p.edits) }
     }
     fn snapshot(&self) -> ConfigEvent {
-        self.snapshot_with(&self.preview.lock().unwrap())
+        if kvarts_ipc::alive::probing() {
+            // verify every lock is healthy without rebuilding the full effective_json tree every 15 s
+            let _i = self.installed();
+            let _m = self.monitors.lock().unwrap();
+            let _s = self.store.lock().unwrap();
+            let _p = self.preview.lock().unwrap();
+            return ConfigEvent::Snapshot { values: serde_json::Value::Null, preview: ConfigPreview::default() };
+        }
+        self.snapshot_with(&self.preview.lock().unwrap(), false)
     }
     fn send_preview(&self, p: &Previewing) {
         let shown = shown(&self.store.lock().unwrap(), &self.installed().themes, &p.edits);
@@ -157,7 +180,7 @@ impl Core {
                 *p = Previewing::default();
             }
         }
-        let snapshot = self.snapshot_with(&p);
+        let snapshot = self.snapshot_with(&p, true);
         // before the event: a slot restarted for another package must find its grants.
         // Not under test: those tests must not write into the running session (or into each other).
         if !cfg!(test) {
@@ -241,7 +264,7 @@ fn spawn_inotify(watched: Arc<Mutex<Vec<std::path::PathBuf>>>, wake: Arc<tokio::
                 }
             }
             let mut p = libc::pollfd { fd, events: libc::POLLIN, revents: 0 };
-            if unsafe { libc::poll(&mut p, 1, 2000) } > 0 {
+            if unsafe { libc::poll(&mut p, 1, 15000) } > 0 {
                 // drain everything queued: one wake for the burst
                 while unsafe { libc::read(fd, buf.as_mut_ptr().cast(), buf.len()) } > 0 {}
                 wake.notify_one();
@@ -470,7 +493,7 @@ fn lookup<'a>(st: &'a Store, reg: &'a Registry, themes: &'a Themes) -> impl Fn(&
     }
 }
 
-#[tokio::main]
+#[tokio::main(flavor = "current_thread")]
 async fn main() -> Result<()> {
     kvarts_ipc::ensure_free("config")?;
     let (events, _) = broadcast::channel(16);
@@ -483,6 +506,7 @@ async fn main() -> Result<()> {
         events: events.clone(),
         preview: Default::default(),
         loaded: Default::default(),
+        cached_values: Default::default(),
     });
     *core.loaded.lock().unwrap() = core.store.lock().unwrap().mtime();
     let mut look = kvarts_config::rice::stamp();
@@ -543,7 +567,7 @@ async fn main() -> Result<()> {
             }
             tokio::select! {
                 _ = wake.notified() => tokio::time::sleep(Duration::from_millis(80)).await,
-                _ = tokio::time::sleep(Duration::from_secs(2)) => {}
+                _ = tokio::time::sleep(Duration::from_secs(15)) => {}
             }
             let mut changed = false;
             let mut reread = None;
@@ -596,7 +620,7 @@ async fn main() -> Result<()> {
                 screens = s;
                 map_pointers();
             }
-            if screens_changed || slow.elapsed() >= Duration::from_secs(5) {
+            if screens_changed || slow.elapsed() >= Duration::from_secs(30) {
                 slow = std::time::Instant::now();
                 c.sync_i18n(true);
                 let mons = kvarts_config::monitors::connected();
@@ -907,6 +931,7 @@ mod tests {
             monitors: Mutex::new(vec![]),
             events,
             preview: Default::default(),
+            cached_values: Default::default(),
         };
         (core, rx)
     }

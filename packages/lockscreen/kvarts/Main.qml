@@ -16,7 +16,7 @@ Scene {
         // the last frame stays: KWin dissolves it into the desktop (kwin/unlock)
         readonly property bool leaving: false
         readonly property string info: l.info || ""
-        readonly property bool fromMark: false
+        readonly property var splash: null
         readonly property string fontUi: l.theme.fontUi || "Onest"
         readonly property string fontMono: l.theme.fontMono || "IBM Plex Mono"
         readonly property color red: l.theme.redBright || l.theme.red || "#f0574d"     // data: fallback, the locker has no Theme

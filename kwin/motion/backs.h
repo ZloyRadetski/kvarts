@@ -20,10 +20,13 @@ constexpr float apart = 0.03f; // nearer ones are one colour for the shader anyw
 inline std::vector<Colour> find(const uint8_t *rgba, size_t count)
 {
     struct Bin {
-        size_t n = 0;
+        uint32_t n = 0;
         std::array<double, 3> sum{};
     };
-    std::unordered_map<uint32_t, Bin> bins;
+    // 5 bits per channel = 32,768 bins; reused thread-locally with O(touched) reset -> 0 heap allocs per drag
+    thread_local std::vector<Bin> bins(32768);
+    thread_local std::vector<uint16_t> touched;
+    touched.clear();
     size_t seen = 0;
     for (size_t i = 0; i < count; ++i) {
         const uint8_t *p = rgba + i * 4;
@@ -38,13 +41,17 @@ inline std::vector<Colour> find(const uint8_t *rgba, size_t count)
             key = key << 5 | uint32_t(c[k] * 31.99);
         }
         Bin &b = bins[key];
+        if (b.n == 0) {
+            touched.push_back(uint16_t(key));
+        }
         ++b.n;
         for (int k = 0; k < 3; ++k) {
             b.sum[k] += c[k];
         }
     }
     std::vector<const Bin *> large;
-    for (const auto &[key, b] : bins) {
+    for (uint16_t key : touched) {
+        const Bin &b = bins[key];
         if (b.n >= seen * least) {
             large.push_back(&b);
         }
@@ -59,6 +66,9 @@ inline std::vector<Colour> find(const uint8_t *rgba, size_t count)
         if (!known && out.size() < most) {
             out.push_back(c);
         }
+    }
+    for (uint16_t key : touched) {
+        bins[key] = Bin{};
     }
     return out;
 }

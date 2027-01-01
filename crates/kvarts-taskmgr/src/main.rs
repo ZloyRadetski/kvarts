@@ -298,12 +298,12 @@ fn render_procs(st: &mut State) {
         if items.is_empty() {
             continue;
         }
-        let order: Vec<u32> = {
+        let rank: HashMap<u32, usize> = {
             let mut only: Vec<Item> = items.iter().map(|(i, _)| i.clone()).collect();
             sort_items(&mut only, col, desc);
-            only.iter().map(|i| i.pid).collect()
+            only.iter().enumerate().map(|(idx, i)| (i.pid, idx)).collect()
         };
-        items.sort_by_key(|(i, _)| order.iter().position(|p| *p == i.pid));
+        items.sort_by_key(|(i, _)| rank.get(&i.pid).copied().unwrap_or(usize::MAX));
         let head = Item { name: fill(&tr("{title} ({n})"), &[("title", &title), ("n", &items.len())]), pid: 0, state: ' ', nice: 0, user: String::new(), threads: 0, cpu: 0.0, rss: 0, disk: None, gpu: Default::default(), cmd: String::new() };
         let mut r = row(&head, 0, false, false, false, false);
         r.cpu = ss("");

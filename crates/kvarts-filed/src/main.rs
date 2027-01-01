@@ -1069,7 +1069,7 @@ async fn watch_loop(core: Arc<Core>, mut rx: mpsc::UnboundedReceiver<WatchCmd>) 
     }
 }
 
-#[tokio::main]
+#[tokio::main(flavor = "current_thread")]
 async fn main() -> Result<()> {
     kvarts_ipc::ensure_free("files")?;
     // only now: a second start must not take the unpacked files from the daemon that runs

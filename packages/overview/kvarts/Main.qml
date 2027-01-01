@@ -29,6 +29,7 @@ PanelWindow {
     }
 
     readonly property var items: {
+        if (!win.visible) return []
         const q = query.trim().toLowerCase()
         const list = Windows.taskbar
         if (!q) return list
@@ -297,8 +298,11 @@ PanelWindow {
 
                         Image {
                             anchors.fill: parent
-                            source: cell.thumbUrl
+                            source: win.visible ? cell.thumbUrl : ""
                             fillMode: Image.PreserveAspectFit
+                            sourceSize: Qt.size(Math.max(1, Math.ceil(grid.cellWidth * Screen.devicePixelRatio)),
+                                                Math.max(1, Math.ceil(grid.cellHeight * Screen.devicePixelRatio)))
+                            cache: false
                             asynchronous: true
                             smooth: true
                             mipmap: true

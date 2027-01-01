@@ -10,9 +10,6 @@ Singleton {
     id: root
     readonly property var defaults: ["firefox", "org.kde.dolphin", "Alacritty"]
     property var pinned: defaults
-    // the proxy environment of the session (kvarts-netd). Read here, not only in run(), so Network connects when the shell starts
-    // and has its first snapshot by the time something is launched
-    readonly property var launchEnv: Network.launchEnv
 
     // The .desktop files are read in the background and again whenever one changes. heuristicLookup() is a plain
     // function, so a binding that asked too early kept "not found" (a blank icon) for good: look up through entry().
@@ -35,10 +32,10 @@ Singleton {
         Shell.close("launcher")
         const e = entry(app)
         if (e) run(e)
-        else if (!String(app).startsWith("-")) { Shell.announceLaunch(app); Quickshell.execDetached({ command: ["gtk-launch", app], environment: launchEnv }) }
+        else if (!String(app).startsWith("-")) { Shell.announceLaunch(app); Quickshell.execDetached({ command: ["gtk-launch", app], environment: Network.launchEnv }) }
     }
     // a file or folder, with the application that opens its type
-    function openFile(path) { if (String(path).startsWith("-")) return; Quickshell.execDetached({ command: ["xdg-open", path], environment: launchEnv }) }
+    function openFile(path) { if (String(path).startsWith("-")) return; Quickshell.execDetached({ command: ["xdg-open", path], environment: Network.launchEnv }) }
     // Start an entry (a DesktopEntry or one of its actions). The shell's own processes keep the environment they were
     // started with, so a proxy switched on later would not reach the program: give it the current one (`launchEnv`).
     // `app`: whose action it is; an entry itself is announced by its own id, an action without `app` is not

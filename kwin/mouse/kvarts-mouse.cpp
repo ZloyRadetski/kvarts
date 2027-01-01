@@ -92,6 +92,11 @@ public:
         return false;
     }
 
+    bool isActive() const override
+    {
+        return false;
+    }
+
     void reconfigure(ReconfigureFlags) override
     {
         readOptions();
@@ -102,7 +107,8 @@ public:
     {
         if (event->state == PointerButtonState::Released) {
             endSurfaceDrag();
-        } else if (event->device) {
+        } else if (event->device && event->device != m_lastDevice) {
+            m_lastDevice = event->device;
             noteMouse(event->device->sysPath().section(QLatin1Char('/'), -1));
         }
     }
@@ -503,6 +509,7 @@ private:
     }
 
     std::vector<std::unique_ptr<QAction>> m_actions;
+    const InputDevice *m_lastDevice = nullptr;
     QString m_mouse; // the content of mouse-used
     QTimer m_retry;
     QPointer<Window> m_last;

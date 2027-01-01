@@ -169,7 +169,7 @@ fn run(conn: Connection, rx: &Receiver<Msg>, wake: &OwnedFd) -> anyhow::Result<(
             }
         }
         // also every ~second: a window KWin did not know yet when we asked is asked about again
-        if changed || last_try.elapsed() > std::time::Duration::from_millis(1000) {
+        if changed || (st.has_pending() && last_try.elapsed() > std::time::Duration::from_millis(1000)) {
             if !changed { last_try = std::time::Instant::now(); }
             st.apply(&qh);
         }
@@ -180,7 +180,7 @@ fn run(conn: Connection, rx: &Receiver<Msg>, wake: &OwnedFd) -> anyhow::Result<(
                 libc::pollfd { fd: wake.as_raw_fd(), events: libc::POLLIN, revents: 0 },
             ];
             // sleep until KWin speaks or the dock reports; the retry of unknown windows is the only timer, and only while there are any
-            let timeout = if st.want.is_empty() { -1 } else { 1000i64.saturating_sub(last_try.elapsed().as_millis() as i64).max(0) as i32 };
+            let timeout = if !st.has_pending() { -1 } else { 1000i64.saturating_sub(last_try.elapsed().as_millis() as i64).max(0) as i32 };
             unsafe { libc::poll(p.as_mut_ptr(), 2, timeout) };
             if p[1].revents != 0 {
                 let mut n = 0u64;
@@ -229,9 +229,17 @@ impl St {
         self.outs[idx].panel = Some(Panel { surface, viewport, ready: false });
     }
 
+    /// whether any wanted target still needs to be sent (or re-tried after Unmapped)
+    fn has_pending(&self) -> bool {
+        self.want.iter().any(|(id, target)| !self.wins.contains_key(id) || self.sent.get(id) != Some(target))
+    }
+
     /// tell KWin, for every window we know a target for, where its taskbar entry is
     fn apply(&mut self, qh: &QueueHandle<St>) {
-        let want: Vec<(String, (String, Rect))> = self.want.iter().map(|(k, v)| (k.clone(), v.clone())).collect();
+        if !self.has_pending() {
+            return;
+        }
+        let want: Vec<(String, (String, Rect))> = self.want.iter().filter(|(id, target)| !self.wins.contains_key(*id) || self.sent.get(*id) != Some(*target)).map(|(k, v)| (k.clone(), v.clone())).collect();
         for (id, (output, rect)) in want {
             let (x, y, w, h) = rect;
             // a monitor that was unplugged leaves its entry behind, without a panel
@@ -245,7 +253,7 @@ impl St {
             };
             if !panel.ready { continue }
             // same window object, same rectangle: KWin already has it
-            if self.wins.contains_key(&id) && self.sent.get(&id) == Some(&(output.clone(), rect)) { continue }
+            if self.wins.contains_key(&id) && self.sent.get(&id).is_some_and(|(o, r)| o == &output && r == &rect) { continue }
             if std::env::var_os("KVARTS_LAMP_DEBUG").is_some() { eprintln!("kvarts-wmd: lamp {id} -> {output} {x},{y} {w}x{h}"); }
             let win = self.wins.entry(id.clone()).or_insert_with(|| self.wm.get_window_by_uuid(format!("{{{id}}}"), qh, id.clone())   /* KWin writes uuids in braces */);
             win.set_minimized_geometry(&panel.surface, x, y, w, h);

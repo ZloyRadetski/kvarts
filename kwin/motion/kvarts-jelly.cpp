@@ -16,7 +16,9 @@
 #include <KConfigGroup>
 #include <KPluginFactory>
 #include <KSharedConfig>
+#include <QDateTime>
 #include <QFile>
+#include <QFileInfo>
 #include <chrono>
 #include <memory>
 #include <unordered_map>
@@ -217,7 +219,17 @@ private:
 
     void readMaterial()
     {
-        QFile f(liquid::runtimeDir() + QStringLiteral("/glass.json"));
+        const QString path = liquid::runtimeDir() + QStringLiteral("/glass.json");
+        const QFileInfo info(path);
+        const QDateTime mtime = info.exists() ? info.lastModified() : QDateTime();
+        const qint64 size = info.exists() ? info.size() : -1;
+        if (m_materialLoaded && mtime == m_materialMtime && size == m_materialSize) {
+            return;
+        }
+        m_materialLoaded = true;
+        m_materialMtime = mtime;
+        m_materialSize = size;
+        QFile f(path);
         if (f.open(QIODevice::ReadOnly)) {
             m_look.material = liquid::material(QJsonDocument::fromJson(f.read(1 << 20)).object().value(QLatin1String("dragged")).toObject());
         }
@@ -339,6 +351,9 @@ private:
     bool m_resize = true;
     bool m_glassMove = false;
     bool m_glassResize = false;
+    bool m_materialLoaded = false;
+    QDateTime m_materialMtime;
+    qint64 m_materialSize = -1;
     jelly::Feel m_feel;
     drag::Look m_look;
     std::unique_ptr<drag::Shaders> m_shaders;

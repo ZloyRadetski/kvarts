@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import Kvarts 1.0
 import Kvarts.Controls 1.0
 
@@ -10,6 +11,7 @@ Item {
     readonly property int minCols: 7
     readonly property int minRows: 8
     readonly property bool front: true
+    property bool covered: false
     property var cfg: ({})
     property date now: new Date()
     readonly property int from: cfg.from ?? 0
@@ -17,7 +19,12 @@ Item {
     readonly property real hour: now.getHours() + now.getMinutes() / 60
     readonly property real gone: Math.max(0, Math.min(1, (hour - from) / (to - from)))
     readonly property int remains: Math.round((to - Math.max(from, Math.min(to, hour))) * 60)     // minutes
-    Timer { interval: 10000; repeat: true; running: root.visible; triggeredOnStart: true; onTriggered: root.now = new Date() }
+    // ticks on the minute itself, so the face is never late; asleep while nothing of it is seen
+    SystemClock {
+        precision: SystemClock.Minutes
+        enabled: root.visible && !root.covered
+        onDateChanged: root.now = date
+    }
 
     WidgetCard {
         id: card

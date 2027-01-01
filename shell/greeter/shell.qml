@@ -10,6 +10,7 @@ import Kvarts 1.0
 // typed is checked against the system.
 //   KVARTS_GREETER_PACKAGE  url of the package's Main.qml
 //   KVARTS_GREETER_DATA     greeter.json: who can log in and into what (real login only)
+//   KVARTS_GREETER_SPLASH   what the boot splash showed last, as JSON (only right after the boot)
 //   KVARTS_GREETER_SHOT     save a picture there and quit (preview only)
 ShellRoot {
     id: root
@@ -48,6 +49,8 @@ ShellRoot {
         property bool waiting: false      // the answer is being checked
         property bool failed: false
         property bool launching: false    // password accepted, playing exit animation before launch
+        // the splash to go on from: { package, dir, cells, background, ink, … its own settings }, null = none
+        readonly property var splash: { try { return JSON.parse(Quickshell.env("KVARTS_GREETER_SPLASH") || "null") } catch (e) { return null } }
         // the wallpaper the desktop will start with on that monitor ("" = not known)
         function desktopPicture(name) { const d = root.known.desktop || {}; return d[name] || d[""] || "" }
         // how long the login screen takes to turn into the desktop: the user's animation settings, 0 = at once
