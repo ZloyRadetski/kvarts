@@ -606,7 +606,7 @@ Item {
                 colors: tones
                 info: w.info
                 stored: kept.options
-                trying: optionsWindow.preview
+                trying: optionsLoader.item ? optionsLoader.item.preview : ({})
                 item: body.item
                 place: w.home
             }
