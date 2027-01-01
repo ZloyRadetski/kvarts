@@ -6,7 +6,7 @@ bins=(wmd notifyd sessiond authd searchd netd configd shelld ctl settings taskmg
   record-engine spectrum equalizer update)
 
 # what session/install.sh reads from the repository, next to the programs
-tree=(cursors fonts gtk i18n kwin menu-client packages packaging qt restore rices scripts session settings shell themes
+tree=(cursors early-screen fonts gtk i18n kwin menu-client packages packaging qt restore rices scripts session settings shell themes
   slots.toml install.sh CHANGELOG.md CHANGELOG.ru.md LICENSE THIRD-PARTY.md)
 
 # kvarts_version ROOT: the version, whose only home is the workspace's Cargo.toml

@@ -84,7 +84,9 @@ pub enum Kind {
     Gallery,
     /// a button; `key` names the action, nothing is stored
     Action,
-    /// a list the user adds to, removes from and reorders (widgets; value: array of strings, see `item`)
+    /// a list the user adds to, removes from and reorders (value: array of strings, see `item`). The settings window
+    /// draws it when the items are picked (`choices` or `source`), and then `max` is the most it holds; typed lists
+    /// are drawn only among widget options
     List,
     /// an editable list of `trigger=action` pairs (value: array of strings); `choices` = triggers, `actions` = actions
     Binds,

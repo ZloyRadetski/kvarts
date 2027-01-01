@@ -6,27 +6,30 @@ icon = "input-keyboard"
 tint = "grey"
 tag = "KEY"
 title = "Keyboard"
-subtitle = "Layouts and key repeat. Switching layouts: Alt+Shift."
+subtitle = "Layouts, the keys that switch them, and key repeat."
 
 [[section]]
 id = "layouts"
 title = "Layouts"
 
   [[section.field]]
-  key = "keyboard.layout1"
-  kind = "choice"
+  key = "keyboard.layouts"
+  kind = "list"
   source = "layouts"
-  default = "us"
-  apply = "kvarts-keyboard {value} {keyboard.layout2} {keyboard.delay} {keyboard.rate}"
-  title = "Primary layout"
+  default = ["ru", "us", "ua"]
+  # one keyboard map of XKB holds four layouts; the rest would be dropped without a word
+  max = 4
+  apply = "kvarts-keyboard {keyboard.delay} {keyboard.rate} {@keyboard.layouts}"
+  title = "Keyboard layouts"
+  desc = "The first one is what you start with. Four at most: the keyboard map holds no more."
 
   [[section.field]]
-  key = "keyboard.layout2"
-  kind = "choice"
-  source = "layouts"
-  default = "ru"
-  apply = "kvarts-keyboard {keyboard.layout1} {value} {keyboard.delay} {keyboard.rate}"
-  title = "Second layout"
+  # the key of KWin's own action; the name is where the Shortcuts page kept it before this row, so a choice made there stays
+  key = "keys.sys.KDE Keyboard Layout Switcher.Switch to Next Keyboard Layout"
+  kind = "shortcut"
+  shortcut = "KDE Keyboard Layout Switcher/Switch to Next Keyboard Layout"
+  title = "Switch to the next layout"
+  desc = "Two modifiers alone work too, like Alt+Shift."
 
 [[section]]
 id = "repeat"
@@ -40,7 +43,7 @@ title = "Key repeat"
   step = 10
   unit = "ms"
   default = 600
-  apply = "kvarts-keyboard {keyboard.layout1} {keyboard.layout2} {value} {keyboard.rate}"
+  apply = "kvarts-keyboard {keyboard.delay} {keyboard.rate} {@keyboard.layouts}"
   title = "Delay"
   desc = "Time before a held key starts repeating."
 
@@ -52,5 +55,5 @@ title = "Key repeat"
   step = 1
   unit = "/s"
   default = 25
-  apply = "kvarts-keyboard {keyboard.layout1} {keyboard.layout2} {keyboard.delay} {value}"
+  apply = "kvarts-keyboard {keyboard.delay} {keyboard.rate} {@keyboard.layouts}"
   title = "Rate"

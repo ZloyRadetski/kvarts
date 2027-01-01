@@ -19,7 +19,9 @@ Environment=KVARTS_SLOT=%i
 # one malloc arena per slot and aggressive trim back to the OS: keeps idle QtQuick processes lean
 Environment=MALLOC_ARENA_MAX=1
 Environment=MALLOC_TRIM_THRESHOLD_=65536
-ExecStart=/usr/bin/quickshell -c kvarts
+# a tray program that cannot tell the name of its icon (Discord) would fill the journal with each change of it; the
+# rule is an argument and not QT_LOGGING_RULES, which the programs started from here would inherit
+ExecStart=/usr/bin/quickshell --log-rules quickshell.dbus.properties.warning=false -c kvarts
 # also when it exits cleanly (a package that calls Qt.quit() must not leave the desktop without a panel)
 # a restart passes by the "failed" state: OnFailure= runs when systemd gives up, not after every crash
 Restart=always

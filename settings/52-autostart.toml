@@ -28,7 +28,7 @@ title = "Windows of the last session"
   [[section.field]]
   key = "session.reopen"
   kind = "choice"
-  default = "off"
+  default = "always"
   title = "Open them again at login"
   desc = "After a shutdown, a restart or a logout. In a terminal only the folder and Claude conversations come back; other commands are never repeated."
   choices = [

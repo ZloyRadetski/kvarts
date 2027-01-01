@@ -219,7 +219,7 @@ pub fn open_terminal(dir: &str) {
     let mut candidates: Vec<String> = Vec::new();
     // the one chosen in Settings (xdg-terminals.list), else $TERMINAL, else whichever is installed
     let apps = kvarts_config::desktop::applications("");
-    if let Some(prog) = kvarts_config::desktop::terminal(&apps).and_then(|id| apps.iter().find(|a| a.id == id).and_then(|a| a.program())) {
+    if let Some(prog) = kvarts_config::desktop::terminal_program(&apps) {
         candidates.push(prog);
     }
     if let Ok(term) = std::env::var("TERMINAL")

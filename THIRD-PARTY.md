@@ -5,6 +5,7 @@ Kvarts itself is [GPL-3.0-or-later](LICENSE). These parts came from elsewhere:
 | Part | From | Licence |
 |---|---|---|
 | `fonts/` | Onest, IBM Plex Mono, Space Grotesk, Space Mono, Cormorant Garamond, Inter | SIL Open Font License 1.1, texts beside the fonts |
+| `cursors/Bibata-Modern-Classic/` | [Bibata Cursor](https://github.com/ful1e5/Bibata_Cursor) v2.0.6 by Abdulkaiz Khatri, as built by its authors | GPL-3.0 |
 | `docs/facet/` | adapted from the documentation of Lithic, the style of [Ryoku](https://github.com/Ryoku-dev/ryoku) | GPL-3.0 |
 | `crates/kvarts-wmd/protocols/` | KDE Wayland protocols | in the header of each file |
 | `kwin/glass/` (`liquid.h` is also used by `kwin/motion/drag-glass.h`), `glass.frag` | blur passes, refraction and texture handling from [kwin-effects-glass](https://github.com/4v3ngR/kwin-effects-glass), commit `a589608`: the KWin development team, taj_ny, DaddelZeit, iGerman00, 4v3ngR and contributors | GPL-2.0-or-later, used under GPL-3.0-or-later |

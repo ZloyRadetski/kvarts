@@ -121,12 +121,12 @@ PanelWindow {
                         SectionLabel { text: I18n.tr("Instant replay") }
                         Segmented {
                             options: [{ id: "off", text: I18n.tr("Never") }, { id: "games", text: I18n.tr("In games") }, { id: "always", text: I18n.tr("Always") }]
-                            current: win.get("replay_mode", "games"); onPicked: id => win.set("replay_mode", id)
+                            current: win.get("replay_mode", "always"); onPicked: id => win.set("replay_mode", id)
                         }
                         // quadratic: seconds matter in a short replay, minutes in a long one
                         SettingLevel {
                             text: I18n.tr("Length"); icon: "alarm-symbolic"; step: 0.03
-                            key: "record.replay_secs"; initial: 60; from: 15; to: 1200; unit: 15; curve: 2
+                            key: "record.replay_secs"; initial: 300; from: 15; to: 1200; unit: 15; curve: 2
                             label: Capture.clock(number)
                         }
                         Name { text: I18n.tr("Keep it in") }
@@ -137,7 +137,7 @@ PanelWindow {
                         SettingLevel {
                             visible: win.get("replay_store", "ram") === "ram"
                             text: I18n.tr("Memory limit"); icon: "media-flash-symbolic"; step: 0.03
-                            key: "record.replay_max_mb"; initial: 512; from: 64; to: 8192; unit: 64; curve: 2
+                            key: "record.replay_max_mb"; initial: 1408; from: 64; to: 8192; unit: 64; curve: 2
                             label: win.size(number)
                         }
                         Name { text: I18n.tr("The buffer takes up to {size}").replace("{size}", win.size(Capture.replayMaxMb)); wrapMode: Text.Wrap }
@@ -216,7 +216,7 @@ PanelWindow {
                             current: win.get("system_device", ""); onPicked: id => win.set("system_device", id)
                         }
                         SwitchRow { text: I18n.tr("Microphone"); icon: "audio-input-microphone-symbolic"; checked: win.get("audio_mic", false)
-                                    sub: !checked && win.get("replay_mode", "games") !== "off" ? I18n.tr("Switching it on clears the replay") : ""; onToggled: on => win.set("audio_mic", on) }
+                                    sub: !checked && win.get("replay_mode", "always") !== "off" ? I18n.tr("Switching it on clears the replay") : ""; onToggled: on => win.set("audio_mic", on) }
                         SettingLevel {
                             visible: win.get("audio_mic", false)
                             text: I18n.tr("Volume"); icon: "audio-input-microphone-symbolic"; step: 0.025

@@ -16,7 +16,7 @@ PanelWindow {
     implicitHeight: 40
     exclusiveZone: 40
     color: Theme.sheet
-    WlrLayershell.namespace: "kvarts-dock"
+    WlrLayershell.namespace: "dock"
     // Meta+1…9: the key actions task1…task9 (their keys are the user's, Settings → Shortcuts) raise the n-th group
     Instantiator {
         model: 9

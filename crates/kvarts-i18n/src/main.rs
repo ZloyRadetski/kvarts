@@ -179,7 +179,9 @@ fn scan_toml(v: &toml::Value, key: Option<&str>, rel: &str, m: &mut Messages) {
                 m.add(Some(ctx.clone()), text.clone(), None, rel);
                 return;
             }
-            for (k, v) in t {
+            // `theme.name` among a rice's settings picks a theme by its id; only a theme's own `name` (beside `id`) is read
+            let picks = key == Some("theme") && !t.contains_key("id");
+            for (k, v) in t.iter().filter(|(k, _)| !(picks && *k == "name")) {
                 scan_toml(v, Some(k), rel, m);
             }
         }
@@ -682,6 +684,13 @@ mod more_tests {
         let mut m = Messages::default();
         m.add(None, "".into(), None, "a");
         m.add(None, "  \n".into(), None, "a");
+        assert!(m.list.is_empty());
+    }
+
+    #[test]
+    fn a_theme_picked_by_a_rice_is_not_a_string() {
+        let mut m = Messages::default();
+        scan_toml(&toml::from_str("[theme]\nname = \"charcoal-cut\"").unwrap(), None, "settings.toml", &mut m);
         assert!(m.list.is_empty());
     }
 

@@ -7,7 +7,7 @@ mod saved;
 pub mod accel;
 mod query;
 
-pub use names::{code, format, mouse, parse, pressed, title, title_binding, xf86, MOUSE, TITLE};
+pub use names::{code, format, modifiers, mouse, parse, pressed, title, title_binding, xf86, MOUSE, TITLE};
 pub use query::KeyQuery;
 pub use saved::{original, restore_file, Saved};
 

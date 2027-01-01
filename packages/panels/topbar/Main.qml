@@ -14,7 +14,7 @@ PanelWindow {
     implicitHeight: 30
     exclusiveZone: 30
     color: Theme.well
-    WlrLayershell.namespace: "kvarts-dock"
+    WlrLayershell.namespace: "dock"
 
     readonly property var activeWin: Windows.windows.find(w => w.id === Windows.active)
     Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.line }

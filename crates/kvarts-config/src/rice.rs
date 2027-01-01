@@ -424,13 +424,16 @@ impl Rice {
         pictures.sort();
         let written = self.settings.get("wallpaper.path").and_then(|v| v.as_str().map(str::to_owned)).filter(|v| !v.starts_with('/') && !v.is_empty());
         let picture = match named.or(written) {
-            // a plain name: the picture has to be inside the rice
+            // a plain name: a picture inside the rice, or one of those that come with Kvarts
             Some(n) => {
-                let p = dir.join(name_of(Path::new(&n)));
-                if !p.is_file() {
+                let name = name_of(Path::new(&n));
+                // installed they are a package folder; in the source tree they lie in packages/, beside rices/
+                let built_in = crate::packages::roots("wallpapers").into_iter().filter(|r| r.1).map(|r| r.0)
+                    .chain([self.dir.join("../../packages/wallpapers")]);
+                let Some(p) = std::iter::once(dir).chain(built_in).map(|d| d.join(&name)).find(|p| p.is_file()) else {
                     self.settings.remove("wallpaper.path");
                     return self.problems.push(format!("wallpapers: there is no \"{n}\""));
-                }
+                };
                 p
             }
             None if self.settings.contains_key("wallpaper.path") => return,

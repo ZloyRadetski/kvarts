@@ -6,6 +6,38 @@ The same list in Russian: [CHANGELOG.ru.md](CHANGELOG.ru.md); both change togeth
 
 ## [Unreleased]
 
+## [0.2.1] - 2027-01-01
+
+### New
+- There is a wallpaper on the desktop from the first login: “Sheet”, until you choose another
+- The icon on the Start button is larger by default: 40 instead of 22
+- The keyboard takes up to four layouts instead of two, in any order
+- The keys that switch the keyboard layout are set on the Keyboard page, and shortcuts can be two modifiers alone, like
+  Alt+Shift
+- A new standard look: charcoal with cut corners and the Onest letters, the Bibata cursor, a see-through panel close to
+  the screen's edge, ink and spring animations, jelly windows that turn to glass while dragged, and three widgets on the
+  desktop
+- New keys: Super+Enter opens a terminal, Super+X closes a window, Super+Z minimizes it, F11 makes it full screen,
+  Super+Page Up maximizes and Super+Backspace restores, Super+arrows snap to halves, Super+Tab shows all windows, Super+Q
+  switches the look; Super+Shift+arrows move a window to another screen, Super+Ctrl+Shift+arrows to another desktop. A key
+  you have set yourself stays, and so does a key a program already holds
+- These act on the window under the pointer; Super with a double click maximizes it, and resizing with Super brings it
+  to the front
+- New defaults where you have chosen nothing: windows of the last session open again at login, notifications stand at the
+  bottom, tapping a touchpad does not click, the layouts are Russian, English and Ukrainian, the last 5 minutes of the
+  screen are always kept for a replay (about 1.4 GB of memory), and AyuGram, Firefox and Ghostty are hidden from screen
+  shares, recordings and screenshots
+
+### Fixed
+- A changed keyboard layout list, and the key repeat delay and rate, work at once, without logging in again
+- Super+D minimizes the windows of the screen under the pointer only
+- The layout on the lock screen is English, as in the password window
+- Super+D no longer hides the taskbar: the windows are minimized and a second press brings them back, and a
+  notification or the launcher does not return them
+- A style that parts the rows of a card now does so in an open pile of notifications too
+- A tray icon of Discord no longer fills the system journal with warnings
+- Installing a published version no longer stops halfway with an error about the missing `early-screen` folder
+
 ## [0.2.0] - 2027-01-01
 
 ### New

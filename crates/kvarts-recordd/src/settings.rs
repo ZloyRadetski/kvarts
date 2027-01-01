@@ -54,12 +54,12 @@ impl Settings {
         Settings {
             mode: match r["replay_mode"].as_str() {
                 Some("off") => Mode::Off,
-                Some("always") => Mode::Always,
-                _ => Mode::Games,
+                Some("games") => Mode::Games,
+                _ => Mode::Always,
             },
-            secs: int("replay_secs", 60, 10, 1200),
+            secs: int("replay_secs", 300, 10, 1200),
             disk: r["replay_store"] == "disk",
-            max_mb: int("replay_max_mb", 512, 64, 8192),
+            max_mb: int("replay_max_mb", 1408, 64, 8192),
             quality: text("quality", "high"),
             bitrate: int("bitrate", 0, 0, 200),
             fps: int("fps", 60, 10, 240),
@@ -185,17 +185,20 @@ mod tests {
     #[test]
     fn nonsense_is_bounded() {
         let s = Settings::read(&json!({"record": {"fps": "144", "replay_secs": 1e9, "mic_volume": -5, "replay_max_mb": "x"}}));
-        assert_eq!((s.fps, s.secs, s.mic_volume, s.max_mb), (144, 1200, 0.0, 512));
+        assert_eq!((s.fps, s.secs, s.mic_volume, s.max_mb), (144, 1200, 0.0, 1408));
     }
 
     #[test]
     fn the_buffer_never_passes_its_limit() {
         let mut s = Settings::read(&json!({}));
         assert_eq!(s.kbps(2560, 1440), 33177);
+        // the default length fits the default limit on a 1440p screen
+        assert!(s.buffer_mb(2560, 1440) < s.max_mb);
+        s.secs = 60;
         let minute = s.buffer_mb(2560, 1440);
         assert!((270..290).contains(&minute), "{minute}");
         s.secs = 1200;
-        assert_eq!(s.buffer_mb(2560, 1440), 512);
+        assert_eq!(s.buffer_mb(2560, 1440), 1408);
         s.disk = true;
         assert!(s.buffer_mb(2560, 1440) > 5000);
         // scaled down to half the height: a quarter of the pixels

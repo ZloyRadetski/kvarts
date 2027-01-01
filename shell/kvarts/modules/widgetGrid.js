@@ -31,7 +31,14 @@ function reach(g, w, h, out) {
     return [up(kx - w, g.midX), up(ky - h, g.midY), down(g.width - kx, g.midX), down(g.height - ky, g.midY)]
 }
 function inside(g, x, y, w, h) { return x >= g.areaLeft && y >= g.areaTop && x + w <= g.areaRight && y + h <= g.areaBottom }
+// An entry the standard look ships says which screen width its cells were placed on ("of"): another width scales it.
+function fitted(e, width) {
+    if (!e.of) return e
+    const k = width / e.of, s = v => Math.round((Number(v) || 0) * k)
+    return Object.assign({}, e, { of: 0, cx: s(e.cx), cy: s(e.cy), cw: s(e.cw), ch: s(e.ch) })
+}
 function place(g, e) {
+    e = fitted(e, g.width)
     const w = Math.round(e.cw * g.cell), h = Math.round(e.ch * g.cell)
     const r = e.out ? reach(g, w, h, true) : [g.areaLeft, g.areaTop, g.areaRight - w, g.areaBottom - h]
     const left = e.sx ? g.areaLeft : g.left, right = e.sx ? g.areaRight : g.right

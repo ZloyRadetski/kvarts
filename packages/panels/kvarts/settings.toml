@@ -202,7 +202,7 @@ title = "Start button"
   [[section.field]]
   key = "panels.kvarts.menu_icon_size"
   kind = "slider"
-  default = 22
+  default = 40
   min = 14
   max = 40
   step = 1

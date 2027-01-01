@@ -37,10 +37,13 @@
 #include <QDBusMessage>
 #include <QDBusPendingCall>
 #include <QDateTime>
+#include <QElapsedTimer>
+#include <QGuiApplication>
 #include <QPointer>
 #include <QFile>
 #include <QFileInfo>
 #include <QStandardPaths>
+#include <QStyleHints>
 #include <QTimer>
 #include <algorithm>
 #include <memory>
@@ -58,7 +61,7 @@ public:
         connect(&m_retry, &QTimer::timeout, this, &KvartsMouse::load);
         for (const char *name : {"Window Above Other Windows", "Window Below Other Windows", "Window Raise", "Window Lower",
                                  "Toggle Window Raise/Lower", "Increase Opacity", "Decrease Opacity", "Window Close",
-                                 "Window Maximize", "Window Minimize", "Window Fullscreen", "Window Operations Menu",
+                                 "Window Maximize", "Window Restore", "Window Minimize", "Window Fullscreen", "Window Operations Menu",
                                  "Window Quick Tile Left", "Window Quick Tile Right", "Window Quick Tile Top",
                                  "Window Quick Tile Bottom", "Window to Next Screen", "Window to Previous Screen",
                                  "Window One Desktop to the Left", "Window One Desktop to the Right",
@@ -447,6 +450,17 @@ private:
         }
     }
 
+    // the drag button pressed again on a window that has not moved since the first press: a double click
+    bool twice(Window *w)
+    {
+        const bool again = m_clicked == w && m_sinceClick.elapsed() <= QGuiApplication::styleHints()->mouseDoubleClickInterval()
+            && w->frameGeometry() == m_clickedAt;
+        m_clicked = again ? nullptr : w;
+        m_clickedAt = w->frameGeometry();
+        m_sinceClick.start();
+        return again;
+    }
+
     void run(const QString &component, const QString &name, bool wheel, bool wheelUp)
     {
         const QPointF pos = effects->cursorPos();
@@ -461,7 +475,7 @@ private:
                 return;
             }
             const bool moves = name.startsWith(QLatin1String("Window Quick Tile")) || name == QLatin1String("Window Maximize")
-                || name.startsWith(QLatin1String("Window to ")) || name.startsWith(QLatin1String("Window One "));
+                || name == QLatin1String("Window Restore") || name.startsWith(QLatin1String("Window to ")) || name.startsWith(QLatin1String("Window One "));
             Window *w = target(pos, moves);
             // the wallpaper's window is never moved itself, but it holds the desktop widgets, which the shell moves
             if (!w && drag) {
@@ -486,7 +500,15 @@ private:
                 return;
             }
             if (drag) {
-                w->performMousePressCommand(name == QLatin1String("resize") ? Options::MouseUnrestrictedResize : Options::MouseUnrestrictedMove, pos);
+                const bool resize = name == QLatin1String("resize");
+                if (resize) {
+                    workspace()->activateWindow(w, true); // KWin raises a window for a move, not for this resize
+                } else if (twice(w) && w->isMaximizable()) {
+                    workspace()->activateWindow(w, true);
+                    w->maximize(w->maximizeMode() == MaximizeFull ? MaximizeRestore : MaximizeFull);
+                    return;
+                }
+                w->performMousePressCommand(resize ? Options::MouseUnrestrictedResize : Options::MouseUnrestrictedMove, pos);
                 return;
             }
             workspace()->activateWindow(w, true); // KWin's window actions work on the active window
@@ -514,6 +536,9 @@ private:
     QTimer m_retry;
     QPointer<Window> m_last;
     QPointF m_lastPos;
+    QPointer<Window> m_clicked;
+    QElapsedTimer m_sinceClick;
+    RectF m_clickedAt;
     bool m_surfaceDrag = false;
     uint m_surfaceSerial = 0; // the messages of one press; they may arrive in another order
     QTimer m_flash; // while it runs the preview is ours

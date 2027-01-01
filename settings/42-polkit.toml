@@ -28,4 +28,4 @@ title = "Style"
   default = true
   apply = "kvarts-kwinopt Effect-kvartspassword Enabled {polkit.english} kvartspassword"
   title = "English layout, Caps Lock off"
-  desc = "While a password is asked for. Afterwards the layout and Caps Lock are as they were."
+  desc = "While a password is asked for, and on the lock screen. Afterwards the layout and Caps Lock are as they were."

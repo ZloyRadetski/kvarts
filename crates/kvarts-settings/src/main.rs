@@ -77,6 +77,29 @@ fn last_page_file() -> Option<std::path::PathBuf> {
     Some(state.join("kvarts/settings-page"))
 }
 
+/// a list field that has a row: its items are picked, not typed
+fn picks(f: &Field) -> bool {
+    f.source.is_some() || !f.choices.is_empty()
+}
+
+fn strings(v: &Json) -> Vec<String> {
+    v.as_array().map(|a| a.iter().filter_map(|x| x.as_str().map(str::to_owned)).collect()).unwrap_or_default()
+}
+
+/// the list after "add:VALUE", "del:I", "up:I" or "down:I"; `max` = the most it holds
+fn list_after(mut list: Vec<String>, op: &str, max: Option<usize>) -> Vec<String> {
+    let (what, arg) = op.split_once(':').unwrap_or((op, ""));
+    let at = arg.parse::<usize>().ok().filter(|i| *i < list.len());
+    match what {
+        "add" if !list.iter().any(|v| v == arg) && max.is_none_or(|m| list.len() < m) => list.push(arg.to_string()),
+        "del" if list.len() > 1 => { if let Some(i) = at { list.remove(i); } }
+        "up" => { if let Some(i) = at.filter(|i| *i > 0) { list.swap(i - 1, i); } }
+        "down" => { if let Some(i) = at.filter(|i| i + 1 < list.len()) { list.swap(i, i + 1); } }
+        _ => {}
+    }
+    list
+}
+
 /// the times offered by a list: every half hour, and the one that is set now
 fn times(now: Option<&str>) -> Vec<(String, String)> {
     let mut l: Vec<String> = (0..48).map(|i| format!("{:02}:{:02}", i / 2, i % 2 * 30)).collect();
@@ -303,6 +326,22 @@ mod parts_tests {
     }
 }
 
+/// What a field fed by a source shows when nothing is stored. A list shows its default as a whole. A single
+/// value is the default if the source lists it (also as `en_US.utf8` for `en_US.UTF-8`), else the first entry.
+fn unset_from_source(f: &Field, default: Json, list: &[(String, String)]) -> Json {
+    if f.kind == Kind::List {
+        return default;
+    }
+    let d = default.as_str().unwrap_or("");
+    let norm = |s: &str| s.to_lowercase().replace("utf-8", "utf8");
+    list.iter()
+        .find(|(v, _)| v == d)
+        .or_else(|| list.iter().find(|(v, _)| !d.is_empty() && norm(v) == norm(d)))
+        .or_else(|| if d.is_empty() && f.choices.iter().any(|c| c.value.is_empty()) { None } else { list.first() })
+        .map(|(v, _)| json!(v))
+        .unwrap_or_else(|| json!(d))
+}
+
 fn split_zones(s: &str) -> [Vec<String>; 3] {
     let mut it = s.split('|');
     let mut z = |_: usize| it.next().map(|p| p.split(',').map(str::trim).filter(|c| !c.is_empty()).map(str::to_owned).collect()).unwrap_or_default();
@@ -491,18 +530,9 @@ impl App {
             .or_else(|| self.store.borrow().get(key));
         match (hit, f) {
             (Some(v), _) => Some(v),
-            // nothing stored: the field's default if the provider lists it (also as `en_US.utf8` for `en_US.UTF-8`), else its first entry
             (None, Some(f)) if f.source.is_some() => {
                 let list = f.source.as_deref().map(|s| self.source_list(s)).unwrap_or_default();
-                let d = self.default_for(f);
-                let d = d.as_str().unwrap_or("");
-                let norm = |s: &str| s.to_lowercase().replace("utf-8", "utf8");
-                list.iter()
-                    .find(|(v, _)| v == d)
-                    .or_else(|| list.iter().find(|(v, _)| !d.is_empty() && norm(v) == norm(d)))
-                    .or_else(|| if d.is_empty() && f.choices.iter().any(|c| c.value.is_empty()) { None } else { list.first() })
-                    .map(|(v, _)| json!(v))
-                    .or_else(|| Some(json!(d)))
+                Some(unset_from_source(f, self.default_for(f), &list))
             }
             _ => None,
         }
@@ -910,7 +940,19 @@ impl App {
                 row.items = ModelRc::from(Rc::new(VecModel::from(items)));
             }
             Kind::Displays => self.displays_row(&mut row),
-            Kind::Data | Kind::Header | Kind::App | Kind::Icon | Kind::List => {} // no row: kept values, and what only widget options have
+            Kind::List if picks(f) => {
+                row.kind = ss("list");
+                let all = self.picked_from(f);
+                let chosen = strings(&v);
+                let name = |v: &str| all.iter().find(|c| c.0 == v).map_or_else(|| v.to_string(), |c| c.1.clone());
+                let items: Vec<BindItem> = chosen.iter().map(|v| BindItem { t: ss(v), tl: ss(name(v)), ..Default::default() }).collect();
+                let full = f.max.is_some_and(|m| chosen.len() >= m as usize);
+                let left: Vec<Choice> = all.into_iter().filter(|c| !full && !chosen.contains(&c.0)).map(|(v, l)| Choice { value: ss(v), label: ss(l), ..Default::default() }).collect();
+                row.items = ModelRc::from(Rc::new(VecModel::from(items)));
+                row.choices = ModelRc::from(Rc::new(VecModel::from(left)));
+                row.button = ss(tr("+ Add"));
+            }
+            Kind::Data | Kind::Header | Kind::App | Kind::Icon | Kind::List => {} // no row: kept values, what only widget options have, lists that are typed
             Kind::Info => {
                 row.kind = ss("info");
                 row.display = ss(about::value(&f.key));
@@ -1709,7 +1751,7 @@ impl App {
     }
 
     fn field_shown(&self, f: &Field) -> bool {
-        (self.battery || !(f.key.starts_with("power.battery.") || f.key == "weather.battery")) && !matches!(f.kind, Kind::Data | Kind::Header | Kind::App | Kind::Icon | Kind::List) && (f.kind != Kind::Font || is_theme_override(&f.key)) && self.visible(f) && f.live.as_deref().is_none_or(|p| p == "device" || self.with_mouse(|m| m.supports(p)) == Some(true)) && f.when.as_ref().is_none_or(|w| w.holds(&|k| self.shown_value(k)))
+        (self.battery || !(f.key.starts_with("power.battery.") || f.key == "weather.battery")) && !matches!(f.kind, Kind::Data | Kind::Header | Kind::App | Kind::Icon) && (f.kind != Kind::List || picks(f)) && (f.kind != Kind::Font || is_theme_override(&f.key)) && self.visible(f) && f.live.as_deref().is_none_or(|p| p == "device" || self.with_mouse(|m| m.supports(p)) == Some(true)) && f.when.as_ref().is_none_or(|w| w.holds(&|k| self.shown_value(k)))
     }
 
     /// the value the user has picked on this page, not only what is saved
@@ -2255,6 +2297,19 @@ impl App {
     }
 
     /// edits of a `binds` list: "add", "del:I", "set:I:t|a:VALUE"
+    /// what the items of a list row are picked from: (value, name)
+    fn picked_from(&self, f: &Field) -> Vec<(String, String)> {
+        let mut all: Vec<(String, String)> = f.choices.iter().map(|c| (c.value.clone(), c.label.get(&self.lang.borrow()).to_string())).collect();
+        all.extend(f.source.iter().flat_map(|s| self.source_list(s)));
+        all
+    }
+
+    fn list_op(&self, key: &str, op: &str) {
+        let Some(f) = self.reg.field(key) else { return };
+        let list = list_after(strings(&self.value(f)), op, f.max.map(|m| m as usize));
+        self.set_value(key, json!(list));
+    }
+
     fn bind_op(&self, key: &str, op: &str) {
         let Some(f) = self.reg.field(key) else { return };
         let mut list: Vec<String> = self.value(f).as_array().map(|a| a.iter().filter_map(|x| x.as_str().map(str::to_owned)).collect()).unwrap_or_default();
@@ -2374,6 +2429,8 @@ impl App {
             t.set_install(ss(tr("Install from file…")));
             t.set_tip_reset(ss(tr("Back to the default")));
             t.set_tip_remove(ss(tr("Remove")));
+            t.set_tip_up(ss(tr("Move up")));
+            t.set_tip_down(ss(tr("Move down")));
             t.set_tip_dismiss(ss(tr("Dismiss")));
             t.set_tip_profile_del(ss(tr("Delete this profile")));
             t.set_tip_profile_new(ss(tr("Create the profile")));
@@ -2970,6 +3027,7 @@ fn main() -> Result<(), slint::PlatformError> {
         let app = app.clone();
         ui.global::<Edit>().on_picked(move |k, v| {
             match app.reg.field(&k).map(|f| f.kind) {
+                Some(Kind::List) => app.list_op(&k, &v),
                 Some(Kind::Binds) => app.bind_op(&k, &v),
                 Some(Kind::Apps) => app.app_op(&k, &v),
                 Some(Kind::Shortcut | Kind::Commands) => app.shortcut_op(&k, &v),
@@ -3128,6 +3186,16 @@ fn main() -> Result<(), slint::PlatformError> {
 #[cfg(test)]
 mod helper_tests {
     use super::*;
+
+    /// a list that is equal to its default is not written to the file; it must not be read back as one entry
+    #[test]
+    fn an_unset_list_shows_all_of_its_default() {
+        let field = |kind: &str| serde_json::from_value::<Field>(json!({ "key": "k.v", "kind": kind, "label": "V", "source": "layouts" })).unwrap();
+        let list: Vec<(String, String)> = [("us", "English (US)"), ("ru", "Русский")].map(|(v, l)| (v.into(), l.into())).into();
+        assert_eq!(unset_from_source(&field("list"), json!(["us", "ru"]), &list), json!(["us", "ru"]));
+        assert_eq!(unset_from_source(&field("choice"), json!("ru"), &list), json!("ru"));
+        assert_eq!(unset_from_source(&field("choice"), json!("de"), &list), json!("us"));
+    }
 
     #[test]
     fn times_hold_every_half_hour_and_the_one_set() {
@@ -3337,6 +3405,21 @@ mod helper_tests {
             let src = f.source.as_deref().unwrap_or("");
             assert!(!src.is_empty(), "{} has no source", f.key);
         }
+    }
+
+    #[test]
+    fn a_list_is_added_to_reordered_and_cut() {
+        let l = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        let two = l(&["us", "ru"]);
+        assert_eq!(list_after(two.clone(), "add:de", Some(4)), l(&["us", "ru", "de"]));
+        assert_eq!(list_after(two.clone(), "add:ru", Some(4)), two, "no item twice");
+        assert_eq!(list_after(two.clone(), "add:de", Some(2)), two, "no more than fit");
+        assert_eq!(list_after(two.clone(), "up:1", None), l(&["ru", "us"]));
+        assert_eq!(list_after(two.clone(), "down:0", None), l(&["ru", "us"]));
+        assert_eq!(list_after(two.clone(), "up:0", None), two);
+        assert_eq!(list_after(two.clone(), "down:1", None), two);
+        assert_eq!(list_after(two.clone(), "del:0", None), l(&["ru"]));
+        assert_eq!(list_after(l(&["ru"]), "del:0", None), l(&["ru"]), "the last one stays");
     }
 
     #[test]

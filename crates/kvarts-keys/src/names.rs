@@ -19,7 +19,7 @@ const SPECIAL: &[(i32, &str)] = &[
     (0x0100_0082, "Media Previous"), (0x0100_0083, "Media Next"), (0x0100_00b2, "Monitor Brightness Up"),
     (0x0100_00b3, "Monitor Brightness Down"), (0x0100_0090, "Home Page"), (0x0100_0092, "Search"),
     (0x0100_00cb, "Calculator"), (0x0100_00a0, "Launch Mail"),
-    (0x0100_0020, "Shift"), (0x0100_00ba, "Screen Saver"),
+    (0x0100_0020, "Shift"), (0x0100_0023, "Alt"), (0x0100_00ba, "Screen Saver"),
     (0x0100_0062, "Forward"), (0x0100_0063, "Stop"), (0x0100_0064, "Refresh"),
     (0x0100_0084, "Media Record"), (0x0100_0085, "Media Pause"), (0x0100_0091, "Favorites"), (0x0100_00a1, "Launch Media"),
     (0x0100_00a2, "Launch 0"), (0x0100_00a3, "Launch 1"), (0x0100_00a4, "Launch 2"), (0x0100_00a5, "Launch 3"),
@@ -193,6 +193,19 @@ pub fn pressed(text: &str, ctrl: bool, alt: bool, shift: bool, meta: bool) -> Op
     }
     out.push_str(&key);
     Some(out)
+}
+
+/// Two or more modifiers pressed and let go with nothing else, as "Alt+Shift"; `None` for fewer. Shift is taken for
+/// the key when it is among them, then Alt: that is how Plasma writes these.
+pub fn modifiers(ctrl: bool, alt: bool, shift: bool, meta: bool) -> Option<String> {
+    let mut held: Vec<&str> = [(meta, "Meta"), (ctrl, "Ctrl"), (alt, "Alt"), (shift, "Shift")].iter().filter(|m| m.0).map(|m| m.1).collect();
+    if held.len() < 2 {
+        return None;
+    }
+    let key = ["Shift", "Alt", "Meta"].into_iter().find(|k| held.contains(k))?;
+    held.retain(|m| *m != key);
+    held.push(key);
+    Some(held.join("+"))
 }
 
 /// The Qt code of a media or extra key the toolkit has no name for, from its X keysym. F13..F18 of a
@@ -385,6 +398,20 @@ mod more_tests {
     #[test]
     fn pressed_empty_text_is_none() {
         assert_eq!(pressed("", true, true, true, true), None);
+    }
+
+    #[test]
+    fn two_modifiers_alone_are_a_key() {
+        let name = |c, a, s, m| modifiers(c, a, s, m);
+        assert_eq!(name(false, true, true, false).as_deref(), Some("Alt+Shift"));
+        assert_eq!(name(true, false, true, false).as_deref(), Some("Ctrl+Shift"));
+        assert_eq!(name(true, true, false, false).as_deref(), Some("Ctrl+Alt"));
+        assert_eq!(name(true, false, false, true).as_deref(), Some("Ctrl+Meta"));
+        assert_eq!(name(false, false, true, false), None);
+        // the code Plasma stores for Alt+Shift, and back
+        assert_eq!(parse("Alt+Shift"), Some(0x0900_0020));
+        assert_eq!(format(0x0900_0020), "Alt+Shift");
+        assert_eq!(format(parse("Ctrl+Alt").unwrap()), "Ctrl+Alt");
     }
 
     #[test]

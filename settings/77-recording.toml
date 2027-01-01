@@ -17,7 +17,7 @@ title = "Instant replay"
   [[section.field]]
   key = "record.replay_mode"
   kind = "choice"
-  default = "games"
+  default = "always"
   title = "Keep the last moments"
   desc = "Nothing is recorded and no memory is used while it does not run. It stops when the screen is locked."
   choices = [
@@ -29,7 +29,7 @@ title = "Instant replay"
   [[section.field]]
   key = "record.replay_secs"
   kind = "slider"
-  default = 60
+  default = 300
   min = 15
   max = 1200
   step = 15
@@ -51,7 +51,7 @@ title = "Instant replay"
   [[section.field]]
   key = "record.replay_max_mb"
   kind = "slider"
-  default = 512
+  default = 1408
   min = 64
   max = 8192
   step = 64

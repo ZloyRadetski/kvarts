@@ -252,6 +252,7 @@ function run(c) {
     }
     if (c.cmd === "hide") { c.ids.map(find).forEach(w => { if (w) w.excludeFromCapture = c.on; }); return; }
     if (c.cmd === "hide_notifications") { hideNotes = c.on; workspace.windowList().filter(w => isNote(w) || isClipboard(w)).forEach(follow); return; }
+    if (c.cmd === "show_desktop") { toggleDesktop(); return; }
     const w = find(c.id);
     if (!w) return;
     switch (c.cmd) {
@@ -260,6 +261,30 @@ function run(c) {
     case "minimize": w.minimized = true; break;
     case "restore": w.minimized = false; break;
     }
+}
+// "Show the desktop": KWin's own mode would hide the taskbar and the shell's other windows (each part of the shell is a
+// program of its own) and end at the first notification, so the windows are minimized and later brought back instead.
+// Only on the screen under the pointer: the other screens keep theirs
+const stowed = new Map();   // "desktop id, screen name" -> { windows, active }
+function toggleDesktop() {
+    const desk = workspace.currentDesktop.id, screen = workspace.screenAt(workspace.cursorPos);
+    if (!screen) return;
+    const key = desk + " " + screen.name;
+    const here = w => w.output === screen && w.minimizable && (w.normalWindow || w.dialog)
+        && (w.onAllDesktops || w.desktops.some(d => d.id === desk));
+    const open = workspace.stackingOrder.filter(w => here(w) && !w.minimized);
+    if (open.length) {
+        stowed.set(key, { windows: open, active: workspace.activeWindow });
+        open.forEach(w => w.minimized = true);
+        return;
+    }
+    const was = stowed.get(key);
+    if (!was) return;
+    stowed.delete(key);
+    const alive = workspace.windowList();
+    const back = was.windows.filter(w => alive.indexOf(w) >= 0 && here(w));
+    back.forEach(w => w.minimized = false);     // bottom to top, as they lay
+    if (back.indexOf(was.active) >= 0) workspace.activeWindow = was.active;
 }
 function poll() {
     callDBus(SVC, PATH, IFACE, "NextCommand", reply => {

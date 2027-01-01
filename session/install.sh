@@ -68,6 +68,9 @@ put "$ROOT/gtk" ~/.local/share/kvarts/gtk   # the look of GTK windows (kvarts-lo
 # the cursor theme (drawn by cursors/build.py); chosen in Settings like any other
 mkdir -p ~/.local/share/icons
 put "$ROOT/cursors/kvarts" ~/.local/share/icons/kvarts
+# the cursor of the standard look (THIRD-PARTY.md), unless the system or the user has it already
+[ -e /usr/share/icons/Bibata-Modern-Classic ] || [ -e ~/.local/share/icons/Bibata-Modern-Classic ] ||
+  put "$ROOT/cursors/Bibata-Modern-Classic" ~/.local/share/icons/Bibata-Modern-Classic
 # the fonts of the themes (OFL), and the rule that pairs each with a face that has Cyrillic
 mkdir -p ~/.local/share/fonts ~/.config/fontconfig/conf.d
 put "$ROOT/fonts" ~/.local/share/fonts/kvarts

@@ -8,7 +8,7 @@ title = "Popups"
   [[section.field]]
   key = "notifications.kvarts.position"
   kind = "choice"
-  default = "top-right"
+  default = "bottom-right"
   title = "Position"
   choices = [
     { value = "top-left", label = "Top left" },

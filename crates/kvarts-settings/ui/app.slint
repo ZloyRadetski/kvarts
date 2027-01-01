@@ -72,6 +72,8 @@ export struct TreeItem {
 export global Tr {
     in property <string> tip-reset;
     in property <string> tip-remove;
+    in property <string> tip-up;
+    in property <string> tip-down;
     in property <string> tip-dismiss;
     in property <string> tip-profile-del;
     in property <string> tip-profile-new;
@@ -1051,6 +1053,29 @@ component AppsCtl inherits VerticalLayout {
     }
 }
 
+// an ordered list picked from `choices` (what is not in it yet): items are (t: value, tl: name). The last one stays
+component ListCtl inherits VerticalLayout {
+    in property <[BindItem]> items;
+    in property <[Choice]> choices;
+    in property <string> add-text;
+    in property <string> title;
+    callback op(string);
+    spacing: Size.s2;
+    for it[i] in root.items: HorizontalLayout {
+        spacing: Size.s2;
+        Text { text: i + 1; width: 20px * Size.k; color: Pal.dim; font-family: Pal.mono; font-size: Size.micro; vertical-alignment: center; }
+        Text { text: it.tl; color: Pal.ink; font-size: Size.body; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; min-width: 0px; }
+        // the buttons keep their places, so one stays under the pointer while a row travels
+        VerticalLayout { width: 28px * Size.k; alignment: center; if i > 0: SmallBtn { text: "↑"; tip: Tr.tip-up + ": " + it.tl; clicked => { root.op("up:" + i); } } }
+        VerticalLayout { width: 28px * Size.k; alignment: center; if i + 1 < root.items.length: SmallBtn { text: "↓"; tip: Tr.tip-down + ": " + it.tl; clicked => { root.op("down:" + i); } } }
+        VerticalLayout { width: 28px * Size.k; alignment: center; if root.items.length > 1: SmallBtn { text: "×"; tip: Tr.tip-remove + ": " + it.tl; clicked => { root.op("del:" + i); } } }
+    }
+    if root.choices.length > 0: HorizontalLayout {
+        alignment: start;
+        Dropdown { width: 240px * Size.k; popup-width: self.width; title: root.title; choices: root.choices; current: ""; label: root.add-text; picked(v) => { root.op("add:" + v); } }
+    }
+}
+
 component RowView inherits Rectangle {
     in property <Row> item;
     in property <bool> first;
@@ -1144,6 +1169,7 @@ component RowView inherits Rectangle {
             }
             if root.item.kind == "binds": BindsCtl { triggers: root.item.choices; actions: root.item.choices2; items: root.item.items; add-text: root.item.button; op(o) => { root.picked(o); } }
             if root.item.kind == "shortcut": ShortcutCtl { items: root.item.items; add-text: root.item.button; none-text: root.item.text; op(o) => { root.picked(o); } }
+            if root.item.kind == "list": ListCtl { title: root.item.title; items: root.item.items; choices: root.item.choices; add-text: root.item.button; op(o) => { root.picked(o); } }
             if root.item.kind == "apps": AppsCtl { items: root.item.items; none-text: root.item.text; add: root.item.button; add-cmd: root.item.label; cmd-hint: root.item.display; op(o) => { root.picked(o); } }
             if root.item.kind == "commands": CommandsCtl { items: root.item.items; add-text: root.item.button; placeholder: root.item.text; op(o) => { root.picked(o); } }
             if (root.item.kind == "shortcut" || root.item.kind == "commands") && root.item.label != "": Text { text: root.item.label; color: Pal.ink-bright; font-size: Size.note; wrap: word-wrap; min-width: 0px; }

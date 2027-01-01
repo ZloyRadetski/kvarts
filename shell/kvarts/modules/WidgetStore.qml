@@ -27,13 +27,19 @@ Scope {
         path: root.home ? root.home + "/widgets/" + root.uid + ".json" : ""
         blockLoading: true; blockAllReads: true; blockWrites: true; printErrors: false
         watchChanges: true      // a preset applied from the editor of another monitor writes the options
-        onFileChanged: { reload(); if (!soon.running && own.text() !== JSON.stringify(root.options)) root.readOptions() }
+        onFileChanged: { reload(); if (!soon.running && (own.text() || seed.text()) !== JSON.stringify(root.options)) root.readOptions() }
+    }
+    // a widget of a new desktop ("seed-…") has its settings in the standard look, until they are first changed
+    FileView {
+        id: seed
+        path: root.uid.startsWith("seed-") ? (Quickshell.env("XDG_DATA_HOME") || Quickshell.env("HOME") + "/.local/share") + "/kvarts/builtin/rices/kvarts/widgets/" + root.uid + ".json" : ""
+        blockLoading: true; blockAllReads: true; printErrors: false
     }
     Timer { id: later; interval: 400; onTriggered: root.flush() }
     Timer { id: soon; interval: 400; onTriggered: root.flushOptions() }
     function parse(text) { try { return JSON.parse(text) || ({}) } catch (e) { return ({}) } }
     function read() { data = parse(file.text()) }
-    function readOptions() { options = home ? parse(own.text()) : ({}) }
+    function readOptions() { options = home ? parse(own.text() || seed.text()) : ({}) }
     function rebind() {
         const next = Config.ready ? Config.profileDir : ""
         if (next === home) return

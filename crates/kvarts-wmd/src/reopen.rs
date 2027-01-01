@@ -239,7 +239,7 @@ where T: TryFrom<zbus::zvariant::OwnedValue>, T::Error: std::error::Error + Send
     Ok(T::try_from(r.body().deserialize::<zbus::zvariant::OwnedValue>()?)?)
 }
 
-fn mode(s: &Store) -> String { s.get_str("session.reopen", "off") }
+fn mode(s: &Store) -> String { s.get_str("session.reopen", "always") }
 fn skipped(s: &Store) -> Vec<String> {
     s.get("session.reopen_skip").and_then(|v| serde_json::from_value::<Vec<String>>(v).ok()).unwrap_or_default().into_iter().map(|a| a.trim_end_matches(".desktop").to_string()).collect()
 }
@@ -249,7 +249,7 @@ static ENABLED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::n
 static WAKE: tokio::sync::Notify = tokio::sync::Notify::const_new();
 
 pub fn feed(values: &serde_json::Value) {
-    let on = values.pointer("/session/reopen").and_then(|v| v.as_str()).unwrap_or("off") != "off";
+    let on = values.pointer("/session/reopen").and_then(|v| v.as_str()).unwrap_or("always") != "off";
     let prev = ENABLED.swap(on, std::sync::atomic::Ordering::Relaxed);
     if !on {
         let _ = std::fs::remove_file(file());

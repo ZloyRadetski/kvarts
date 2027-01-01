@@ -63,6 +63,8 @@ pub struct Keys {
     recording: RefCell<Option<(String, Option<usize>)>>,
     /// Meta went down and nothing else since: releasing it binds Meta alone
     lone_meta: Cell<bool>,
+    /// the most modifiers held at once while recording: Ctrl, Alt, Shift, Meta
+    held: std::cell::Cell<[bool; 4]>,
     timeout: slint::Timer,
     /// what the last recording took away from whom, shown under the field
     note: RefCell<(String, String)>,
@@ -219,6 +221,7 @@ impl App {
         mouse_pause(true);
         *self.keys.recording.borrow_mut() = Some((key.to_string(), row));
         self.keys.lone_meta.set(false);
+        self.keys.held.set(Default::default());
         ui.set_t_record(ss(tr("Press a key, a button or the wheel with Super or Alt, or without them for the title bar")));
         ui.set_t_record_hint(ss(tr("Esc or a plain click cancels")));
         ui.set_recording(true);
@@ -246,6 +249,10 @@ impl App {
 
     pub(crate) fn record_key(&self, text: &str, ctrl: bool, alt: bool, shift: bool, meta: bool, released: bool) {
         let is_meta = matches!(text.chars().next(), Some('\u{17}' | '\u{18}'));
+        // any other key: the modifiers were not pressed for their own sake
+        if text.chars().next().is_some_and(|c| !('\u{10}'..='\u{18}').contains(&c)) {
+            self.keys.held.set(Default::default());
+        }
         let name = if released {
             (is_meta && self.keys.lone_meta.replace(false)).then(|| "Meta".to_string())
         } else {
@@ -261,6 +268,24 @@ impl App {
         self.assign(&key, row, &name);
     }
 
+    /// Two modifiers pressed and let go with nothing else (Alt+Shift). The window's own state of the modifiers is
+    /// read: what the toolkit calls the key depends on which of the two went down first.
+    fn record_modifiers(&self, mods: ModifiersState) {
+        let Some((key, row)) = self.keys.recording.borrow().clone() else { return };
+        let now = [mods.control_key(), mods.alt_key(), mods.shift_key(), mods.super_key()];
+        let count = |m: [bool; 4]| m.iter().filter(|on| **on).count();
+        let held = self.keys.held.get();
+        if count(now) > count(held) {
+            self.keys.held.set(now);
+        } else if count(now) == 0 {
+            let [ctrl, alt, shift, meta] = held;
+            if let Some(name) = kvarts_keys::modifiers(ctrl, alt, shift, meta) {
+                self.record_end();
+                self.assign(&key, row, &name);
+            }
+        }
+    }
+
     /// Media and extra keys never reach the recording sheet (the toolkit has no name for them), so they are
     /// taken from the window's own events.
     pub(crate) fn watch_extra_keys(self: &Rc<Self>, window: &slint::Window) {
@@ -268,7 +293,12 @@ impl App {
         let mut mods = ModifiersState::empty();
         window.on_winit_window_event(move |_, event| {
             match event {
-                WindowEvent::ModifiersChanged(m) => mods = m.state(),
+                WindowEvent::ModifiersChanged(m) => {
+                    mods = m.state();
+                    if let Some(app) = app.upgrade() {
+                        app.record_modifiers(mods);
+                    }
+                }
                 WindowEvent::KeyboardInput { event, .. } if event.state.is_pressed() => {
                     if let (Some(app), Some(code)) = (app.upgrade(), extra_key(&event.logical_key)) {
                         let target = app.keys.recording.borrow().clone();

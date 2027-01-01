@@ -1,9 +1,18 @@
 # What the settings are until somebody changes them. The packages are chosen in kvarts.toml, the parts in style.toml.
 
+# its colours, letters and corners are a theme of their own: a rice cannot set fonts or shape
+[theme]
+name = "charcoal-cut"
+
+# on the screen from the first login on; it is one of the pictures that come with Kvarts
+[wallpaper]
+path = "Sheet.jpg"
+
 [look]
 qt_style = "KvartsUI"
 icons = "breeze-dark"
-cursor = "kvarts"
+cursor = "Bibata-Modern-Classic"
+cursor_size = 20
 color_scheme = "kvarts"
 
 [anim]
@@ -11,4 +20,32 @@ menu = "cascade"
 launcher = "rise"
 notify = "slide"
 kwin_open = "scale"
-kwin_minimize = "squash"
+kwin_minimize = "magiclamp"
+lamp_ms = 240
+kwin_wobbly = true
+drag_glass = true
+resize_glass = true
+menu_ms = 400
+menu_curve = "OutBack"
+launcher_ms = 480
+launcher_curve = "OutBack"
+osd_curve = "OutBack"
+tooltip = "rise"
+launch = "bounce"
+clipboard = "ink"
+looks = "ink"
+polkit = "ink"
+session = "ink"
+wallpaper_ms = 1350
+
+[panels.kvarts]
+attached_corners = "none"
+margin = 8
+icon_gap = 14
+magnify = 0.5
+opacity = 0.85
+
+# The widgets of a new desktop. "of" is the screen width their cells were placed on; a screen of another width gets
+# them scaled. What each of them shows is in widgets/<uid>.json next to this file.
+[desktop]
+widgets = '[{"uid":"seed-ribbon","kind":"soundbar","ax":"center","ay":"top","cx":-53,"cy":7,"cw":106,"ch":17,"behind":true,"of":2560},{"uid":"seed-wave","kind":"soundbar","ax":"left","ay":"bottom","cx":0,"cy":-4,"cw":106,"ch":16,"behind":true,"out":true,"sx":true,"of":2560},{"uid":"seed-clock","kind":"clock","ax":"center","ay":"top","cx":-38,"cy":0,"cw":76,"ch":30,"behind":true,"out":true,"sy":true,"of":2560}]'

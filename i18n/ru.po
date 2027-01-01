@@ -1042,6 +1042,10 @@ msgid "No app has sent a notification yet."
 msgstr "Пока ни одно приложение не присылало уведомлений."
 
 #: crates/kvarts-settings/src/main.rs
+msgid "+ Add"
+msgstr "+ Добавить"
+
+#: crates/kvarts-settings/src/main.rs
 msgid "(off)"
 msgstr "(выключен)"
 
@@ -1284,6 +1288,14 @@ msgstr "Установить из файла…"
 #: crates/kvarts-settings/src/main.rs
 msgid "Back to the default"
 msgstr "Вернуть значение по умолчанию"
+
+#: crates/kvarts-settings/src/main.rs shell/qml/Kvarts/Controls/BarEditor.qml shell/qml/Kvarts/Controls/ListField.qml
+msgid "Move up"
+msgstr "Выше"
+
+#: crates/kvarts-settings/src/main.rs shell/qml/Kvarts/Controls/BarEditor.qml shell/qml/Kvarts/Controls/ListField.qml
+msgid "Move down"
+msgstr "Ниже"
 
 #: crates/kvarts-settings/src/main.rs
 msgid "Dismiss"
@@ -4179,8 +4191,8 @@ msgid "Password window package"
 msgstr "Пакет окна пароля"
 
 #: settings/42-polkit.toml
-msgid "While a password is asked for. Afterwards the layout and Caps Lock are as they were."
-msgstr "Пока запрашивается пароль. Потом раскладка и Caps Lock возвращаются как были."
+msgid "While a password is asked for, and on the lock screen. Afterwards the layout and Caps Lock are as they were."
+msgstr "Пока запрашивается пароль и на экране блокировки. Потом раскладка и Caps Lock возвращаются как были."
 
 #: settings/42-polkit.toml
 msgid "English layout, Caps Lock off"
@@ -4531,20 +4543,28 @@ msgid "Windows of the last session"
 msgstr "Окна прошлого сеанса"
 
 #: settings/60-keyboard.toml
-msgid "Layouts and key repeat. Switching layouts: Alt+Shift."
-msgstr "Раскладки и повтор клавиш. Переключение раскладок: Alt+Shift."
+msgid "Layouts, the keys that switch them, and key repeat."
+msgstr "Раскладки, клавиши их смены и повтор клавиш."
 
 #: settings/60-keyboard.toml
 msgid "Keyboard"
 msgstr "Клавиатура"
 
 #: settings/60-keyboard.toml
-msgid "Primary layout"
-msgstr "Основная раскладка"
+msgid "The first one is what you start with. Four at most: the keyboard map holds no more."
+msgstr "Первая включается при входе. Не больше четырёх: больше не вмещает раскладочная карта клавиатуры."
 
 #: settings/60-keyboard.toml
-msgid "Second layout"
-msgstr "Вторая раскладка"
+msgid "Keyboard layouts"
+msgstr "Раскладки клавиатуры"
+
+#: settings/60-keyboard.toml
+msgid "Two modifiers alone work too, like Alt+Shift."
+msgstr "Можно и два модификатора без обычной клавиши, например Alt+Shift."
+
+#: settings/60-keyboard.toml
+msgid "Switch to the next layout"
+msgstr "Переключить на следующую раскладку"
 
 #: settings/60-keyboard.toml
 msgid "Layouts"
@@ -5753,6 +5773,10 @@ msgid "Open the task manager"
 msgstr "Открыть диспетчер задач"
 
 #: settings/75-shortcuts.toml
+msgid "Open a terminal"
+msgstr "Открыть терминал"
+
+#: settings/75-shortcuts.toml
 msgid "Open the file manager"
 msgstr "Открыть файловый менеджер"
 
@@ -5869,6 +5893,10 @@ msgid "Maximize the window"
 msgstr "Развернуть окно"
 
 #: settings/75-shortcuts.toml
+msgid "Restore the window"
+msgstr "Восстановить окно"
+
+#: settings/75-shortcuts.toml
 msgid "Minimize the window"
 msgstr "Свернуть окно"
 
@@ -5907,6 +5935,26 @@ msgstr "На нижнюю половину"
 #: settings/75-shortcuts.toml
 msgid "Move to the next screen"
 msgstr "На следующий экран"
+
+#: settings/75-shortcuts.toml
+msgid "Move to the previous screen"
+msgstr "На предыдущий экран"
+
+#: settings/75-shortcuts.toml
+msgid "Move to the desktop on the left"
+msgstr "На рабочий стол слева"
+
+#: settings/75-shortcuts.toml
+msgid "Move to the desktop on the right"
+msgstr "На рабочий стол справа"
+
+#: settings/75-shortcuts.toml
+msgid "Move to the desktop above"
+msgstr "На рабочий стол выше"
+
+#: settings/75-shortcuts.toml
+msgid "Move to the desktop below"
+msgstr "На рабочий стол ниже"
 
 #: settings/75-shortcuts.toml
 msgid "Force a window to close"
@@ -7837,17 +7885,9 @@ msgstr "Редактор панели"
 msgid "Drag the parts along the panel. Pull one off to remove it."
 msgstr "Перетаскивайте части вдоль панели. Чтобы убрать часть, стащите её с панели."
 
-#: shell/qml/Kvarts/Controls/BarEditor.qml shell/qml/Kvarts/Controls/ListField.qml
-msgid "Move up"
-msgstr "Выше"
-
 #: shell/qml/Kvarts/Controls/BarEditor.qml
 msgid "Move left"
 msgstr "Левее"
-
-#: shell/qml/Kvarts/Controls/BarEditor.qml shell/qml/Kvarts/Controls/ListField.qml
-msgid "Move down"
-msgstr "Ниже"
 
 #: shell/qml/Kvarts/Controls/BarEditor.qml
 msgid "Move right"
@@ -8949,6 +8989,14 @@ msgstr "Вариант Б"
 msgid "One font for both alphabets"
 msgstr "Один шрифт на оба алфавита"
 
+#: themes/charcoal-cut.toml
+msgid "Charcoal with the letters of the drawing sheet, cut corners and stronger lines."
+msgstr "Уголь с шрифтами чертёжного листа, срезанными углами и толстыми линиями."
+
+#: themes/charcoal-cut.toml
+msgid "Charcoal, cut corners"
+msgstr "Уголь, срезанные углы"
+
 #: themes/charcoal.toml
 msgid "The former Kvarts look: charcoal, warm white and small rounded corners."
 msgstr "Прежний вид Kvarts: угольный фон, тёплый белый и небольшие скругления."
@@ -8960,6 +9008,15 @@ msgstr "Уголь"
 #: themes/default.toml
 msgid "A drawing sheet: near-black, hairlines and cut corners. The Kvarts default."
 msgstr "Чертёжный лист: почти чёрный фон, тонкие линии и срезанные углы. Тема Kvarts по умолчанию."
+
+#~ msgid "Primary layout"
+#~ msgstr "Основная раскладка"
+
+#~ msgid "Second layout"
+#~ msgstr "Вторая раскладка"
+
+#~ msgid "Layouts and key repeat. Switching layouts: Alt+Shift."
+#~ msgstr "Раскладки и повтор клавиш. Переключение раскладок: Alt+Shift."
 
 #~ msgid "This Kvarts was built from the sources. Update it there, or run install.sh for the finished builds"
 #~ msgstr "Этот Kvarts собран из исходников. Обнови его там или запусти install.sh, чтобы перейти на готовые сборки"

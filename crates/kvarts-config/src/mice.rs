@@ -75,7 +75,7 @@ impl Mouse {
         }
     }
 
-    /// what KWin uses when the user has not chosen
+    /// what is used when the user has not chosen: KWin's own, but tapping is off (see `kvarts-configd`)
     pub fn default_of(&self, prop: &str) -> Option<Json> {
         let n = self.node(prop)?;
         Some(match prop {
@@ -85,7 +85,7 @@ impl Mouse {
             "leftHanded" => json!(n.flag("leftHandedEnabledByDefault")),
             "middleEmulation" => json!(n.flag("middleEmulationEnabledByDefault")),
             "naturalScroll" => json!(n.flag("naturalScrollEnabledByDefault")),
-            "tapToClick" => json!(n.flag("tapToClickEnabledByDefault")),
+            "tapToClick" => json!(false),
             _ => return None,
         })
     }

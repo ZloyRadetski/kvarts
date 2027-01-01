@@ -161,6 +161,19 @@ mod tests {
         assert!(include_str!("../../../install.sh").contains(&format!("<<'END'\n{}\nEND\n", SIGNERS.trim_end())));
     }
 
+    /// a published build holds only what session/parts.sh lists, so the installer may read nothing else beside itself
+    #[test]
+    fn a_release_holds_all_that_is_installed_from_it() {
+        let parts = include_str!("../../../session/parts.sh");
+        let tree: Vec<&str> = parts.split_once("\ntree=(").unwrap().1.split_once(')').unwrap().0.split_whitespace().collect();
+        let install = include_str!("../../../session/install.sh").replace("\"$ROOT\"", "$ROOT");
+        for rest in install.split("$ROOT/").skip(1) {
+            let name = rest.split(|c: char| !(c.is_ascii_alphanumeric() || "._-".contains(c))).next().unwrap();
+            // "$ROOT/$p" has no name of its own; fill_tree makes bin and release.toml; target is only in the repository
+            assert!(["", "bin", "release.toml", "target"].contains(&name) || tree.contains(&name), "{name} is not in the tree of session/parts.sh");
+        }
+    }
+
     #[test]
     fn only_our_signature_is_accepted() {
         let d = std::env::temp_dir().join(format!("kvarts-update-sig-{}", std::process::id()));

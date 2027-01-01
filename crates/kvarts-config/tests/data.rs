@@ -164,6 +164,13 @@ fn a_section_shows_only_keys_of_other_pages_that_exist() {
 fn keys_look_like_dotted_lowercase_names() {
     for f in registry().fields() {
         assert!(!f.key.is_empty() && !f.key.starts_with('.') && !f.key.ends_with('.') && !f.key.contains(".."), "{:?}", f.key);
+        // a row for a key of another program is kept where the Shortcuts page keeps it: under the action's own name
+        if f.key.starts_with("keys.sys.") {
+            assert_eq!(f.kind, Kind::Shortcut, "{:?}", f.key);
+            let (component, name) = f.shortcut.as_deref().and_then(|a| a.split_once('/')).unwrap();
+            assert_eq!(f.key, format!("keys.sys.{component}.{name}"));
+            continue;
+        }
         assert!(f.key.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || matches!(c, '.' | '_' | '-')), "{:?}", f.key);
     }
 }

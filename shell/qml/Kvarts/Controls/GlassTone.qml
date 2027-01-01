@@ -3,7 +3,7 @@ import Kvarts 1.0
 
 // The colours of what lies right on glass that turns light or dark with what is behind it (`flip` of a material). KWin's
 // effect decides and says so in `Glass.lights`; a window with such glass has one of these and paints through it:
-//     readonly property GlassTone tone: GlassTone { scope: "kvarts-dock"; screen: win.screen }
+//     readonly property GlassTone tone: GlassTone { scope: "dock"; screen: win.screen }
 //     Text { color: win.tone.of(Theme.ink) }
 // A part of a panel does not know whether its panel has one: `Glass.ink(bar, Theme.ink)`.
 QtObject {

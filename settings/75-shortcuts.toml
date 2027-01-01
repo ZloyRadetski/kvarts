@@ -47,7 +47,7 @@ title = "Shell"
   key = "keys.looks"
   kind = "shortcut"
   shortcut = "kvarts/looks"
-  default = ["Meta+Ctrl+T"]
+  default = ["Meta+Q"]
   title = "Open the look switcher"
 
   [[section.field]]
@@ -56,6 +56,13 @@ title = "Shell"
   shortcut = "kvarts/taskmgr"
   default = ["Ctrl+Shift+Esc"]
   title = "Open the task manager"
+
+  [[section.field]]
+  key = "keys.terminal"
+  kind = "shortcut"
+  shortcut = "kvarts/terminal"
+  default = ["Meta+Return"]
+  title = "Open a terminal"
 
   [[section.field]]
   key = "keys.files"
@@ -228,26 +235,35 @@ title = "Windows"
   key = "keys.win_close"
   kind = "shortcut"
   shortcut = "kwin/Window Close"
-  default = ["Meta+MMB"]
+  default = ["Alt+F4", "Meta+X", "Meta+MMB"]
   title = "Close the window"
 
   [[section.field]]
   key = "keys.win_maximize"
   kind = "shortcut"
   shortcut = "kwin/Window Maximize"
-  default = ["Meta+WheelUp", "Meta+WheelDown"]
+  default = ["Meta+PgUp", "Meta+WheelUp", "Meta+WheelDown"]
   title = "Maximize the window"
+
+  [[section.field]]
+  key = "keys.win_restore"
+  kind = "shortcut"
+  shortcut = "kwin/Window Restore"
+  default = ["Meta+Backspace"]
+  title = "Restore the window"
 
   [[section.field]]
   key = "keys.win_minimize"
   kind = "shortcut"
   shortcut = "kwin/Window Minimize"
+  default = ["Meta+Z"]
   title = "Minimize the window"
 
   [[section.field]]
   key = "keys.win_fullscreen"
   kind = "shortcut"
   shortcut = "kwin/Window Fullscreen"
+  default = ["F11"]
   title = "Full screen"
 
   [[section.field]]
@@ -273,31 +289,71 @@ title = "Windows"
   key = "keys.win_tile_left"
   kind = "shortcut"
   shortcut = "kwin/Window Quick Tile Left"
+  default = ["Meta+Left"]
   title = "Tile to the left half"
 
   [[section.field]]
   key = "keys.win_tile_right"
   kind = "shortcut"
   shortcut = "kwin/Window Quick Tile Right"
+  default = ["Meta+Right"]
   title = "Tile to the right half"
 
   [[section.field]]
   key = "keys.win_tile_top"
   kind = "shortcut"
   shortcut = "kwin/Window Quick Tile Top"
+  default = ["Meta+Up"]
   title = "Tile to the top half"
 
   [[section.field]]
   key = "keys.win_tile_bottom"
   kind = "shortcut"
   shortcut = "kwin/Window Quick Tile Bottom"
+  default = ["Meta+Down"]
   title = "Tile to the bottom half"
 
   [[section.field]]
   key = "keys.win_next_screen"
   kind = "shortcut"
   shortcut = "kwin/Window to Next Screen"
+  default = ["Meta+Shift+Right"]
   title = "Move to the next screen"
+
+  [[section.field]]
+  key = "keys.win_prev_screen"
+  kind = "shortcut"
+  shortcut = "kwin/Window to Previous Screen"
+  default = ["Meta+Shift+Left"]
+  title = "Move to the previous screen"
+
+  [[section.field]]
+  key = "keys.win_to_desktop_left"
+  kind = "shortcut"
+  shortcut = "kwin/Window One Desktop to the Left"
+  default = ["Meta+Ctrl+Shift+Left"]
+  title = "Move to the desktop on the left"
+
+  [[section.field]]
+  key = "keys.win_to_desktop_right"
+  kind = "shortcut"
+  shortcut = "kwin/Window One Desktop to the Right"
+  default = ["Meta+Ctrl+Shift+Right"]
+  title = "Move to the desktop on the right"
+
+  [[section.field]]
+  key = "keys.win_to_desktop_up"
+  kind = "shortcut"
+  shortcut = "kwin/Window One Desktop Up"
+  default = ["Meta+Ctrl+Shift+Up"]
+  title = "Move to the desktop above"
+
+  [[section.field]]
+  key = "keys.win_to_desktop_down"
+  kind = "shortcut"
+  shortcut = "kwin/Window One Desktop Down"
+  default = ["Meta+Ctrl+Shift+Down"]
+  title = "Move to the desktop below"
 
   [[section.field]]
   key = "keys.win_kill"
@@ -313,6 +369,7 @@ title = "Overview and desktops"
   key = "keys.overview"
   kind = "shortcut"
   shortcut = "kwin/Overview"
+  default = ["Meta+Tab"]
   title = "Overview"
 
   [[section.field]]
@@ -330,7 +387,8 @@ title = "Overview and desktops"
   [[section.field]]
   key = "keys.show_desktop"
   kind = "shortcut"
-  shortcut = "kwin/Show Desktop"
+  shortcut = "kvarts/show_desktop"
+  default = ["Meta+D"]
   title = "Show the desktop"
 
   [[section.field]]

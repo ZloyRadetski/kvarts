@@ -257,6 +257,21 @@ pub const MOVED: &[(&str, &str)] = &[
     ("wm.deco_style", "slot.decoration"),
 ];
 
+/// `keyboard.layout1` and `layout2` became the list `keyboard.layouts`; what was chosen carries over
+fn join_layouts(table: &mut toml::Table) {
+    let Some(kb) = table.get_mut("keyboard").and_then(toml::Value::as_table_mut) else { return };
+    let (first, second) = (kb.remove("layout1"), kb.remove("layout2"));
+    if (first.is_none() && second.is_none()) || kb.contains_key("layouts") {
+        return;
+    }
+    // the one that was never chosen was the old default
+    let name = |v: Option<toml::Value>, default: &str| v.as_ref().and_then(|v| v.as_str()).unwrap_or(default).to_string();
+    let mut list = vec![name(first, "us"), name(second, "ru")];
+    list.dedup();
+    list.retain(|l| !l.is_empty());
+    kb.insert("layouts".into(), list.into());
+}
+
 /// the current name of a setting key that has moved (`shell.panel` → `slot.panel`), else the key itself;
 /// a global theme written for an older Kvarts still sets what it meant
 pub fn moved_key(key: &str) -> String {
@@ -417,6 +432,7 @@ impl Store {
         let path = pdir.join("config.toml");
         let mut table = read_table(&path);
         move_keys(&mut table);
+        join_layouts(&mut table);
         for m in monitors.values_mut() {
             move_keys(m);
         }
@@ -922,5 +938,14 @@ id = "other"
         assert_eq!(moved_key("shell.launcher"), "slot.launcher");
         assert_eq!(moved_key("dock.size"), "panels.kvarts.size");
         assert_eq!(moved_key("look.icons"), "look.icons");
+        let joined = |toml: &str| {
+            let mut t: toml::Table = toml.parse().unwrap();
+            super::join_layouts(&mut t);
+            t_get(&t, "keyboard.layouts")
+        };
+        assert_eq!(joined("[keyboard]\nlayout2 = 'de'"), Some(serde_json::json!(["us", "de"])));
+        assert_eq!(joined("[keyboard]\nlayout1 = 'ru'"), Some(serde_json::json!(["ru"])));
+        assert_eq!(joined("[keyboard]\nlayout1 = 'fr'\nlayouts = ['es']"), Some(serde_json::json!(["es"])));
+        assert_eq!(joined("[keyboard]\ndelay = 600"), None);
     }
 }

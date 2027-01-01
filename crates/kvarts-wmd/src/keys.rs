@@ -7,7 +7,7 @@ use kvarts_config::schema::{Kind, Registry};
 use kvarts_config::store::Store;
 use kvarts_keys::{Action, OWN, Wanted, accel::{Accel, Listed}};
 use kvarts_proto::{Event, ShortcutGroup, ShortcutItem};
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::sync::{atomic::{AtomicUsize, Ordering}, Arc, Mutex};
 use std::time::Duration;
 
@@ -18,11 +18,21 @@ const OLD: &[&str] = &[
     "Kvarts: Media Previous",
 ];
 
+/// Showing the desktop is our own action. KWin's mode hides the taskbar and the shell's other windows (each part of the
+/// shell is a program of its own, so none of them counts as the desktop's) and ends at the first notification, so the
+/// KWin script minimizes the windows instead.
+const SHOW_DESKTOP: &str = "show_desktop";
+const SHOW_DESKTOP_KEY: &str = "keys.show_desktop";
+
+/// our one action whose default key another program is likely to have already
+const TERMINAL: &str = "terminal";
+
 static RUNNING: AtomicUsize = AtomicUsize::new(0);
 
 /// shortcut name (under `kvarts/`) -> the program it starts
-const PROGRAMS: [(&str, &str); 12] = [
+const PROGRAMS: [(&str, &str); 13] = [
     ("taskmgr", "kvarts-taskmgr"),
+    (TERMINAL, "kvarts-ctl terminal"),
     ("files", "kvarts-ctl files"),
     ("shelf", "kvarts-ctl shelf"),
     ("shot_region", "kvarts-shot region"),
@@ -113,10 +123,12 @@ fn title_apply(lines: &[&String]) -> Result<()> {
     Ok(())
 }
 
-/// what the settings ask for, the command behind each `runN` action, and the mouse shortcuts
-fn wanted(reg: &Registry, themes: &kvarts_config::Themes, store: &Store) -> (Vec<Wanted>, HashMap<String, String>, Vec<String>) {
+/// what the settings ask for, the command behind each `runN` action, the mouse shortcuts, and the actions whose keys
+/// are only a default
+fn wanted(reg: &Registry, themes: &kvarts_config::Themes, store: &Store) -> (Vec<Wanted>, HashMap<String, String>, Vec<String>, BTreeSet<Action>) {
     let mut out = vec![];
     let mut mouse = vec![];
+    let mut by_default = BTreeSet::new();
     let mut commands = HashMap::new();
     let get = |k: &str| store.effective(reg, themes, k);
     // the fields of sections that are not shown (a package that is not in use) ask for nothing: their
@@ -126,20 +138,22 @@ fn wanted(reg: &Registry, themes: &kvarts_config::Themes, store: &Store) -> (Vec
         match f.kind {
             Kind::Shortcut => {
                 let Some(action) = f.shortcut.as_deref().and_then(Action::from_id) else { continue };
-                // KWin's and other programs' actions are touched only when the user chose something
-                let value = match store.get(&f.key) {
-                    Some(v) => v,
-                    None if action.component == OWN => Registry::default_of(f),
-                    None => {
-                        // a borrowed action's default holds mouse triggers only: its keys stay as they are
-                        mouse_lines(&strings(Some(Registry::default_of(f))), &action, &mut mouse);
-                        continue;
-                    }
-                };
-                let keys = strings(Some(value));
+                let chosen = store.get(&f.key);
+                let default = chosen.is_none();
+                let mut keys = strings(Some(chosen.unwrap_or_else(|| Registry::default_of(f))));
                 mouse_lines(&keys, &action, &mut mouse);
                 if action.component == DRAG {
                     continue;
+                }
+                if default {
+                    // an empty list would clear the keys KWin or another program gave its action
+                    if action.component != OWN {
+                        keys.retain(|k| kvarts_keys::parse(k).is_some());
+                        if keys.is_empty() {
+                            continue;
+                        }
+                    }
+                    by_default.insert(action.clone());
                 }
                 // a few shortcuts start a program of the session instead of asking the shell
                 if action.component == OWN && let Some(program) = PROGRAMS.iter().find(|(n, _)| *n == action.name).map(|p| p.1) {
@@ -160,8 +174,36 @@ fn wanted(reg: &Registry, themes: &kvarts_config::Themes, store: &Store) -> (Vec
             _ => {}
         }
     }
+    // a key the user chose replaces KWin's own, or Meta+D would still hide the taskbar
+    if store.get(SHOW_DESKTOP_KEY).is_some() && out.iter().any(|w| w.action == Action::new(OWN, SHOW_DESKTOP)) {
+        let native = Action::new("kwin", "Show Desktop");
+        out.push(Wanted { title: native.name.clone(), action: native, keys: vec![] });
+    }
     system_wanted(store.get(kvarts_keys::SYSTEM), &mut out, &mut mouse);
-    (out, commands, mouse)
+    (out, commands, mouse, by_default)
+}
+
+/// A default is only a default: a key the user chose for something else stays there, and it is not taken from another
+/// program for an action of KWin or for the terminal. KWin's actions, ours and those of Plasma's shell (which does not
+/// run in this session) give way.
+fn defaults_give_way(list: &mut Vec<Wanted>, by_default: &BTreeSet<Action>, holders: impl Fn(i32) -> Vec<Action>) {
+    let chosen: BTreeSet<i32> = list.iter().filter(|w| !by_default.contains(&w.action))
+        .flat_map(|w| w.keys.iter().filter_map(|k| kvarts_keys::parse(k))).collect();
+    let taken = |code| holders(code).iter().any(|h| ![OWN, "kwin", "plasmashell"].contains(&h.component.as_str()));
+    for w in list.iter_mut().filter(|w| by_default.contains(&w.action)) {
+        let guarded = w.action.component != OWN || w.action.name == TERMINAL;
+        w.keys.retain(|k| kvarts_keys::parse(k).is_none_or(|c| !chosen.contains(&c) && !(guarded && taken(c))));
+    }
+    // a borrowed action left with no key would have its own ones cleared
+    list.retain(|w| w.action.component == OWN || !by_default.contains(&w.action) || !w.keys.is_empty());
+}
+
+/// The default key is taken only from KWin's own "Show Desktop": someone who gave it to another action keeps it there
+fn spare_default(list: &mut [Wanted], holders: impl Fn(i32) -> Vec<Action>) {
+    let (own, native) = (Action::new(OWN, SHOW_DESKTOP), Action::new("kwin", "Show Desktop"));
+    for w in list.iter_mut().filter(|w| w.action == own) {
+        w.keys.retain(|k| kvarts_keys::parse(k).is_none_or(|c| holders(c).iter().all(|h| *h == own || *h == native)));
+    }
 }
 
 /// the actions no manifest lists, which the settings page builds from KGlobalAccel: only what the user chose
@@ -319,6 +361,12 @@ fn listen(sh: Arc<Shared>, commands: Commands) -> Result<()> {
         // key repeat or a stuck key must not start a process per press
         if last.get(&name).is_some_and(|t| t.elapsed() < Duration::from_millis(150)) { continue }
         last.insert(name.clone(), std::time::Instant::now());
+        if name == SHOW_DESKTOP {
+            if sh.cmd_tx.try_send(r#"{"cmd":"show_desktop"}"#.to_string().into()).is_err() {
+                eprintln!("kvarts-wmd: the KWin script takes no commands, the desktop is not shown");
+            }
+            continue;
+        }
         if let Some(command) = commands.lock().unwrap().get(&name).cloned() {
             if RUNNING.fetch_add(1, Ordering::SeqCst) >= 8 {
                 RUNNING.fetch_sub(1, Ordering::SeqCst);
@@ -378,7 +426,12 @@ pub fn start(sh: Arc<Shared>) {
             // packages come and go: read the manifests again whenever the settings are
             let reg = Registry::load();
             let themes = kvarts_config::Themes::load();
-            let (list, run, mouse) = wanted(&reg, &themes, &Store::load());
+            let store = Store::load();
+            let (mut list, run, mouse, by_default) = wanted(&reg, &themes, &store);
+            defaults_give_way(&mut list, &by_default, |code| bus.holders(code).unwrap_or_default());
+            if store.get(SHOW_DESKTOP_KEY).is_none() {
+                spare_default(&mut list, |code| bus.holders(code).unwrap_or_default());
+            }
             *commands.lock().unwrap() = run;
             let mut list = under_pointer(&bus, list);
             // a program that was removed, or has not started yet (the next round finds it)
@@ -482,6 +535,54 @@ mod tests {
             ("Windows".to_string(), vec![row("Close", "Alt+F4 Meta+Q TitleMMB"), row("ghostty", "Meta+T")]),
             ("PLAYER".to_string(), vec![row("Next", "Media Next")]),
         ]);
+    }
+
+    #[test]
+    fn default_show_desktop_key_leaves_another_holder_alone() {
+        let (own, native) = (Action::new(OWN, SHOW_DESKTOP), Action::new("kwin", "Show Desktop"));
+        let claimed = |held: Vec<Action>| {
+            let mut list = [Wanted { action: own.clone(), title: "d".into(), keys: vec!["Meta+D".into()] }];
+            spare_default(&mut list, |_| held.clone());
+            list[0].keys.len()
+        };
+        assert_eq!(claimed(vec![]), 1);
+        assert_eq!(claimed(vec![native.clone()]), 1);
+        assert_eq!(claimed(vec![own.clone()]), 1);
+        assert_eq!(claimed(vec![Action::new("kwin", "ShowDesktopScreen")]), 0);
+    }
+
+    #[test]
+    fn a_default_key_gives_way() {
+        let wanted = |component: &str, name: &str, keys: &[&str]| Wanted {
+            action: Action::new(component, name), title: name.into(), keys: keys.iter().map(|k| k.to_string()).collect(),
+        };
+        let mut list = vec![
+            wanted("kwin", "Window Minimize", &["Meta+Z"]),
+            wanted("kwin", "Window Close", &["Alt+F4", "Meta+X"]),
+            wanted("kwin", "Overview", &["Meta+Tab"]),
+            wanted(OWN, TERMINAL, &["Meta+Return"]),
+            wanted(OWN, "looks", &["Meta+Q"]),
+            wanted("a.desktop", "_launch", &["Meta+X"]),
+        ];
+        let by_default = list[..5].iter().map(|w| w.action.clone()).collect();
+        let (minimize, tab, enter) = (kvarts_keys::parse("Meta+Z").unwrap(), kvarts_keys::parse("Meta+Tab").unwrap(), kvarts_keys::parse("Meta+Return").unwrap());
+        defaults_give_way(&mut list, &by_default, |code| match code {
+            c if c == minimize || c == enter => vec![Action::new("b.desktop", "_launch")],
+            c if c == tab => vec![Action::new("kwin", "Walk Through Windows")],
+            _ => vec![],
+        });
+        let got: Vec<(&str, usize)> = list.iter().map(|w| (w.action.name.as_str(), w.keys.len())).collect();
+        // Minimize is gone, so KWin keeps its own key; the chosen Meta+X is not given to Close
+        assert_eq!(got, [("Window Close", 1), ("Overview", 1), (TERMINAL, 0), ("looks", 1), ("_launch", 1)]);
+    }
+
+    #[test]
+    fn every_default_shortcut_is_a_trigger() {
+        let text = include_str!("../../../settings/75-shortcuts.toml");
+        let keys = text.lines().filter_map(|l| l.trim().strip_prefix("default = [")).flat_map(|l| l.split('"').skip(1).step_by(2));
+        for k in keys {
+            assert!(kvarts_keys::parse(k).is_some() || kvarts_keys::mouse(k).is_some() || kvarts_keys::title(k).is_some(), "{k}");
+        }
     }
 
     #[test]

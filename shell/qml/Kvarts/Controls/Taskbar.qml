@@ -170,8 +170,8 @@ PanelWindow {
         HoverHandler { id: gapHover }
         DragHover { id: gapDrag; anchors.fill: parent; armed: false }
     }
-    WlrLayershell.namespace: "kvarts-dock"
-    readonly property GlassTone tone: GlassTone { scope: "kvarts-dock"; screen: win.screen }     // what lies on the bar is painted through it
+    WlrLayershell.namespace: "dock"    // the name KWin knows a panel by: "show desktop" then leaves it on screen
+    readonly property GlassTone tone: GlassTone { scope: "dock"; screen: win.screen }     // what lies on the bar is painted through it
     WlrLayershell.keyboardFocus: barMenu.focusMode     // only after the "panel_focus" shortcut, see BarMenu
     // Meta+1…9: the key actions task1…task9 (their keys are the user's, Settings → Shortcuts) raise the n-th group
     Instantiator {
@@ -435,7 +435,7 @@ PanelWindow {
             Cut { anchors.centerIn: parent; width: win.slot - 12; height: width; size: win.plateCorner
                   fill: win.tone.of(parent.pressed ? Style.quiet.press.fill : parent.hovered ? Style.quiet.hover.fill : Style.quiet.fill) }
             readonly property string iconName: String(Config.get("panels.kvarts.menu_icon", "kvarts", win.screen))
-            readonly property int iconPx: Config.get("panels.kvarts.menu_icon_size", 22, win.screen)
+            readonly property int iconPx: Config.get("panels.kvarts.menu_icon_size", 40, win.screen)
             readonly property bool logo: iconName === "kvarts"
             Image {
                 id: mi

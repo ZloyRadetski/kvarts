@@ -19,7 +19,7 @@ title = "Hidden from screen sharing"
   key = "privacy.hidden_apps"
   kind = "list"
   item = "app"
-  default = []
+  default = ["com.ayugram", "firefox", "com.mitchellh.ghostty"]
   title = "Always hide these programs"
   desc = "Their windows are missing from screen shares, recordings and screenshots, yours included. One window is hidden from its menu on the panel. A program that shares that very window still shows it."
 

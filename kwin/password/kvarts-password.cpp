@@ -1,6 +1,8 @@
-// While a password is asked for: the English layout and no Caps Lock; afterwards both are as they were.
+// While a password is asked for, and on the lock screen: the English layout and no Caps Lock; afterwards both are as
+// they were.
 //
-// D-Bus, on KWin's own name: org.kde.KWin /org/kvarts/PasswordKeyboard org.kvarts.PasswordKeyboard.Hold(b). Several
+// D-Bus, on KWin's own name: org.kde.KWin /org/kvarts/PasswordKeyboard org.kvarts.PasswordKeyboard.Hold(b). The lock
+// screen is KWin's own business and needs no call. Several
 // programs may hold it; the keyboard goes back when the last one lets go or leaves the bus (a crash). It is in KWin
 // because only the compositor can take Caps Lock off without a virtual keyboard device (/dev/uinput).
 // Option: kwinrc [Effect-kvartspassword] Enabled (settings/42-polkit.toml).
@@ -34,6 +36,10 @@ public:
         m_watcher.setWatchMode(QDBusServiceWatcher::WatchForUnregistration);
         connect(&m_watcher, &QDBusServiceWatcher::serviceUnregistered, this, &KvartsPassword::release);
         reconfigure(ReconfigureAll);
+        connect(effects, &EffectsHandler::screenLockingChanged, this, &KvartsPassword::holdForLock);
+        if (effects->isScreenLocked()) {
+            holdForLock(true);
+        }
         QDBusConnection::sessionBus().registerObject(QStringLiteral("/org/kvarts/PasswordKeyboard"), this, QDBusConnection::ExportScriptableSlots);
     }
 
@@ -62,15 +68,10 @@ public Q_SLOTS:
     Q_SCRIPTABLE void Hold(bool on)
     {
         const QString who = message().service();
-        if (!on) {
-            release(who);
-            return;
+        if (on) {
+            m_watcher.addWatchedService(who);
         }
-        m_holders.insert(who);
-        m_watcher.addWatchedService(who);
-        if (m_enabled && !m_before) {
-            prepare();
-        }
+        hold(who, on);
     }
 
 private:
@@ -78,6 +79,24 @@ private:
         quint32 layout;
         bool caps;
     };
+
+    // no service on the bus has this name: theirs begin with a colon
+    void holdForLock(bool locked)
+    {
+        hold(QStringLiteral("lock"), locked);
+    }
+
+    void hold(const QString &who, bool on)
+    {
+        if (!on) {
+            release(who);
+            return;
+        }
+        m_holders.insert(who);
+        if (m_enabled && !m_before) {
+            prepare();
+        }
+    }
 
     void release(const QString &who)
     {

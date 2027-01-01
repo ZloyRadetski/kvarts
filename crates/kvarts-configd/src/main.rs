@@ -283,6 +283,28 @@ fn map_pointers() {
     });
 }
 
+/// What KWin keeps itself takes our default only while nobody has chosen, here or in another desktop: the keyboard
+/// layouts (`layouts` is the command that sets ours) and tapping on a touchpad.
+fn first_choices(layouts: Option<String>) {
+    let chosen = |file: &str, entry: &str| {
+        std::fs::read_to_string(kvarts_config::desktop::config_home().join(file)).is_ok_and(|t| has_entry(&t, entry))
+    };
+    if let Some(cmd) = layouts.filter(|_| !chosen("kxkbrc", "LayoutList")) {
+        kvarts_config::apply::run_cmd(&cmd);
+    }
+    if !chosen("kcminputrc", "TapToClick") {
+        std::thread::spawn(|| {
+            for mut m in kvarts_config::mice::list() {
+                m.set("tapToClick", &serde_json::Value::Bool(false));
+            }
+        });
+    }
+}
+
+fn has_entry(text: &str, entry: &str) -> bool {
+    text.lines().any(|l| l.trim_start().strip_prefix(entry).is_some_and(|rest| rest.trim_start().starts_with('=')))
+}
+
 fn write_grants(e: &ConfigEvent) {
     let ConfigEvent::Snapshot { values, .. } = e else { return };
     let text = serde_json::to_string(&kvarts_config::grants::of(values)).unwrap_or_default();
@@ -411,7 +433,7 @@ fn glass_json(values: &serde_json::Value) -> serde_json::Value {
     }
     // the names of our layers (`WlrLayershell.namespace`) and what most of each is made of
     let surfaces: serde_json::Map<_, _> = [
-        ("kvarts-dock", "panel"), ("kvarts-launcher", "menu"), ("kvarts-overview", "popup"), ("kvarts-polkit", "window"),
+        ("dock", "panel"), ("kvarts-dock", "panel"), ("kvarts-launcher", "menu"), ("kvarts-overview", "popup"), ("kvarts-polkit", "window"),
         ("kvarts-recorder", "menu"), ("kvarts-session-menu", "menu"), ("kvarts-shortcuts", "popup"), ("kvarts-looks", "menu"),
         ("kvarts-screen-pick", "menu"), ("kvarts-shot-editor", "menu"), ("utility", "notice"), ("on-screen-display", "notice"),
         ("tooltip", "menu"), ("splash", "panel"),
@@ -537,7 +559,10 @@ async fn main() -> Result<()> {
         let i = core.installed();
         let look = i.themes.defaults(&|k| st.get(k));
         let stored = |k: &str| st.get(k).is_some() || look.contains_key(k);
-        kvarts_config::apply::run_all(&i.reg, &stored, &lookup(&st, &i.reg, &i.themes));
+        let get = lookup(&st, &i.reg, &i.themes);
+        kvarts_config::apply::run_all(&i.reg, &stored, &get);
+        let layouts = i.reg.field("keyboard.layouts").filter(|f| !stored(&f.key));
+        first_choices(layouts.and_then(|f| Some(kvarts_config::apply::render(f.apply.as_ref()?, &get(&f.key)?, &get))));
     }
 
     // file watcher: inotify on the folders that hold what the store reads wakes the loop at once (debounced);
@@ -730,6 +755,21 @@ mod tests {
         d
     }
 
+    /// without --notify KWin keeps the old layouts until the next login
+    #[test]
+    fn the_keyboard_is_written_so_that_kwin_hears_it() {
+        let script = include_str!("../../../scripts/kvarts-keyboard");
+        let writes: Vec<&str> = script.lines().filter(|l| !l.starts_with('#') && l.contains("kwriteconfig6")).collect();
+        assert!(!writes.is_empty() && writes.iter().all(|l| l.contains("--notify")), "{writes:?}");
+    }
+
+    #[test]
+    fn only_a_written_entry_is_a_choice() {
+        assert!(has_entry("[Layout]\nLayoutList=de,us\n", "LayoutList"));
+        assert!(has_entry("[Libinput][1][2][Pad]\nTapToClick = true\n", "TapToClick"));
+        assert!(!has_entry("[Layout]\nUse=false\nLayoutListOld=us\n", "LayoutList"));
+    }
+
     #[test]
     fn no_code_of_a_rice_reaches_the_screens_without_a_loader() {
         let style = serde_json::json!({ "slider": { "code": "/r/Slider.qml", "track": 4 }, "button": { "code": "/r/B.qml" } });
@@ -843,7 +883,7 @@ mod tests {
         assert_eq!(g["continuous"], json!(false));
         values["theme"]["shape"]["continuous"] = json!(1.0);
         assert_eq!(glass_json(&values)["continuous"], json!(true));
-        assert_eq!(g["surfaces"]["kvarts-dock"]["material"], "panel");
+        assert_eq!(g["surfaces"]["dock"]["material"], "panel");
         assert!(!g.to_string().contains("secret"));
         // only over a dark theme, and only for the taskbar that turns its colours
         values["style"]["material"]["panel"]["flip"] = json!(0.5);

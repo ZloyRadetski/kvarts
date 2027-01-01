@@ -1,0 +1,16 @@
+[theme]
+id = "charcoal-cut"
+name = "Charcoal, cut corners"
+description = "Charcoal with the letters of the drawing sheet, cut corners and stronger lines."
+author = "Kvarts"
+variant = "dark"
+extends = "charcoal"
+
+[fonts]
+ui = "Onest"
+mono = "IBM Plex Mono"
+
+[shape]
+radius = 12
+border = 2
+cut = 1

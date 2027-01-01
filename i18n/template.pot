@@ -1038,6 +1038,10 @@ msgid "No app has sent a notification yet."
 msgstr ""
 
 #: crates/kvarts-settings/src/main.rs
+msgid "+ Add"
+msgstr ""
+
+#: crates/kvarts-settings/src/main.rs
 msgid "(off)"
 msgstr ""
 
@@ -1279,6 +1283,14 @@ msgstr ""
 
 #: crates/kvarts-settings/src/main.rs
 msgid "Back to the default"
+msgstr ""
+
+#: crates/kvarts-settings/src/main.rs shell/qml/Kvarts/Controls/BarEditor.qml shell/qml/Kvarts/Controls/ListField.qml
+msgid "Move up"
+msgstr ""
+
+#: crates/kvarts-settings/src/main.rs shell/qml/Kvarts/Controls/BarEditor.qml shell/qml/Kvarts/Controls/ListField.qml
+msgid "Move down"
 msgstr ""
 
 #: crates/kvarts-settings/src/main.rs
@@ -4174,7 +4186,7 @@ msgid "Password window package"
 msgstr ""
 
 #: settings/42-polkit.toml
-msgid "While a password is asked for. Afterwards the layout and Caps Lock are as they were."
+msgid "While a password is asked for, and on the lock screen. Afterwards the layout and Caps Lock are as they were."
 msgstr ""
 
 #: settings/42-polkit.toml
@@ -4526,7 +4538,7 @@ msgid "Windows of the last session"
 msgstr ""
 
 #: settings/60-keyboard.toml
-msgid "Layouts and key repeat. Switching layouts: Alt+Shift."
+msgid "Layouts, the keys that switch them, and key repeat."
 msgstr ""
 
 #: settings/60-keyboard.toml
@@ -4534,11 +4546,19 @@ msgid "Keyboard"
 msgstr ""
 
 #: settings/60-keyboard.toml
-msgid "Primary layout"
+msgid "The first one is what you start with. Four at most: the keyboard map holds no more."
 msgstr ""
 
 #: settings/60-keyboard.toml
-msgid "Second layout"
+msgid "Keyboard layouts"
+msgstr ""
+
+#: settings/60-keyboard.toml
+msgid "Two modifiers alone work too, like Alt+Shift."
+msgstr ""
+
+#: settings/60-keyboard.toml
+msgid "Switch to the next layout"
 msgstr ""
 
 #: settings/60-keyboard.toml
@@ -5748,6 +5768,10 @@ msgid "Open the task manager"
 msgstr ""
 
 #: settings/75-shortcuts.toml
+msgid "Open a terminal"
+msgstr ""
+
+#: settings/75-shortcuts.toml
 msgid "Open the file manager"
 msgstr ""
 
@@ -5864,6 +5888,10 @@ msgid "Maximize the window"
 msgstr ""
 
 #: settings/75-shortcuts.toml
+msgid "Restore the window"
+msgstr ""
+
+#: settings/75-shortcuts.toml
 msgid "Minimize the window"
 msgstr ""
 
@@ -5901,6 +5929,26 @@ msgstr ""
 
 #: settings/75-shortcuts.toml
 msgid "Move to the next screen"
+msgstr ""
+
+#: settings/75-shortcuts.toml
+msgid "Move to the previous screen"
+msgstr ""
+
+#: settings/75-shortcuts.toml
+msgid "Move to the desktop on the left"
+msgstr ""
+
+#: settings/75-shortcuts.toml
+msgid "Move to the desktop on the right"
+msgstr ""
+
+#: settings/75-shortcuts.toml
+msgid "Move to the desktop above"
+msgstr ""
+
+#: settings/75-shortcuts.toml
+msgid "Move to the desktop below"
 msgstr ""
 
 #: settings/75-shortcuts.toml
@@ -7825,16 +7873,8 @@ msgstr ""
 msgid "Drag the parts along the panel. Pull one off to remove it."
 msgstr ""
 
-#: shell/qml/Kvarts/Controls/BarEditor.qml shell/qml/Kvarts/Controls/ListField.qml
-msgid "Move up"
-msgstr ""
-
 #: shell/qml/Kvarts/Controls/BarEditor.qml
 msgid "Move left"
-msgstr ""
-
-#: shell/qml/Kvarts/Controls/BarEditor.qml shell/qml/Kvarts/Controls/ListField.qml
-msgid "Move down"
 msgstr ""
 
 #: shell/qml/Kvarts/Controls/BarEditor.qml
@@ -8934,6 +8974,14 @@ msgstr ""
 
 #: shell/showcase/shell.qml
 msgid "One font for both alphabets"
+msgstr ""
+
+#: themes/charcoal-cut.toml
+msgid "Charcoal with the letters of the drawing sheet, cut corners and stronger lines."
+msgstr ""
+
+#: themes/charcoal-cut.toml
+msgid "Charcoal, cut corners"
 msgstr ""
 
 #: themes/charcoal.toml

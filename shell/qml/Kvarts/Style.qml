@@ -36,6 +36,7 @@ Singleton {
     readonly property var tabs: data.tabs
     readonly property var field: data.field
     readonly property var row: data.row
+    readonly property var section: data.section        // how the rows of one card stand apart
     readonly property var tile: data.tile
     readonly property var tag: data.tag
     readonly property var scroll: data.scroll

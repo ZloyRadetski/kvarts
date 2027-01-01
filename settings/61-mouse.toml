@@ -89,5 +89,5 @@ title = "Touchpad"
   key = "mouse.tap_to_click"
   kind = "toggle"
   live = "tapToClick"
-  default = true
+  default = false
   title = "Tap to click"

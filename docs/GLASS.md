@@ -21,8 +21,9 @@ scale 1, SDR. Test scene: striped window, a "secret" window, translucent plates 
 - `BackgroundEffect.blurRegion: Region { item: plate; radius: 24 }` sends `set_blur_region`, and glass appears there.
   Unloading and loading the effect again while the shell runs brings the glass back.
 - The effect reads `surface->blurRegion()` and hears `SurfaceInterface::blurChanged`.
-- KWin sees `kvarts-dock` as a normal window, not a dock (`dock=false normal=true`). The effect's dock settings do not
-  apply to our taskbar. The real taskbar does not set a blur region yet, so it got no glass.
+- KWin sees a layer named `kvarts-dock` as a normal window, not a dock (`dock=false normal=true`). That made "show
+  desktop" hide the taskbar, so the taskbar's layer is named `dock` now. The real taskbar did not set a blur region at the
+  time, so it got no glass.
 - The real taskbar surface is 1600×76, much larger than the visible bar.
 
 ### Shape and corners
@@ -88,7 +89,7 @@ guessing of corner radius by window type, dynamic corners, `setBorderRadius`, no
 **Shape per surface.** The protocol carries only rectangles. So:
 - the region says *where* plates are: each separate piece of the region is one plate, its bounding box is the plate;
 - the runtime file `$XDG_RUNTIME_DIR/kvarts/glass.json` (like `veil.json`) says *how*: for each layer-shell scope
-  (`kvarts-dock`, …) the material, radius, corner kind (round or cut), strength, edge width, tint, dim, saturation.
+  (`dock`, …) the material, radius, corner kind (round or cut), strength, edge width, tint, dim, saturation.
   The scope is read from `LayerSurfaceV1Interface::scope()`, as `kwin/snow` does.
 - The shader draws the mask itself from a signed distance to a rounded or cut rectangle, smoothed. The shell then sends
   a plain rectangle per plate, or a region slightly inside the shape. Refraction uses the same distance and radius.

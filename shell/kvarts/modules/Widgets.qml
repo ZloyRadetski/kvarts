@@ -115,7 +115,7 @@ Item {
         let list = []
         try { list = JSON.parse(json) } catch (e) { console.warn("desktop.widgets:", e) }
         if (!Array.isArray(list)) list = []
-        list = list.filter(e => e && e.uid && e.kind)
+        list = list.filter(e => e && e.uid && e.kind).map(e => WidgetGrid.fitted(e, screen.width))
         for (let i = items.count - 1; i >= 0; i--)
             if (!list.some(e => e.uid === items.get(i).uid)) items.remove(i)
         for (const e of list) {

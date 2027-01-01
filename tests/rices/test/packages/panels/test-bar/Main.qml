@@ -8,6 +8,6 @@ PanelWindow {
     implicitHeight: Theme.ctlH
     exclusiveZone: implicitHeight
     color: Theme.accent
-    WlrLayershell.namespace: "kvarts-dock"
+    WlrLayershell.namespace: "dock"
     Text { anchors.centerIn: parent; text: "test rice"; color: Theme.well; font.family: Theme.fontUi; font.pixelSize: Theme.fBody }
 }

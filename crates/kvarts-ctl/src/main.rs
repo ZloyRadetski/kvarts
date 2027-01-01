@@ -23,6 +23,7 @@ const USAGE: &str = "usage: kvarts-ctl launcher [toggle|open|close]
        kvarts-ctl popup NAME [toggle|open|close]   any popup of slots.toml (launcher, session_menu, clipboard …)
        kvarts-ctl slot-failed SLOT
        kvarts-ctl wait-desktop             wait until the wallpaper and the panel are up (10 s at most)
+       kvarts-ctl terminal                 open the terminal chosen in Settings
        kvarts-ctl icon [--stamp] NAME…     path of the icon of each name, read from disk afresh (Qt's cache goes stale)
        kvarts-ctl zones NAME…|--list       offset from UTC (seconds) of each time zone, or of all of them
        kvarts-ctl widget check DIR         what is wrong in a widget package, with file and line
@@ -99,6 +100,7 @@ fn main() {
         ["widget", "check", dir] => std::process::exit(widget_check(dir)),
         ["pick-file", rest @ ..] => std::process::exit(pick_file(rest)),
         ["files", rest @ ..] => std::process::exit(open_files(rest)),
+        ["terminal"] => std::process::exit(open_terminal()),
         ["shelf", rest @ ..] => std::process::exit(shelf(rest)),
         ["proxy", rest @ ..] => std::process::exit(proxy(rest)),
         ["bluetooth", rest @ ..] => std::process::exit(bluetooth(rest)),
@@ -409,6 +411,19 @@ fn pick_file(args: &[&str]) -> i32 {
             3
         }
     }
+}
+
+/// the terminal chosen in Settings (else an installed one), in the home folder
+fn open_terminal() -> i32 {
+    use std::os::unix::process::CommandExt;
+    let Some(program) = kvarts_config::desktop::terminal_program(&kvarts_config::desktop::applications("")) else {
+        eprintln!("kvarts-ctl: no terminal is installed");
+        return 1;
+    };
+    let home = std::env::var_os("HOME").unwrap_or_else(|| "/".into());
+    let e = std::process::Command::new(&program).current_dir(home).exec();     // returns only when it failed
+    eprintln!("kvarts-ctl: {program}: {e}");
+    1
 }
 
 fn open_files(args: &[&str]) -> i32 {

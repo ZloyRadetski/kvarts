@@ -356,6 +356,12 @@ pub fn terminal(apps: &[Entry]) -> Option<String> {
     have.first().map(|a| a.id.clone())
 }
 
+/// The program of that terminal.
+pub fn terminal_program(apps: &[Entry]) -> Option<String> {
+    let id = terminal(apps)?;
+    apps.iter().find(|a| a.id == id).and_then(Entry::program)
+}
+
 /// Put `id` first in the user's `xdg-terminals.list`, keeping the rest of the list after it.
 pub fn set_terminal(id: &str) -> std::io::Result<()> {
     let path = config_home().join("xdg-terminals.list");
