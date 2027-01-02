@@ -5,6 +5,7 @@ mod awake;
 mod dpms;
 mod idle;
 mod nightlight;
+mod power;
 
 use kvarts_proto::ConfigEvent;
 use tokio::{
@@ -41,8 +42,8 @@ fn argv_str(c: SessionCommand) -> Vec<&'static str> {
         SessionCommand::Hibernate => vec!["systemctl", "hibernate"],
         SessionCommand::Reboot => vec!["systemctl", "reboot"],
         SessionCommand::Poweroff => vec!["systemctl", "poweroff"],
-        // handled by the timer, nothing to run
-        SessionCommand::PoweroffIn { .. } | SessionCommand::CancelTimer | SessionCommand::Ask { .. } | SessionCommand::KeepAwake { .. } | SessionCommand::AllowSleep | SessionCommand::StayAwake { .. } => vec![],
+        // handled by the timer or power policy, nothing to run
+        SessionCommand::PoweroffIn { .. } | SessionCommand::CancelTimer | SessionCommand::Ask { .. } | SessionCommand::KeepAwake { .. } | SessionCommand::AllowSleep | SessionCommand::StayAwake { .. } | SessionCommand::PowerKey => vec![],
         // asks for the password in a window (the session's polkit agent), then reboots
         SessionCommand::Fortnite => vec!["pkexec", EAC_SETUP, "boot"],
     }
@@ -272,7 +273,7 @@ fn logind_blocks() -> bool {
 }
 
 /// follow the settings, arm the idle timers, carry them out
-async fn watch_idle(holders: awake::Shared, mut awake_changed: mpsc::UnboundedReceiver<()>) {
+async fn watch_idle(holders: awake::Shared, mut awake_changed: mpsc::UnboundedReceiver<()>, shared_policy: power::SharedPolicy) {
     let (tx, mut events) = mpsc::unbounded_channel();
     let Some(mut idle) = idle::Idle::connect(tx) else {
         eprintln!("kvarts-sessiond: no idle notifications from the compositor: the power settings do nothing");
@@ -291,17 +292,27 @@ async fn watch_idle(holders: awake::Shared, mut awake_changed: mpsc::UnboundedRe
         }
     });
     let supply = std::path::Path::new("/sys/class/power_supply");
+    let acpi_lid = std::path::Path::new("/proc/acpi/button/lid");
     let mut rules = vec![];
     let mut held = None;
     let mut night = nightlight::Tracker::default();
+    let mut inhibitors = power::Inhibitors::default();
+    let mut dimmer = power::Dimmer::default();
+    let mut monitor = power::Monitor::default();
     let mut night_tick = tokio::time::interval(Duration::from_secs(30));
     night_tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+    let mut power_tick = tokio::time::interval(Duration::from_secs(5));
+    power_tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
     loop {
         tokio::select! {
             Some(l) = config.recv() => {
                 let Ok(ConfigEvent::Snapshot { values, .. }) = serde_json::from_str::<ConfigEvent>(&l) else { continue };
                 night.update(&values);
-                let new = idle::rules(&values, idle::battery(supply).0);
+                let pol = power::Policy::from_snapshot(&values);
+                *shared_policy.lock().unwrap() = pol.clone();
+                let has_bat = idle::battery(supply).0;
+                inhibitors.sync(&pol, has_bat).await;
+                let new = idle::rules(&values, has_bat);
                 if new != rules {
                     rules = new;
                     idle.arm(&rules);
@@ -309,6 +320,10 @@ async fn watch_idle(holders: awake::Shared, mut awake_changed: mpsc::UnboundedRe
             }
             _ = night_tick.tick(), if night.needs_tick() => {
                 night.tick();
+            }
+            _ = power_tick.tick() => {
+                let pol = shared_policy.lock().unwrap().clone();
+                monitor.poll(&pol, supply, acpi_lid);
             }
             Some(()) = awake_changed.recv() => {
                 let now = holders.lock().unwrap().held();
@@ -320,13 +335,19 @@ async fn watch_idle(holders: awake::Shared, mut awake_changed: mpsc::UnboundedRe
             Some(e) = events.recv() => match e {
                 idle::Event::Idle(r) if idle::applies(r, idle::battery(supply).1, held) => match r.stage {
                     stage if { eprintln!("kvarts-sessiond: {} min without input: {stage:?}", r.minutes); false } => {}
+                    idle::Stage::Dim => dimmer.dim(),
                     idle::Stage::ScreenOff => screen(false),
+                    idle::Stage::Lock => run(SessionCommand::Lock),
                     // held back by logind: try again after the same time without input
                     idle::Stage::Suspend if logind_blocks() => idle.arm(&rules),
                     idle::Stage::Suspend => run(SessionCommand::Suspend),
                 },
+                idle::Event::Resumed(r) if r.stage == idle::Stage::Dim => dimmer.restore(),
                 // KWin wakes the screen on input by itself; this is for a resume it did not see
-                idle::Event::Resumed(r) if r.stage == idle::Stage::ScreenOff => screen(true),
+                idle::Event::Resumed(r) if r.stage == idle::Stage::ScreenOff => {
+                    dimmer.restore();
+                    screen(true);
+                }
                 _ => {}
             },
             else => break,
@@ -360,7 +381,8 @@ async fn main() -> Result<()> {
             eprintln!("kvarts-sessiond: programs cannot ask to stay awake: {e}");
         }
     });
-    tokio::spawn(watch_idle(holders.clone(), awake_rx));
+    let shared_policy: power::SharedPolicy = Arc::new(Mutex::new(power::Policy::default()));
+    tokio::spawn(watch_idle(holders.clone(), awake_rx, shared_policy.clone()));
     let wake = Arc::new(Notify::new());
     let (t, ch, w) = (timer.clone(), changed.clone(), wake.clone());
     let (h, c2) = (holders.clone(), changed.clone());
@@ -402,6 +424,10 @@ async fn main() -> Result<()> {
         }
         SessionCommand::Fortnite => {
             tokio::spawn(fortnite());
+        }
+        SessionCommand::PowerKey => {
+            let act = shared_policy.lock().unwrap().button.clone();
+            power::execute_action(&act);
         }
         c => run(c),
     });

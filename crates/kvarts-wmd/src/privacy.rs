@@ -36,6 +36,14 @@ fn state(r: &Registry) -> PrivacyEvent {
     PrivacyEvent::State { screen: casts.iter().any(|c| c.kind != ScreencastKind::Replay), casts, camera: !r.cameras.is_empty(), cameras: r.cameras.clone() }
 }
 
+pub fn subscribe() -> broadcast::Receiver<PrivacyEvent> {
+    EVENTS.subscribe()
+}
+
+pub fn current() -> PrivacyEvent {
+    state(&registry())
+}
+
 /// a stream on the list; dropping it takes it off
 pub struct Listed(u64);
 

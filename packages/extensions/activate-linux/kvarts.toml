@@ -1,0 +1,8 @@
+id = "activate-linux"
+version = "1.0.0"
+api = 1
+slot = "extension"
+name = "Activate Linux"
+description = "Classic activation watermark shown over all windows."
+author = "Kvarts"
+permissions = []

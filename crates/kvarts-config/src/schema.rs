@@ -108,6 +108,8 @@ pub enum Kind {
     Commands,
     /// a switch for each app that has sent a notification (value: array of the ids switched off)
     Apps,
+    /// standalone user extensions list with enable/disable switches, status, logs and drill-down settings (value: array of enabled ids)
+    Extensions,
     /// a title over a group of widget options; nothing is stored
     Header,
     /// a font family, of the theme or an own one (widget options)
@@ -274,6 +276,10 @@ pub struct Section {
     /// set for the sections of a package's settings: shown only while that package is the chosen one
     #[serde(skip)]
     pub gate: Option<Gate>,
+    /// set for sections owned by a standalone extension (`extensions/<id>/settings.toml`) on the `extensions` page:
+    /// rendered inside that extension's drill-down settings view instead of the top-level extensions list
+    #[serde(skip)]
+    pub owner: Option<String>,
 }
 
 /// A package's settings are shown only while the package is in use: the setting `key` (e.g.
@@ -295,7 +301,19 @@ impl Section {
         match &self.gate {
             None => true,
             Some(g) => get(&g.key)
-                .and_then(|v| v.as_str().map(|s| if g.list { s.split(',').any(|p| g.values.iter().any(|v| v == p.trim())) } else { g.values.iter().any(|v| v == s) }))
+                .map(|v| {
+                    if let Some(arr) = v.as_array() {
+                        arr.iter().filter_map(|x| x.as_str()).any(|p| g.values.iter().any(|val| val == p))
+                    } else if let Some(s) = v.as_str() {
+                        if g.list {
+                            s.split(',').any(|p| g.values.iter().any(|val| val == p.trim()))
+                        } else {
+                            g.values.iter().any(|val| val == s)
+                        }
+                    } else {
+                        false
+                    }
+                })
                 .unwrap_or(false),
         }
     }
@@ -311,6 +329,7 @@ pub fn package_slot(kind: &str, id: &str) -> Option<(String, String, bool)> {
     let prefix = format!("{kind}.{id}.");
     match slot.instances {
         crate::slots::Instances::Many if kind == "panel-parts" => Some(("panels.kvarts.layout".into(), prefix, true)),
+        crate::slots::Instances::Many if kind == "extensions" => Some(("extensions.enabled".into(), prefix, true)),
         crate::slots::Instances::Many => None,
         crate::slots::Instances::Event => None,
         _ => Some((slot.key(), prefix, false)),
@@ -430,15 +449,51 @@ impl Registry {
             anyhow::bail!("a package's settings extend a page (extends = \"…\"); they do not define one");
         }
         let values: Vec<String> = std::iter::once(id.clone()).chain(crate::packages::sharing_settings(&kind, &id)).collect();
-        let target = m.extends.take().context("a package's settings need extends = \"<page>\"")?;
+        let is_ext = kind == "extensions";
+        let target = match m.extends.take() {
+            Some(t) => t,
+            None if is_ext => "extensions".to_string(),
+            None => anyhow::bail!("a package's settings need extends = \"<page>\""),
+        };
         // the animations the slot plays keep their shared keys (`anim.<event>…`), themes set them too
         let events = crate::slots::Slots::load().by_kind(&kind).map(|s| s.animations.clone()).unwrap_or_default();
         let shared = |k: &str| events.iter().any(|e| k.strip_prefix("anim.").is_some_and(|k| k == e || k == format!("{e}_ms") || k == format!("{e}_curve")));
+        let prefix_when = |w: &mut When| {
+            let fix = |c: &mut Cond| {
+                if !c.key.contains('.') {
+                    c.key = format!("{prefix}{}", c.key);
+                }
+            };
+            match w {
+                When::One(c) => fix(c),
+                When::All(v) => v.iter_mut().for_each(fix),
+            }
+        };
         for s in &mut m.section {
+            if is_ext {
+                if let Some(w) = &mut s.when {
+                    prefix_when(w);
+                }
+            }
             s.field.retain_mut(|f| {
                 // a package never brings shell commands: `apply` exists only in the built-in schemas
                 if f.apply.take().is_some() {
                     eprintln!("kvarts-config: {}: \"{}\": `apply` is ignored in package settings", path.display(), f.key);
+                }
+                if is_ext {
+                    if !f.key.contains('.') && !f.key.is_empty() {
+                        f.key = format!("{prefix}{}", f.key);
+                    }
+                    if let Some(w) = &mut f.when {
+                        prefix_when(w);
+                    }
+                    if f.kind == Kind::Shortcut {
+                        if let Some(sc) = &mut f.shortcut {
+                            if !sc.contains('/') && !sc.is_empty() {
+                                *sc = format!("kvarts/{prefix}{sc}");
+                            }
+                        }
+                    }
                 }
                 let ok = f.key.starts_with(&prefix) || shared(&f.key);
                 if !ok {
@@ -452,7 +507,14 @@ impl Registry {
                 }
                 true
             });
-            s.gate = Some(Gate { key: key.clone(), values: values.clone(), list });
+            if is_ext && target == "extensions" {
+                // extension's own settings are always configurable from its drill-down page (even while toggled off);
+                // namespace section id so two extensions with the same section id never collide in fold state
+                s.id = format!("{id}:{}", s.id);
+                s.owner = Some(id.clone());
+            } else {
+                s.gate = Some(Gate { key: key.clone(), values: values.clone(), list });
+            }
         }
         Self::inherit_scope(&mut m.section);
         extra.push((target, m.section));
@@ -488,15 +550,16 @@ impl Registry {
         }
     }
 
-    /// the page (and section, when the alias names one) an id opens: a page's own id or one of its older ids
+    /// the page (and section, when the alias or `#fragment` names one) an id opens: a page's own id or one of its older ids
     pub fn resolve_page(&self, id: &str) -> Option<(String, String)> {
-        if let Some(p) = self.pages.iter().find(|p| p.page.id == id) {
-            return Some((p.page.id.clone(), String::new()));
+        let (base, frag) = id.split_once('#').unwrap_or((id, ""));
+        if let Some(p) = self.pages.iter().find(|p| p.page.id == base) {
+            return Some((p.page.id.clone(), frag.to_string()));
         }
         self.pages.iter().find_map(|p| {
             p.page.aliases.iter().find_map(|a| {
                 let (old, sec) = a.split_once('#').unwrap_or((a, ""));
-                (old == id).then(|| (p.page.id.clone(), sec.to_string()))
+                (old == base).then(|| (p.page.id.clone(), if !frag.is_empty() { frag.to_string() } else { sec.to_string() }))
             })
         })
     }
@@ -529,7 +592,7 @@ impl Registry {
             Kind::Choice => json!(f.choices.first().map(|c| c.value.clone()).unwrap_or_default()),
             Kind::Text | Kind::Password | Kind::Color | Kind::Action | Kind::Parts | Kind::Data | Kind::App | Kind::Icon => json!(""),
             Kind::Gallery => json!("kvarts"),
-            Kind::Binds | Kind::Shortcut | Kind::Commands | Kind::Apps | Kind::List => json!([]),
+            Kind::Binds | Kind::Shortcut | Kind::Commands | Kind::Apps | Kind::Extensions | Kind::List => json!([]),
             Kind::Buttons => json!("||"),
             Kind::Packages | Kind::Displays | Kind::Info | Kind::Header => json!(""),
             Kind::Font => json!("theme:ui"),

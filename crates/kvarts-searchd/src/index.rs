@@ -55,12 +55,28 @@ fn synonyms(categories: &str) -> Vec<&'static str> {
     v
 }
 
+/// developer / system helper tools pulled in as Qt or library dependencies that clutter an app launcher
+const HIDDEN_APPS: &[&str] = &[
+    "assistant", "designer", "linguist", "qdbusviewer",
+    "assistant-qt6", "designer-qt6", "linguist-qt6", "qdbusviewer-qt6",
+    "qt6ct", "qt5ct",
+    "avahi-discover", "bssh", "bvnc",
+    "lstopo", "qv4l2", "qvidcap",
+    "org.gnupg.pinentry-qt", "org.gnupg.pinentry-qt5",
+    "cmake-gui", "xdvi",
+];
+
 /// what an application is found by; `None` for one not shown in menus
 fn app_entry(a: kvarts_config::desktop::Entry, lang: &Lang) -> Option<Entry> {
-    if a.hidden || a.no_display {
+    if a.hidden || a.no_display || !a.for_this_desktop() || !a.installed() {
         return None;
     }
     let id = a.id.strip_suffix(".desktop").unwrap_or(&a.id).to_string();
+    // let a user override in ~/.local/share/applications bring a hidden system tool back explicitly
+    let user_override = a.path.starts_with(home().join(".local/share/applications"));
+    if !user_override && HIDDEN_APPS.contains(&id.to_lowercase().as_str()) {
+        return None;
+    }
     let mut keys = vec![norm(&a.name)];
     // the English words as well as the user's language
     for k in ["Name", "GenericName", "Keywords"] {
@@ -268,6 +284,11 @@ mod more_tests {
         assert!(de("[Desktop Entry]\nType=Link\nName=x\n").is_none());
         assert!(de("[Desktop Entry]\nType=Application\n").is_none(), "no name");
         assert!(de("").is_none());
+        assert!(de("[Desktop Entry]\nType=Application\nName=Gnome Tool\nOnlyShowIn=GNOME;\n").is_none());
+        for junk in ["designer", "assistant", "linguist", "qdbusviewer", "qt6ct", "avahi-discover", "lstopo"] {
+            let e = desktop_entry("[Desktop Entry]\nType=Application\nName=Tool\n", junk.into(), &Lang::default());
+            assert!(e.is_none(), "{junk} should be hidden from the launcher");
+        }
     }
 
     #[test]

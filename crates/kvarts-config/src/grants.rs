@@ -37,5 +37,11 @@ pub fn of(values: &Json) -> BTreeMap<String, BTreeSet<String>> {
     out.insert("aux".to_string(), aux_perms);
     // widgets live in the wallpaper's process
     out.insert("wallpaper".to_string(), crate::packages::list("widgets").into_iter().flat_map(|(id, _, _)| declared("widgets", &id)).collect());
+    // standalone extensions each run in their own unit `kvarts-ext@<id>.service` (slot key `ext:<id>`),
+    // so every extension gets strictly its own declared permissions — never the union of other extensions
+    for (id, dir, _) in crate::packages::list("extensions") {
+        let perms: BTreeSet<String> = Manifest::read(&dir).map(|m| m.permissions.into_iter().collect()).unwrap_or_default();
+        out.insert(format!("ext:{id}"), perms);
+    }
     out
 }

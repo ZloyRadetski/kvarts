@@ -20,6 +20,14 @@ title = "Pointer"
   desc = "The settings below are this device's."
 
   [[section.field]]
+  key = "mouse.enabled"
+  kind = "toggle"
+  live = "enabled"
+  default = true
+  title = "Device enabled"
+  desc = "Turn off to disable this mouse or touchpad."
+
+  [[section.field]]
   key = "mouse.speed"
   kind = "slider"
   live = "pointerAcceleration"
@@ -58,6 +66,18 @@ title = "Pointer"
   title = "Middle click with two buttons"
   desc = "Pressing the left and right buttons together is a middle click."
 
+  [[section.field]]
+  key = "mouse.double_click_ms"
+  kind = "slider"
+  min = 200
+  max = 1000
+  step = 20
+  unit = "ms"
+  default = 400
+  apply = "kwriteconfig6 --notify --file kdeglobals --group KDE --key DoubleClickInterval {value}"
+  title = "Double-click interval"
+  desc = "Maximum pause between two clicks to count as a double click."
+
 [[section]]
 id = "scroll"
 title = "Scrolling"
@@ -81,6 +101,26 @@ title = "Scrolling"
   title = "Natural scrolling"
   desc = "Content follows the fingers."
 
+  [[section.field]]
+  key = "mouse.scroll_method"
+  kind = "choice"
+  live = "scrollMethod"
+  default = "two_finger"
+  title = "Scroll method"
+  choices = [
+    { value = "two_finger", label = "Two fingers" },
+    { value = "edge", label = "Touchpad edge" },
+    { value = "none", label = "Off" },
+  ]
+
+  [[section.field]]
+  key = "mouse.scroll_on_button"
+  kind = "toggle"
+  live = "scrollOnButtonDown"
+  default = false
+  title = "Scroll while holding middle button"
+  desc = "Hold the middle button and move the pointer to scroll."
+
 [[section]]
 id = "touchpad"
 title = "Touchpad"
@@ -91,3 +131,54 @@ title = "Touchpad"
   live = "tapToClick"
   default = false
   title = "Tap to click"
+
+  [[section.field]]
+  key = "mouse.tap_and_drag"
+  kind = "toggle"
+  live = "tapAndDrag"
+  default = true
+  title = "Tap and drag"
+  desc = "Double-tap and hold to drag windows or text."
+
+  [[section.field]]
+  key = "mouse.tap_drag_lock"
+  kind = "toggle"
+  live = "tapDragLock"
+  default = false
+  title = "Drag lock"
+  desc = "Keep dragging briefly after lifting the finger."
+
+  [[section.field]]
+  key = "mouse.click_method"
+  kind = "choice"
+  live = "clickMethod"
+  default = "clickfinger"
+  title = "Right-click method"
+  desc = "How a clickpad tells a right click from a left click."
+  choices = [
+    { value = "clickfinger", label = "Two-finger press" },
+    { value = "areas", label = "Bottom-right corner" },
+  ]
+
+  [[section.field]]
+  key = "mouse.lmr_tap_map"
+  kind = "toggle"
+  live = "lmrTapButtonMap"
+  default = false
+  title = "Two-finger tap is middle click"
+  desc = "Swaps two-finger (middle) and three-finger (right) tap."
+
+  [[section.field]]
+  key = "mouse.disable_while_typing"
+  kind = "toggle"
+  live = "disableWhileTyping"
+  default = true
+  title = "Disable while typing"
+  desc = "Ignore accidental palm touches while using the keyboard."
+
+  [[section.field]]
+  key = "mouse.disable_with_mouse"
+  kind = "toggle"
+  live = "disableEventsOnExternalMouse"
+  default = false
+  title = "Disable when a mouse is plugged in"

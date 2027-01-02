@@ -1,0 +1,111 @@
+# Options of the "activate-linux" extension.
+# Keys without a dot are automatically prefixed with `extensions.activate-linux.`.
+extends = "extensions"
+
+[[section]]
+id = "text"
+title = "Watermark text"
+
+  [[section.field]]
+  key = "title"
+  kind = "text"
+  default = ""
+  title = "Heading"
+  desc = "Leave empty for the default localized text."
+
+  [[section.field]]
+  key = "show_subtitle"
+  kind = "toggle"
+  default = true
+  title = "Show subtitle"
+
+  [[section.field]]
+  key = "subtitle"
+  kind = "text"
+  default = ""
+  title = "Subtitle"
+  desc = "Leave empty for the default localized text."
+  when = { key = "show_subtitle", is = true }
+
+[[section]]
+id = "placement"
+title = "Placement and appearance"
+
+  [[section.field]]
+  key = "screens"
+  kind = "choice"
+  default = "all"
+  title = "Monitors"
+  choices = [
+    { value = "all", label = "All monitors" },
+    { value = "primary", label = "Primary monitor only" },
+  ]
+
+  [[section.field]]
+  key = "corner"
+  kind = "choice"
+  default = "bottom-right"
+  title = "Corner"
+  choices = [
+    { value = "bottom-right", label = "Bottom right" },
+    { value = "bottom-left", label = "Bottom left" },
+    { value = "top-right", label = "Top right" },
+    { value = "top-left", label = "Top left" },
+  ]
+
+  [[section.field]]
+  key = "color_mode"
+  kind = "choice"
+  default = "classic"
+  title = "Colour"
+  choices = [
+    { value = "classic", label = "Classic silver" },
+    { value = "theme", label = "Follow theme" },
+  ]
+
+  [[section.field]]
+  key = "contrast"
+  kind = "toggle"
+  default = true
+  title = "Contrast edge"
+  desc = "Subtle dark outline and shadow so the watermark stays legible over bright windows."
+
+  [[section.field]]
+  key = "opacity"
+  kind = "slider"
+  default = 48
+  min = 10
+  max = 100
+  step = 2
+  unit = "%"
+  title = "Opacity"
+
+  [[section.field]]
+  key = "scale"
+  kind = "slider"
+  default = 100
+  min = 70
+  max = 180
+  step = 5
+  unit = "%"
+  title = "Text scale"
+
+  [[section.field]]
+  key = "margin_x"
+  kind = "slider"
+  default = 48
+  min = 8
+  max = 200
+  step = 4
+  unit = "px"
+  title = "Horizontal margin"
+
+  [[section.field]]
+  key = "margin_y"
+  kind = "slider"
+  default = 64
+  min = 8
+  max = 200
+  step = 4
+  unit = "px"
+  title = "Vertical margin"

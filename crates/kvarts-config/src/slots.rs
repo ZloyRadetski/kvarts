@@ -300,10 +300,21 @@ mod put_tests {
 }
 
 /// Resolve every slot for the effective values `v`. Returns
-/// `(pkg, slots, parts)`: `pkg.<id>` = file URL (`pkg.fx.<event>` for animations), `slots.<id>` = the
+/// `(pkg, slots, parts, widgets)`: `pkg.<id>` = file URL (`pkg.fx.<event>` for animations), `slots.<id>` = the
 /// `Resolved` json, `parts.<id>` = file URL of every runnable panel-part package, `widgets.<id>` = `{url, name, options}` of
 /// every runnable desktop widget.
 pub fn resolve_all(slots: &Slots, v: &Json) -> (Json, Json, Json, Json) {
+    resolve_inner(slots, v, true)
+}
+
+/// Resolve per-monitor slots only (`Instances::One | Monitor | Event`), skipping global `Instances::Many`
+/// directory scans (`parts`, `widgets`, `extensions`) that do not vary per monitor.
+pub fn resolve_monitor(slots: &Slots, v: &Json) -> (Json, Json) {
+    let (pkg, info, _, _) = resolve_inner(slots, v, false);
+    (pkg, info)
+}
+
+fn resolve_inner(slots: &Slots, v: &Json, include_many: bool) -> (Json, Json, Json, Json) {
     let mut pkg = serde_json::Map::new();
     let mut info = serde_json::Map::new();
     let mut parts = serde_json::Map::new();
@@ -311,6 +322,9 @@ pub fn resolve_all(slots: &Slots, v: &Json) -> (Json, Json, Json, Json) {
     for slot in slots.list.iter().filter(|s| s.resolve) {
         match slot.instances {
             Instances::Many => {
+                if !include_many || slot.id == "extension" {
+                    continue;
+                }
                 // not chosen: every installed package that runs is available by id; the others are listed with the reason
                 let lang = crate::i18n::current().lang.clone();
                 let mut broken = serde_json::Map::new();
@@ -360,6 +374,57 @@ pub fn resolve_all(slots: &Slots, v: &Json) -> (Json, Json, Json, Json) {
     (Json::Object(pkg), Json::Object(info), Json::Object(parts), Json::Object(widgets))
 }
 
+/// Resolve standalone user extensions (`slots.toml` slot `extension`) once globally:
+/// returns `(ext_pkgs, broken_map)` where `ext_pkgs.<id>` = `{url, name, version, gpu, enabled, active, disabled, reason}`.
+pub fn resolve_extensions(slots: &Slots, v: &Json) -> (Json, Json) {
+    let mut ext_pkgs = serde_json::Map::new();
+    let mut broken = serde_json::Map::new();
+    let Some(slot) = slots.get("extension") else {
+        return (Json::Object(ext_pkgs), Json::Object(broken));
+    };
+    let lang = crate::i18n::current().lang.clone();
+    let enabled_exts: Vec<String> = lookup(v, "extensions.enabled")
+        .as_array()
+        .map(|a| a.iter().filter_map(|x| x.as_str().map(str::to_string)).collect())
+        .unwrap_or_default();
+    let safe_mode = lookup(v, "extensions.safe_mode").as_bool().unwrap_or(false);
+    for (id, dir, _) in crate::packages::list(&slot.kind) {
+        let r = resolve_in(&[dir.parent().map(Path::to_path_buf).unwrap_or_default()], slot, &id, &lang);
+        let m = crate::manifest::Manifest::read(&dir).unwrap_or_default();
+        let name = Some(m.name.get(&lang).to_string()).filter(|n| !n.is_empty()).unwrap_or_else(|| id.clone());
+        let is_enabled = enabled_exts.iter().any(|x| x == &id);
+        let dis_reason = crate::disabled::get("extension", &id);
+        let forbidden = r.file.as_ref().and_then(|_| {
+            crate::manifest::forbidden_qml(&dir).into_iter().next().map(|(f, line, what)| {
+                format!("{}:{line} uses forbidden `{what}`", f.file_name().unwrap_or_default().to_string_lossy())
+            })
+        });
+        let runnable = r.file.is_some() && forbidden.is_none();
+        let reason = dis_reason.clone().or(forbidden).unwrap_or_else(|| if r.file.is_none() { r.reason.clone() } else { String::new() });
+        let active = !safe_mode && is_enabled && runnable && dis_reason.is_none();
+        ext_pkgs.insert(
+            id.clone(),
+            json!({
+                "url": if runnable { r.url() } else { String::new() },
+                "name": name,
+                "version": m.version,
+                "gpu": m.gpu,
+                "enabled": is_enabled,
+                "active": active,
+                "disabled": dis_reason.is_some(),
+                "reason": reason,
+            }),
+        );
+        if !runnable || dis_reason.is_some() {
+            broken.insert(
+                id.clone(),
+                json!({ "package": id, "file": if runnable { r.url() } else { String::new() }, "fallback_from": id, "reason": reason, "disabled": dis_reason.is_some() }),
+            );
+        }
+    }
+    (Json::Object(ext_pkgs), Json::Object(broken))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -383,7 +448,7 @@ mod tests {
     #[test]
     fn builtin_registry_is_consistent() {
         let s = Slots::parse(BUILTIN).unwrap();
-        for id in ["panel", "panel-part", "launcher", "notifications", "decoration", "animation", "osd", "polkit", "session-menu", "clipboard", "shelf", "boot-splash", "greeter", "color-picker", "file-picker", "looks", "switcher", "lockscreen", "snap", "overview", "recorder", "shortcuts", "weather"] {
+        for id in ["panel", "panel-part", "extension", "launcher", "notifications", "decoration", "animation", "osd", "polkit", "session-menu", "clipboard", "shelf", "boot-splash", "greeter", "color-picker", "file-picker", "looks", "switcher", "lockscreen", "snap", "overview", "recorder", "shortcuts", "weather"] {
             assert!(s.get(id).is_some(), "slot {id}");
         }
         for slot in &s.list {

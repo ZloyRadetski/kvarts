@@ -15,12 +15,15 @@ import qs.modules
 // loads it. The wallpaper is part of the platform, not a package yet. The list of slots is slots.toml (`process`, `place`).
 ShellRoot {
     id: root
-    // KVARTS_SLOT=panel; "aux" hosts lightweight software utility slots; "launcher" also hosts notifications (shares GL context for ShaderEffect animations like `ink`)
+    // KVARTS_SLOT=panel; "aux" hosts lightweight software utility slots; "launcher" also hosts notifications (shares GL context for ShaderEffect animations like `ink`);
+    // "ext:<id>" runs a single standalone third-party extension in its own isolated unit (`kvarts-ext@<id>.service`)
     readonly property string slot: Quickshell.env("KVARTS_SLOT") || "all"
+    readonly property string extId: slot.startsWith("ext:") ? slot.slice(4) : ""
     readonly property var auxSlots: ["osd", "session-menu", "clipboard", "shelf", "overview", "recorder", "shortcuts", "file-picker", "file-manager"]
     readonly property alias opening: opening
     readonly property string builtin: "file://" + Quickshell.env("HOME") + "/.local/share/kvarts/builtin/"
     function on(s) {
+        if (extId !== "") return false
         return slot === "all"
             || (slot === "aux" && auxSlots.indexOf(s) >= 0)
             || (slot === "launcher" && s === "notifications")
@@ -73,6 +76,22 @@ ShellRoot {
         // the wallpaper reports once the desktop has opened out of the dark: the panel waits for that report (Shell.revealed)
         interval: 2000; repeat: true; running: !root.on("wallpaper") || opening.open; triggeredOnStart: true
         onTriggered: Shell.alive(root.slot)
+    }
+
+    // standalone third-party extension (`kvarts-ext@<id>.service`, KVARTS_SLOT=ext:<id>): isolated, no fallback
+    Variants {
+        model: root.extId !== "" ? [root.extId] : []
+        PackageHost {
+            required property var modelData
+            slot: "ext:" + modelData
+            closable: true
+            url: {
+                const entry = Config.get("ext_pkgs." + modelData, null)
+                return (entry && entry.active === true && entry.url) ? entry.url : ""
+            }
+            fallback: ""
+            props: ({})
+        }
     }
 
     Variants {

@@ -43,6 +43,11 @@ pub struct Window {
     pub skip_taskbar: bool,
     pub output: String,
     pub desktops: Vec<String>,
+    /// Wayland/D-Bus global application menu coordinates (`com.canonical.dbusmenu`) when advertised by the app
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub menu_service: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub menu_path: String,
     /// frame geometry in global coordinates (for the shell's overlap logic)
     #[serde(default)]
     pub x: i32,
@@ -76,6 +81,34 @@ pub struct Frame {
     pub h: i32,
 }
 
+/// One item in a window's global menu bar (`com.canonical.dbusmenu`), for macOS-style top bars.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct AppMenuItem {
+    pub id: i32,
+    pub label: String,
+    #[serde(default = "default_true")]
+    pub enabled: bool,
+    #[serde(default)]
+    pub separator: bool,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub icon: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub shortcut: String,
+    #[serde(default)]
+    pub has_children: bool,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub children: Vec<AppMenuItem>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Desktop {
+    pub id: String,
+    pub name: String,
+    pub index: u32,
+}
+
 /// daemon -> shell
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
@@ -93,6 +126,10 @@ pub enum Event {
         /// as in `Expected`
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         expected: Vec<Place>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        desktops: Vec<Desktop>,
+        #[serde(default, skip_serializing_if = "String::is_empty")]
+        current_desktop: String,
     },
     /// the windows of the last session that are about to come back, only during a login; one leaves the list when it
     /// is in its place, all of them half a minute after the start
@@ -120,6 +157,12 @@ pub enum Event {
     Thumb { id: String, path: String },
     /// the keyboard layouts and the one in use (sent on every change, and in a new client's snapshot)
     Layouts { current: u32, layouts: Vec<Layout> },
+    /// virtual desktops and the active one (sent on every change, and in a new client's snapshot)
+    Desktops { current: String, desktops: Vec<Desktop> },
+    /// global application menu bar of the active window (`com.canonical.dbusmenu`)
+    AppMenu { window: String, items: Vec<AppMenuItem> },
+    /// lazy-expanded submenu children of `parent` for `window`
+    AppMenuSub { window: String, parent: i32, items: Vec<AppMenuItem> },
     /// the screens, answering `Command::Outputs` (and sent again after `Command::ConfigureOutputs`)
     Outputs { outputs: Vec<Output> },
     /// answering `Command::Brightness`
@@ -235,6 +278,16 @@ pub enum Command {
     Close { id: String },
     Minimize { id: String },
     Restore { id: String },
+    /// switch to virtual desktop `id`
+    SwitchDesktop { id: String },
+    /// move window `id` to virtual desktop `desktop` ("" = on all desktops)
+    MoveToDesktop { id: String, desktop: String },
+    /// fetch the active window's global menu bar; answered with `Event::AppMenu`
+    AppMenuRefresh,
+    /// expand lazy submenu `id` of `window`'s global menu (empty = active); answered with `Event::AppMenuSub`
+    AppMenuExpand { #[serde(default)] window: String, id: i32 },
+    /// activate item `id` in `window`'s global menu (empty = active)
+    AppMenuTrigger { #[serde(default)] window: String, id: i32 },
     /// the dock tells where the taskbar icon of these windows is (output-relative pixels), so a
     /// minimising window can fly there; handled by kvarts-wmd itself, KWin's script never sees it
     Icon { ids: Vec<String>, output: String, x: i32, y: i32, w: i32, h: i32 },
@@ -472,6 +525,8 @@ pub enum SessionCommand {
     PoweroffIn { seconds: u64 },
     /// reboot once into the Easy Anti-Cheat boot entry (CachyOS), for the games that need it
     Fortnite,
+    /// Power button pressed (dispatched according to `power.button`)
+    PowerKey,
     CancelTimer,
     /// "really?" is to be asked about `what` ("logout", "reboot", "poweroff"): every listener hears it, the session
     /// menu puts the question
@@ -909,6 +964,8 @@ pub enum NmCommand {
     /// bring up a saved wired or VPN connection (`NmNetwork::key`)
     Activate { id: String },
     Forget { ssid: String },
+    /// enable or disable automatic connection for a saved Wi-Fi network
+    SetAutoconnect { ssid: String, on: bool },
     /// show the QR code of a saved network; "" closes it
     Share { ssid: String },
     ClearError,
@@ -1023,6 +1080,15 @@ pub enum NetEvent {
     },
     /// the answer to `NetCommand::InstallShellIntegration`: the files that were changed (empty = nothing to do)
     ShellIntegration { ok: bool, message: String },
+    /// the answer to `NetCommand::HttpFetch` (requires `net.internet`)
+    HttpResponse {
+        id: String,
+        ok: bool,
+        status: u16,
+        body: String,
+        content_type: String,
+        error: String,
+    },
 }
 
 /// shell, Settings and `kvarts-ctl` -> netd
@@ -1035,6 +1101,19 @@ pub enum NetCommand {
     InstallShellIntegration,
     /// apply the settings again (after something outside changed them)
     Apply,
+    /// controlled HTTP(S) GET request through the active system proxy (requires `net.internet`)
+    HttpFetch {
+        id: String,
+        url: String,
+        #[serde(default)]
+        headers: Vec<(String, String)>,
+        /// cache response in memory for this many seconds (0 = no cache, capped at 3600)
+        #[serde(default)]
+        cache_secs: u32,
+        /// maximum response size in bytes (0 = default 256 KiB, capped at 2 MiB)
+        #[serde(default)]
+        max_bytes: usize,
+    },
 }
 
 // ---- search (the launcher) ------------------------------------------------

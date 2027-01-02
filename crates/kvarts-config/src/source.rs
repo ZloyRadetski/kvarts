@@ -34,14 +34,47 @@ pub fn list(source: &str) -> Vec<(String, String)> {
     }
 }
 
+/// canonical form to match `en_US.utf8` from `locale -a` against `en_US.UTF-8` from `/etc/locale.gen`
+fn norm_locale(s: &str) -> String {
+    s.to_lowercase().replace('-', "")
+}
+
+/// parse available UTF-8 locales from `/etc/locale.gen` text (commented or uncommented)
+fn locale_gen_entries(text: &str) -> Vec<String> {
+    let mut out = vec![];
+    for line in text.lines() {
+        let s = line.trim().trim_start_matches('#').trim();
+        let Some(name) = s.split_whitespace().next() else { continue };
+        if name.to_lowercase().contains("utf-8") && !name.starts_with("C.") && name != "C" && name != "POSIX" && name.contains('_') {
+            out.push(name.to_string());
+        }
+    }
+    out.sort();
+    out.dedup();
+    out
+}
+
 fn locales() -> Vec<(String, String)> {
-    let mut v: Vec<(String, String)> = out("locale", &["-a"])
+    let installed: Vec<String> = out("locale", &["-a"])
         .lines()
         .filter(|l| l.to_lowercase().contains("utf") && !l.starts_with("C.") && *l != "C" && *l != "POSIX")
-        .map(|l| (l.to_string(), l.to_string()))
+        .map(|l| {
+            // normalise `en_US.utf8` -> `en_US.UTF-8` so it matches /etc/locale.gen and LANG conventions
+            if let Some(base) = l.strip_suffix(".utf8") { format!("{base}.UTF-8") } else { l.to_string() }
+        })
         .collect();
-    v.sort();
-    v.dedup();
+    let installed_set: std::collections::HashSet<String> = installed.iter().map(|s| norm_locale(s)).collect();
+    let mut v: Vec<(String, String)> = installed.into_iter().map(|l| (l.clone(), l)).collect();
+    if let Ok(text) = std::fs::read_to_string("/etc/locale.gen") {
+        let suffix = crate::i18n::tr("install");
+        for l in locale_gen_entries(&text) {
+            if !installed_set.contains(&norm_locale(&l)) {
+                v.push((l.clone(), format!("{l} ({suffix})")));
+            }
+        }
+    }
+    v.sort_by(|a, b| a.0.cmp(&b.0));
+    v.dedup_by(|a, b| norm_locale(&a.0) == norm_locale(&b.0));
     v
 }
 
@@ -159,7 +192,55 @@ fn bluetooth() -> Vec<(String, String)> {
         .collect()
 }
 
+/// Parse XKB layouts and variants from `/usr/share/X11/xkb/rules/evdev.lst`.
+/// Base layouts become `(code, label)`; variants become `(code:variant, label)`.
+fn parse_evdev_lst(text: &str) -> Vec<(String, String)> {
+    let mut section = "";
+    let mut base: Vec<(String, String)> = vec![];
+    let mut variants: Vec<(String, String)> = vec![];
+    for raw in text.lines() {
+        let line = raw.trim();
+        if line.is_empty() || line.starts_with("//") {
+            continue;
+        }
+        if let Some(sec) = line.strip_prefix("! ") {
+            section = sec.trim();
+            continue;
+        }
+        let Some((code, rest)) = line.split_once(char::is_whitespace) else { continue };
+        let desc = rest.trim();
+        if code.is_empty() || desc.is_empty() {
+            continue;
+        }
+        match section {
+            "layout" => base.push((code.to_string(), desc.to_string())),
+            "variant" => {
+                if let Some((parent, label)) = desc.split_once(':') {
+                    let parent = parent.trim();
+                    let label = label.trim();
+                    if !parent.is_empty() && !label.is_empty() {
+                        variants.push((format!("{parent}:{code}"), label.to_string()));
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    base.sort_by(|a, b| a.1.to_lowercase().cmp(&b.1.to_lowercase()));
+    variants.sort_by(|a, b| a.1.to_lowercase().cmp(&b.1.to_lowercase()));
+    base.extend(variants);
+    base
+}
+
 fn layouts() -> Vec<(String, String)> {
+    for path in ["/usr/share/X11/xkb/rules/evdev.lst", "/usr/share/X11/xkb/rules/base.lst"] {
+        if let Ok(text) = std::fs::read_to_string(path) {
+            let parsed = parse_evdev_lst(&text);
+            if !parsed.is_empty() {
+                return parsed;
+            }
+        }
+    }
     [("us", "English (US)"), ("ru", "Русский"), ("ua", "Українська"), ("de", "Deutsch"), ("fr", "Français"), ("es", "Español"), ("pl", "Polski"), ("gb", "English (UK)"), ("it", "Italiano"), ("cz", "Čeština"), ("tr", "Türkçe"), ("jp", "日本語")]
         .iter()
         .map(|(a, b)| (a.to_string(), b.to_string()))
@@ -341,5 +422,28 @@ mod tests {
         assert_eq!(nodes(dump, "Audio/Sink"), [("a".to_string(), "Speakers".to_string())]);
         assert_eq!(nodes(dump, "Audio/Source"), [("m".to_string(), "m".to_string())]);
         assert!(nodes("", "Audio/Sink").is_empty());
+    }
+
+    #[test]
+    fn locale_gen_parses_commented_and_active_utf8_locales() {
+        let sample = "# Configuration\n#ru_RU.UTF-8 UTF-8\nen_US.UTF-8 UTF-8\n#C.UTF-8 UTF-8\n#de_DE ISO-8859-1\n#uk_UA.UTF-8 UTF-8\n";
+        assert_eq!(locale_gen_entries(sample), vec!["en_US.UTF-8", "ru_RU.UTF-8", "uk_UA.UTF-8"]);
+        assert_eq!(norm_locale("en_US.utf8"), norm_locale("en_US.UTF-8"));
+    }
+
+    #[test]
+    fn parse_evdev_lst_reads_layouts_and_variants() {
+        let sample = "! model\n  pc105  Generic\n! layout\n  ru  Russian\n  us  English (US)\n  by  Belarusian\n! variant\n  colemak  us: English (Colemak)\n  typewriter  ru: Russian (typewriter)\n! option\n  caps:none  Disabled\n";
+        let got = parse_evdev_lst(sample);
+        assert_eq!(
+            got,
+            vec![
+                ("by".into(), "Belarusian".into()),
+                ("us".into(), "English (US)".into()),
+                ("ru".into(), "Russian".into()),
+                ("us:colemak".into(), "English (Colemak)".into()),
+                ("ru:typewriter".into(), "Russian (typewriter)".into()),
+            ]
+        );
     }
 }

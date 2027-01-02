@@ -5,6 +5,7 @@ mod builds;
 mod notice;
 mod packages;
 mod source;
+mod system;
 mod units;
 mod work;
 
@@ -17,12 +18,13 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 const HELP: &str = "kvarts-update: updates of Kvarts
 
-  check                      look for a new version now
+  check                      look for new versions now: Kvarts, the system, Flatpak apps
   get                        download and check it, install nothing
   apply                      install it (downloads it first if needed)
   rollback [--with-settings] go back to the version before; --with-settings also brings back
                              the settings as they were before the update
   cancel                     stop a download
+  system                     update the whole system (pacman -Syu) and the Flatpak apps (asks for the password)
   packages                   the packages that Kvarts needs and this computer lacks
   packages install           install them (asks for the password)
   status [--json]            what is installed, what is new, and whether a new login is needed";
@@ -49,6 +51,9 @@ impl Fail {
             "locked" => "pacman is busy with something else. Try again when it is done.".into(),
             "packages" => format!("The packages could not be installed. Update the system (sudo pacman -Syu) and try again.\n{t}"),
             "system" => format!("This version needs a newer system. Update it first (sudo pacman -Syu).\n{t}"),
+            "offline" => format!("The lists of updates could not be read.\n{t}"),
+            "upgrade" => format!("The system could not be updated. Run sudo pacman -Syu in a terminal to see why.\n{t}"),
+            "apps" => format!("The Flatpak apps could not be updated.\n{t}"),
             "space" => format!("There is not enough free space: {t}."),
             "refused" => "The password was not given. Nothing was changed.".into(),
             _ => t.clone(),
@@ -76,7 +81,8 @@ impl From<kvarts_config::net::Fail> for Fail {
 /// What is going on, or was when the computer lost power.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Run {
-    /// download, packages (pacman installs what is missing), install (files are being replaced), watch (do the services stay up), rollback
+    /// download, packages (pacman installs what is missing), install (files are being replaced), watch (do the services stay up), rollback,
+    /// system (pacman updates everything), apps (Flatpak does)
     pub phase: String,
     pub percent: u8,
     pub from: String,
@@ -86,7 +92,7 @@ pub struct Run {
 impl Run {
     /// did it stop in the middle of replacing files?
     fn broke(&self) -> bool {
-        !matches!(self.phase.as_str(), "download" | "packages")
+        !matches!(self.phase.as_str(), "download" | "packages" | "system" | "apps")
     }
 }
 
@@ -95,7 +101,7 @@ impl Run {
 pub struct Outcome {
     /// tells the one who asked that this is the answer
     pub ticket: String,
-    /// apply, rollback, packages
+    /// apply, rollback, packages, system
     #[serde(default)]
     pub what: String,
     pub time: u64,
@@ -136,6 +142,7 @@ pub struct State {
     pub outcome: Option<Outcome>,
     pub login: Option<Login>,
     pub told: Told,
+    pub system: system::System,
 }
 
 pub struct Updater {
@@ -164,7 +171,7 @@ impl Updater {
         match run.phase.as_str() {
             "install" | "watch" if is.version == run.to => (self.state.run, self.state.previous) = (None, Some(run.from)),
             "rollback" if is.version == run.from => self.state.run = None,
-            "download" | "packages" => self.state.run = None,
+            "download" | "packages" | "system" | "apps" => self.state.run = None,
             _ => {}
         }
     }
@@ -329,7 +336,9 @@ impl Updater {
             "run": self.state.run.as_ref().filter(|_| busy),
             "broken": self.state.run.as_ref().filter(|r| !busy && r.broke()),
             "outcome": self.state.outcome,
-            "login": !busy && self.login_needed(),
+            "login": !busy && (self.login_needed() || self.state.system.relogin_needed()),
+            "system": self.state.system,
+            "reboot": !busy && self.state.system.reboot_needed(),
             "rollback": self.way_back(),
         })
     }
@@ -362,8 +371,20 @@ fn say_status(u: &Updater) {
     if let Some(v) = u.way_back() {
         println!("`kvarts-update rollback` goes back to {v}.");
     }
-    if u.login_needed() {
+    let s = &u.state.system;
+    for (what, list) in [("Packages of the system", &s.repo), ("Flatpak apps", &s.flatpak), ("From the AUR, built in a terminal", &s.aur)] {
+        if !list.is_empty() {
+            println!("{what} to update ({}): {}", list.len(), list.join(" "));
+        }
+    }
+    if let Some(e) = &s.error {
+        println!("{}", e.say());
+    }
+    if u.login_needed() || s.relogin_needed() {
         println!("Log out and in again: the window manager still runs the parts of another version.");
+    }
+    if s.reboot_needed() {
+        println!("Restart the computer: the kernel or the graphics driver were replaced.");
     }
 }
 
@@ -380,13 +401,18 @@ fn run(args: &[&str]) -> Result<(), Fail> {
         // the timer: an install by pacman is updated elsewhere, but it can lack packages too
         ["check", "--timer"] => {
             let mut u = Updater::hold()?;
-            let look = u.own().is_ok() && kvarts_config::Store::load().get_bool("updates.check", true);
+            let on = kvarts_config::Store::load().get_bool("updates.check", true);
+            if on {
+                u.look_system()?;
+            }
+            let look = on && u.own().is_ok();
             let looked = if look { u.check() } else { Ok(()) };
             u.tell(look)?;
             looked
         }
         ["check"] => {
             let mut u = Updater::hold()?;
+            u.look_system()?;
             u.check()?;
             // who asked needs no notification of the answer
             u.state.told.version = u.found().map(|d| d.version.clone()).unwrap_or_default();
@@ -404,6 +430,7 @@ fn run(args: &[&str]) -> Result<(), Fail> {
             Ok(())
         }
         ["apply"] => work::ask(&["apply"]),
+        ["system"] => work::ask(&["system"]),
         ["rollback"] => work::ask(&["rollback"]),
         ["rollback", "--with-settings"] => work::ask(&["rollback", "--with-settings"]),
         ["packages"] => {

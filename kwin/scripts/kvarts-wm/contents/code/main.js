@@ -29,6 +29,8 @@ function info(w) {
         skip_taskbar: !!w.skipTaskbar,
         output: w.output ? String(w.output.name) : "",
         desktops: (w.desktops || []).map(d => String(d.id)),
+        menu_service: w.applicationMenuServiceName ? String(w.applicationMenuServiceName) : "",
+        menu_path: w.applicationMenuObjectPath ? String(w.applicationMenuObjectPath) : "",
         x: Math.round(w.frameGeometry.x), y: Math.round(w.frameGeometry.y),
         w: Math.round(w.frameGeometry.width), h: Math.round(w.frameGeometry.height),
     };
@@ -52,7 +54,8 @@ function watch(w) {
     if (!w || w.deleted || watched.has(w)) return;
     watched.add(w);
     for (const sig of ["captionChanged", "minimizedChanged", "fullScreenChanged", "desktopFileNameChanged", "windowClassChanged",
-                       "demandsAttentionChanged", "skipTaskbarChanged", "outputChanged", "desktopsChanged", "excludeFromCaptureChanged"]) {
+                       "demandsAttentionChanged", "skipTaskbarChanged", "outputChanged", "desktopsChanged", "excludeFromCaptureChanged",
+                       "applicationMenuChanged"]) {
         if (w[sig]) w[sig].connect(() => upsert(w));
     }
     // geometry for the shell's overlap logic. While dragging, at most every 60 ms; every other change at once,
@@ -77,11 +80,26 @@ function watchDrag(w) {
 }
 function activeId() { const a = workspace.activeWindow; return relevant(a) ? info(a).id : ""; }
 
+let lastDesktopsKey = "";
+function sendDesktops(force) {
+    const ds = (workspace.desktops || []).map((d, i) => ({ id: String(d.id), name: String(d.name || ""), index: i }));
+    const cur = workspace.currentDesktop ? String(workspace.currentDesktop.id) : "";
+    const payload = JSON.stringify(ds);
+    const key = cur + "\n" + payload;
+    if (!force && key === lastDesktopsKey) return;
+    lastDesktopsKey = key;
+    call("Desktops", payload, cur);
+}
+for (const sig of ["currentDesktopChanged", "desktopsChanged", "desktopAdded", "desktopRemoved"]) {
+    if (workspace[sig]) workspace[sig].connect(() => sendDesktops(false));
+}
+
 function reset() {
     const list = workspace.windowList().filter(relevant);
     list.forEach(watch);
     list.forEach(w => sentInfo.set(w, JSON.stringify(info(w))));
     call("Reset", JSON.stringify(list.map(info)), activeId());
+    sendDesktops(true);
 }
 
 let lastActiveId = "";
@@ -253,6 +271,21 @@ function run(c) {
     if (c.cmd === "hide") { c.ids.map(find).forEach(w => { if (w) w.excludeFromCapture = c.on; }); return; }
     if (c.cmd === "hide_notifications") { hideNotes = c.on; workspace.windowList().filter(w => isNote(w) || isClipboard(w)).forEach(follow); return; }
     if (c.cmd === "show_desktop") { toggleDesktop(); return; }
+    if (c.cmd === "switch_desktop") {
+        const d = (workspace.desktops || []).find(x => String(x.id) === c.id);
+        if (d) workspace.currentDesktop = d;
+        return;
+    }
+    if (c.cmd === "move_to_desktop") {
+        const w = find(c.id);
+        if (!w) return;
+        if (!c.desktop) { w.desktops = []; }
+        else {
+            const d = (workspace.desktops || []).find(x => String(x.id) === c.desktop);
+            if (d) w.desktops = [d];
+        }
+        return;
+    }
     const w = find(c.id);
     if (!w) return;
     switch (c.cmd) {

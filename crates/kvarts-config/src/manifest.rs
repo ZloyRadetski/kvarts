@@ -54,6 +54,70 @@ pub const PERMISSIONS: [&str; 19] = [
     "net.internet",
 ];
 
+/// High-risk permissions that can access sensitive user data, run commands, record the screen, or reach the network.
+pub const DANGEROUS_PERMISSIONS: [&str; 8] = [
+    "exec",
+    "files.home",
+    "clipboard",
+    "recording",
+    "notifications.read",
+    "privacy",
+    "network",
+    "net.internet",
+];
+
+pub fn is_dangerous(p: &str) -> bool {
+    DANGEROUS_PERMISSIONS.contains(&p)
+}
+
+pub fn dangerous_in(permissions: &[String]) -> Vec<String> {
+    permissions.iter().filter(|p| is_dangerous(p)).cloned().collect()
+}
+
+pub fn has_dangerous(permissions: &[String]) -> bool {
+    permissions.iter().any(|p| is_dangerous(p))
+}
+
+/// Human-readable summary of all permissions a package requests (always non-empty for code packages).
+pub fn permissions_summary(permissions: &[String], lang: &str) -> String {
+    use crate::i18n::{catalog, fill, tr_noop};
+    let t = catalog(lang);
+    if permissions.is_empty() {
+        t.tr(tr_noop("No extra permissions"))
+    } else {
+        fill(&t.tr(tr_noop("Permissions: {list}")), &[("list", &permission_list(permissions, lang))])
+    }
+}
+
+/// Warning line if any permission is high-risk; empty string otherwise.
+pub fn dangerous_warning(permissions: &[String], lang: &str) -> String {
+    use crate::i18n::{catalog, fill, tr_noop};
+    let danger = dangerous_in(permissions);
+    if danger.is_empty() {
+        return String::new();
+    }
+    let t = catalog(lang);
+    fill(&t.tr(tr_noop("⚠ Dangerous permissions: {list}")), &[("list", &permission_list(&danger, lang))])
+}
+
+/// Warning banner text for an install consent batch (`NeedsConsent`) when any package requests dangerous permissions.
+pub fn consent_danger_text(asking: &[(String, Vec<String>)], lang: &str) -> String {
+    use crate::i18n::{catalog, fill, tr_noop};
+    let mut found: Vec<String> = vec![];
+    for (_, perms) in asking {
+        for p in dangerous_in(perms) {
+            if !found.contains(&p) {
+                found.push(p);
+            }
+        }
+    }
+    if found.is_empty() {
+        return String::new();
+    }
+    let t = catalog(lang);
+    fill(&t.tr(tr_noop("⚠ Dangerous permissions: {list}")), &[("list", &permission_list(&found, lang))])
+}
+
 /// what a permission opens, in words for the person installing a package (English; translate to show)
 pub fn permission_label(p: &str) -> &str {
     use crate::i18n::tr_noop;
@@ -121,6 +185,7 @@ pub fn slot_of_kind(kind: &str) -> Option<&'static str> {
         "recorder" => "recorder",
         "shortcuts" => "shortcuts",
         "weather" => "weather",
+        "extensions" => "extension",
         _ => return None,
     })
 }
@@ -185,6 +250,9 @@ pub struct Manifest {
     /// a panel that repaints what lies on it when its glass turns light (`GlassTone`); the glass of any other stays dark
     #[serde(default)]
     pub turns_light: bool,
+    /// an extension that needs GPU/GL rendering (ShaderEffect); false (default) runs on software rendering
+    #[serde(default)]
+    pub gpu: bool,
     /// an icon name for lists of packages (the panel's editor); a glyph of `Icon` or one of the icon theme
     pub icon: Option<String>,
     /// tables and keys the slot defines itself (`[frame]` of a decoration, …)
@@ -202,9 +270,16 @@ pub struct Manifest {
 }
 
 /// what in QML needs which permission: a package that uses the left one has to declare the right one
-pub const USES: [(&str, &str); 21] = [
+pub const USES: [(&str, &str); 29] = [
     ("Windows.", "windows.read"),
     ("Windows.close(", "windows.control"),
+    ("Workspaces.", "windows.read"),
+    ("Workspaces.switchTo(", "windows.control"),
+    ("Workspaces.next(", "windows.control"),
+    ("Workspaces.previous(", "windows.control"),
+    ("Workspaces.moveWindow(", "windows.control"),
+    ("AppMenu.", "windows.read"),
+    ("AppMenu.trigger(", "windows.control"),
     ("TaskMenu", "windows.control"),
     ("Taskbar {", "windows.control"),
     ("Launcher {", "session"),
@@ -219,12 +294,55 @@ pub const USES: [(&str, &str); 21] = [
     ("Shortcuts.", "shortcuts.read"),
     ("Notifications.", "notifications.read"),
     ("Network.", "network"),
+    ("Network.fetch(", "net.internet"),
     ("Bluetooth.", "bluetooth"),
     ("Media.", "media"),
     ("Capture.", "recording"),
     ("Privacy.", "privacy"),
     ("Spectrum.", "audio.listen"),
 ];
+
+/// forbidden direct system calls in package QML (packages talk to the system only through `import Kvarts`)
+pub const FORBIDDEN_QML: [&str; 10] = [
+    "Process {",
+    "execDetached",
+    "Socket {",
+    "busctl",
+    "qdbus",
+    "kreadconfig",
+    "kwriteconfig",
+    "org.kde.",
+    "import Quickshell.Services",
+    "import Quickshell.Io",
+];
+
+/// forbidden calls found in QML files of `dir`: (file, line_number_from_1, match)
+pub fn forbidden_qml(dir: &Path) -> Vec<(PathBuf, usize, &'static str)> {
+    let mut out = vec![];
+    let mut stack = vec![dir.to_path_buf()];
+    while let Some(cur) = stack.pop() {
+        let Ok(rd) = std::fs::read_dir(&cur) else { continue };
+        let mut entries: Vec<PathBuf> = rd.flatten().map(|e| e.path()).collect();
+        entries.sort();
+        for p in entries {
+            if p.is_dir() {
+                stack.push(p);
+            } else if p.extension().is_some_and(|x| x == "qml") {
+                for (n, l) in std::fs::read_to_string(&p).unwrap_or_default().lines().enumerate() {
+                    if l.trim_start().starts_with("//") {
+                        continue;
+                    }
+                    for w in FORBIDDEN_QML {
+                        if l.contains(w) {
+                            out.push((p.clone(), n + 1, w));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    out
+}
 
 /// permissions the QML of a package folder uses but `declared` lacks: (file, what is used, permission)
 pub fn undeclared(dir: &Path, declared: &[String]) -> Vec<(PathBuf, &'static str, &'static str)> {
@@ -234,10 +352,17 @@ pub fn undeclared(dir: &Path, declared: &[String]) -> Vec<(PathBuf, &'static str
     files.sort();
     for qml in files {
         let code: String = std::fs::read_to_string(&qml).unwrap_or_default().lines().map(|l| l.split("//").next().unwrap_or("")).collect::<Vec<_>>().join("\n");
-        // the keep-awake switch is on `Session`, but ending the session is a bigger right than staying awake
+        // the keep-awake switch is on `Session`, and HTTP fetch is on `Network`: neither requires the broader right
         let session = code.replace("Session.stayAwake", "").replace("Session.setStayAwake", "");
+        let network = code.replace("Network.fetch(", "");
         for (what, permission) in USES {
-            let code = if what == "Session." { &session } else { &code };
+            let code = if what == "Session." {
+                &session
+            } else if what == "Network." {
+                &network
+            } else {
+                &code
+            };
             if code.contains(what) && !declared.iter().any(|p| p == permission) {
                 out.push((qml.clone(), what, permission));
             }
@@ -389,12 +514,27 @@ title_h = 30
         assert!(!Manifest::valid_id(""));
     }
 
+    #[test]
+    fn dangerous_permissions_are_flagged_and_summarised() {
+        assert!(!has_dangerous(&[]));
+        assert!(!has_dangerous(&["media".into(), "audio".into()]));
+        assert!(has_dangerous(&["media".into(), "files.home".into()]));
+        assert_eq!(dangerous_in(&["audio".into(), "exec".into(), "clipboard".into()]), vec!["exec", "clipboard"]);
+        assert_eq!(permissions_summary(&[], "en"), "No extra permissions");
+        assert!(permissions_summary(&["media".into()], "en").starts_with("Permissions: "));
+        assert_eq!(dangerous_warning(&["media".into()], "en"), "");
+        assert!(dangerous_warning(&["exec".into()], "en").contains("Dangerous permissions"));
+        assert!(consent_danger_text(&[("X".into(), vec!["clipboard".into()])], "en").contains("clipboard"));
+        assert_eq!(consent_danger_text(&[("X".into(), vec!["media".into()])], "en"), "");
+    }
+
     /// a built-in package that starts using a part of the API has to declare it, or the daemons refuse it
     #[test]
     fn builtin_packages_declare_what_they_use() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages");
-        for kind in ["panels", "panel-parts", "widgets", "launchers", "notifications", "osd", "polkit", "session-menu", "clipboard", "shelves", "color-pickers", "file-pickers", "look-switchers", "switchers", "lockscreen", "snap", "overview", "recorder", "shortcuts"] {
-            for dir in std::fs::read_dir(root.join(kind)).unwrap().flatten().map(|e| e.path()).filter(|p| p.is_dir()) {
+        for kind in ["panels", "panel-parts", "widgets", "extensions", "launchers", "notifications", "osd", "polkit", "session-menu", "clipboard", "shelves", "color-pickers", "file-pickers", "look-switchers", "switchers", "lockscreen", "snap", "overview", "recorder", "shortcuts"] {
+            let Ok(rd) = std::fs::read_dir(root.join(kind)) else { continue };
+            for dir in rd.flatten().map(|e| e.path()).filter(|p| p.is_dir()) {
                 let m = Manifest::read(&dir).unwrap();
                 let missing = undeclared(&dir, &m.permissions);
                 assert!(missing.is_empty(), "undeclared permissions: {missing:?}");

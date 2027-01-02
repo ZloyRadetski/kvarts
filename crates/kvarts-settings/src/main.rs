@@ -27,12 +27,12 @@ mod updates;
 mod watch;
 
 /// a section of the main area; `fold` = (what a click on the title toggles, is it open)
-struct Shown<'a> {
+struct Shown {
     id: String,
     title: String,
     layout: String,
     preview: String,
-    fields: Vec<&'a Field>,
+    fields: Vec<Field>,
     fold: Option<(String, bool)>,
 }
 
@@ -112,7 +112,7 @@ fn times(now: Option<&str>) -> Vec<(String, String)> {
 
 struct App {
     keys: shortcuts::Keys,
-    reg: Registry,
+    reg: RefCell<Rc<Registry>>,
     themes: RefCell<Themes>,
     lang: RefCell<String>,
     /// time of configd's catalog file when last looked at
@@ -182,6 +182,10 @@ struct App {
     tree: Rc<VecModel<TreeItem>>,
     /// show only settings that differ from their defaults
     only_changed: Cell<bool>,
+    /// drill-down extension id when configuring a specific extension on the Extensions page
+    ext_detail: RefCell<String>,
+    /// cached journalctl output per extension: id → (problem_key, log_text)
+    ext_logs: RefCell<HashMap<String, (String, String)>>,
 }
 
 /// show a folder in the file manager, in front
@@ -465,11 +469,26 @@ impl App {
         mice.iter_mut().find(|m| m.id == mouse).is_some_and(|m| m.set(prop, v))
     }
 
+    fn reg(&self) -> Rc<Registry> {
+        self.reg.borrow().clone()
+    }
+
+    /// Re-read settings manifests (including newly installed/removed/edited package `settings.toml`) live without restarting Settings.
+    fn reload_registry(&self) {
+        let mut reg = Registry::load();
+        add_palette_section(&mut reg, &self.themes.borrow());
+        let st = self.store.borrow();
+        shortcuts::add_system_sections(&mut reg, &|k| st.get(k).is_some());
+        drop(st);
+        *self.reg.borrow_mut() = Rc::new(reg);
+    }
+
     fn lookup(&self, key: &str) -> Option<Json> {
-        if let Some(s) = self.reg.field(key).and_then(|f| f.state.as_deref()) {
+        let reg = self.reg();
+        if let Some(s) = reg.field(key).and_then(|f| f.state.as_deref()) {
             return self.state_value(s);
         }
-        if let Some(p) = self.reg.field(key).and_then(|f| f.live.as_deref()) {
+        if let Some(p) = reg.field(key).and_then(|f| f.live.as_deref()) {
             return self.live_value(p);
         }
         if let Some(m) = self.on_monitor(key) {
@@ -477,7 +496,7 @@ impl App {
                 Some(Json::Null) => {}
                 Some(v) => return Some(v.clone()),
                 None => {
-                    if let Some(v) = self.store.borrow().get_monitor(&self.reg, &m, key) {
+                    if let Some(v) = self.store.borrow().get_monitor(&reg, &m, key) {
                         return Some(v);
                     }
                 }
@@ -489,7 +508,7 @@ impl App {
     /// the monitor being edited, if `key` may differ per monitor
     fn on_monitor(&self, key: &str) -> Option<String> {
         let m = self.scope.borrow();
-        (!m.is_empty() && self.reg.field(key).is_some_and(|f| f.per_monitor())).then(|| m.clone())
+        (!m.is_empty() && self.reg().field(key).is_some_and(|f| f.per_monitor())).then(|| m.clone())
     }
 
     /// does the edited monitor have (or get) a value of its own for `key`?
@@ -497,7 +516,7 @@ impl App {
         let Some(m) = self.on_monitor(key) else { return false };
         match self.pending.borrow().get(&mon_key(&m, key)) {
             Some(v) => !v.is_null(),
-            None => self.store.borrow().get_monitor(&self.reg, &m, key).is_some(),
+            None => self.store.borrow().get_monitor(&self.reg(), &m, key).is_some(),
         }
     }
 
@@ -524,7 +543,8 @@ impl App {
     }
 
     fn lookup_everywhere(&self, key: &str) -> Option<Json> {
-        let f = self.reg.field(key);
+        let reg = self.reg();
+        let f = reg.field(key);
         let hit = self.pending.borrow().get(key).cloned()
             .or_else(|| self.transient.borrow().get(key).cloned())
             .or_else(|| self.store.borrow().get(key));
@@ -605,7 +625,7 @@ impl App {
         if !self.scope.borrow().is_empty() || !f.per_monitor() {
             return vec![];
         }
-        let mut own: std::collections::BTreeMap<String, Json> = self.store.borrow().monitor_overrides(&self.reg, &f.key).into_iter().collect();
+        let mut own: std::collections::BTreeMap<String, Json> = self.store.borrow().monitor_overrides(&self.reg(), &f.key).into_iter().collect();
         for (k, v) in self.pending.borrow().iter() {
             if let Some((m, _)) = split_mon_key(k).filter(|(_, key)| *key == f.key) {
                 if v.is_null() { own.remove(m); } else { own.insert(m.to_string(), v.clone()); }
@@ -834,8 +854,7 @@ impl App {
                 row.kind = ss("password");
                 row.text = ss(v.as_str().unwrap_or(""));
             }
-            // a font of the theme can be typed or chosen in the shell's font window ("…")
-            Kind::Text | Kind::Font if f.kind == Kind::Font && !is_theme_override(&f.key) => {}
+            // a font field can be typed or chosen in the shell's font window ("…")
             Kind::Text | Kind::Font => {
                 row.kind = ss("text");
                 if f.browse.is_some() || f.kind == Kind::Font {
@@ -938,6 +957,11 @@ impl App {
                     .collect();
                 row.text = ss(tr("No app has sent a notification yet."));
                 row.items = ModelRc::from(Rc::new(VecModel::from(items)));
+            }
+            Kind::Extensions => {
+                row.kind = ss("extensions");
+                let exts = self.build_ext_items(&v);
+                row.exts = ModelRc::from(Rc::new(VecModel::from(exts)));
             }
             Kind::Displays => self.displays_row(&mut row),
             Kind::List if picks(f) => {
@@ -1226,12 +1250,23 @@ impl App {
     }
 
     fn card(&self, c: kvarts_config::packages::Card) -> Card {
+        let lang = self.lang.borrow().clone();
         let pics: Vec<slint::Image> = c.pics.iter().filter_map(|p| self.image(p)).collect();
         let desc = if c.desc.is_empty() && !c.author.is_empty() { c.author.clone() } else { c.desc.clone() };
+        let (perms, danger) = if c.has_manifest {
+            (
+                kvarts_config::manifest::permissions_summary(&c.permissions, &lang),
+                kvarts_config::manifest::dangerous_warning(&c.permissions, &lang),
+            )
+        } else {
+            (String::new(), String::new())
+        };
         Card {
             value: ss(&c.id),
             label: ss(&c.name),
             desc: ss(desc),
+            perms: ss(perms),
+            danger: ss(danger),
             pics: ModelRc::from(Rc::new(VecModel::from(pics))),
             sw: ModelRc::from(Rc::new(VecModel::from(c.swatches.iter().map(|s| parse_color(s)).collect::<Vec<_>>()))),
             removable: c.removable,
@@ -1247,7 +1282,8 @@ impl App {
 
     /// card buttons of a gallery: "op:del:ID", "op:play:ID", "op:install", "op:folder"
     fn pkg_op(&self, key: &str, op: &str) {
-        let Some(f) = self.reg.field(key) else { return };
+        let reg = self.reg();
+        let Some(f) = reg.field(key) else { return };
         let kind = Self::pkg_kind(f);
         if let Some(id) = op.strip_prefix("del:") {
             let used = if kind == "rices" { kvarts_config::rice_switch::used_in(&self.store.borrow().dir, id) } else { vec![] };
@@ -1262,6 +1298,9 @@ impl App {
                     }
                     if kind == "themes" || kind == "rices" {
                         *self.themes.borrow_mut() = Themes::load();
+                    }
+                    if kind == "rices" || kvarts_config::packages::SHELL_KINDS.contains(&kind.as_str()) {
+                        self.reload_registry();
                     }
                     self.say(format!("{} · {id}", tr("Removed")));
                     self.rebuild();
@@ -1300,7 +1339,7 @@ impl App {
         let tx = self.picked.clone();
         let (target, what) = (target.to_string(), what.to_string());
         let title = kvarts_dialog::title(&what);
-        let start = match self.reg.field(&target).map(|f| self.value(f)).and_then(|v| v.as_str().map(std::path::PathBuf::from)) {
+        let start = match self.reg().field(&target).map(|f| self.value(f)).and_then(|v| v.as_str().map(std::path::PathBuf::from)) {
             Some(p) if p.is_dir() => p,
             Some(p) if p.parent().is_some_and(|d| d.is_dir()) => p.parent().unwrap().to_path_buf(),
             _ => downloads(),
@@ -1336,6 +1375,7 @@ impl App {
     fn consent(&self, yes: bool) {
         if let Some(ui) = self.ui.upgrade() {
             ui.set_consent(ss(""));
+            ui.set_consent_danger(ss(""));
         }
         if let Some(path) = self.asking.borrow_mut().take().filter(|_| yes) {
             if let Some(git_src) = path.strip_prefix("git:") {
@@ -1365,6 +1405,9 @@ impl App {
                 if r.kind == "rices" {
                     *self.themes.borrow_mut() = Themes::load();
                 }
+                if r.kind == "rices" || kvarts_config::packages::SHELL_KINDS.contains(&r.kind.as_str()) {
+                    self.reload_registry();
+                }
                 self.images.borrow_mut().clear();
                 self.say(format!("{} · {}/{} {}", tr("Installed"), r.kind, r.id, r.version));
                 self.rebuild();
@@ -1373,13 +1416,161 @@ impl App {
                 Some(asking) => {
                     let lang = self.lang.borrow().clone();
                     let text = kvarts_config::manifest::consent_text(&asking.0, &lang);
+                    let danger = kvarts_config::manifest::consent_danger_text(&asking.0, &lang);
                     *self.asking.borrow_mut() = Some(format!("git:{source}"));
                     if let Some(ui) = self.ui.upgrade() {
                         ui.set_consent(ss(text));
+                        ui.set_consent_danger(ss(danger));
                     }
                 }
                 None => self.say(format!("{}: {e:#}", tr("Install failed"))),
             },
+        }
+    }
+
+    fn cached_ext_log(&self, id: &str, gpu: bool, problem: &str) -> String {
+        if problem.is_empty() {
+            return String::new();
+        }
+        if let Some((key, log)) = self.ext_logs.borrow().get(id) {
+            if key == problem {
+                return log.clone();
+            }
+        }
+        let log = ext_journal_log(id, gpu);
+        self.ext_logs.borrow_mut().insert(id.to_string(), (problem.to_string(), log.clone()));
+        log
+    }
+
+    fn build_ext_items(&self, v: &Json) -> Vec<ExtItem> {
+        let lang = self.lang.borrow().clone();
+        let enabled_list = strings(v);
+        let safe_mode = self.shown_value("extensions.safe_mode").and_then(|x| x.as_bool()).unwrap_or(false);
+        let reg = self.reg();
+        let ext_page = reg.pages.iter().find(|p| p.page.id == "extensions");
+        let mut items: Vec<(String, ExtItem)> = kvarts_config::packages::list("extensions")
+            .into_iter()
+            .map(|(id, dir, builtin)| {
+                let m = kvarts_config::manifest::Manifest::read(&dir).unwrap_or_default();
+                let name = {
+                    let n = m.name.get(&lang);
+                    if n.is_empty() { id.clone() } else { n }
+                };
+                let desc = m.description.as_ref().map(|d| d.get(&lang)).unwrap_or_default();
+                let mut meta_parts: Vec<String> = vec![];
+                if !m.version.is_empty() {
+                    meta_parts.push(format!("v{}", m.version));
+                }
+                if !m.author.is_empty() {
+                    meta_parts.push(m.author.clone());
+                }
+                if m.gpu {
+                    meta_parts.push("GPU".into());
+                }
+                let perms = kvarts_config::manifest::permissions_summary(&m.permissions, &lang);
+                let danger = kvarts_config::manifest::dangerous_warning(&m.permissions, &lang);
+                let dis_reason = kvarts_config::disabled::get("extension", &id);
+                let static_problem = m.problem("extensions").map(|p| p.text(&lang)).or_else(|| {
+                    if !dir.join("Main.qml").is_file() {
+                        Some(tr("has no Main.qml"))
+                    } else {
+                        kvarts_config::manifest::forbidden_qml(&dir).into_iter().next().map(|(f, line, what)| {
+                            format!("{}:{line}: {what}", f.file_name().unwrap_or_default().to_string_lossy())
+                        })
+                    }
+                });
+                let problem = dis_reason.clone().or(static_problem).unwrap_or_default();
+                let enabled = enabled_list.iter().any(|x| x == &id);
+                let active = !safe_mode && enabled && problem.is_empty();
+                let has_settings = ext_page.is_some_and(|p| p.sections.iter().any(|s| s.owner.as_deref() == Some(id.as_str())));
+                let log = self.cached_ext_log(&id, m.gpu, &problem);
+                (
+                    name.to_lowercase(),
+                    ExtItem {
+                        id: ss(&id),
+                        name: ss(&name),
+                        desc: ss(&desc),
+                        meta: ss(meta_parts.join(" · ")),
+                        perms: ss(&perms),
+                        danger: ss(&danger),
+                        enabled,
+                        active,
+                        disabled: dis_reason.is_some(),
+                        problem: ss(&problem),
+                        has_settings,
+                        removable: !builtin,
+                        log: ss(&log),
+                    },
+                )
+            })
+            .collect();
+        items.sort_by(|a, b| a.0.cmp(&b.0));
+        items.into_iter().map(|(_, it)| it).collect()
+    }
+
+    /// operations from `ExtensionsCtl`: "on:ID", "off:ID", "open:ID", "enable:ID", "del:ID", "install", "installdir", "folder"
+    fn ext_op(&self, key: &str, op: &str) {
+        let reg = self.reg();
+        let Some(f) = reg.field(key) else { return };
+        if let Some(id) = op.strip_prefix("on:") {
+            let mut list = strings(&self.value(f));
+            if !list.iter().any(|x| x == id) {
+                list.push(id.to_string());
+            }
+            // warn immediately in the status bar when enabling an extension that declares dangerous permissions
+            if let Some(dir) = kvarts_config::packages::find("extensions", id) {
+                if let Some(m) = kvarts_config::manifest::Manifest::read(&dir) {
+                    let warn = kvarts_config::manifest::dangerous_warning(&m.permissions, &self.lang.borrow());
+                    if !warn.is_empty() {
+                        self.say(warn);
+                    }
+                }
+            }
+            self.set_value(key, json!(list));
+            self.rebuild();
+        } else if let Some(id) = op.strip_prefix("off:") {
+            let mut list = strings(&self.value(f));
+            list.retain(|x| x != id);
+            self.set_value(key, json!(list));
+            self.rebuild();
+        } else if let Some(id) = op.strip_prefix("open:") {
+            *self.ext_detail.borrow_mut() = id.to_string();
+            self.rebuild();
+        } else if let Some(id) = op.strip_prefix("enable:") {
+            self.ext_logs.borrow_mut().remove(id);
+            match kvarts_config::disabled::enable("extension", id) {
+                Ok(_) => {
+                    self.say(format!("{} · {id}", tr("Enabled")));
+                    self.rebuild();
+                }
+                Err(e) => self.say(format!("{e}")),
+            }
+        } else if let Some(id) = op.strip_prefix("del:") {
+            self.ext_logs.borrow_mut().remove(id);
+            match kvarts_config::packages::remove("extensions", id) {
+                Ok(()) => {
+                    let mut list = strings(&self.value(f));
+                    let before = list.len();
+                    list.retain(|x| x != id);
+                    if list.len() != before {
+                        self.set_pending(key, json!(list));
+                    }
+                    let _ = kvarts_config::disabled::enable("extension", id);
+                    if self.ext_detail.borrow().as_str() == id {
+                        self.ext_detail.borrow_mut().clear();
+                    }
+                    self.reload_registry();
+                    self.say(format!("{} · {id}", tr("Removed")));
+                    self.rebuild();
+                }
+                Err(e) => self.say(format!("{e}")),
+            }
+        } else if op == "install" {
+            self.browse(&format!("install:extensions:{key}"), "archive");
+        } else if op == "installdir" {
+            self.browse(&format!("install:extensions:{key}"), "folder");
+        } else if op == "folder" {
+            open_folder(&kvarts_config::packages::user_dir("extensions"));
         }
     }
 
@@ -1390,9 +1581,23 @@ impl App {
                 if kind == "themes" || kind == "rices" {
                     *self.themes.borrow_mut() = Themes::load();
                 }
+                if kind == "rices" || kvarts_config::packages::SHELL_KINDS.contains(&kind.as_str()) {
+                    self.reload_registry();
+                }
                 self.images.borrow_mut().clear();
-                // pick what was just installed (the user can switch back before saving)
-                if let Some(id) = ids.first() {
+                if kind == "extensions" {
+                    let reg = self.reg();
+                    if let Some(f) = reg.field(&key) {
+                        let mut list = strings(&self.value(f));
+                        for id in &ids {
+                            if !list.iter().any(|x| x == id) {
+                                list.push(id.clone());
+                            }
+                        }
+                        self.set_pending(&key, json!(list));
+                    }
+                } else if let Some(id) = ids.first() {
+                    // pick what was just installed (the user can switch back before saving)
                     self.set_pending(&key, json!(id));
                 }
                 self.say(format!("{} · {}", tr("Installed"), ids.join(", ")));
@@ -1402,9 +1607,11 @@ impl App {
                 Some(asking) => {
                     let lang = self.lang.borrow().clone();
                     let text = kvarts_config::manifest::consent_text(&asking.0, &lang);
+                    let danger = kvarts_config::manifest::consent_danger_text(&asking.0, &lang);
                     *self.asking.borrow_mut() = Some(path.to_string());
                     if let Some(ui) = self.ui.upgrade() {
                         ui.set_consent(ss(text));
+                        ui.set_consent_danger(ss(danger));
                     }
                 }
                 None => self.say(format!("{}: {e:#}", tr("Install failed"))),
@@ -1420,7 +1627,7 @@ impl App {
 
     /// the key an edit of `key` is kept under in `pending`
     fn pkey(&self, key: &str) -> String {
-        if let Some(p) = self.reg.field(key).and_then(|f| f.live.as_deref()).filter(|p| *p != "device") {
+        if let Some(p) = self.reg().field(key).and_then(|f| f.live.as_deref()).filter(|p| *p != "device") {
             if let Some(id) = self.with_mouse(|m| m.id.clone()) {
                 return mouse_key(&id, p);
             }
@@ -1431,14 +1638,15 @@ impl App {
     /// keep `v` as an unsaved edit of `key` (in the edited monitor's layer when there is one),
     /// or drop the edit when `v` is what is stored anyway
     fn stage(&self, key: &str, v: Json) {
-        let Some(f) = self.reg.field(key) else { return };
+        let reg = self.reg();
+        let Some(f) = reg.field(key) else { return };
         if let Some(p) = f.live.as_deref() {
             self.live_stage(p, v);
             return;
         }
         if let Some(m) = self.on_monitor(key) {
             let pk = mon_key(&m, key);
-            let stored = self.store.borrow().get_monitor(&self.reg, &m, key);
+            let stored = self.store.borrow().get_monitor(&reg, &m, key);
             let everywhere = self.value_everywhere(f);
             let mut p = self.pending.borrow_mut();
             if stored.as_ref().is_some_and(|s| same_value(s, &v)) {
@@ -1458,7 +1666,7 @@ impl App {
     fn scope_choices(&self) -> Vec<Choice> {
         let id = self.page.borrow().clone();
         let has = self.query.borrow().trim().is_empty()
-            && self.reg.pages.iter().find(|p| p.page.id == id).is_some_and(|p| p.sections.iter().any(|s| s.field.iter().any(|f| f.per_monitor())));
+            && self.reg().pages.iter().find(|p| p.page.id == id).is_some_and(|p| p.sections.iter().any(|s| s.field.iter().any(|f| f.per_monitor())));
         let mons = self.monitors.borrow();
         if !has || mons.is_empty() {
             return vec![];
@@ -1624,14 +1832,15 @@ impl App {
     /// the name of a setting for a question that stands apart from its page; `key` may carry a monitor
     fn own_title(&self, key: &str) -> String {
         let (monitor, key) = kvarts_config::store::split_monitor_key(key).map(|(m, k)| (Some(m), k)).unwrap_or((None, key));
-        let title = self.reg.field(key).map(|f| f.title.get(&self.lang.borrow())).filter(|t| !t.is_empty()).unwrap_or_else(|| key.to_string());
+        let title = self.reg().field(key).map(|f| f.title.get(&self.lang.borrow())).filter(|t| !t.is_empty()).unwrap_or_else(|| key.to_string());
         monitor.map(|m| format!("{title} · {m}")).unwrap_or(title)
     }
 
     /// a value as its own page would name it
     fn own_value(&self, key: &str, v: &Json) -> String {
         let key = kvarts_config::store::split_monitor_key(key).map(|(_, k)| k).unwrap_or(key);
-        let f = self.reg.field(key);
+        let reg = self.reg();
+        let f = reg.field(key);
         match v {
             Json::Bool(on) => tr(if *on { "On" } else { "Off" }),
             Json::Number(n) => format!("{n} {}", f.and_then(|f| f.unit.clone()).unwrap_or_default()).trim().to_string(),
@@ -1656,7 +1865,7 @@ impl App {
     /// Another rice is about to be saved and settings of the user cover it: ask which to keep. False: nothing to ask.
     fn ask_own(&self, rice: &str) -> bool {
         let pending: Vec<String> = self.pending.borrow().keys().cloned().collect();
-        let own = kvarts_config::rice_switch::covering(&self.store.borrow(), &self.reg, &self.themes.borrow(), rice);
+        let own = kvarts_config::rice_switch::covering(&self.store.borrow(), &self.reg(), &self.themes.borrow(), rice);
         let mut rows: Vec<OwnRow> = vec![];
         let mut by_hand: Vec<String> = vec![];
         // what was changed in this very window is meant for the new rice
@@ -1751,12 +1960,12 @@ impl App {
     }
 
     fn field_shown(&self, f: &Field) -> bool {
-        (self.battery || !(f.key.starts_with("power.battery.") || f.key == "weather.battery")) && !matches!(f.kind, Kind::Data | Kind::Header | Kind::App | Kind::Icon) && (f.kind != Kind::List || picks(f)) && (f.kind != Kind::Font || is_theme_override(&f.key)) && self.visible(f) && f.live.as_deref().is_none_or(|p| p == "device" || self.with_mouse(|m| m.supports(p)) == Some(true)) && f.when.as_ref().is_none_or(|w| w.holds(&|k| self.shown_value(k)))
+        (self.battery || !(f.key.starts_with("power.battery.") || f.key.starts_with("power.lid_") || f.key == "weather.battery")) && !matches!(f.kind, Kind::Data | Kind::Header | Kind::App | Kind::Icon) && (f.kind != Kind::List || picks(f)) && self.visible(f) && f.state.as_deref().is_none_or(|s| !matches!(s, "keyboard.backlight" | "power.profile" | "power.charge_limit" | "sound.profile") || self.state_value(s).is_some()) && f.live.as_deref().is_none_or(|p| p == "device" || self.with_mouse(|m| m.supports(p)) == Some(true)) && f.when.as_ref().is_none_or(|w| w.holds(&|k| self.shown_value(k)))
     }
 
     /// the value the user has picked on this page, not only what is saved
     fn shown_value(&self, key: &str) -> Option<Json> {
-        self.lookup(key).or_else(|| self.reg.field(key).map(|f| self.default_for(f)))
+        self.lookup(key).or_else(|| self.reg().field(key).map(|f| self.default_for(f)))
     }
 
     /// does a field answer the search? `Some(true)` when it is bound to exactly the asked keys. Text is every
@@ -1791,7 +2000,7 @@ impl App {
         if q.is_empty() || KeyQuery::parse(&q).is_some_and(|k| k.only_keys) {
             return vec![];
         }
-        self.reg
+        self.reg()
             .pages
             .iter()
             .filter(|p| {
@@ -1810,7 +2019,7 @@ impl App {
     }
 
     /// what the main area shows
-    fn page_sections(&self) -> (String, String, Vec<Shown<'_>>) {
+    fn page_sections(&self) -> (String, String, Vec<Shown>) {
         let (title, subtitle, mut secs) = self.all_sections();
         if self.only_changed.get() {
             for s in secs.iter_mut() {
@@ -1830,13 +2039,14 @@ impl App {
         (secs.len(), settings().count(), settings().filter(|f| self.differs(f)).count())
     }
 
-    fn all_sections(&self) -> (String, String, Vec<Shown<'_>>) {
+    fn all_sections(&self) -> (String, String, Vec<Shown>) {
+        let reg = self.reg();
         let q = self.query.borrow().trim().to_lowercase();
         if !q.is_empty() {
             let keys = KeyQuery::parse(&q);
             // (no exact key hit, section): sections with exactly the asked keys come first
             let mut out = vec![];
-            for p in &self.reg.pages {
+            for p in &reg.pages {
                 for s in p.sections.iter().filter(|s| self.section_shown(s)) {
                     let mut hits: Vec<(bool, &Field)> = s
                         .field
@@ -1846,8 +2056,19 @@ impl App {
                         .collect();
                     hits.sort_by_key(|h| h.0);
                     if let Some(&(rank, _)) = hits.first() {
-                        let fields = hits.into_iter().map(|h| h.1).collect();
-                        out.push((rank, Shown { id: String::new(), layout: String::new(), preview: String::new(), title: format!("{} · {}", p.page.title.get(&self.lang.borrow()), s.title.get(&self.lang.borrow())), fields, fold: None }));
+                        let fields: Vec<Field> = hits.into_iter().map(|h| h.1.clone()).collect();
+                        let lang = self.lang.borrow();
+                        let sec_title = if let Some(eid) = &s.owner {
+                            let ext_name = kvarts_config::packages::find("extensions", eid)
+                                .and_then(|d| kvarts_config::manifest::Manifest::read(&d))
+                                .map(|m| m.name.get(&lang))
+                                .filter(|n| !n.is_empty())
+                                .unwrap_or_else(|| eid.clone());
+                            format!("{} · {} · {}", p.page.title.get(&lang), ext_name, s.title.get(&lang))
+                        } else {
+                            format!("{} · {}", p.page.title.get(&lang), s.title.get(&lang))
+                        };
+                        out.push((rank, Shown { id: String::new(), layout: String::new(), preview: String::new(), title: sec_title, fields, fold: None }));
                     }
                 }
             }
@@ -1855,17 +2076,25 @@ impl App {
             return (tr("Search"), format!("«{}»", self.query.borrow().trim()), out.into_iter().map(|s| s.1).collect());
         }
         let id = self.page.borrow().clone();
-        let Some(p) = self.reg.pages.iter().find(|p| p.page.id == id) else { return (String::new(), String::new(), vec![]) };
+        let Some(p) = reg.pages.iter().find(|p| p.page.id == id) else { return (String::new(), String::new(), vec![]) };
+        let detail_id = if id == "extensions" { self.ext_detail.borrow().clone() } else { String::new() };
         let secs = p
             .sections
             .iter()
+            .filter(|s| {
+                if !detail_id.is_empty() {
+                    s.owner.as_deref() == Some(detail_id.as_str())
+                } else {
+                    s.owner.is_none()
+                }
+            })
             .filter(|s| self.section_shown(s))
             .map(|s| Shown {
                 id: s.id.clone(),
                 layout: s.layout.clone().unwrap_or_default(),
                 preview: s.preview.clone().unwrap_or_default(),
                 title: s.title.get(&self.lang.borrow()),
-                fields: s.also.iter().filter_map(|k| self.reg.field(k)).chain(&s.field).filter(|f| self.field_shown(f)).collect(),
+                fields: s.also.iter().filter_map(|k| reg.field(k)).chain(&s.field).filter(|f| self.field_shown(f)).cloned().collect(),
                 fold: s.collapsed.map(|closed| {
                     let key = format!("{id}/{}", s.id);
                     let flipped = self.flipped.borrow().contains(&key);
@@ -1874,11 +2103,23 @@ impl App {
             })
             .filter(|s| !s.fields.is_empty())
             .collect();
+        if !detail_id.is_empty() {
+            let lang = self.lang.borrow().clone();
+            let dir = kvarts_config::packages::find("extensions", &detail_id);
+            let m = dir.as_deref().and_then(kvarts_config::manifest::Manifest::read).unwrap_or_default();
+            let title = {
+                let n = m.name.get(&lang);
+                if n.is_empty() { detail_id.clone() } else { n }
+            };
+            let sub = m.description.as_ref().map(|d| d.get(&lang)).unwrap_or_default();
+            return (title, sub, secs);
+        }
         (p.page.title.get(&self.lang.borrow()), p.page.subtitle.as_ref().map(|t| t.get(&self.lang.borrow())).unwrap_or_default(), secs)
     }
 
     fn rebuild(&self) {
         let Some(ui) = self.ui.upgrade() else { return };
+        let reg = self.reg();
         let scopes = self.scope_choices();
         if !scopes.iter().any(|c| c.value.as_str() == self.scope.borrow().as_str()) {
             self.scope.borrow_mut().clear();
@@ -1891,15 +2132,15 @@ impl App {
         let filtered = self.only_changed.get();
         ui.set_only_changed(filtered);
         let (title, subtitle, secs) = self.page_sections();
-        self.watch.set(secs.iter().flat_map(|s| s.fields.iter().filter_map(|f| Self::gallery_kind(f))).collect());
+        self.watch.set(secs.iter().flat_map(|s| s.fields.iter().filter_map(Self::gallery_kind)).collect());
         let searching = !self.query.borrow().trim().is_empty();
         let pages = self.found_pages(self.query.borrow().trim());
         ui.set_nothing_found(searching && secs.is_empty() && pages.is_empty());
         ui.set_found_pages(ModelRc::from(Rc::new(VecModel::from(pages.into_iter().map(|(v, l)| Choice { value: ss(v), label: ss(l), ..Default::default() }).collect::<Vec<_>>()))));
         let id = self.page.borrow().clone();
-        let page = self.reg.pages.iter().find(|p| p.page.id == id).map(|p| &p.page);
+        let page = reg.pages.iter().find(|p| p.page.id == id).map(|p| &p.page);
         // the bust: the page's own, else its group's
-        let hero = page.and_then(|p| p.hero.clone().or_else(|| self.reg.groups.iter().find(|g| g.id == p.group).and_then(|g| g.hero.clone())));
+        let hero = page.and_then(|p| p.hero.clone().or_else(|| reg.groups.iter().find(|g| g.id == p.group).and_then(|g| g.hero.clone())));
         let hero = if searching { String::new() } else { hero.unwrap_or_default() };
         let credit = page_art::hero_name(&hero);
         ui.set_hero_name(ss(if credit.is_empty() { String::new() } else { tr(credit) }));
@@ -1914,6 +2155,36 @@ impl App {
         let is_bt = id == "bluetooth" && !searching && !filtered;
         let is_upd = id == "updates" && !searching && !filtered;
         let live = is_wifi || is_bt || is_upd;
+        let ext_id = if id == "extensions" && !searching { self.ext_detail.borrow().clone() } else { String::new() };
+        if !ext_id.is_empty() {
+            let lang = self.lang.borrow().clone();
+            let dir = kvarts_config::packages::find("extensions", &ext_id);
+            let m = dir.as_deref().and_then(kvarts_config::manifest::Manifest::read).unwrap_or_default();
+            let mut meta_parts: Vec<String> = vec![];
+            if !m.version.is_empty() { meta_parts.push(format!("v{}", m.version)); }
+            if !m.author.is_empty() { meta_parts.push(m.author.clone()); }
+            if m.gpu { meta_parts.push("GPU".into()); }
+            let perms = kvarts_config::manifest::permissions_summary(&m.permissions, &lang);
+            let danger = kvarts_config::manifest::dangerous_warning(&m.permissions, &lang);
+            let dis = kvarts_config::disabled::get("extension", &ext_id);
+            let err = dis.clone().or_else(|| m.problem("extensions").map(|p| p.text(&lang))).unwrap_or_default();
+            let log = self.cached_ext_log(&ext_id, m.gpu, &err);
+            ui.set_ext_back_label(ss(format!("← {}", tr("Extensions"))));
+            ui.set_ext_detail_meta(ss(meta_parts.join(" · ")));
+            ui.set_ext_detail_perms(ss(perms));
+            ui.set_ext_detail_danger(ss(danger));
+            ui.set_ext_detail_error(ss(err));
+            ui.set_ext_detail_disabled(dis.is_some());
+            ui.set_ext_detail_log(ss(log));
+        } else {
+            ui.set_ext_back_label(ss(""));
+            ui.set_ext_detail_meta(ss(""));
+            ui.set_ext_detail_perms(ss(""));
+            ui.set_ext_detail_danger(ss(""));
+            ui.set_ext_detail_error(ss(""));
+            ui.set_ext_detail_disabled(false);
+            ui.set_ext_detail_log(ss(""));
+        }
         ui.set_about_page(is_about);
         ui.set_wifi_page(is_wifi);
         ui.set_bt_page(is_bt);
@@ -1922,12 +2193,12 @@ impl App {
         self.net.set_page(&id, searching);
         if is_about {
             let lang = self.lang.borrow().clone();
-            let fields: Vec<&Field> = page_def_fields(self.reg.pages.iter().find(|p| p.page.id == "about"));
+            let fields: Vec<&Field> = page_def_fields(reg.pages.iter().find(|p| p.page.id == "about"));
             let item = |key: &str| AboutItem {
                 label: ss(fields.iter().find(|f| f.key == key).map(|f| f.title.get(&lang)).unwrap_or_default()),
                 value: ss(about::value(key)),
             };
-            let keys = ["about.os", "about.kvarts", "about.kwin", "about.kernel", "about.host", "about.model", "about.cpu", "about.gpu", "about.uptime"];
+            let keys = ["about.os", "about.kvarts", "about.kwin", "about.kernel", "about.host", "about.model", "about.cpu", "about.gpu", "about.uptime", "about.disks"];
             ui.set_about_items(ModelRc::from(Rc::new(VecModel::from(keys.iter().map(|k| item(k)).collect::<Vec<_>>()))));
             let ((mu, mt), (du, dt)) = about::usage();
             let frac = |u: u64, t: u64| if t == 0 { 0.0 } else { (u as f64 / t as f64) as f32 };
@@ -1949,7 +2220,7 @@ impl App {
         let mut index = HashMap::new();
         // one column, in the order of the manifest: every row of every page then lines up on the same edges
         let mut shown: Vec<Section> = vec![];
-        let drawn_live = |fields: &[&Field]| is_about || live && fields.iter().all(|f| f.kind == Kind::Info);
+        let drawn_live = |fields: &[Field]| (is_about || live) && fields.iter().all(|f| f.kind == Kind::Info);
         let total = secs.iter().filter(|s| !drawn_live(&s.fields)).count();
         // (title, target) of every section for the tree: its place in `shown`, or -1, -2… for a part of a live view
         let mut spots: Vec<(String, String, i32)> = vec![];
@@ -1962,7 +2233,7 @@ impl App {
             }
             spots.push((sid.clone(), st.clone(), shown.len() as i32));
             let (fold, open) = fold.clone().unwrap_or((String::new(), true));
-            let fields: &[&Field] = if open { fields } else { &[] };
+            let fields: &[Field] = if open { fields } else { &[] };
             let rows: Vec<Row> = fields.iter().map(|f| self.make_row(f)).collect();
             let model = Rc::new(VecModel::from(rows));
             for (ri, f) in fields.iter().enumerate() {
@@ -2006,7 +2277,8 @@ impl App {
     }
 
     fn update_row(&self, key: &str) {
-        let Some(f) = self.reg.field(key) else { return };
+        let reg = self.reg();
+        let Some(f) = reg.field(key) else { return };
         if let Some((model, i)) = self.index.borrow().get(key) {
             model.set_row_data(*i, self.make_row(f));
         }
@@ -2025,22 +2297,30 @@ impl App {
         match f.kind {
             Kind::Gallery | Kind::Packages => Some(Self::pkg_kind(f)),
             Kind::Parts => Some("panel-parts".into()),
+            Kind::Extensions => Some("extensions".into()),
             _ => None,
         }
     }
 
-    /// packages came or went in a watched folder: redraw their rows only, so the page stays put
+    /// packages came or went in a watched folder: reload package settings manifests if a code package changed,
+    /// otherwise redraw only the affected gallery rows so the page stays put
     fn packages_changed(&self, c: watch::Changed) {
         if c.kinds.contains("themes") || c.kinds.contains("rices") {
             *self.themes.borrow_mut() = Themes::load();
         }
         // a preview picture may have been replaced under the same path
         self.images.borrow_mut().retain(|p, _| !c.paths.iter().any(|changed| p.starts_with(changed)));
+        if c.kinds.iter().any(|k| k == "rices" || kvarts_config::packages::SHELL_KINDS.contains(&k.as_str())) {
+            self.reload_registry();
+            self.rebuild();
+            return;
+        }
+        let reg = self.reg();
         let keys: Vec<String> = self
             .index
             .borrow()
             .keys()
-            .filter(|k| self.reg.field(k).and_then(Self::gallery_kind).is_some_and(|kind| c.kinds.contains(&kind)))
+            .filter(|k| reg.field(k).and_then(Self::gallery_kind).is_some_and(|kind| c.kinds.contains(&kind)))
             .cloned()
             .collect();
         for k in keys {
@@ -2088,18 +2368,18 @@ impl App {
         }
     }
 
-    /// groups that have pages, in the order of the sidebar: (id, title, page ids)
-    fn groups(&self) -> Vec<(String, String, Vec<&kvarts_config::Page>)> {
-        let mut ids: Vec<&str> = self.reg.groups.iter().map(|g| g.id.as_str()).collect();
-        for p in &self.reg.pages {
+    /// groups that have pages, in the order of the sidebar: (id, title, page defs)
+    fn groups<'a>(&self, reg: &'a Registry) -> Vec<(String, String, Vec<&'a kvarts_config::Page>)> {
+        let mut ids: Vec<&str> = reg.groups.iter().map(|g| g.id.as_str()).collect();
+        for p in &reg.pages {
             if !ids.contains(&p.page.group.as_str()) {
                 ids.push(&p.page.group);
             }
         }
         ids.into_iter()
             .map(|gid| {
-                let title = self.reg.groups.iter().find(|g| g.id == gid).map(|g| g.title.get(&self.lang.borrow())).unwrap_or_else(|| gid.to_string());
-                (gid.to_string(), title, self.reg.pages.iter().map(|p| &p.page).filter(|p| p.group == gid).collect::<Vec<_>>())
+                let title = reg.groups.iter().find(|g| g.id == gid).map(|g| g.title.get(&self.lang.borrow())).unwrap_or_else(|| gid.to_string());
+                (gid.to_string(), title, reg.pages.iter().map(|p| &p.page).filter(|p| p.group == gid).collect::<Vec<_>>())
             })
             .filter(|g| !g.2.is_empty())
             .collect()
@@ -2108,17 +2388,18 @@ impl App {
     /// the sidebar tree and the path in the strip
     fn refresh_tree(&self) {
         let Some(ui) = self.ui.upgrade() else { return };
+        let reg = self.reg();
         let lang = self.lang.borrow().clone();
         let current = self.page.borrow().clone();
         let searching = !self.query.borrow().trim().is_empty();
         let open = self.open_groups.borrow().clone();
         let sections = self.spots.borrow();
-        let total = self.reg.pages.len();
+        let total = reg.pages.len();
         // a flat list has every page of every group in it, and neither groups nor sections
         let flat = ui.global::<Style>().get_nav_list();
         let mut n = 0;
         let mut items = vec![];
-        for (gi, (gid, gtitle, pages)) in self.groups().into_iter().enumerate() {
+        for (gi, (gid, gtitle, pages)) in self.groups(&reg).into_iter().enumerate() {
             let here = pages.iter().any(|p| p.id == current);
             let is_open = open.contains(&gid);
             items.push(TreeItem {
@@ -2177,7 +2458,7 @@ impl App {
     /// open the group of the current page
     fn open_own_group(&self) {
         let page = self.page.borrow().clone();
-        if let Some(p) = self.reg.pages.iter().find(|p| p.page.id == page) {
+        if let Some(p) = self.reg().pages.iter().find(|p| p.page.id == page) {
             self.open_groups.borrow_mut().insert(p.page.group.clone());
         }
     }
@@ -2191,8 +2472,9 @@ impl App {
     }
 
     fn set_value(&self, key: &str, val: Json) {
-        let Some(f) = self.reg.field(key) else { return };
-        if f.state.is_some() && f.state.as_deref() != Some("time.set") {
+        let reg = self.reg();
+        let Some(f) = reg.field(key) else { return };
+        if f.state.is_some() && !matches!(f.state.as_deref(), Some("time.set" | "about.host")) {
             self.state_set(f, val);
             return;
         }
@@ -2207,7 +2489,7 @@ impl App {
         if key == "locale.lang" {
             self.sync_lang();
         }
-        if key == "theme.name" || key == "locale.lang" || self.reg.is_condition(key) || f.live.as_deref() == Some("device") || self.reg.field(key).is_some_and(|f| matches!(f.kind, Kind::Packages)) {
+        if key == "theme.name" || key == "locale.lang" || key == "extensions.safe_mode" || reg.is_condition(key) || f.live.as_deref() == Some("device") || reg.field(key).is_some_and(|f| matches!(f.kind, Kind::Packages)) {
             // swatches/base values of every row change; a package's sections come and go with its pick
             self.rebuild();
         } else {
@@ -2226,7 +2508,8 @@ impl App {
     /// the snow page's dates: a day the chosen month does not have cannot be picked (31 April becomes 30)
     fn fit_day(&self, key: &str) {
         let Some((end, "month" | "day")) = key.strip_prefix("weather.").and_then(|k| k.split_once('_')) else { return };
-        let at = |part: &str| self.reg.field(&format!("weather.{end}_{part}")).map(|f| self.value(f));
+        let reg = self.reg();
+        let at = |part: &str| reg.field(&format!("weather.{end}_{part}")).map(|f| self.value(f));
         let (Some(month), Some(day)) = (at("month"), at("day")) else { return };
         let last = month_days(month.as_str().and_then(|m| m.parse().ok()).unwrap_or(1));
         if day.as_f64().is_some_and(|d| d > f64::from(last)) {
@@ -2245,7 +2528,8 @@ impl App {
     }
 
     fn set_text(&self, key: &str, t: &str) {
-        let Some(f) = self.reg.field(key) else { return };
+        let reg = self.reg();
+        let Some(f) = reg.field(key) else { return };
         if f.transient {
             self.transient.borrow_mut().insert(key.to_string(), json!(t));
             self.field_ok(key);
@@ -2273,7 +2557,8 @@ impl App {
     }
 
     fn slide(&self, key: &str, frac: f64) {
-        let Some(f) = self.reg.field(key) else { return };
+        let reg = self.reg();
+        let Some(f) = reg.field(key) else { return };
         let (min, max, step) = (f.min.unwrap_or(0.0), f.max.unwrap_or(100.0), f.step.unwrap_or(1.0).max(0.0001));
         let v = (min + frac * (max - min)).clamp(min, max);
         let v = (((v - min) / step).round() * step + min).clamp(min, max);
@@ -2282,7 +2567,8 @@ impl App {
 
     /// a switch of an `apps` list: "on:ID" or "off:ID"
     fn app_op(&self, key: &str, op: &str) {
-        let Some(f) = self.reg.field(key) else { return };
+        let reg = self.reg();
+        let Some(f) = reg.field(key) else { return };
         if f.state.as_deref() == Some("autostart") {
             self.autostart_op(f, op);
             return;
@@ -2305,13 +2591,15 @@ impl App {
     }
 
     fn list_op(&self, key: &str, op: &str) {
-        let Some(f) = self.reg.field(key) else { return };
+        let reg = self.reg();
+        let Some(f) = reg.field(key) else { return };
         let list = list_after(strings(&self.value(f)), op, f.max.map(|m| m as usize));
         self.set_value(key, json!(list));
     }
 
     fn bind_op(&self, key: &str, op: &str) {
-        let Some(f) = self.reg.field(key) else { return };
+        let reg = self.reg();
+        let Some(f) = reg.field(key) else { return };
         let mut list: Vec<String> = self.value(f).as_array().map(|a| a.iter().filter_map(|x| x.as_str().map(str::to_owned)).collect()).unwrap_or_default();
         let parts: Vec<&str> = op.splitn(4, ':').collect();
         match parts.as_slice() {
@@ -2353,7 +2641,8 @@ impl App {
 
     /// drag and drop in the window-button editor: "drop|CODE|FROMZONE|FROMIDX|TOZONE|TOIDX" (zones l c r; p = palette, x = off)
     fn buttons_op(&self, key: &str, op: &str) {
-        let Some(f) = self.reg.field(key) else { return };
+        let reg = self.reg();
+        let Some(f) = reg.field(key) else { return };
         let mut z = split_zones(self.value(f).as_str().unwrap_or("||"));
         let p: Vec<&str> = op.split('|').collect();
         let zi = |s: &str| match s { "l" => Some(0), "c" => Some(1), "r" => Some(2), _ => None };
@@ -2378,28 +2667,31 @@ impl App {
     }
 
     fn parts_op(&self, key: &str, op: &str) {
-        let Some(f) = self.reg.field(key) else { return };
+        let reg = self.reg();
+        let Some(f) = reg.field(key) else { return };
         let mut list = split_parts(self.value(f).as_str().unwrap_or(""));
         edit_parts(&mut list, op);
         self.set_value(key, json!(list.join(",")));
     }
 
     fn step(&self, key: &str, dir: i32) {
-        let Some(f) = self.reg.field(key) else { return };
+        let reg = self.reg();
+        let Some(f) = reg.field(key) else { return };
         let (min, max, step) = (f.min.unwrap_or(0.0), f.max.unwrap_or(100.0), f.step.unwrap_or(1.0));
         let cur = self.value(f).as_f64().unwrap_or(min);
         self.set_value(key, json!((cur + dir as f64 * step).clamp(min, max)));
     }
 
     fn reset_key(&self, key: &str) {
+        let reg = self.reg();
         // the hint of a monitor's own value (in "All monitors" mode): forget that monitor's override
         if let Some((m, k)) = split_mon_key(key) {
             let pk = mon_key(m, k);
-            if self.store.borrow().get_monitor(&self.reg, m, k).is_some() { self.pending.borrow_mut().insert(pk, Json::Null); } else { self.pending.borrow_mut().remove(&pk); }
+            if self.store.borrow().get_monitor(&reg, m, k).is_some() { self.pending.borrow_mut().insert(pk, Json::Null); } else { self.pending.borrow_mut().remove(&pk); }
             self.rebuild();
             return;
         }
-        let Some(f) = self.reg.field(key) else { return };
+        let Some(f) = reg.field(key) else { return };
         let blank = is_theme_override(key) && matches!(f.kind, Kind::Color | Kind::Text);
         let v = if self.on_monitor(key).is_some() { self.value_everywhere(f) } else if blank { json!("") } else { self.default_for(f) };
         self.stage(key, v);
@@ -2515,6 +2807,14 @@ impl App {
             t.set_bt_looking(ss(tr("Looking for devices…")));
             t.set_bt_hint(ss(tr("Press Search to find nearby devices.")));
             t.set_bt_pair(ss(tr("Pair")));
+            t.set_ext_none(ss(tr("No extensions installed yet.")));
+            t.set_ext_running(ss(tr("Running")));
+            t.set_ext_disabled(ss(tr("Disabled")));
+            t.set_ext_broken(ss(tr("Won't run")));
+            t.set_ext_configure(ss(tr("Settings")));
+            t.set_ext_reenable(ss(tr("Enable again")));
+            t.set_ext_logs(ss(tr("Logs")));
+            t.set_danger_tag(ss(tr("⚠ Risk")));
         }
         self.net.refresh_lang();
     }
@@ -2601,14 +2901,15 @@ impl App {
 
     /// `take`: settings of the user that make way for the rice being put on
     fn save_with(&self, take: &[String]) {
+        let reg = self.reg();
         let pending: Vec<(String, Json)> = self.pending.borrow().iter().map(|(k, v)| (k.clone(), v.clone())).collect();
         // equal to what the (new) theme or schema gives anyway: store nothing, so it keeps following the theme
-        let defaults: HashMap<String, Json> = pending.iter().filter_map(|(k, _)| self.reg.field(k).map(|f| (k.clone(), self.default_for(f)))).collect();
+        let defaults: HashMap<String, Json> = pending.iter().filter_map(|(k, _)| reg.field(k).map(|f| (k.clone(), self.default_for(f)))).collect();
         let mut refused = false;
         {
             let mut st = self.store.borrow_mut();
             let rice = pending.iter().find(|(k, _)| k == "rice.name").and_then(|(_, v)| v.as_str());
-            if let Some(Err(e)) = rice.map(|r| kvarts_config::rice_switch::switch(&mut st, &self.reg, r, take)) {
+            if let Some(Err(e)) = rice.map(|r| kvarts_config::rice_switch::switch(&mut st, &reg, r, take)) {
                 drop(st);
                 self.say(format!("{}: {e:#}", tr("Save failed")));
                 return;
@@ -2621,12 +2922,12 @@ impl App {
                 if let Some((m, key)) = split_mon_key(k) {
                     if v.is_null() {
                         st.remove_monitor(m, key);
-                    } else if let Err(e) = st.set_monitor(&self.reg, m, key, v) {
+                    } else if let Err(e) = st.set_monitor(&reg, m, key, v) {
                         eprintln!("kvarts-settings: {e}");
                     }
                     continue;
                 }
-                let Some(f) = self.reg.field(k) else { continue };
+                let Some(f) = reg.field(k) else { continue };
                 let blank = Self::is_blank_override(f, v);
                 if blank || (!is_theme_override(k) && defaults.get(k).is_some_and(|d| same_value(v, d))) {
                     st.remove(k);
@@ -2660,17 +2961,30 @@ impl App {
     }
 
     fn reset_page(&self) {
+        let reg = self.reg();
         let (_, _, secs) = self.page_sections();
         // a reset also covers what is folded or hidden by a condition just now
         let id = self.page.borrow().clone();
-        let all: Vec<&Field> = if self.query.borrow().trim().is_empty() {
-            self.reg.pages.iter().filter(|p| p.page.id == id).flat_map(|p| p.sections.iter().filter(|s| s.gate.is_none() || self.section_shown(s))).flat_map(|s| s.field.iter().filter(|f| self.visible(f))).collect()
+        let detail_id = if id == "extensions" { self.ext_detail.borrow().clone() } else { String::new() };
+        let keys: Vec<String> = if self.query.borrow().trim().is_empty() {
+            reg.pages
+                .iter()
+                .filter(|p| p.page.id == id)
+                .flat_map(|p| {
+                    p.sections.iter().filter(|s| {
+                        let owner_match = if !detail_id.is_empty() { s.owner.as_deref() == Some(detail_id.as_str()) } else { s.owner.is_none() };
+                        owner_match && (s.gate.is_none() || self.section_shown(s))
+                    })
+                })
+                .flat_map(|s| s.field.iter().filter(|f| self.visible(f)))
+                .filter(|f| !matches!(f.kind, Kind::Action))
+                .map(|f| f.key.clone())
+                .collect()
         } else {
-            secs.iter().flat_map(|s| s.fields.iter().copied()).collect()
+            secs.iter().flat_map(|s| s.fields.iter()).filter(|f| !matches!(f.kind, Kind::Action)).map(|f| f.key.clone()).collect()
         };
-        let keys: Vec<String> = all.iter().filter(|f| !matches!(f.kind, Kind::Action)).map(|f| f.key.clone()).collect();
         for k in keys {
-            let Some(f) = self.reg.field(&k) else { continue };
+            let Some(f) = reg.field(&k) else { continue };
             let blank = is_theme_override(&k) && matches!(f.kind, Kind::Color | Kind::Text);
             let v = if self.on_monitor(&k).is_some() { self.value_everywhere(f) } else if blank { json!("") } else { self.default_for(f) };
             self.stage(&k, v);
@@ -2679,16 +2993,18 @@ impl App {
     }
 
     fn clear_theme_overrides(&self) {
-        let keys: Vec<String> = self.reg.fields().filter(|f| is_theme_override(&f.key)).map(|f| f.key.clone()).collect();
+        let reg = self.reg();
+        let keys: Vec<String> = reg.fields().filter(|f| is_theme_override(&f.key)).map(|f| f.key.clone()).collect();
         for k in keys {
-            let Some(f) = self.reg.field(&k) else { continue };
+            let Some(f) = reg.field(&k) else { continue };
             let v = if matches!(f.kind, Kind::Color | Kind::Text) { json!("") } else { self.default_for(f) };
             if v == self.committed(f) { self.pending.borrow_mut().remove(&k); } else { self.pending.borrow_mut().insert(k, v); }
         }
     }
 
     fn action(&self, key: &str) {
-        if self.reg.field(key).is_some_and(|f| self.state_action(f)) {
+        let reg = self.reg();
+        if reg.field(key).is_some_and(|f| self.state_action(f)) {
             return;
         }
         match key {
@@ -2700,11 +3016,11 @@ impl App {
                 let kind = k.rsplit(".install_").next().unwrap_or("").replace('_', "-");
                 self.browse(&format!("install:{kind}:"), "archive");
             }
-            k if self.reg.field(k).is_some_and(|f| f.kind == Kind::Text && f.browse.is_some()) => {
-                let what = self.reg.field(k).and_then(|f| f.browse.clone()).unwrap_or_default();
+            k if reg.field(k).is_some_and(|f| f.kind == Kind::Text && f.browse.is_some()) => {
+                let what = reg.field(k).and_then(|f| f.browse.clone()).unwrap_or_default();
                 self.browse(k, &what);
             }
-            k if is_theme_override(k) && self.reg.field(k).is_some_and(|f| f.kind == Kind::Font) => self.pick_show(k),
+            k if reg.field(k).is_some_and(|f| f.kind == Kind::Font) => self.pick_show(k),
             "catalog.action.sync" => {
                 let url = self.lookup("catalog.url").and_then(|v| v.as_str().map(str::to_owned)).unwrap_or_default();
                 if url.trim().is_empty() {
@@ -2752,8 +3068,7 @@ impl App {
                 }
                 let res = self.resolved();
                 // the whole look goes into the theme, not only colours: frame, panel, icons, animations…
-                let carry: Vec<(String, Json)> = self
-                    .reg
+                let carry: Vec<(String, Json)> = reg
                     .fields()
                     .filter(|f| ["wm.deco", "slot.", "look.", "shell.", "anim."].iter().any(|p| f.key.starts_with(p)))
                     .filter(|f| !f.transient && !matches!(f.kind, Kind::Action))
@@ -2773,7 +3088,7 @@ impl App {
                 }
             }
             _ => {
-                if let Some(f) = self.reg.field(key) {
+                if let Some(f) = reg.field(key) {
                     if let Some(t) = &f.apply {
                         let cmd = kvarts_config::apply::render(t, &Json::Null, &|k| self.lookup(k));
                         let tx = self.done.clone();
@@ -2806,7 +3121,7 @@ impl App {
             }
         }
         let id = kvarts_config::rice_make::id_of(&name);
-        let saved = kvarts_config::rice_make::save(&id, &name, wallpaper, &self.reg, &self.themes.borrow(), &st);
+        let saved = kvarts_config::rice_make::save(&id, &name, wallpaper, &self.reg(), &self.themes.borrow(), &st);
         match saved {
             Ok(saved) => {
                 *self.themes.borrow_mut() = Themes::load();
@@ -2902,14 +3217,19 @@ fn main() -> Result<(), slint::PlatformError> {
     let first = reg.pages.first().map(|p| p.page.id.clone()).unwrap_or_default();
     // an older page id (a merged page) still opens the page that has its settings now
     let last = last_page_file().and_then(|f| std::fs::read_to_string(f).ok()).filter(|_| std::env::args().nth(1).is_none());
-    let (start, start_toc) = std::env::args()
+    let (start, mut start_toc) = std::env::args()
         .nth(1)
         .or_else(|| last.map(|l| l.trim().to_string()))
         .and_then(|a| reg.resolve_page(&a))
         .unwrap_or((first, String::new()));
+    let start_ext = if start == "extensions" && !start_toc.is_empty() {
+        std::mem::take(&mut start_toc)
+    } else {
+        String::new()
+    };
     let app = Rc::new(App {
         keys: Default::default(),
-        reg,
+        reg: RefCell::new(Rc::new(reg)),
         themes: RefCell::new(themes0),
         lang: RefCell::new(lang),
         catalog_stamp: Cell::new(catalog_stamp()),
@@ -2951,6 +3271,8 @@ fn main() -> Result<(), slint::PlatformError> {
         spots: Default::default(),
         tree: Default::default(),
         only_changed: Cell::new(false),
+        ext_detail: RefCell::new(start_ext),
+        ext_logs: RefCell::new(HashMap::new()),
         fp: RefCell::new(Default::default()),
         asking: Default::default(),
         own: Default::default(),
@@ -2969,8 +3291,31 @@ fn main() -> Result<(), slint::PlatformError> {
 
     {
         let app = app.clone();
+        ui.on_ext_back(move || {
+            app.ext_detail.borrow_mut().clear();
+            app.rebuild();
+        });
+    }
+    {
+        let app = app.clone();
+        ui.on_ext_reenable(move || {
+            let id = app.ext_detail.borrow().clone();
+            if !id.is_empty() {
+                match kvarts_config::disabled::enable("extension", &id) {
+                    Ok(_) => {
+                        app.say(format!("{} · {id}", tr("Enabled")));
+                        app.rebuild();
+                    }
+                    Err(e) => app.say(format!("{e}")),
+                }
+            }
+        });
+    }
+    {
+        let app = app.clone();
         ui.on_select(move |id| {
             *app.page.borrow_mut() = id.to_string();
+            app.ext_detail.borrow_mut().clear();
             if let Some(file) = last_page_file() {
                 // forgetting the page is no reason to complain
                 let _ = file.parent().map(std::fs::create_dir_all);
@@ -3026,10 +3371,11 @@ fn main() -> Result<(), slint::PlatformError> {
     {
         let app = app.clone();
         ui.global::<Edit>().on_picked(move |k, v| {
-            match app.reg.field(&k).map(|f| f.kind) {
+            match app.reg().field(&k).map(|f| f.kind) {
                 Some(Kind::List) => app.list_op(&k, &v),
                 Some(Kind::Binds) => app.bind_op(&k, &v),
                 Some(Kind::Apps) => app.app_op(&k, &v),
+                Some(Kind::Extensions) => app.ext_op(&k, &v),
                 Some(Kind::Shortcut | Kind::Commands) => app.shortcut_op(&k, &v),
                 Some(Kind::Buttons) => app.buttons_op(&k, &v),
                 Some(Kind::Parts) => app.parts_op(&k, &v),
@@ -3454,6 +3800,22 @@ file:///pkg/Main.qml:44: TypeError: Cannot read property 'bar' of null\n";
         assert_eq!(extract_qml_error(log, "/other/"), None);
         assert_eq!(extract_qml_error("\u{1b}[33mWARN\u{1b}[0m /pkg/M.qml: TypeError: x\n", "/pkg/").as_deref(), Some("WARN /pkg/M.qml: TypeError: x"));
     }
+}
+
+/// Recent journal lines of a standalone extension unit (for troubleshooting a disabled or failing extension).
+fn ext_journal_log(id: &str, gpu: bool) -> String {
+    if !kvarts_config::manifest::Manifest::valid_id(id) {
+        return String::new();
+    }
+    let unit = if gpu { format!("kvarts-ext-gpu@{id}.service") } else { format!("kvarts-ext@{id}.service") };
+    let out = std::process::Command::new("journalctl")
+        .args(["--user", "-u", &unit, "--since", "-15m", "-n", "12", "-o", "cat", "--no-pager"])
+        .output()
+        .ok()
+        .filter(|o| o.status.success())
+        .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
+        .unwrap_or_default();
+    strip_ansi(out.trim())
 }
 
 /// The latest QML error of the package in `dir`, from the journal of the process that runs the slot (last 10 minutes).

@@ -53,10 +53,18 @@ impl App {
     /// Change it: shown at once, made in the background; a failure puts the system's value back and says why.
     pub(crate) fn state_set(&self, f: &Field, v: Json) {
         let Some(s) = f.state.clone() else { return };
-        if s != "time.set" {
+        if !matches!(s.as_str(), "time.set" | "about.host") {
+            if self.states.borrow().get(&s) == Some(&v) {
+                return;
+            }
             self.states.borrow_mut().insert(s.clone(), v.clone());
         }
-        if self.reg.is_condition(&f.key) { self.rebuild() } else { self.update_row(&f.key) }
+        // switching the audio device or profile changes the active volume/mute/balance/ports too
+        let refresh_sound = matches!(s.as_str(), "sound.sink" | "sound.source" | "sound.profile");
+        if refresh_sound {
+            self.states.borrow_mut().retain(|k, _| !k.starts_with("sound.") || k == &s);
+        }
+        if self.reg().is_condition(&f.key) || refresh_sound { self.rebuild() } else { self.update_row(&f.key) }
         let tx = self.done.clone();
         let title = f.title.get(&self.lang.borrow()).to_string();
         std::thread::spawn(move || {
@@ -99,6 +107,15 @@ impl App {
                 row.label = ss("2026-12-21 14:05");
                 row.button = ss(f.button.as_ref().map(|b| b.get(&self.lang.borrow())).unwrap_or_else(|| tr("Set")));
             }
+            "about.host" => {
+                row.kind = ss("text");
+                let cur = self.transient.borrow().get(&f.key).and_then(|v| v.as_str().map(str::to_owned))
+                    .or_else(|| self.state_value(s).and_then(|v| v.as_str().map(str::to_owned)))
+                    .unwrap_or_default();
+                row.text = ss(cur);
+                row.label = ss("my-computer");
+                row.button = ss(f.button.as_ref().map(|b| b.get(&self.lang.borrow())).unwrap_or_else(|| tr("Rename")));
+            }
             "autostart" => {
                 row.kind = ss("apps");
                 let items: Vec<BindItem> = desktop::autostart(&self.lang.borrow())
@@ -119,7 +136,11 @@ impl App {
                     .collect();
                 if !cur.is_empty() && !choices.iter().any(|c| c.value == cur.as_str()) {
                     // set elsewhere to a program that does not say it opens this
-                    let name = desktop::entry(&cur, &self.lang.borrow()).map(|e| e.name).unwrap_or_else(|| cur.clone());
+                    let name = if s.starts_with("default:") || s == "terminal" {
+                        desktop::entry(&cur, &self.lang.borrow()).map(|e| e.name).unwrap_or_else(|| cur.clone())
+                    } else {
+                        cur.clone()
+                    };
                     choices.insert(0, crate::Choice { value: ss(&cur), label: ss(name), ..Default::default() });
                 }
                 if cur.is_empty() {
@@ -148,6 +169,15 @@ impl App {
                     self.field_error(&f.key, tr("Type the date and time as 2026-12-21 14:05"));
                 } else {
                     self.state_set(f, typed);
+                }
+            }
+            Some("about.host") => {
+                let typed = self.transient.borrow().get(&f.key).cloned().unwrap_or(json!(""));
+                let name = typed.as_str().unwrap_or("").trim();
+                if !state::valid_hostname(name) {
+                    self.field_error(&f.key, tr("Use only letters, digits and hyphens (no spaces)"));
+                } else {
+                    self.state_set(f, json!(name));
                 }
             }
             _ => return false,

@@ -19,6 +19,9 @@ import QtQuick
 //   Network.watch()           say it every 2 s while a menu is open: read often and look for networks
 //   Network.setWifi(on), setAirplane(on), setHotspot(on), connectTo(ssid, device, password), activate(key), disconnect(id), forget(ssid)
 //   Network.share(ssid)       puts the QR code of a saved network into state.share; "" removes it
+//   Network.fetch(url[, opts], cb)  controlled HTTP(S) GET via kvarts-netd (requires `net.internet` permission);
+//                             honors the system proxy; opts = { headers, cache, maxBytes };
+//                             cb({ ok, status, body, json, contentType, error })
 Singleton {
     id: root
     readonly property bool connected: sock.connected
@@ -70,10 +73,89 @@ Singleton {
 
     function send(cmd) { sock.send(cmd) }
 
+    // Controlled HTTP(S) GET client (`net.internet` permission, routed through kvarts-netd + active proxy)
+    property int _reqSeq: 0
+    property var _pending: ({})
+    property var _queuedFetch: []
+
+    function fetch(url, optsOrCb, maybeCb) {
+        const opts = typeof optsOrCb === "function" ? ({}) : (optsOrCb || ({}))
+        const cb = typeof optsOrCb === "function" ? optsOrCb : maybeCb
+        const id = "http-" + (++_reqSeq) + "-" + Date.now()
+        const hdrs = []
+        if (Array.isArray(opts.headers)) {
+            for (const h of opts.headers) if (Array.isArray(h) && h.length >= 2) hdrs.push([String(h[0]), String(h[1])])
+        } else if (opts.headers && typeof opts.headers === "object") {
+            for (const k in opts.headers) hdrs.push([String(k), String(opts.headers[k])])
+        }
+        const msg = {
+            cmd: "http_fetch",
+            id: id,
+            url: String(url || ""),
+            headers: hdrs,
+            cache_secs: Math.max(0, Math.min(3600, Math.round(Number(opts.cache || 0)))),
+            max_bytes: Math.max(0, Math.round(Number(opts.maxBytes || 0)))
+        }
+        if (typeof cb === "function") {
+            _pending[id] = { cb: cb, at: Date.now() }
+            fetchSweep.running = true
+        }
+        if (sock.connected) sock.send(msg)
+        else _queuedFetch = _queuedFetch.concat([msg])
+        return id
+    }
+
+    Timer {
+        id: fetchSweep
+        interval: 2000
+        repeat: true
+        running: false
+        onTriggered: {
+            const now = Date.now()
+            let left = 0
+            for (const id in root._pending) {
+                if (now - root._pending[id].at > 20000) {
+                    const cb = root._pending[id].cb
+                    delete root._pending[id]
+                    try { cb({ ok: false, status: 0, body: "", json: null, contentType: "", error: "timed out or permission denied" }) } catch (e) { console.warn("Network.fetch:", e) }
+                } else {
+                    left++
+                }
+            }
+            if (left === 0) fetchSweep.running = false
+        }
+    }
+
     KvartsSocket {
         id: sock
         name: "net"
+        onConnectedChanged: {
+            if (!connected || root._queuedFetch.length === 0) return
+            const q = root._queuedFetch
+            root._queuedFetch = []
+            for (const m of q) sock.send(m)
+        }
         onMessage: e => {
+            if (e.type === "http_response") {
+                const entry = root._pending[e.id]
+                if (!entry) return
+                delete root._pending[e.id]
+                let parsed = null
+                if (e.body && (String(e.content_type || "").indexOf("json") >= 0 || e.body.trim().startsWith("{") || e.body.trim().startsWith("["))) {
+                    try { parsed = JSON.parse(e.body) } catch (_) {}
+                }
+                try {
+                    entry.cb({
+                        ok: Boolean(e.ok),
+                        status: Number(e.status) || 0,
+                        body: e.body || "",
+                        json: parsed,
+                        contentType: e.content_type || "",
+                        error: e.error || ""
+                    })
+                } catch (err) { console.warn("Network.fetch:", err) }
+                return
+            }
             if (e.type !== "snapshot") return
             root.proxy.mode = e.mode
             root.proxy.enabled = e.active

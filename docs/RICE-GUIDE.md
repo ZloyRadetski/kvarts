@@ -319,7 +319,7 @@ installs it with the same question as `rice install`.
 
 ### What a rice may not set
 
-No setting whose key starts with `about.`, `autostart.`, `bluetooth.`, `capture.`, `catalog.`, `clipboard.`, `defaults.`, `display.`, `file_picker.`, `general.`, `keyboard.`, `keys.`, `locale.`, `looks.`, `mouse.`, `notifications.`, `picker.`, `polkit.`, `power.`, `privacy.`, `proxy.`, `record.`, `rice.`, `session.`, `shelf.`, `sound.`, `taskbar.`, `text.`, `time.`, `updates.`, `wifi.`, `wm.`; except `wm.deco_radius`, `wm.pin_border`, `notifications.time_line`, `looks.card_width`, `looks.tilt`, `looks.dim`, `looks.visible`.
+No setting whose key starts with `about.`, `autostart.`, `bluetooth.`, `capture.`, `catalog.`, `clipboard.`, `defaults.`, `display.`, `extensions.`, `file_picker.`, `general.`, `keyboard.`, `keys.`, `locale.`, `login.`, `looks.`, `mouse.`, `notifications.`, `picker.`, `polkit.`, `power.`, `privacy.`, `proxy.`, `record.`, `rice.`, `session.`, `shelf.`, `sound.`, `taskbar.`, `text.`, `time.`, `updates.`, `wifi.`, `wm.`; except `wm.deco_radius`, `wm.pin_border`, `notifications.time_line`, `looks.card_width`, `looks.tilt`, `looks.dim`, `looks.visible`.
 
 ### Keys of style.toml
 

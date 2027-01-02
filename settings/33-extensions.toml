@@ -1,0 +1,33 @@
+[page]
+id = "extensions"
+group = "desktop"
+order = 18
+icon = "applications-other"
+tint = "purple"
+tag = "EXT"
+title = "Extensions"
+subtitle = "Independent third-party packages (overlays, utilities, custom windows). Each enabled extension runs in its own isolated process with resource limits."
+
+[[section]]
+id = "installed"
+title = "Installed extensions"
+
+  [[section.field]]
+  key = "extensions.enabled"
+  kind = "extensions"
+  source = "extensions"
+  default = []
+  title = "Extensions"
+  desc = "Toggle extensions on or off. Open an extension's settings to configure it in real time."
+
+[[section]]
+id = "safety"
+title = "Safety"
+collapsed = true
+
+  [[section.field]]
+  key = "extensions.safe_mode"
+  kind = "toggle"
+  default = false
+  title = "Safe mode (pause all extensions)"
+  desc = "Stops every extension immediately without changing which ones are enabled."

@@ -21,3 +21,14 @@ title = "Login screen"
   default = "kvarts"
   title = "Login screen package"
   desc = "A QML package in ~/.local/share/kvarts/greeter."
+
+[[section]]
+id = "autologin"
+title = "Automatic login"
+
+  [[section.field]]
+  key = "login.autologin"
+  kind = "toggle"
+  default = false
+  title = "Log in automatically"
+  desc = "Start the desktop without asking for a password on boot. Takes effect when the login screen is applied again."

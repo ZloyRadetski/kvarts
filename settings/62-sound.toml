@@ -16,31 +16,83 @@ title = "Output"
   [[section.field]]
   key = "sound.sink"
   kind = "choice"
-  source = "sinks"
-  transient = true
-  apply = "wpctl set-default {value}"
+  state = "sound.sink"
   title = "Output device"
 
   [[section.field]]
+  key = "sound.profile"
+  kind = "choice"
+  state = "sound.profile"
+  title = "Device profile"
+  desc = "Switches Bluetooth headphones (A2DP / headset) or HDMI and surround modes."
+
+  [[section.field]]
   key = "sound.volume"
-  device = true
   kind = "slider"
+  state = "sound.volume"
+  when = { key = "sound.overamp", is = false }
   min = 0
   max = 100
   step = 1
   unit = "%"
   default = 60
-  apply = "wpctl set-volume @DEFAULT_AUDIO_SINK@ {value}%"
   title = "Volume"
 
   [[section.field]]
-  key = "sound.mute"
-  device = true
+  key = "sound.volume_boost"
+  kind = "slider"
+  state = "sound.volume"
+  when = { key = "sound.overamp", is = true }
+  min = 0
+  max = 150
+  step = 1
+  unit = "%"
+  default = 60
+  title = "Volume"
+  desc = "Over-amplification is enabled (up to 150%)."
+
+  [[section.field]]
+  key = "sound.overamp"
   kind = "toggle"
   default = false
-  apply = "wpctl set-mute @DEFAULT_AUDIO_SINK@ $([ {onoff} = on ] && echo 1 || echo 0)"
+  title = "Allow volume above 100%"
+  desc = "Raises the limit to 150%. May distort quiet speakers or headphones."
+
+  [[section.field]]
+  key = "sound.mute"
+  kind = "toggle"
+  state = "sound.mute"
+  default = false
   title = "Mute"
   desc = "Silences the output device."
+
+  [[section.field]]
+  key = "sound.balance"
+  kind = "slider"
+  state = "sound.balance"
+  min = -100
+  max = 100
+  step = 5
+  unit = "%"
+  default = 0
+  title = "Balance"
+  desc = "−100% left, 0% centre, +100% right."
+
+  [[section.field]]
+  key = "sound.test"
+  kind = "action"
+  apply = "kvarts-sound-test"
+  title = "Test speakers"
+  desc = "Plays a short left and right channel check."
+  button = "Test"
+
+  [[section.field]]
+  key = "sound.mixer"
+  kind = "action"
+  apply = "kvarts-ctl popup volume open"
+  title = "Volume per application"
+  desc = "Opens the live mixer for running programs."
+  button = "Open"
 
   [[section.field]]
   key = "sound.equalizer"
@@ -58,19 +110,23 @@ title = "Input"
   [[section.field]]
   key = "sound.source"
   kind = "choice"
-  source = "sources"
-  transient = true
-  apply = "wpctl set-default {value}"
+  state = "sound.source"
   title = "Microphone"
 
   [[section.field]]
   key = "sound.mic_volume"
-  device = true
   kind = "slider"
+  state = "sound.mic_volume"
   min = 0
   max = 100
   step = 1
   unit = "%"
   default = 80
-  apply = "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ {value}%"
   title = "Microphone volume"
+
+  [[section.field]]
+  key = "sound.mic_mute"
+  kind = "toggle"
+  state = "sound.mic_mute"
+  default = false
+  title = "Mute microphone"

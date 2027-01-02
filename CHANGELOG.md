@@ -6,6 +6,52 @@ The same list in Russian: [CHANGELOG.ru.md](CHANGELOG.ru.md); both change togeth
 
 ## [Unreleased]
 
+## [0.3.0] - 2027-01-02
+
+### New
+- Settings → Updates also updates the system and Flatpak apps: it shows what is out of date and “Update all” installs it,
+  after your password. A new kernel or KWin asks for a restart or a new login. Programs from the AUR are only listed
+- Extensions (`Settings → Extensions` and `kvarts-ctl ext`): run standalone third-party overlays and utilities alongside
+  the shell. Each extension runs in its own isolated unit with memory and CPU limits, per-extension permissions, and a
+  `bwrap` sandbox that hides personal files and network unless granted; crashing or frozen extensions are disabled
+  automatically. Ships with the “Activate Linux” example extension and new platform APIs (private storage, virtual
+  desktops, global application menu, cover-art colour palette, GPU and fan readings, controlled HTTP requests, live window
+  geometry, device connection events, and system sounds)
+- Full keyboard settings: all XKB layouts and variants with search, switching policy (global, per desktop, per application
+  or per window), Caps Lock and Compose key options, Swap Left Alt and Super, NumLock at login, and a keyboard backlight
+  slider
+- Full mouse and touchpad settings: enable or disable a device, double-click interval, scroll while holding the middle
+  button, touchpad scroll method (two fingers or edge), clickpad right-click method, tap-and-drag and drag lock, disable
+  while typing, and disable when an external mouse is plugged in
+- Live sound settings: Settings → Sound stays in sync with PipeWire in real time and adds microphone mute, card profile
+  and port switching (Bluetooth A2DP/headset, HDMI, surround), volume above 100% (up to 150%), left/right speaker test,
+  and a button to open the per-application volume mixer
+- Laptop power settings: power profile switcher with automatic power-saver on battery, power button and lid close actions
+  (separate on AC and battery), dimming the screen before turning it off, a separate lock timer on battery, low and
+  critical battery thresholds and actions, and a battery charge limit where hardware supports it
+- Hidden window indicator while screen sharing or recording: corner brackets, a solid or dashed border, or a top badge in
+  your chosen width and colour mark windows hidden from capture — visible only to you, never in the share or recording
+- More settings across existing pages: automatic login on the Login screen page, `autoconnect` toggle for saved Wi-Fi
+  networks, computer name editing and a list of all drives on About system, first day of the week and local-time hardware
+  clock (for dual-boot with Windows) on Date & time, a font picker for application fonts, on-demand generation of missing
+  locales from `/etc/locale.gen`, and shortcuts for locking the screen (`Super+L`) and switching or moving windows to
+  desktops 1–4
+
+### Changed
+- Clean installs finish out-of-the-box setup automatically: `NetworkManager` and `bluetooth` are enabled, emoji and CJK
+  fonts are installed, KWallet unlocks automatically at login via PAM, the Kvarts boot splash (Plymouth) and login screen
+  (`greetd`) are configured automatically (`--no-boot` to skip), and basic everyday apps (terminal, browser, editor,
+  image/video/PDF viewers) are offered when missing (`--minimal` to skip)
+- Developer utilities such as Qt Designer, Assistant, Linguist and QDBusViewer are hidden from the launcher by default
+- Installing, removing or editing a package's settings updates an open Settings window live without restarting it
+
+### Fixed
+- Taskbar, overview and tooltip icons now show live Wayland window icons with better desktop-entry matching, and system
+  tray icons follow the active icon theme, recolour monochrome `-symbolic` icons for light/dark themes and Liquid Glass,
+  and fall back cleanly when an icon is missing
+- Hidden windows dragged with the jelly effect now bend their veiled shape smoothly in screen shares and recordings too
+- Unlocking the screen no longer stalls after a wrong password or fast typing on `kscreenlocker` 6.8
+
 ## [0.2.1] - 2027-01-01
 
 ### New

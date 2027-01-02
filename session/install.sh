@@ -142,15 +142,15 @@ put "$ROOT/kwin/password" ~/.local/share/kvarts/kwin-password
 # shaking the pointer while something is dragged calls the shelf: a KWin plugin
 put "$ROOT/kwin/shake" ~/.local/share/kvarts/kwin-shake
 ~/.local/share/kvarts/kwin-shake/build.sh ~/.local/lib/kvarts/plugins || echo "warning: the KWin shake plugin did not build (needs g++)" >&2
-# black or blurred shapes in place of windows hidden from screen sharing: a KWin effect
-put "$ROOT/kwin/veil" ~/.local/share/kvarts/kwin-veil
-~/.local/share/kvarts/kwin-veil/build.sh ~/.local/lib/kvarts/plugins || echo "warning: the KWin veil plugin did not build (needs g++)" >&2
 # glass under the surfaces of the shell: a KWin effect, loaded by kvarts-wmd only while glass is asked for
 put "$ROOT/kwin/glass" ~/.local/share/kvarts/kwin-glass
 ~/.local/share/kvarts/kwin-glass/build.sh ~/.local/lib/kvarts/plugins || echo "warning: the KWin glass plugin did not build (needs g++)" >&2
 # wobbly windows and the magic lamp: KWin effects
 put "$ROOT/kwin/motion" ~/.local/share/kvarts/kwin-motion
 ~/.local/share/kvarts/kwin-motion/build.sh ~/.local/lib/kvarts/plugins || echo "warning: the KWin effects of moving windows did not build (needs g++)" >&2
+# black or blurred shapes in place of windows hidden from screen sharing: a KWin effect (reads kwin-motion/share.h)
+put "$ROOT/kwin/veil" ~/.local/share/kvarts/kwin-veil
+~/.local/share/kvarts/kwin-veil/build.sh ~/.local/lib/kvarts/plugins || echo "warning: the KWin veil plugin did not build (needs g++)" >&2
 # the wallpaper from KWin's first frame, until the desktop is there: a KWin plugin
 put "$ROOT/kwin/curtain" ~/.local/share/kvarts/kwin-curtain
 ~/.local/share/kvarts/kwin-curtain/build.sh ~/.local/lib/kvarts/plugins || echo "warning: the KWin curtain plugin did not build (needs g++)" >&2
@@ -220,16 +220,6 @@ else
   else rm -rf "$keep.new"; echo "warning: no copy was kept, kvarts-update cannot come back to this build" >&2; fi
   release_info "$ROOT" source > ~/.local/share/kvarts/release.toml
 fi
-systemctl --user daemon-reload
-# a running Kvarts session moves to the new build at once (not KWin: restarting it would end the session)
-if systemctl --user is-active --quiet kvarts-session.target; then
-  systemctl --user try-restart kvarts-{configd,shelld,wmd,notifyd,sessiond,authd,searchd,netd,clipd,filed,recordd,equalizer}.service 'kvarts-slot@*.service'
-  systemctl --user start kvarts-session.target
-  # what this version adds to the parts that come later in a login
-  ! systemctl --user is-active --quiet kvarts-late.target || systemctl --user start --no-block kvarts-late.target
-  # kvarts-wmd remembers windows only after this has run in the session
-  systemctl --user start --no-block kvarts-reopen.service
-fi
 # the packages this version needs; none is missing when kvarts-update or the installer above runs this
 lacks=$(~/.local/bin/kvarts-update packages 2>/dev/null) || lacks=
 if [ -n "$lacks" ]; then
@@ -237,6 +227,98 @@ if [ -n "$lacks" ]; then
   [ -z "${KVARTS_NO_ROOT:-}${KVARTS_ROOT_OPTIONAL:-}" ] && ~/.local/bin/kvarts-update packages install ||
     echo "Install them with: kvarts-update packages install"
 fi
+# ensure system services (NetworkManager, bluetooth), Kvarts boot splash (Plymouth) and login screen (greetd)
+# are installed and enabled — both on fresh installs and on updates from older versions (e.g. migrating off plasmalogin/sddm).
+# Run BEFORE restarting kvarts-authd/kvarts-configd below so the running polkit agent and config.sock stay available.
+if [ -z "${KVARTS_NO_ROOT:-}" ] && [ -z "${KVARTS_NO_BOOT:-}" ]; then
+  need_services=''
+  if systemctl list-unit-files NetworkManager.service >/dev/null 2>&1 \
+     && ! systemctl is-enabled --quiet NetworkManager.service 2>/dev/null \
+     && ! systemctl is-active --quiet NetworkManager.service 2>/dev/null; then
+    other_net=''
+    for s in systemd-networkd.service iwd.service dhcpcd.service connman.service; do
+      if systemctl is-active --quiet "$s" 2>/dev/null; then other_net=$s; break; fi
+    done
+    [ -n "$other_net" ] || need_services="${need_services:+$need_services }NetworkManager.service"
+  fi
+  if systemctl list-unit-files bluetooth.service >/dev/null 2>&1 \
+     && ! systemctl is-enabled --quiet bluetooth.service 2>/dev/null \
+     && ! systemctl is-active --quiet bluetooth.service 2>/dev/null; then
+    need_services="${need_services:+$need_services }bluetooth.service"
+  fi
+
+  need_splash=''
+  if command -v plymouth-set-default-theme >/dev/null 2>&1 && [ -x ~/.local/bin/kvarts-splash ]; then
+    cur_theme=$(plymouth-set-default-theme 2>/dev/null || true)
+    if [ "$cur_theme" != kvarts ] || [ ! -f /usr/share/plymouth/themes/kvarts/splash.script ]; then
+      need_splash=1
+    fi
+  fi
+
+  need_greeter=''
+  need_greeter_enable=''
+  if command -v greetd >/dev/null 2>&1 && [ -x ~/.local/bin/kvarts-greeter ]; then
+    if ! systemctl is-enabled --quiet greetd.service 2>/dev/null; then
+      need_greeter=1
+      need_greeter_enable=1
+    elif [ ! -f /usr/local/share/kvarts-greeter/host/shell.qml ] \
+         || ! cmp -s ~/.local/bin/kvarts-greeter /usr/local/bin/kvarts-greeter 2>/dev/null; then
+      need_greeter=1
+    fi
+  fi
+
+  if [ -n "$need_services" ] || [ -n "$need_splash" ] || [ -n "$need_greeter" ]; then
+    boot_tmp=$(mktemp -d)
+    splash_dir=''
+    greeter_dir=''
+    if [ -n "$need_splash" ]; then
+      if ~/.local/bin/kvarts-splash build --out "$boot_tmp/splash"; then
+        splash_dir="$boot_tmp/splash"
+      else
+        echo "warning: could not build Kvarts boot splash (run 'kvarts-splash apply' later)" >&2
+      fi
+    fi
+    if [ -n "$need_greeter" ]; then
+      if ~/.local/bin/kvarts-greeter export "$boot_tmp/greeter"; then
+        greeter_dir="$boot_tmp/greeter"
+      else
+        echo "warning: could not export Kvarts login screen (run 'kvarts-greeter apply' later)" >&2
+      fi
+    fi
+    if [ -n "$need_services" ] || [ -n "$splash_dir" ] || [ -n "$greeter_dir" ]; then
+      # single elevation prompt for services + boot splash + login screen
+      # shellcheck disable=SC2016
+      ${ELEVATE:-pkexec} sh -c 'set -e
+        bin="$1"; svcs="$2"; splash="$3"; greeter="$4"; en_greeter="$5"
+        if [ -n "$svcs" ]; then
+          # shellcheck disable=SC2086
+          systemctl enable --now $svcs || true
+        fi
+        if [ -n "$splash" ]; then
+          python3 -I "$bin/kvarts-splash" --install "$splash"
+        fi
+        if [ -n "$greeter" ]; then
+          python3 -I "$bin/kvarts-greeter" --install "$greeter"
+          if [ -n "$en_greeter" ]; then
+            python3 -I "$bin/kvarts-greeter" enable
+          fi
+        fi
+      ' sh "$HOME/.local/bin" "$need_services" "$splash_dir" "$greeter_dir" "$need_greeter_enable" ||
+        echo "warning: boot splash / login screen setup was skipped (run 'kvarts-splash apply' and 'kvarts-greeter apply && sudo kvarts-greeter enable' later)" >&2
+    fi
+    rm -rf "$boot_tmp"
+  fi
+fi
+systemctl --user daemon-reload
+# a running Kvarts session moves to the new build at once (not KWin: restarting it would end the session)
+if systemctl --user is-active --quiet kvarts-session.target; then
+  systemctl --user try-restart kvarts-{configd,shelld,wmd,notifyd,sessiond,authd,searchd,netd,clipd,filed,recordd,equalizer}.service 'kvarts-slot@*.service' 'kvarts-ext@*.service' 'kvarts-ext-gpu@*.service'
+  systemctl --user start kvarts-session.target
+  # what this version adds to the parts that come later in a login
+  ! systemctl --user is-active --quiet kvarts-late.target || systemctl --user start --no-block kvarts-late.target
+  # kvarts-wmd remembers windows only after this has run in the session
+  systemctl --user start --no-block kvarts-reopen.service
+fi
 if [ -n "${KVARTS_NO_ROOT:-}" ]; then echo "Kvarts session files updated (system files skipped)."
 elif systemctl --user is-active --quiet kvarts-session.target; then echo "Kvarts is installed."
-else echo "Kvarts session installed. Log out and pick 'Kvarts' on the login screen."; fi
+else echo "Kvarts session installed. Reboot to start with the Kvarts boot splash and login screen."; fi

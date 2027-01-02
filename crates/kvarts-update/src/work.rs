@@ -50,6 +50,8 @@ pub fn ask(what: &[&str]) -> Result<(), Fail> {
             } else if r.phase != shown {
                 println!("{}", match r.phase.as_str() {
                     "packages" => "\nInstalling the missing packages".into(),
+                    "system" => "\nUpdating the system".into(),
+                    "apps" => "Updating the Flatpak apps".into(),
                     "install" => format!("\nInstalling {}: this takes a few minutes, the shell restarts at the end", r.to),
                     "watch" => "Looking whether everything runs".into(),
                     _ => format!("Going back to {}", r.from),
@@ -70,6 +72,10 @@ fn finish(o: &Outcome, login: bool) -> Result<(), Fail> {
         println!("The packages are installed.");
         return Ok(());
     }
+    if o.what == "system" {
+        println!("The system and the apps are updated.");
+        return Ok(());
+    }
     println!("Kvarts {} is installed.", o.to);
     if login {
         println!("Log out and in again to finish: the window manager takes its new parts only then.");
@@ -86,6 +92,7 @@ pub fn work(ticket: &str, what: &[&str]) -> Result<(), Fail> {
     let done = match what {
         ["apply"] => u.apply(&from),
         ["rollback", rest @ ..] => u.go_back(rest.contains(&"--with-settings")),
+        ["system"] => u.upgrade().map(|()| (from.clone(), Effect::Live)).map_err(untouched),
         ["packages"] => u.equip(&packages::missing(), &from, &from).map(|()| (from.clone(), Effect::Live)).map_err(untouched),
         _ => Err(Fail::new("usage", "unknown work")).map_err(|e| (e, false)),
     };
@@ -190,7 +197,7 @@ impl Updater {
         Ok((to, effect))
     }
 
-    fn phase(&mut self, phase: &str, from: &str, to: &str) -> Result<(), Fail> {
+    pub fn phase(&mut self, phase: &str, from: &str, to: &str) -> Result<(), Fail> {
         self.state.run = Some(Run { phase: phase.into(), percent: 0, from: from.into(), to: to.into() });
         self.save()
     }

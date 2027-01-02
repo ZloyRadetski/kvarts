@@ -88,7 +88,8 @@ impl App {
     }
 
     pub(crate) fn pick_show(&self, key: &str) {
-        let Some(f) = self.reg.field(key) else { return };
+        let reg = self.reg();
+        let Some(f) = reg.field(key) else { return };
         let kind = if f.kind == Kind::Font { PickKind::Font } else { PickKind::Color };
         let shown = match kind {
             // a colour: no setting here is an application, an icon or a time zone
@@ -113,7 +114,8 @@ impl App {
     /// a window of the shell to choose a time zone or an application for a field the system keeps (state.rs):
     /// only what is accepted counts, nothing is previewed
     pub(crate) fn pick_system(&self, key: &str, kind: PickKind) {
-        let Some(f) = self.reg.field(key) else { return };
+        let reg = self.reg();
+        let Some(f) = reg.field(key) else { return };
         let shown = match kind {
             PickKind::Zone => self.lookup(key).and_then(|v| v.as_str().map(str::to_owned)).unwrap_or_default(),
             _ => String::new(),
@@ -144,7 +146,8 @@ impl App {
         };
         let Some((key, before, kind, shown)) = asked else { return };
         if matches!(kind, PickKind::Zone | PickKind::App) {
-            match (state, self.reg.field(&key)) {
+            let reg = self.reg();
+            match (state, reg.field(&key)) {
                 ("accept", Some(f)) if !value.is_empty() && f.kind == Kind::Apps => self.autostart_add(&key, value),
                 ("accept", Some(f)) if !value.is_empty() && value != shown => self.state_set(f, json!(value)),
                 ("live" | "accept" | "cancel", _) => {}

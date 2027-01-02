@@ -609,6 +609,18 @@ impl Net {
         Ok(secrets.get("802-11-wireless-security").map(|p| text(p, "psk")).unwrap_or_default())
     }
 
+    async fn set_autoconnect(&self, ssid: &str, on: bool) -> Result<()> {
+        for s in self.saved().await.into_iter().filter(|s| s.ssid == ssid && !s.hotspot) {
+            let r = self.bus.call_method(Some(NM), s.path.as_str(), Some("org.freedesktop.NetworkManager.Settings.Connection"), "GetSettings", &()).await?;
+            let mut settings: Settings = r.body().deserialize()?;
+            if let Some(conn) = settings.get_mut("connection") {
+                conn.insert("autoconnect".into(), OwnedValue::from(on));
+            }
+            self.bus.call_method(Some(NM), s.path.as_str(), Some("org.freedesktop.NetworkManager.Settings.Connection"), "Update", &(&settings,)).await?;
+        }
+        Ok(())
+    }
+
     async fn handle(&self, cmd: NmCommand) {
         let mut ssid_of = String::new();
         let done: Result<()> = match cmd {
@@ -668,6 +680,7 @@ impl Net {
                 }
                 r
             }
+            NmCommand::SetAutoconnect { ssid, on } => self.set_autoconnect(&ssid, on).await,
             NmCommand::Share { ssid } => {
                 if ssid.is_empty() {
                     drop_share(&mut self.mem.lock().unwrap().share);

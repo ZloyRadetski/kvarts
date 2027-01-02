@@ -1,0 +1,107 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml kvarts.toml
+msgid "Activate Linux"
+msgstr ""
+
+#: Main.qml
+msgid "Go to Settings to activate Linux."
+msgstr ""
+
+#: kvarts.toml
+msgid "Classic activation watermark shown over all windows."
+msgstr ""
+
+#: settings.toml
+msgid "Leave empty for the default localized text."
+msgstr ""
+
+#: settings.toml
+msgid "Heading"
+msgstr ""
+
+#: settings.toml
+msgid "Show subtitle"
+msgstr ""
+
+#: settings.toml
+msgid "Subtitle"
+msgstr ""
+
+#: settings.toml
+msgid "Watermark text"
+msgstr ""
+
+#: settings.toml
+msgid "All monitors"
+msgstr ""
+
+#: settings.toml
+msgid "Primary monitor only"
+msgstr ""
+
+#: settings.toml
+msgid "Monitors"
+msgstr ""
+
+#: settings.toml
+msgid "Bottom right"
+msgstr ""
+
+#: settings.toml
+msgid "Bottom left"
+msgstr ""
+
+#: settings.toml
+msgid "Top right"
+msgstr ""
+
+#: settings.toml
+msgid "Top left"
+msgstr ""
+
+#: settings.toml
+msgid "Corner"
+msgstr ""
+
+#: settings.toml
+msgid "Classic silver"
+msgstr ""
+
+#: settings.toml
+msgid "Follow theme"
+msgstr ""
+
+#: settings.toml
+msgid "Colour"
+msgstr ""
+
+#: settings.toml
+msgid "Subtle dark outline and shadow so the watermark stays legible over bright windows."
+msgstr ""
+
+#: settings.toml
+msgid "Contrast edge"
+msgstr ""
+
+#: settings.toml
+msgid "Opacity"
+msgstr ""
+
+#: settings.toml
+msgid "Text scale"
+msgstr ""
+
+#: settings.toml
+msgid "Horizontal margin"
+msgstr ""
+
+#: settings.toml
+msgid "Vertical margin"
+msgstr ""
+
+#: settings.toml
+msgid "Placement and appearance"
+msgstr ""

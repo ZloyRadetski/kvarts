@@ -567,7 +567,11 @@ impl Store {
     pub fn effective_json(&self, reg: &Registry, themes: &Themes, monitors: &[crate::monitors::Monitor]) -> Json {
         let mut v = self.merged_json_with(reg, Some(themes));
         let slots = Slots::load();
-        let (pkg, slot_info, parts, widgets) = crate::slots::resolve_all(&slots, &v);
+        let (pkg, mut slot_info, parts, widgets) = crate::slots::resolve_all(&slots, &v);
+        let (ext_pkgs, ext_broken) = crate::slots::resolve_extensions(&slots, &v);
+        if let Some(o) = slot_info.as_object_mut() {
+            o.insert("extension".into(), ext_broken);
+        }
         // connectors: the connected monitors, plus monitors known only by connector that have values
         let mut screens = serde_json::Map::new();
         let mut conns: Vec<(String, String)> = monitors.iter().map(|m| (m.connector.clone(), m.id.clone())).collect();
@@ -584,7 +588,7 @@ impl Store {
             overlay(&mut merged, own.clone());
             let mut values = own;
             if let Some(o) = values.as_object_mut() {
-                let (p, info, _, _) = crate::slots::resolve_all(&slots, &merged);
+                let (p, info) = crate::slots::resolve_monitor(&slots, &merged);
                 o.insert("pkg".into(), p);
                 o.insert("slots".into(), info);
             }
@@ -600,6 +604,7 @@ impl Store {
             o.insert("part_cards".into(), crate::slots::part_cards(&parts));
             o.insert("parts".into(), parts);
             o.insert("widgets".into(), widgets);
+            o.insert("ext_pkgs".into(), ext_pkgs);
             o.insert("profile".into(), Json::String(self.profile.clone()));
             o.insert("profiles".into(), serde_json::json!(profiles(&self.dir)));
             o.insert("screens".into(), Json::Object(screens));

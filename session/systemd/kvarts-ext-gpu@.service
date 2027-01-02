@@ -1,0 +1,31 @@
+[Unit]
+Description=Kvarts GPU extension %i (Quickshell, isolated)
+# Isolated process for extensions that explicitly declare `gpu = true` in kvarts.toml (e.g. ShaderEffect).
+# Started and stopped dynamically by kvarts-shelld after the desktop is revealed.
+PartOf=graphical-session.target
+Requires=kvarts-wayland-ready.service
+Wants=kvarts-configd.service kvarts-shelld.service
+After=kvarts-kwin.service kvarts-wayland-ready.service kvarts-configd.service kvarts-shelld.service
+StartLimitIntervalSec=60
+StartLimitBurst=4
+OnFailure=kvarts-slot-failed@ext:%i.service
+
+[Service]
+Environment=QS_ICON_THEME=breeze
+Environment=QML_IMPORT_PATH=%h/.local/share/kvarts/qml
+Environment=KVARTS_SLOT=ext:%i
+Environment=MALLOC_ARENA_MAX=1
+Environment=MALLOC_TRIM_THRESHOLD_=65536
+ExecStart=%h/.local/bin/kvarts-ext-run %i
+Restart=always
+RestartMode=direct
+RestartSec=1
+Slice=session.slice
+KillMode=control-group
+OOMPolicy=kill
+MemoryHigh=256M
+MemoryMax=512M
+CPUQuota=75%
+TasksMax=48
+NoNewPrivileges=yes
+PrivateTmp=yes

@@ -243,6 +243,7 @@ PanelWindow {
 
                         AppIcon {
                             app: cell.modelData.app || ""
+                            icon: cell.modelData.icon || ""
                             size: 18
                             Layout.preferredWidth: 18
                             Layout.preferredHeight: 18
@@ -312,6 +313,7 @@ PanelWindow {
                             anchors.centerIn: parent
                             visible: cell.thumbUrl === ""
                             app: cell.modelData.app || ""
+                            icon: cell.modelData.icon || ""
                             size: 48
                         }
                     }

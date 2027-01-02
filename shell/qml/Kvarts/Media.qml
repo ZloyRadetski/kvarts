@@ -1,5 +1,6 @@
 pragma Singleton
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Mpris
 import QtQuick
 
@@ -10,6 +11,8 @@ import QtQuick
 //   Media.current                    name of the current player
 //   Media.canSeek                    the current player lets the position be set
 //   Media.title / Media.artist / Media.album / Media.art (image url)   of the current player ("" when none)
+//   Media.palette                    { dominant, accent, light, dark } colours of the current cover (when watched)
+//   Media.watchPalette() / unwatchPalette()   opt in to cover palette extraction (cached per art URL)
 //   Media.app                        the player's desktop entry id ("" unknown): its icon is Apps.entry(app)
 //   Media.canNext / canPrevious      the player has somewhere to go
 //   Media.shuffle / Media.loop       on or off / "none" | "track" | "playlist"; "" when the player has no such thing
@@ -61,6 +64,93 @@ Singleton {
     property int watchers: 0     // visible progress bars / times (they add themselves)
     onWatchersChanged: if (watchers > 0 && _player) _player.positionChanged()
     Timer { interval: 1000; repeat: true; running: root.playing && root.watchers > 0; onTriggered: root._player.positionChanged() }
+
+    // Cover palette extraction (`kvarts-cutout palette`), lazy and cached by art URL.
+    property var palette: ({})
+    property int paletteWatchers: 0
+    function watchPalette() { paletteWatchers += 1 }
+    function unwatchPalette() { paletteWatchers = Math.max(0, paletteWatchers - 1) }
+
+    property var _paletteCache: ({})
+    property var _paletteOrder: []
+    property string _paletteFor: ""
+    readonly property string paletteWant: paletteWatchers > 0 ? art : ""
+    onPaletteWantChanged: _nextPalette()
+    Component.onCompleted: _nextPalette()
+
+    function _decodeFilePath(url) {
+        let path = url.slice(7)
+        try { path = decodeURIComponent(path) } catch (e) {}
+        return /[\r\n\0]/.test(path) ? "" : path
+    }
+    function _storePalette(url, p) {
+        const clean = {
+            dominant: String(p.dominant || ""),
+            accent: String(p.accent || p.dominant || ""),
+            light: String(p.light || ""),
+            dark: String(p.dark || "")
+        }
+        const cache = Object.assign({}, _paletteCache)
+        const order = _paletteOrder.filter(k => k !== url)
+        cache[url] = clean
+        order.push(url)
+        while (order.length > 24) {
+            const old = order.shift()
+            delete cache[old]
+        }
+        _paletteCache = cache
+        _paletteOrder = order
+        if (url === paletteWant) palette = clean
+    }
+    function _nextPalette() {
+        const want = paletteWant
+        if (!want) {
+            _paletteFor = ""
+            if (Object.keys(palette).length > 0) palette = ({})
+            return
+        }
+        if (_paletteCache[want]) {
+            _paletteFor = want
+            palette = _paletteCache[want]
+            return
+        }
+        if (paletteProc.running || want === _paletteFor) return
+        _paletteFor = want
+        paletteProc.answer = null
+        if (want.startsWith("file://")) {
+            const path = _decodeFilePath(want)
+            if (!path) { palette = ({}); return }
+            paletteProc.command = ["kvarts-cutout", "palette", path]
+            paletteProc.running = true
+        } else if (want.startsWith("https://") || want.startsWith("http://")) {
+            paletteProc.command = [
+                "sh", "-c",
+                "tmp=$(mktemp \"${XDG_RUNTIME_DIR:-/tmp}/kvarts-art.XXXXXX\") && trap 'rm -f \"$tmp\"' EXIT && curl -fsSL --proto '=http,https' --proto-redir '=http,https' --max-filesize 2097152 --max-time 6 -o \"$tmp\" -- \"$1\" && kvarts-cutout palette \"$tmp\"",
+                "kvarts-media-palette", want
+            ]
+            paletteProc.running = true
+        } else if (want.startsWith("/") && !/[\r\n\0]/.test(want)) {
+            paletteProc.command = ["kvarts-cutout", "palette", want]
+            paletteProc.running = true
+        } else {
+            palette = ({})
+        }
+    }
+    Process {
+        id: paletteProc
+        property var answer: null
+        stdout: SplitParser {
+            onRead: line => { try { paletteProc.answer = JSON.parse(line) } catch (e) { paletteProc.answer = null } }
+        }
+        onExited: {
+            const doneFor = root._paletteFor
+            const current = doneFor === root.paletteWant
+            if (answer && answer.dominant) root._storePalette(doneFor, answer)
+            else if (current) root.palette = ({})
+            if (!current) root._paletteFor = ""
+            root._nextPalette()
+        }
+    }
 
     function playPause() { if (_player) _player.togglePlaying() }
     function next() { if (_player) _player.next() }

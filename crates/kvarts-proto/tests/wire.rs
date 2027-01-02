@@ -63,8 +63,8 @@ fn window_tolerates_missing_and_unknown_fields() {
 fn snapshot_from_an_old_daemon_without_layouts_parses() {
     let e: Event = serde_json::from_str(r#"{"type":"snapshot","windows":[],"active":""}"#).unwrap();
     match e {
-        Event::Snapshot { windows, active, current_layout, layouts, pointer, expected } => {
-            assert!(windows.is_empty() && active.is_empty() && layouts.is_empty() && pointer.is_empty() && expected.is_empty());
+        Event::Snapshot { windows, active, current_layout, layouts, pointer, expected, desktops, current_desktop } => {
+            assert!(windows.is_empty() && active.is_empty() && layouts.is_empty() && pointer.is_empty() && expected.is_empty() && desktops.is_empty() && current_desktop.is_empty());
             assert_eq!(current_layout, 0);
         }
         _ => panic!("wrong variant"),

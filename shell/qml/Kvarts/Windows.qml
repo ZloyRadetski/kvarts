@@ -17,6 +17,33 @@ Singleton {
     readonly property bool isPolkit: slot === "polkit"
     function programName(app) { if (isPolkit) return app; const e = Apps.entry(app); return e && e.name ? e.name : app }
     property string active: ""
+    // Geometry helpers for extensions and overlays (`windows.read` permission):
+    // KWin's kvarts-wm script already throttles frameGeometry updates to 60 ms during drags.
+    function _rectOf(w) {
+        if (!w) return null
+        return {
+            id: w.id || "",
+            app: w.app || "",
+            title: w.title || "",
+            output: w.output || "",
+            x: Number(w.x) || 0,
+            y: Number(w.y) || 0,
+            w: Number(w.w) || 0,
+            h: Number(w.h) || 0,
+            minimized: Boolean(w.minimized),
+            maximized: Boolean(w.maximized),
+            fullscreen: Boolean(w.fullscreen),
+            active: w.id === root.active
+        }
+    }
+    readonly property var activeWindow: active ? (windows.find(w => w.id === active) || null) : null
+    readonly property var activeGeometry: _rectOf(activeWindow)
+    function geometryOf(id) { return id ? _rectOf(windows.find(w => w.id === id)) : null }
+    function visibleOn(screen) {
+        const name = Config.screenName(screen)
+        return taskbar.filter(w => !w.minimized && (!name || w.output === name)).map(w => _rectOf(w))
+    }
+    signal geometryChanged(string id, var rect)
     // at login: where the windows of the last session will come up in a moment ([{app,output,x,y,w,h,...}], else empty).
     // A bar that takes its shape from the windows can start in the shape it is going to have.
     property var expected: []
@@ -140,6 +167,12 @@ Singleton {
             if (k) m[k] = w.icon
             const wc = norm(w.wm_class)
             if (wc && !m[wc]) m[wc] = w.icon
+            const wn = norm(w.wm_name)
+            if (wn && !m[wn]) m[wn] = w.icon
+            if (!k) {
+                const t = norm(w.title)
+                if (t && !m[t]) m[t] = w.icon
+            }
             const e = Apps.entry(w.app)
             const id = e ? norm(e.id) : ""
             if (id && !m[id]) m[id] = w.icon
@@ -151,6 +184,11 @@ Singleton {
     }
     onWindowsChanged: syncOwnIcons()
     function iconFor(app) { return ownIcons[norm(app)] || "" }
+    function iconOf(g) {
+        if (!g || !g.windows) return ""
+        const w = g.windows.find(x => !!x.icon)
+        return w ? w.icon : ""
+    }
     function launch(app) { Apps.launch(app) }
 
     // Pictures of windows: ask with requestThumbnails(ids), read thumbnails[id] (a file URL, absent
@@ -273,8 +311,11 @@ Singleton {
         if (e.type === "shortcuts") { if (!isPolkit) Shortcuts.update(e.groups); return }
         if (e.type === "icons") { if (!isPolkit) Icons.refresh(); return }
         if (e.type === "brightness") { if (!isPolkit) Brightness.update(e.displays); return }
-        if (e.type === "snapshot") { known = true; epoch++; reported = e.windows; active = e.active; pointerOutput = e.pointer || ""; expected = e.expected || []; Keyboard.update(e.current_layout, e.layouts) }
+        if (e.type === "snapshot") { known = true; epoch++; reported = e.windows; active = e.active; pointerOutput = e.pointer || ""; expected = e.expected || []; Keyboard.update(e.current_layout, e.layouts); Workspaces.update(e.current_desktop || "", e.desktops || []) }
         else if (e.type === "layouts") Keyboard.update(e.current, e.layouts)
+        else if (e.type === "desktops") Workspaces.update(e.current || "", e.desktops || [])
+        else if (e.type === "app_menu") { if (!isPolkit) AppMenu.updateMenu(e.window || "", e.items || []) }
+        else if (e.type === "app_menu_sub") { if (!isPolkit) AppMenu.updateSub(e.window || "", e.parent || 0, e.items || []) }
         else if (e.type === "upsert") {
             const i = reported.findIndex(w => w.id === e.window.id)
             // an event that changes nothing must not rebuild the list (and everything derived from it)
@@ -282,6 +323,12 @@ Singleton {
             const n = reported.slice(), was = i >= 0 ? reported[i] : null
             if (i >= 0) n[i] = e.window; else n.push(e.window)
             reported = n
+            if (!was || was.x !== e.window.x || was.y !== e.window.y || was.w !== e.window.w || was.h !== e.window.h || was.output !== e.window.output) {
+                root.geometryChanged(e.window.id, root._rectOf(e.window))
+            }
+            if (!isPolkit && e.window.id === root.active && (!was || was.menu_service !== e.window.menu_service || was.menu_path !== e.window.menu_path)) {
+                AppMenu.notifyMenuCoords()
+            }
             // skip_taskbar and the class may be known only a moment after the window
             if (!isPolkit && (i < 0 || (was && (was.app !== e.window.app || was.skip_taskbar !== e.window.skip_taskbar)))) launchSeen(e.window, true)
         }

@@ -14,7 +14,8 @@ Column {
     signal chose(date day)
     signal turned(int months)            // the wheel
     readonly property var loc: Qt.locale(I18n.lang)
-    readonly property int first: loc.firstDayOfWeek      // 0 = Sunday
+    readonly property string weekStart: Config.get("general.week_start", "auto")
+    readonly property int first: weekStart === "monday" ? 1 : weekStart === "sunday" ? 0 : weekStart === "saturday" ? 6 : loc.firstDayOfWeek      // 0 = Sunday
     readonly property int lead: (new Date(month.getFullYear(), month.getMonth(), 1).getDay() - first + 7) % 7
     readonly property real cell: Math.floor(width / 7)
 

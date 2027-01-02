@@ -795,22 +795,29 @@ mod tests {
     #[test]
     fn a_profile_that_says_nothing_leaves_the_devices_alone() {
         let dir = tmp("devices");
-        let reg = Registry::load_from(&[root().join("settings")]);
+        let sdir = tmp("devices-schema");
+        std::fs::write(
+            sdir.join("00-dev.toml"),
+            "[page]\nid = \"dev\"\ngroup = \"hardware\"\ntitle = \"Dev\"\n[[section]]\nid = \"s\"\ntitle = \"S\"\n[[section.field]]\nkey = \"dev.level\"\ndevice = true\nkind = \"slider\"\nmin = 0\nmax = 100\ndefault = 50\napply = \"echo {value}\"\ntitle = \"Level\"\n",
+        )
+        .unwrap();
+        let reg = Registry::load_from(&[root().join("settings"), sdir.clone()]);
         let themes = Themes::load_from(&[root().join("themes")]);
         let mut old = Store::load_in(&dir);
-        old.set("sound.volume", &serde_json::json!(20));
+        old.set("dev.level", &serde_json::json!(20));
         old.set("bluetooth.enabled", &serde_json::json!(false));
         old.save().unwrap();
         kvarts_config::store::switch_profile(&dir, "Work", None).unwrap();
         let mut new = Store::load_in(&dir);
         let keys = |a: &Store, b: &Store| changes((a, &themes), (b, &themes), &reg).into_iter().map(|c| c.0).collect::<Vec<_>>();
-        assert!(!keys(&old, &new).iter().any(|k| k == "sound.volume" || k == "bluetooth.enabled"), "{:?}", keys(&old, &new));
-        new.set("sound.volume", &serde_json::json!(80));
-        assert!(keys(&old, &new).iter().any(|k| k == "sound.volume"));
+        assert!(!keys(&old, &new).iter().any(|k| k == "dev.level" || k == "bluetooth.enabled"), "{:?}", keys(&old, &new));
+        new.set("dev.level", &serde_json::json!(80));
+        assert!(keys(&old, &new).iter().any(|k| k == "dev.level"));
         // within one profile a reset still goes back to the default
         let reset = Store::load_in(&tmp("devices-reset"));
-        assert!(keys(&old, &reset).iter().any(|k| k == "sound.volume"));
+        assert!(keys(&old, &reset).iter().any(|k| k == "dev.level"));
         let _ = std::fs::remove_dir_all(&dir);
+        let _ = std::fs::remove_dir_all(&sdir);
     }
 
     const BLUE_PNG: &[u8] = &[137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2, 0, 0, 0, 144, 119, 83, 222, 0, 0, 0, 12, 73, 68, 65, 84, 120, 156, 99, 144, 179, 57, 1, 0, 1, 158, 1, 35, 17, 33, 223, 23, 0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130];

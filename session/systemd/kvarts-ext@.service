@@ -1,0 +1,35 @@
+[Unit]
+Description=Kvarts extension %i (Quickshell, isolated)
+# One isolated process per enabled third-party extension (`~/.local/share/kvarts/extensions/<id>/`).
+# Started and stopped dynamically by kvarts-shelld after the desktop is revealed.
+PartOf=graphical-session.target
+Requires=kvarts-wayland-ready.service
+Wants=kvarts-configd.service kvarts-shelld.service
+After=kvarts-kwin.service kvarts-wayland-ready.service kvarts-configd.service kvarts-shelld.service
+# An extension that dies 4 times in a minute is disabled by kvarts-shelld
+StartLimitIntervalSec=60
+StartLimitBurst=4
+OnFailure=kvarts-slot-failed@ext:%i.service
+
+[Service]
+Environment=QS_ICON_THEME=breeze
+Environment=QML_IMPORT_PATH=%h/.local/share/kvarts/qml
+Environment=KVARTS_SLOT=ext:%i
+# Software rendering by default: small memory footprint (~15-25 MiB) and cannot crash the GPU driver
+Environment=QT_QUICK_BACKEND=software
+Environment=MALLOC_ARENA_MAX=1
+Environment=MALLOC_TRIM_THRESHOLD_=65536
+ExecStart=%h/.local/bin/kvarts-ext-run %i
+Restart=always
+RestartMode=direct
+RestartSec=1
+Slice=session.slice
+# Kill the entire control group when the extension stops or OOMs so nothing lingers
+KillMode=control-group
+OOMPolicy=kill
+MemoryHigh=128M
+MemoryMax=256M
+CPUQuota=50%
+TasksMax=32
+NoNewPrivileges=yes
+PrivateTmp=yes

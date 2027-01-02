@@ -87,7 +87,7 @@ title = "Application fonts"
 
   [[section.field]]
   key = "look.app_font"
-  kind = "text"
+  kind = "font"
   default = ""
   apply = "kvarts-look fonts {look.app_font} {look.app_font_size} {look.app_mono} {font.ui} {font.mono}"
   title = "General font"
@@ -95,7 +95,7 @@ title = "Application fonts"
 
   [[section.field]]
   key = "look.app_mono"
-  kind = "text"
+  kind = "font"
   default = ""
   apply = "kvarts-look fonts {look.app_font} {look.app_font_size} {look.app_mono} {font.ui} {font.mono}"
   title = "Fixed-width font"

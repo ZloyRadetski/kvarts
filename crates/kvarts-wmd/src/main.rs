@@ -3,6 +3,7 @@
 //!   KWin script --D-Bus--> kvarts-wmd --JSON lines on unix socket--> shell (Quickshell, CLI, ...)
 //!   shell commands travel back the same way; the script long-polls `NextCommand`.
 mod appicon;
+mod appmenu;
 mod brightness;
 mod exeicon;
 mod hide;
@@ -26,7 +27,7 @@ mod sight;
 mod snow;
 mod thumbs;
 use anyhow::{Context, Result};
-use kvarts_proto::{Command, Event, Layout, Place, Window};
+use kvarts_proto::{Command, Desktop, Event, Layout, Place, Window};
 use std::{collections::VecDeque, path::PathBuf, sync::{Arc, Mutex as StdMutex}, time::Duration};
 use tokio::sync::{broadcast, mpsc, Mutex};
 use zbus::{interface, proxy, Connection};
@@ -42,11 +43,22 @@ struct State {
     // closing window can be handled after its Remove, and would bring the window back for good
     gone: VecDeque<String>,
     expected: Vec<Place>,   // see Event::Expected
+    desktops: Vec<Desktop>,
+    current_desktop: String,
 }
 
 impl State {
     fn snapshot(&self) -> Event {
-        Event::Snapshot { windows: self.windows.clone(), active: self.active.clone(), current_layout: self.layout, layouts: self.layouts.clone(), pointer: self.pointer.clone(), expected: self.expected.clone() }
+        Event::Snapshot {
+            windows: self.windows.clone(),
+            active: self.active.clone(),
+            current_layout: self.layout,
+            layouts: self.layouts.clone(),
+            pointer: self.pointer.clone(),
+            expected: self.expected.clone(),
+            desktops: self.desktops.clone(),
+            current_desktop: self.current_desktop.clone(),
+        }
     }
     /// this window is where one of the expected ones was to be: the rest, if that changed anything
     fn arrived(&mut self, w: &Window) -> Option<Event> {
@@ -159,11 +171,16 @@ impl WmService {
     }
     async fn remove(&self, id: String) {
         let mut st = self.sh.state.lock().unwrap();
+        let removed_pid = st.windows.iter().find(|w| w.id == id).map(|w| w.pid).unwrap_or(0);
         st.windows.retain(|w| w.id != id);
+        if removed_pid > 0 && !st.windows.iter().any(|w| w.pid == removed_pid) {
+            appmenu::forget_pid(removed_pid);
+        }
         // KWin never reuses a window id; only the recent ones can still have a call on the way
         if st.gone.len() == 256 { st.gone.pop_front(); }
         st.gone.push_back(id.clone());
         if let Some(l) = self.sh.lamp.get() { let _ = l.send(lamp::Msg::Remove(id.clone())); }
+        appicon::remove(&id);
         let _ = self.sh.events.send(Event::Remove { id });
     }
     async fn active(&self, id: String) {
@@ -178,6 +195,15 @@ impl WmService {
         if st.pointer != output {
             st.pointer = output.clone();
             let _ = self.sh.events.send(Event::Pointer { output });
+        }
+    }
+    async fn desktops(&self, desktops_json: String, current: String) {
+        let Ok(desktops) = serde_json::from_str::<Vec<Desktop>>(&desktops_json) else { return };
+        let mut st = self.sh.state.lock().unwrap();
+        if st.desktops != desktops || st.current_desktop != current {
+            st.desktops = desktops.clone();
+            st.current_desktop = current.clone();
+            let _ = self.sh.events.send(Event::Desktops { current, desktops });
         }
     }
     async fn shortcut(&self, name: String, output: String) {
@@ -349,13 +375,15 @@ fn script_fault(loaded: Option<bool>, poll: std::time::Instant, clicked: Option<
 fn needs(c: &Command) -> Option<&'static str> {
     match c {
         Command::Activate { .. } | Command::Close { .. } | Command::Minimize { .. } | Command::Restore { .. } | Command::Kill { .. } => Some("windows.control"),
+        Command::SwitchDesktop { .. } | Command::MoveToDesktop { .. } => Some("windows.control"),
+        Command::AppMenuTrigger { .. } => Some("windows.control"),
         Command::MousePause { .. } | Command::Expect { .. } => Some("windows.control"),
         // showing a hidden window is as serious as seeing who watches the screen
         Command::Hide { .. } => Some("privacy"),
         // the user's own commands are in the list, with whatever they wrote in them
         Command::Shortcuts => Some("shortcuts.read"),
         Command::HideNotifications { .. } => Some(kvarts_ipc::grants::NOT_FOR_SLOTS),
-        Command::Icon { .. } | Command::Thumbs { .. } => Some("windows.read"),
+        Command::Icon { .. } | Command::Thumbs { .. } | Command::AppMenuRefresh | Command::AppMenuExpand { .. } => Some("windows.read"),
         _ => None,
     }
 }
@@ -370,8 +398,17 @@ fn seen(e: Event, may: &dyn Fn(&str) -> bool) -> Option<Event> {
         return Some(e);
     }
     match e {
-        Event::Snapshot { current_layout, layouts, pointer, .. } => Some(Event::Snapshot { windows: Default::default(), active: String::new(), current_layout, layouts, pointer, expected: Vec::new() }),
-        Event::Expected { .. } | Event::Upsert { .. } | Event::Remove { .. } | Event::Active { .. } | Event::Thumb { .. } => None,
+        Event::Snapshot { current_layout, layouts, pointer, desktops, current_desktop, .. } => Some(Event::Snapshot {
+            windows: Default::default(),
+            active: String::new(),
+            current_layout,
+            layouts,
+            pointer,
+            expected: Vec::new(),
+            desktops,
+            current_desktop,
+        }),
+        Event::Expected { .. } | Event::Upsert { .. } | Event::Remove { .. } | Event::Active { .. } | Event::Thumb { .. } | Event::AppMenu { .. } | Event::AppMenuSub { .. } => None,
         e => Some(e),
     }
 }
@@ -482,7 +519,7 @@ async fn run() -> Result<()> {
     let snapshot: kvarts_ipc::Snapshot<Event> = Arc::new(move || {
         let st = snap_sh.state.lock().unwrap();
         if kvarts_ipc::alive::probing() {
-            return Event::Snapshot { windows: Vec::new(), active: String::new(), current_layout: 0, layouts: Vec::new(), pointer: String::new(), expected: Vec::new() };
+            return Event::Snapshot { windows: Vec::new(), active: String::new(), current_layout: 0, layouts: Vec::new(), pointer: String::new(), expected: Vec::new(), desktops: Vec::new(), current_desktop: String::new() };
         }
         st.snapshot()
     });
@@ -490,7 +527,8 @@ async fn run() -> Result<()> {
     let wm = sh.clone();
     keys::start(sh.clone());
     appicon::watch(sh.clone());
-    let lamp = lamp::start();
+    appmenu::spawn(conn.clone());
+    let lamp = lamp::start(sh.clone(), tokio::runtime::Handle::current());
     if let Some(l) = &lamp { let _ = sh.lamp.set(l.clone()); }
     let light = brightness::start(sh.events.clone());
     let thumbs = thumbs::start(conn.clone(), sh.events.clone());
@@ -530,6 +568,9 @@ async fn run() -> Result<()> {
             Command::Shortcuts => { keys::send_list(wm.events.clone()); return }
             Command::MousePause { on } => { keys::mouse_pause(wm.events.clone(), *on); return }
             Command::PickColor => { pick::color(bus.clone(), wm.events.clone()); return }
+            Command::AppMenuRefresh => { appmenu::refresh(bus.clone(), wm.clone()); return }
+            Command::AppMenuExpand { window, id } => { appmenu::expand(bus.clone(), wm.clone(), window.clone(), *id); return }
+            Command::AppMenuTrigger { window, id } => { appmenu::trigger(bus.clone(), wm.clone(), window.clone(), *id); return }
             _ => {}
         }
         if let Command::Icon { ids, output, x, y, w, h } = c {
@@ -583,7 +624,7 @@ mod tests {
 
     #[test]
     fn snapshot_json_shape() {
-        let st = State { gone: Default::default(), expected: vec![], windows: vec![win("a")], active: "a".into(), layout: 1, layouts: vec![Layout { short: "ru".into(), ..Default::default() }], pointer: "DP-1".into() };
+        let st = State { gone: Default::default(), expected: vec![], desktops: vec![], current_desktop: String::new(), windows: vec![win("a")], active: "a".into(), layout: 1, layouts: vec![Layout { short: "ru".into(), ..Default::default() }], pointer: "DP-1".into() };
         let v = serde_json::to_value(st.snapshot()).unwrap();
         assert_eq!(v["type"], "snapshot");
         assert_eq!(v["active"], "a");
@@ -628,7 +669,7 @@ mod tests {
         let all = |_: &str| true;
         assert!(matches!(seen(Event::Remove { id: "a".into() }, &all), Some(Event::Remove { .. })));
         assert!(matches!(seen(Event::Active { id: "a".into() }, &all), Some(Event::Active { .. })));
-        let e = Event::Snapshot { windows: vec![win("a")], active: "a".into(), current_layout: 0, layouts: vec![], pointer: String::new(), expected: vec![] };
+        let e = Event::Snapshot { windows: vec![win("a")], active: "a".into(), current_layout: 0, layouts: vec![], pointer: String::new(), expected: vec![], desktops: vec![], current_desktop: String::new() };
         match seen(e, &all) { Some(Event::Snapshot { windows, active, .. }) => assert_eq!((windows.len(), active.as_str()), (1, "a")), _ => panic!() }
     }
 
@@ -647,12 +688,12 @@ mod tests {
     #[test]
     fn seen_hides_windows_without_read_permission() {
         let none = |_: &str| false;
-        let e = Event::Snapshot { windows: vec![win("a")], active: "a".into(), current_layout: 2, layouts: vec![Layout::default()], pointer: "DP-2".into(), expected: vec![Place::default()] };
+        let e = Event::Snapshot { windows: vec![win("a")], active: "a".into(), current_layout: 2, layouts: vec![Layout::default()], pointer: "DP-2".into(), expected: vec![Place::default()], desktops: vec![], current_desktop: "d1".into() };
         match seen(e, &none) {
-            Some(Event::Snapshot { windows, active, current_layout, layouts, pointer, expected }) => {
+            Some(Event::Snapshot { windows, active, current_layout, layouts, pointer, expected, current_desktop, .. }) => {
                 assert!(windows.is_empty() && expected.is_empty());
                 assert_eq!(active, "");
-                assert_eq!((current_layout, layouts.len(), pointer.as_str()), (2, 1, "DP-2"));
+                assert_eq!((current_layout, layouts.len(), pointer.as_str(), current_desktop.as_str()), (2, 1, "DP-2", "d1"));
             }
             _ => panic!(),
         }
@@ -660,9 +701,12 @@ mod tests {
         assert!(seen(Event::Remove { id: "a".into() }, &none).is_none());
         assert!(seen(Event::Active { id: "a".into() }, &none).is_none());
         assert!(seen(Event::Thumb { id: "a".into(), path: "/p".into() }, &none).is_none());
+        assert!(seen(Event::AppMenu { window: "a".into(), items: vec![] }, &none).is_none());
+        assert!(seen(Event::AppMenuSub { window: "a".into(), parent: 1, items: vec![] }, &none).is_none());
         assert!(matches!(seen(Event::Pointer { output: "x".into() }, &none), Some(Event::Pointer { .. })));
         assert!(matches!(seen(Event::Shortcut { name: "n".into(), output: "".into() }, &none), Some(Event::Shortcut { .. })));
         assert!(matches!(seen(Event::Layouts { current: 0, layouts: vec![] }, &none), Some(Event::Layouts { .. })));
+        assert!(matches!(seen(Event::Desktops { desktops: vec![], current: "d1".into() }, &none), Some(Event::Desktops { .. })));
         assert!(matches!(seen(Event::Outputs { outputs: vec![] }, &none), Some(Event::Outputs { .. })));
     }
 

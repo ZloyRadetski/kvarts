@@ -353,6 +353,118 @@ async fn reachable(proxy: &Proxy) -> Result<(), String> {
     Err(last)
 }
 
+#[derive(Clone)]
+struct HttpResult {
+    ok: bool,
+    status: u16,
+    body: String,
+    content_type: String,
+    error: String,
+}
+
+const HTTP_DEFAULT_MAX_BYTES: usize = 256 * 1024;
+const HTTP_HARD_MAX_BYTES: usize = 2 * 1024 * 1024;
+const HTTP_CACHE_MAX_ENTRIES: usize = 64;
+
+fn valid_header(name: &str, value: &str) -> bool {
+    !name.is_empty()
+        && name.len() <= 64
+        && value.len() <= 512
+        && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+        && !name.eq_ignore_ascii_case("proxy-authorization")
+        && !value.chars().any(|c| c.is_control())
+}
+
+fn proxy_for_url(proxy: Option<&Proxy>, url: &str) -> (Option<String>, Vec<String>) {
+    let Some(p) = proxy else { return (None, vec![]) };
+    if p.effective() != Mode::Manual {
+        return (None, vec![]);
+    }
+    let is_https = url.to_ascii_lowercase().starts_with("https://");
+    let ep = if is_https {
+        p.https.as_ref().or(p.http.as_ref())
+    } else {
+        p.http.as_ref().or(p.https.as_ref())
+    };
+    if let Some(e) = ep {
+        return (Some(e.url("http")), if e.pass.is_empty() { vec![] } else { vec![e.pass.clone()] });
+    }
+    if let (Some(u), Some(e)) = (p.socks_url(), &p.socks) {
+        return (Some(u), if e.pass.is_empty() { vec![] } else { vec![e.pass.clone()] });
+    }
+    (None, vec![])
+}
+
+/// Controlled HTTP(S) GET request for packages with `net.internet`: honors the active system proxy,
+/// restricts to http/https, limits size and time, and never puts credentials in argv.
+fn http_fetch(url: &str, headers: &[(String, String)], max_bytes: usize, proxy: Option<&Proxy>) -> HttpResult {
+    use std::io::{Read, Write};
+    if !web_url(url) {
+        return HttpResult { ok: false, status: 0, body: String::new(), content_type: String::new(), error: "only http and https addresses are allowed".into() };
+    }
+    let cap = if max_bytes == 0 { HTTP_DEFAULT_MAX_BYTES } else { max_bytes.min(HTTP_HARD_MAX_BYTES) };
+    let (proxy_url, secret_owned) = proxy_for_url(proxy, url);
+    let secrets: Vec<&str> = secret_owned.iter().map(String::as_str).collect();
+    let mut cfg = format!(
+        "url = {}\nsilent\nshow-error\nlocation\nmax-redirs = 5\nmax-time = 15\nconnect-timeout = 8\nmax-filesize = {}\nproto = \"=http,https\"\nproto-redir = \"=http,https\"\nwrite-out = \"\\n%{{http_code}}\\n%{{content_type}}\"\n",
+        curl_quote(url),
+        cap
+    );
+    if let Some(p) = &proxy_url {
+        cfg.push_str(&format!("proxy = {}\n", curl_quote(p)));
+    }
+    for (k, v) in headers.iter().take(16) {
+        if valid_header(k, v) {
+            cfg.push_str(&format!("header = {}\n", curl_quote(&format!("{k}: {v}"))));
+        }
+    }
+    let mut cmd = Command::new("curl");
+    cmd.args(["-q", "-K", "-"]).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
+    for v in model::VARS {
+        cmd.env_remove(v);
+    }
+    let mut ch = match cmd.spawn() {
+        Ok(c) => c,
+        Err(e) => return HttpResult { ok: false, status: 0, body: String::new(), content_type: String::new(), error: format!("curl: {e}") },
+    };
+    if let Some(mut stdin) = ch.stdin.take() {
+        let _ = stdin.write_all(cfg.as_bytes());
+    }
+    let mut raw = Vec::new();
+    let limit = (cap + 512) as u64;
+    if let Some(stdout) = ch.stdout.take() {
+        let _ = stdout.take(limit).read_to_end(&mut raw);
+    }
+    let mut err_buf = Vec::new();
+    if let Some(stderr) = ch.stderr.take() {
+        let _ = stderr.take(4096).read_to_end(&mut err_buf);
+    }
+    let status_ok = ch.wait().map(|s| s.success()).unwrap_or(false);
+    if !status_ok {
+        let err = scrub(String::from_utf8_lossy(&err_buf).lines().next().unwrap_or("request failed"), &secrets);
+        return HttpResult { ok: false, status: 0, body: String::new(), content_type: String::new(), error: err };
+    }
+    let text = String::from_utf8_lossy(&raw);
+    let mut parts = text.rsplitn(3, '\n');
+    let content_type = parts.next().unwrap_or("").trim().to_string();
+    let code_str = parts.next().unwrap_or("").trim();
+    let body_raw = parts.next().unwrap_or("");
+    let status = code_str.parse::<u16>().unwrap_or(0);
+    let truncated = body_raw.len() > cap;
+    let body = if truncated {
+        let mut end = cap;
+        while end > 0 && !body_raw.is_char_boundary(end) {
+            end -= 1;
+        }
+        body_raw[..end].to_string()
+    } else {
+        body_raw.to_string()
+    };
+    let ok = (200..300).contains(&status);
+    let error = if ok { String::new() } else { format!("HTTP {status}") };
+    HttpResult { ok, status, body, content_type, error }
+}
+
 // ---- state ------------------------------------------------------------------------------------------------------
 
 #[derive(Default)]
@@ -371,6 +483,10 @@ struct Core {
     bus: tokio::sync::OnceCell<zbus::Connection>,
     /// one apply at a time
     apply: tokio::sync::Mutex<()>,
+    /// in-memory GET cache for `NetCommand::HttpFetch`: cache_key → (stored_at, ttl_secs, result)
+    http_cache: Mutex<std::collections::HashMap<String, (std::time::Instant, u32, HttpResult)>>,
+    /// cap concurrent package HTTP fetches to 4 in flight
+    http_sem: Arc<tokio::sync::Semaphore>,
 }
 
 impl Core {
@@ -548,6 +664,39 @@ impl Core {
                     self.set_proxy(p).await;
                 }
             }
+            NetCommand::HttpFetch { id, url, headers, cache_secs, max_bytes } => {
+                let ttl = cache_secs.min(3600);
+                let cache_key = if ttl > 0 && headers.is_empty() { Some(url.clone()) } else { None };
+                if let Some(k) = &cache_key {
+                    let cached = {
+                        let mut c = self.http_cache.lock().unwrap();
+                        c.retain(|_, (at, t, _)| at.elapsed().as_secs() < u64::from(*t));
+                        c.get(k).map(|(_, _, r)| r.clone())
+                    };
+                    if let Some(r) = cached {
+                        let _ = self.events.send(NetEvent::HttpResponse { id, ok: r.ok, status: r.status, body: r.body, content_type: r.content_type, error: r.error });
+                        return;
+                    }
+                }
+                let Ok(_permit) = self.http_sem.clone().acquire_owned().await else { return };
+                let proxy = self.st.lock().unwrap().proxy.clone();
+                let u = url.clone();
+                let r = tokio::task::spawn_blocking(move || http_fetch(&u, &headers, max_bytes, proxy.as_ref()))
+                    .await
+                    .unwrap_or_else(|_| HttpResult { ok: false, status: 0, body: String::new(), content_type: String::new(), error: "request task failed".into() });
+                if r.ok {
+                    if let Some(k) = cache_key {
+                        let mut c = self.http_cache.lock().unwrap();
+                        if c.len() >= HTTP_CACHE_MAX_ENTRIES {
+                            if let Some(oldest) = c.iter().min_by_key(|(_, (at, _, _))| *at).map(|(k, _)| k.clone()) {
+                                c.remove(&oldest);
+                            }
+                        }
+                        c.insert(k, (std::time::Instant::now(), ttl, r.clone()));
+                    }
+                }
+                let _ = self.events.send(NetEvent::HttpResponse { id, ok: r.ok, status: r.status, body: r.body, content_type: r.content_type, error: r.error });
+            }
         }
     }
 }
@@ -568,7 +717,15 @@ async fn follow(name: &'static str, tx: mpsc::UnboundedSender<String>) {
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> Result<()> {
     let (events, _) = broadcast::channel(16);
-    let core = Arc::new(Core { st: Mutex::new(State::default()), events: events.clone(), paths: Paths::from_env(), bus: Default::default(), apply: Default::default() });
+    let core = Arc::new(Core {
+        st: Mutex::new(State::default()),
+        events: events.clone(),
+        paths: Paths::from_env(),
+        bus: Default::default(),
+        apply: Default::default(),
+        http_cache: Default::default(),
+        http_sem: Arc::new(tokio::sync::Semaphore::new(4)),
+    });
 
     let (ctx, mut crx) = mpsc::unbounded_channel::<String>();
     tokio::spawn(follow("config", ctx));
@@ -615,8 +772,24 @@ async fn main() -> Result<()> {
         let _ = tx.send(c);
     });
     tokio::select! {
-        // the events stay free: the shell gives the proxy's environment to every program it starts
-        r = kvarts_ipc::serve_guarded("net", events, snapshot, on_cmd, kvarts_ipc::Guard { command: |_| Some("network"), event: |e, _| Some(e) }) => r?,
+        // proxy snapshot events stay free: the shell gives the proxy's environment to every program it starts.
+        // HttpFetch commands and HttpResponse events require `net.internet`; proxy control requires `network`.
+        r = kvarts_ipc::serve_guarded(
+            "net",
+            events,
+            snapshot,
+            on_cmd,
+            kvarts_ipc::Guard {
+                command: |c| match c {
+                    NetCommand::HttpFetch { .. } => Some("net.internet"),
+                    _ => Some("network"),
+                },
+                event: |e, may| match e {
+                    NetEvent::HttpResponse { .. } if !may("net.internet") => None,
+                    other => Some(other),
+                },
+            },
+        ) => r?,
         _ = tokio::signal::ctrl_c() => {}
     }
     Ok(())
@@ -632,6 +805,11 @@ mod tests {
             assert!(!super::web_url(bad), "{bad}");
         }
         assert!(super::curl_via("file:///etc/passwd", None, &[]).is_err());
+        let r = super::http_fetch("file:///etc/passwd", &[], 0, None);
+        assert!(!r.ok && r.error.contains("http"));
+        assert!(super::valid_header("Accept", "application/json"));
+        assert!(!super::valid_header("Proxy-Authorization", "Basic x"));
+        assert!(!super::valid_header("X-Bad", "a\nb"));
     }
 
     use super::*;

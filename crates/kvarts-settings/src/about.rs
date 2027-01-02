@@ -101,6 +101,25 @@ pub fn value(key: &str) -> String {
                 _ => String::new(),
             }
         }
+        "about.disks" => {
+            let df = output("df", &["-B1", "--output=target,avail,size", "-x", "tmpfs", "-x", "devtmpfs", "-x", "squashfs", "-x", "overlay", "-x", "efivarfs", "-x", "tracefs"]);
+            let mut seen = std::collections::HashSet::new();
+            let mut parts = vec![];
+            for line in df.lines().skip(1) {
+                let mut cols = line.split_whitespace();
+                let (Some(target), Some(avail), Some(size)) = (cols.next(), cols.next(), cols.next()) else { continue };
+                if target.starts_with("/boot") || target.starts_with("/efi") || !seen.insert(target.to_string()) {
+                    continue;
+                }
+                if let (Ok(free), Ok(total)) = (avail.parse::<u64>(), size.parse::<u64>()) {
+                    if total < (1u64 << 30) {
+                        continue;
+                    }
+                    parts.push(format!("{target}: {}", fill(&tr("{free} free of {size}"), &[("free", &gib(free)), ("size", &gib(total))])));
+                }
+            }
+            parts.join(" · ")
+        }
         "about.uptime" => {
             let min = file("/proc/uptime").split('.').next().and_then(|s| s.parse::<u64>().ok()).unwrap_or(0) / 60;
             let (d, h, m) = (min / 1440, min / 60 % 24, (min % 60).to_string());

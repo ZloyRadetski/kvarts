@@ -1,20 +1,80 @@
 #!/bin/sh
-# kvarts-keyboard REPEAT_DELAY_MS REPEAT_RATE LAYOUT...
+# kvarts-keyboard [switch=MODE] [caps=OPT] [compose=OPT] [swap_alt_win=BOOL] [numlock=0|1|2] REPEAT_DELAY_MS REPEAT_RATE LAYOUT[:VARIANT]...
 # KWin rereads kxkbrc and kcminputrc only when the write says so (--notify): neither `reconfigure` nor the
 # org.kde.keyboard reload signal makes it take a new layout list
-delay="$1"; rate="$2"; shift 2
-l=; commas=
+switch_mode=
+caps_opt=
+compose_opt=
+swap_alt_win=
+numlock=
+has_opts=0
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        switch=*)       switch_mode="${1#switch=}"; shift ;;
+        caps=*)         caps_opt="${1#caps=}"; has_opts=1; shift ;;
+        compose=*)      compose_opt="${1#compose=}"; has_opts=1; shift ;;
+        swap_alt_win=*) swap_alt_win="${1#swap_alt_win=}"; has_opts=1; shift ;;
+        numlock=*)      numlock="${1#numlock=}"; shift ;;
+        *)              break ;;
+    esac
+done
+
+delay="${1:-}"; rate="${2:-}"
+[ $# -ge 2 ] && shift 2 || shift $#
+
+l=; vars=; first=1
 for x in "$@"; do
     [ -n "$x" ] || continue
-    [ -n "$l" ] && commas="$commas,"
-    l="${l:+$l,}$x"
+    case "$x" in
+        *:*) lay="${x%%:*}"; var="${x#*:}" ;;
+        *)   lay="$x"; var="" ;;
+    esac
+    if [ "$first" = 1 ]; then
+        l="$lay"
+        vars="$var"
+        first=0
+    else
+        l="$l,$lay"
+        vars="$vars,$var"
+    fi
 done
+
 if [ -n "$l" ]; then
     kwriteconfig6 --notify --file kxkbrc --group Layout --key Use true
     kwriteconfig6 --notify --file kxkbrc --group Layout --key LayoutList "$l"
-    kwriteconfig6 --notify --file kxkbrc --group Layout --key VariantList "$commas"
+    kwriteconfig6 --notify --file kxkbrc --group Layout --key VariantList "$vars"
 fi
+
+case "$switch_mode" in
+    Global|Desktop|WinClass|Window)
+        kwriteconfig6 --notify --file kxkbrc --group Layout --key SwitchMode "$switch_mode"
+        ;;
+esac
+
+if [ "$has_opts" = 1 ]; then
+    opts=
+    add_opt() { [ -n "$1" ] && opts="${opts:+$opts,}$1"; }
+    case "$caps_opt" in
+        ctrl:nocaps|caps:escape|caps:swapescape|caps:backspace|caps:none) add_opt "$caps_opt" ;;
+    esac
+    case "$compose_opt" in
+        compose:ralt|compose:rwin|compose:menu|compose:caps) add_opt "$compose_opt" ;;
+    esac
+    [ "$swap_alt_win" = true ] && add_opt "altwin:swap_lalt_lwin"
+    if [ -n "$opts" ]; then
+        kwriteconfig6 --notify --file kxkbrc --group Layout --key ResetOldOptions true
+        kwriteconfig6 --notify --file kxkbrc --group Layout --key Options "$opts"
+    else
+        kwriteconfig6 --notify --file kxkbrc --group Layout --key ResetOldOptions false
+        kwriteconfig6 --notify --file kxkbrc --group Layout --key Options ""
+    fi
+fi
+
 [ -n "$delay" ] && kwriteconfig6 --notify --file kcminputrc --group Keyboard --key RepeatDelay "$delay"
 [ -n "$rate" ] && kwriteconfig6 --notify --file kcminputrc --group Keyboard --key RepeatRate "$rate"
+case "$numlock" in
+    0|1|2) kwriteconfig6 --notify --file kcminputrc --group Keyboard --key NumLock "$numlock" ;;
+esac
 busctl --user call org.kde.KWin /KWin org.kde.KWin reconfigure 2>/dev/null
 exit 0

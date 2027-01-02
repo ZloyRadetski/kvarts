@@ -6,9 +6,12 @@
 #   --yes      do not ask before installing packages
 #   --check    only say which packages are missing
 #   --source   build Kvarts here from the newest sources, not the finished build of the last version
+#   --minimal  do not install basic desktop applications (terminal, browser, viewers)
+#   --no-boot  do not switch the login screen (greetd) and boot splash (Plymouth) to Kvarts
 #
 # It installs the missing packages (packaging/arch/packages.sh, official repositories only), puts Kvarts into your home
-# folder and the session entry into /usr. It enables no system service and removes nothing. Started by curl it takes the
+# folder and the session entry into /usr, enables NetworkManager (when no other network daemon is active) and bluetooth,
+# and switches the boot splash (Plymouth) and login screen (greetd) to Kvarts. Started by curl it takes the
 # last released version, checks its signature, and later updates it from Settings; a copy of the repository is built.
 # KVARTS_SRC=DIR keeps the sources elsewhere than ~/.local/src/kvarts; KVARTS_REPO=URL takes them from a fork.
 set -euo pipefail
@@ -84,8 +87,38 @@ END
   echo "$1/$v"
 }
 
+# offer basic desktop apps (terminal, browser, editor, viewers) when a category has no app installed yet
+install_basic_apps() {
+  [ -z "$MINIMAL" ] || return 0
+  [ "${#basic_apps[@]}" -gt 0 ] || return 0
+  local -a want=() labels=()
+  local entry pkg role candidates c found
+  for entry in "${basic_apps[@]}"; do
+    IFS=: read -r pkg role candidates <<<"$entry"
+    found=''
+    for c in $candidates; do
+      if pacman -Qq "$c" >/dev/null 2>&1 || command -v "$c" >/dev/null 2>&1; then found=1; break; fi
+    done
+    if [ -z "$found" ]; then
+      want+=("$pkg")
+      labels+=("$pkg ($role)")
+    fi
+  done
+  [ ${#want[@]} -gt 0 ] || return 0
+  if [ -z "$YES" ] && { : </dev/tty; } 2>/dev/null; then
+    say "Basic apps missing: ${labels[*]}"
+    local ans=''
+    printf '  Install them now? [Y/n] ' >/dev/tty
+    read -r ans </dev/tty || true
+    case $ans in [nN]*) return 0;; esac
+  else
+    say "Installing basic apps: ${labels[*]}"
+  fi
+  add_packages "${want[@]}"
+}
+
 main() {
-  YES='' CHECK='' SOURCE=''
+  YES='' CHECK='' SOURCE='' MINIMAL='' NO_BOOT=''
   SRC=${KVARTS_SRC:-$HOME/.local/src/kvarts}
   REPO=${KVARTS_REPO:-https://github.com/ZloyRadetski/kvarts.git}
   local a root p name
@@ -94,7 +127,9 @@ main() {
     --yes|-y) YES=1;;
     --check) CHECK=1;;
     --source) SOURCE=1;;
-    *) die "unknown option: $a (there are --yes, --check and --source)";;
+    --minimal) MINIMAL=1;;
+    --no-boot) NO_BOOT=1;;
+    *) die "unknown option: $a (there are --yes, --check, --source, --minimal and --no-boot)";;
   esac; done
 
   [ "$(id -u)" != 0 ] || die "Run this as yourself, not as root: Kvarts is installed for one user. It asks for the password when it needs it."
@@ -128,6 +163,7 @@ main() {
     say "Installing ${#need[@]} missing packages"
     add_packages "${need[@]}"
   fi
+  install_basic_apps
   if [ -e "$root/release.toml" ]; then
     say "Installing Kvarts: building the parts that belong to your KWin takes some minutes"
   else
@@ -135,7 +171,7 @@ main() {
     cargo --version >/dev/null 2>&1 || { [ -n "$(command -v rustup)" ] && rustup default stable; } || die "cargo does not work"
     say "Building Kvarts: this takes some minutes"
   fi
-  ELEVATE=sudo tty_run "$root/session/install.sh"
+  KVARTS_NO_BOOT="$NO_BOOT" ELEVATE=sudo tty_run "$root/session/install.sh"
 
   for p in "${optional[@]}"; do
     name=${p%%:*}
@@ -149,8 +185,8 @@ main() {
     echo; say "No login screen is switched on here. Log in on a text console and run: kvarts-session"
   fi
   echo
-  if [ -e "$root/release.toml" ]; then say "Done. To update later: kvarts-update apply"
-  else say "Done. To update later, run the same command again."; fi
+  if [ -e "$root/release.toml" ]; then say "Done. Reboot to start with the Kvarts boot splash and login screen. To update later: kvarts-update apply"
+  else say "Done. Reboot to start with the Kvarts boot splash and login screen. To update later, run the same command again."; fi
 }
 
 # the last line, so that half a download does nothing

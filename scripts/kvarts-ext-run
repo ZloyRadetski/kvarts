@@ -1,0 +1,176 @@
+#!/bin/bash
+# Runs one standalone Kvarts extension (`kvarts-ext@<id>.service` / `kvarts-ext-gpu@<id>.service`)
+# inside a bubblewrap (`bwrap`) sandbox whose filesystem, network, and bus access matches the
+# extension's declared permissions.
+#
+# Isolation guarantees (when `bwrap` is available and `exec` is not declared):
+#   - No network (`--unshare-net`) unless `net.internet` is granted.
+#   - No access to `$HOME` (`--tmpfs "$HOME"`) unless `files.home` is granted; only the shell host,
+#     Kvarts QML API, this extension's own folder, its own `ext-data/<id>` folder, and read-only
+#     fonts/icons/sounds/themes are bound in.
+#   - `$XDG_RUNTIME_DIR/kvarts` is mounted read-only (Unix sockets still accept `connect()` and
+#     survive daemon restarts, while `grants.json` cannot be tampered with).
+#   - Session and system D-Bus sockets are withheld unless `media` / `power` is granted.
+set -eu
+
+id=${1:-}
+case "$id" in
+  ''|.|..|*/*|*[[:space:]]*)
+    echo "kvarts-ext-run: invalid extension id: '$id'" >&2
+    exit 2
+    ;;
+esac
+
+QS_CMD=(/usr/bin/quickshell --log-rules quickshell.dbus.properties.warning=false -c kvarts)
+
+if [ "${KVARTS_NO_BWRAP:-0}" = "1" ] || ! command -v bwrap >/dev/null 2>&1; then
+  exec "${QS_CMD[@]}"
+fi
+
+HOME_DIR=${HOME:?HOME is not set}
+DATA_HOME=${XDG_DATA_HOME:-$HOME_DIR/.local/share}
+CONFIG_HOME=${XDG_CONFIG_HOME:-$HOME_DIR/.config}
+CACHE_HOME=${XDG_CACHE_HOME:-$HOME_DIR/.cache}
+RT=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+
+# Read permissions granted to `ext:<id>` (prefer configd's runtime grants.json, fallback to kvarts.toml).
+# Fail-closed: if unreadable, treat as no permissions (strictest sandbox).
+PERMS=""
+GRANTS_FILE="$RT/kvarts/grants.json"
+if [ -r "$GRANTS_FILE" ] && command -v jq >/dev/null 2>&1; then
+  PERMS=$(jq -r --arg k "ext:$id" '.[$k] // empty | .[]' "$GRANTS_FILE" 2>/dev/null || true)
+elif command -v python3 >/dev/null 2>&1; then
+  PERMS=$(python3 - "$GRANTS_FILE" "$DATA_HOME/kvarts/extensions/$id/kvarts.toml" "$DATA_HOME/kvarts/builtin/extensions/$id/kvarts.toml" "ext:$id" 2>/dev/null <<'PY' || true
+import json, os, sys
+grants_file, user_toml, builtin_toml, key = sys.argv[1:5]
+if os.path.isfile(grants_file):
+    try:
+        data = json.load(open(grants_file, "r", encoding="utf-8"))
+        if key in data and isinstance(data[key], list):
+            for p in data[key]:
+                print(p)
+            sys.exit(0)
+    except Exception:
+        pass
+try:
+    import tomllib
+    for path in (user_toml, builtin_toml):
+        if os.path.isfile(path):
+            m = tomllib.load(open(path, "rb"))
+            for p in m.get("permissions", []):
+                if isinstance(p, str):
+                    print(p)
+            break
+except Exception:
+    pass
+PY
+)
+fi
+
+has_perm() {
+  printf '%s\n' "$PERMS" | grep -Fxq "$1"
+}
+
+# Extensions with `exec` are explicitly allowed to run host commands outside a sandbox.
+if has_perm "exec"; then
+  exec "${QS_CMD[@]}"
+fi
+
+args=(
+  --die-with-parent
+  --new-session
+  --unshare-ipc
+  --unshare-uts
+  --unshare-pid
+  --ro-bind /usr /usr
+  --ro-bind /etc /etc
+  --proc /proc
+  --dev /dev
+  --tmpfs /tmp
+  --ro-bind-try /sys /sys
+  --ro-bind-try /var/cache/fontconfig /var/cache/fontconfig
+)
+
+# Preserve top-level /bin, /sbin, /lib, /lib64 layout across distros.
+for p in /bin /sbin /lib /lib64; do
+  if [ -L "$p" ]; then
+    args+=(--symlink "$(readlink "$p")" "$p")
+  elif [ -d "$p" ]; then
+    args+=(--ro-bind "$p" "$p")
+  fi
+done
+
+# GPU devices only for `kvarts-ext-gpu@` (software backend needs no /dev/dri).
+if [ "${QT_QUICK_BACKEND:-}" != "software" ]; then
+  args+=(--dev-bind-try /dev/dri /dev/dri)
+fi
+
+# Block all direct internet/LAN sockets unless `net.internet` is granted.
+if ! has_perm "net.internet"; then
+  args+=(--unshare-net)
+fi
+
+# Isolate `$HOME` unless `files.home` is granted.
+if has_perm "files.home"; then
+  args+=(--bind "$HOME_DIR" "$HOME_DIR")
+  [ "$DATA_HOME" = "$HOME_DIR/.local/share" ] || args+=(--bind-try "$DATA_HOME" "$DATA_HOME")
+  [ "$CONFIG_HOME" = "$HOME_DIR/.config" ] || args+=(--bind-try "$CONFIG_HOME" "$CONFIG_HOME")
+else
+  args+=(--tmpfs "$HOME_DIR")
+  ext_data="$DATA_HOME/kvarts/ext-data/$id"
+  mkdir -p "$ext_data"
+  args+=(--bind "$ext_data" "$ext_data")
+
+  for ro in \
+    "$CONFIG_HOME/quickshell/kvarts" \
+    "$CONFIG_HOME/fontconfig" \
+    "$CACHE_HOME/fontconfig" \
+    "$DATA_HOME/kvarts/qml" \
+    "$DATA_HOME/kvarts/i18n.d" \
+    "$DATA_HOME/kvarts/i18n" \
+    "$DATA_HOME/kvarts/themes" \
+    "$DATA_HOME/kvarts/builtin/extensions/$id" \
+    "$DATA_HOME/kvarts/extensions/$id" \
+    "$DATA_HOME/fonts" \
+    "$DATA_HOME/icons" \
+    "$DATA_HOME/sounds" \
+    "$HOME_DIR/.local/bin" \
+    "$HOME_DIR/.local/lib/kvarts"
+  do
+    args+=(--ro-bind-try "$ro" "$ro")
+  done
+fi
+
+# Scope `$XDG_RUNTIME_DIR` to Wayland, Kvarts daemon sockets (read-only mount), and audio/D-Bus as granted.
+if [ -d "$RT" ]; then
+  args+=(--tmpfs "$RT")
+  args+=(--ro-bind-try "$RT/kvarts" "$RT/kvarts")
+
+  if [ -n "${WAYLAND_DISPLAY:-}" ]; then
+    case "$WAYLAND_DISPLAY" in
+      /*) wl_sock="$WAYLAND_DISPLAY" ;;
+      *) wl_sock="$RT/$WAYLAND_DISPLAY" ;;
+    esac
+    if [ -e "$wl_sock" ]; then
+      args+=(--bind "$wl_sock" "$wl_sock")
+    fi
+  fi
+
+  # Raw PipeWire socket only for extensions with audio/privacy permissions; Pulse socket enables Sound.play() via paplay.
+  if has_perm "audio" || has_perm "audio.listen" || has_perm "privacy"; then
+    args+=(--bind-try "$RT/pipewire-0" "$RT/pipewire-0")
+  fi
+  args+=(--bind-try "$RT/pulse" "$RT/pulse")
+
+  # Session D-Bus only for MPRIS (`media`) or Tray/audio services that require it
+  if has_perm "media"; then
+    args+=(--bind-try "$RT/bus" "$RT/bus")
+  fi
+fi
+
+# System D-Bus only for UPower (`power`)
+if has_perm "power"; then
+  args+=(--bind-try /run/dbus/system_bus_socket /run/dbus/system_bus_socket)
+fi
+
+exec bwrap "${args[@]}" -- "${QS_CMD[@]}"

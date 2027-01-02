@@ -6,7 +6,7 @@ icon = "view-refresh"
 tint = "green"
 tag = "UPD"
 title = "Updates"
-subtitle = "New versions of Kvarts and the packages it needs."
+subtitle = "New versions of Kvarts, the system and apps."
 
 [[section]]
 id = "state"
@@ -39,7 +39,7 @@ title = "Looking for updates"
   kind = "toggle"
   default = true
   title = "Look once a day"
-  desc = "Kvarts asks GitHub for a new version and tells you. It installs nothing by itself"
+  desc = "Looks for new versions of Kvarts, the system and apps. It installs nothing by itself"
 
   [[section.field]]
   key = "updates.early"

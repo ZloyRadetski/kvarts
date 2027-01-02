@@ -49,8 +49,14 @@ Singleton {
     function notify(summary, body, icon) { Quickshell.execDetached(["notify-send", "-a", "Kvarts", "-i", icon || "dialog-information", summary, body || ""]) }
 
     // used by the slot hosts (shell/kvarts), not by packages
+    // loadFailed is queued if shell.sock is still connecting so instant QML syntax errors are never dropped
+    property var pendingFailures: []
     function alive(slot) { send({ cmd: "alive", slot, pid: Number(Quickshell.processId) }) }
-    function loadFailed(slot, url, reason) { send({ cmd: "load_failed", slot, url, reason }) }
+    function loadFailed(slot, url, reason) {
+        const msg = { cmd: "load_failed", slot, url, reason }
+        if (sock.connected) send(msg)
+        else pendingFailures = pendingFailures.concat([msg])
+    }
 
     // an application was started by some slot (Apps announces it; Windows.isLaunching() is the state made of it)
     signal launched(string app)
@@ -61,6 +67,12 @@ Singleton {
     KvartsSocket {
         id: sock
         name: "shell"
+        onConnectedChanged: {
+            if (!connected || root.pendingFailures.length === 0) return
+            const queued = root.pendingFailures
+            root.pendingFailures = []
+            for (const m of queued) sock.send(m)
+        }
         onMessage: e => {
             if (e.type === "launched") { root.launched(e.app); return }
             if (e.type !== "snapshot") return

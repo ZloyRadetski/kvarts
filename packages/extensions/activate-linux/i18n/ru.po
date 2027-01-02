@@ -1,0 +1,109 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Main.qml kvarts.toml
+msgid "Activate Linux"
+msgstr "Активация Linux"
+
+#: Main.qml
+msgid "Go to Settings to activate Linux."
+msgstr "Чтобы активировать Linux, перейдите в раздел «Параметры»."
+
+#: kvarts.toml
+msgid "Classic activation watermark shown over all windows."
+msgstr "Классическая плашка активации поверх всех окон."
+
+#: settings.toml
+msgid "Leave empty for the default localized text."
+msgstr "Оставьте пустым для стандартного локализованного текста."
+
+#: settings.toml
+msgid "Heading"
+msgstr "Заголовок"
+
+#: settings.toml
+msgid "Show subtitle"
+msgstr "Показывать подпись"
+
+#: settings.toml
+msgid "Subtitle"
+msgstr "Подпись"
+
+#: settings.toml
+msgid "Watermark text"
+msgstr "Текст плашки"
+
+#: settings.toml
+msgid "All monitors"
+msgstr "Все мониторы"
+
+#: settings.toml
+msgid "Primary monitor only"
+msgstr "Только основной монитор"
+
+#: settings.toml
+msgid "Monitors"
+msgstr "Мониторы"
+
+#: settings.toml
+msgid "Bottom right"
+msgstr "Снизу справа"
+
+#: settings.toml
+msgid "Bottom left"
+msgstr "Снизу слева"
+
+#: settings.toml
+msgid "Top right"
+msgstr "Сверху справа"
+
+#: settings.toml
+msgid "Top left"
+msgstr "Сверху слева"
+
+#: settings.toml
+msgid "Corner"
+msgstr "Угол экрана"
+
+#: settings.toml
+msgid "Classic silver"
+msgstr "Классический серебристый"
+
+#: settings.toml
+msgid "Follow theme"
+msgstr "Как в теме"
+
+#: settings.toml
+msgid "Colour"
+msgstr "Цвет"
+
+#: settings.toml
+msgid "Subtle dark outline and shadow so the watermark stays legible over bright windows."
+msgstr "Лёгкий тёмный контур и тень, чтобы плашка читалась и на светлых окнах."
+
+#: settings.toml
+msgid "Contrast edge"
+msgstr "Контрастный контур"
+
+#: settings.toml
+msgid "Opacity"
+msgstr "Прозрачность"
+
+#: settings.toml
+msgid "Text scale"
+msgstr "Масштаб текста"
+
+#: settings.toml
+msgid "Horizontal margin"
+msgstr "Отступ по горизонтали"
+
+#: settings.toml
+msgid "Vertical margin"
+msgstr "Отступ по вертикали"
+
+#: settings.toml
+msgid "Placement and appearance"
+msgstr "Расположение и вид"

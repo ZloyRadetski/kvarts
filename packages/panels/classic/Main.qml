@@ -63,7 +63,7 @@ PanelWindow {
                       Behavior on fill { ColorAnimation { duration: Anim.ms(120) } } }
                 Rectangle { visible: btn.active || !!btn.modelData.attention; anchors { bottom: parent.bottom; bottomMargin: 4; horizontalCenter: parent.horizontalCenter }
                             width: Math.min(16, btn.width - 2); height: 2; color: btn.modelData.attention ? Theme.redBright : Theme.inkBright }
-                AppIcon { x: Math.min(8, (btn.width - width) / 2); anchors.verticalCenter: parent.verticalCenter; app: btn.modelData.app
+                AppIcon { x: Math.min(8, (btn.width - width) / 2); anchors.verticalCenter: parent.verticalCenter; app: btn.modelData.app; icon: btn.modelData.icon || ""
                           size: Math.max(1, Math.min(20, btn.width - 2))
                           opacity: btn.modelData.minimized ? 0.5 : 1 }
                 Icon { id: secret; visible: !!btn.modelData.hidden && btn.width >= 60; x: parent.width - width - 8; anchors.verticalCenter: parent.verticalCenter

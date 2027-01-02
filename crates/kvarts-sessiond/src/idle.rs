@@ -18,7 +18,9 @@ use wayland_protocols::ext::idle_notify::v1::client::{
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Stage {
+    Dim,
     ScreenOff,
+    Lock,
     Suspend,
 }
 
@@ -38,7 +40,12 @@ pub fn rules(values: &serde_json::Value, has_battery: bool) -> Vec<Rule> {
         if battery && !has_battery {
             continue;
         }
-        for (stage, key) in [(Stage::ScreenOff, "screen_off_min"), (Stage::Suspend, "suspend_min")] {
+        let stages: &[(Stage, &str)] = if battery {
+            &[(Stage::Dim, "dim_min"), (Stage::ScreenOff, "screen_off_min"), (Stage::Lock, "lock_min"), (Stage::Suspend, "suspend_min")]
+        } else {
+            &[(Stage::Dim, "dim_min"), (Stage::ScreenOff, "screen_off_min"), (Stage::Suspend, "suspend_min")]
+        };
+        for &(stage, key) in stages {
             let minutes = t[key].as_f64().unwrap_or(0.0).clamp(0.0, 24.0 * 60.0) as u32;
             if minutes > 0 {
                 out.push(Rule { stage, battery, minutes });
@@ -51,7 +58,7 @@ pub fn rules(values: &serde_json::Value, has_battery: bool) -> Vec<Rule> {
 /// is this rule to be carried out now? Not on the other power source, not while something holds it back
 pub fn applies(rule: Rule, on_battery: bool, held: Option<Awake>) -> bool {
     let free = match rule.stage {
-        Stage::ScreenOff => held != Some(Awake::Screen),
+        Stage::Dim | Stage::ScreenOff | Stage::Lock => held != Some(Awake::Screen),
         Stage::Suspend => held.is_none(),
     };
     rule.battery == on_battery && free

@@ -3,12 +3,15 @@ module Kvarts
 # manifest (crates/kvarts-config/src/manifest.rs). Packages use only this and Kvarts.Controls,
 # never the shell's sockets or files.
 singleton Config 1.0 Config.qml
+singleton ExtStore 1.0 ExtStore.qml
 singleton Theme 1.0 Theme.qml
 singleton Style 1.0 Style.qml
 singleton OwnCode 1.0 OwnCode.qml
 singleton Glass 1.0 Glass.qml
 singleton Anim 1.0 Anim.qml
 singleton Windows 1.0 Windows.qml
+singleton Workspaces 1.0 Workspaces.qml
+singleton AppMenu 1.0 AppMenu.qml
 singleton Apps 1.0 Apps.qml
 singleton Icons 1.0 Icons.qml
 singleton Notifications 1.0 Notifications.qml
@@ -21,6 +24,8 @@ singleton Session 1.0 Session.qml
 singleton Tray 1.0 Tray.qml
 singleton Audio 1.0 Audio.qml
 singleton Media 1.0 Media.qml
+singleton Devices 1.0 Devices.qml
+singleton Sound 1.0 Sound.qml
 singleton SystemLoad 1.0 SystemLoad.qml
 singleton Spectrum 1.0 Spectrum.qml
 singleton Power 1.0 Power.qml

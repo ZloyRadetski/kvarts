@@ -36,13 +36,20 @@ impl Node {
 
     fn supports(&self, prop: &str) -> bool {
         match prop {
+            "enabled" => self.flag("supportsDisableEvents"),
             "pointerAcceleration" => self.flag("supportsPointerAcceleration"),
             "accelProfile" => self.flag("supportsPointerAccelerationProfileFlat") && self.flag("supportsPointerAccelerationProfileAdaptive"),
             "leftHanded" => self.flag("supportsLeftHanded"),
             "middleEmulation" => self.flag("supportsMiddleEmulation"),
             "naturalScroll" => self.flag("supportsNaturalScroll"),
             "scrollFactor" => self.props.contains_key("scrollFactor"),
-            "tapToClick" => self.number("tapFingerCount") > 0.0,
+            "scrollMethod" => self.flag("supportsScrollTwoFinger") && self.flag("supportsScrollEdge"),
+            "scrollOnButtonDown" => self.flag("supportsScrollOnButtonDown"),
+            "tapToClick" | "tapAndDrag" | "tapDragLock" => self.number("tapFingerCount") > 0.0,
+            "disableWhileTyping" => self.flag("supportsDisableWhileTyping"),
+            "disableEventsOnExternalMouse" => self.flag("supportsDisableEventsOnExternalMouse"),
+            "clickMethod" => self.flag("supportsClickMethodAreas") && self.flag("supportsClickMethodClickfinger"),
+            "lmrTapButtonMap" => self.flag("supportsLmrTapButtonMap"),
             _ => false,
         }
     }
@@ -70,6 +77,8 @@ impl Mouse {
         let n = self.node(prop)?;
         match prop {
             "accelProfile" => Some(json!(if n.flag("pointerAccelerationProfileFlat") { "flat" } else { "adaptive" })),
+            "clickMethod" => Some(json!(if n.flag("clickMethodClickfinger") { "clickfinger" } else { "areas" })),
+            "scrollMethod" => Some(json!(if n.flag("scrollTwoFinger") { "two_finger" } else if n.flag("scrollEdge") { "edge" } else { "none" })),
             "pointerAcceleration" | "scrollFactor" => Some(json!(n.number(prop))),
             _ => Some(json!(n.flag(prop))),
         }
@@ -79,13 +88,22 @@ impl Mouse {
     pub fn default_of(&self, prop: &str) -> Option<Json> {
         let n = self.node(prop)?;
         Some(match prop {
+            "enabled" => json!(true),
             "pointerAcceleration" => json!(n.number("defaultPointerAcceleration")),
             "accelProfile" => json!(if n.flag("defaultPointerAccelerationProfileFlat") { "flat" } else { "adaptive" }),
+            "clickMethod" => json!(if n.flag("defaultClickMethodClickfinger") { "clickfinger" } else { "areas" }),
+            "scrollMethod" => json!(if n.flag("scrollTwoFingerEnabledByDefault") { "two_finger" } else if n.flag("scrollEdgeEnabledByDefault") { "edge" } else { "none" }),
             "scrollFactor" => json!(1.0),
             "leftHanded" => json!(n.flag("leftHandedEnabledByDefault")),
             "middleEmulation" => json!(n.flag("middleEmulationEnabledByDefault")),
             "naturalScroll" => json!(n.flag("naturalScrollEnabledByDefault")),
+            "scrollOnButtonDown" => json!(n.flag("scrollOnButtonDownEnabledByDefault")),
             "tapToClick" => json!(false),
+            "tapAndDrag" => json!(n.flag("tapAndDragEnabledByDefault")),
+            "tapDragLock" => json!(n.flag("tapDragLockEnabledByDefault")),
+            "disableWhileTyping" => json!(n.flag("disableWhileTypingEnabledByDefault")),
+            "disableEventsOnExternalMouse" => json!(n.flag("disableEventsOnExternalMouseEnabledByDefault")),
+            "lmrTapButtonMap" => json!(n.flag("lmrTapButtonMapEnabledByDefault")),
             _ => return None,
         })
     }
@@ -97,15 +115,32 @@ impl Mouse {
         for n in self.nodes.iter_mut().filter(|n| n.supports(prop)) {
             if crate::apply::disabled() {
                 eprintln!("kvarts-config: not applied (KVARTS_NO_APPLY): {} {name} {arg}", n.path);
+            } else if prop == "scrollMethod" && value.as_str() == Some("none") {
+                for key in ["scrollTwoFinger", "scrollEdge"] {
+                    if busctl(&["set-property", "org.kde.KWin", &n.path, INTERFACE, key, "b", "false"]).is_none() {
+                        ok = false;
+                    }
+                }
             } else if busctl(&["set-property", "org.kde.KWin", &n.path, INTERFACE, name, signature, &arg]).is_none() {
                 eprintln!("kvarts-config: KWin refused {name} {arg} for {}", n.path);
                 ok = false;
                 continue;
             }
-            if prop == "accelProfile" {
-                n.props.insert("pointerAccelerationProfileFlat".into(), json!(name == "pointerAccelerationProfileFlat"));
-            } else {
-                n.props.insert(prop.into(), value.clone());
+            match prop {
+                "accelProfile" => {
+                    n.props.insert("pointerAccelerationProfileFlat".into(), json!(name == "pointerAccelerationProfileFlat"));
+                }
+                "clickMethod" => {
+                    n.props.insert("clickMethodClickfinger".into(), json!(name == "clickMethodClickfinger"));
+                    n.props.insert("clickMethodAreas".into(), json!(name == "clickMethodAreas"));
+                }
+                "scrollMethod" => {
+                    n.props.insert("scrollTwoFinger".into(), json!(value.as_str() == Some("two_finger")));
+                    n.props.insert("scrollEdge".into(), json!(value.as_str() == Some("edge")));
+                }
+                _ => {
+                    n.props.insert(prop.into(), value.clone());
+                }
             }
         }
         ok
@@ -124,12 +159,36 @@ fn write_of(prop: &str, value: &Json) -> Option<(&'static str, &'static str, Str
             };
             return Some((name, "b", "true".into()));
         }
+        "clickMethod" => {
+            let name = match value.as_str()? {
+                "clickfinger" => "clickMethodClickfinger",
+                "areas" => "clickMethodAreas",
+                _ => return None,
+            };
+            return Some((name, "b", "true".into()));
+        }
+        "scrollMethod" => {
+            let (name, arg) = match value.as_str()? {
+                "two_finger" => ("scrollTwoFinger", "true"),
+                "edge" => ("scrollEdge", "true"),
+                "none" => ("scrollTwoFinger", "false"),
+                _ => return None,
+            };
+            return Some((name, "b", arg.into()));
+        }
         "pointerAcceleration" => return Some(("pointerAcceleration", "d", value.as_f64()?.clamp(-1.0, 1.0).to_string())),
         "scrollFactor" => return Some(("scrollFactor", "d", value.as_f64()?.max(0.1).to_string())),
+        "enabled" => "enabled",
         "leftHanded" => "leftHanded",
         "middleEmulation" => "middleEmulation",
         "naturalScroll" => "naturalScroll",
+        "scrollOnButtonDown" => "scrollOnButtonDown",
         "tapToClick" => "tapToClick",
+        "tapAndDrag" => "tapAndDrag",
+        "tapDragLock" => "tapDragLock",
+        "disableWhileTyping" => "disableWhileTyping",
+        "disableEventsOnExternalMouse" => "disableEventsOnExternalMouse",
+        "lmrTapButtonMap" => "lmrTapButtonMap",
         _ => return None,
     };
     Some((name, "b", value.as_bool()?.to_string()))
@@ -252,7 +311,10 @@ mod tests {
         assert_eq!(write_of("accelProfile", &json!("flat")), Some(("pointerAccelerationProfileFlat", "b", "true".into())));
         assert_eq!(write_of("pointerAcceleration", &json!(-3)), Some(("pointerAcceleration", "d", "-1".into())));
         assert_eq!(write_of("leftHanded", &json!("yes")), None);
-        assert_eq!(write_of("enabled", &json!(false)), None);
+        assert_eq!(write_of("enabled", &json!(false)), Some(("enabled", "b", "false".into())));
+        assert_eq!(write_of("clickMethod", &json!("clickfinger")), Some(("clickMethodClickfinger", "b", "true".into())));
+        assert_eq!(write_of("scrollMethod", &json!("edge")), Some(("scrollEdge", "b", "true".into())));
+        assert_eq!(write_of("disableWhileTyping", &json!(true)), Some(("disableWhileTyping", "b", "true".into())));
     }
 
     #[test]

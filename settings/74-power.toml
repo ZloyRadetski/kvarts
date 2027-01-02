@@ -7,12 +7,64 @@ icon = "page-battery"
 tint = "green"
 tag = "PWR"
 title = "Power"
-subtitle = "What the computer does when nobody uses it. 0 minutes: never. A playing video holds all of it back."
+subtitle = "Power profile, buttons, lid action and what happens when nobody uses the computer. 0 minutes: never."
+
+[[section]]
+id = "general"
+column = 0
+title = "Power & buttons"
+
+  [[section.field]]
+  key = "power.profile"
+  kind = "choice"
+  state = "power.profile"
+  title = "Power profile"
+  desc = "Balance between speed, fan noise and battery life (requires power-profiles-daemon)."
+
+  [[section.field]]
+  key = "power.button"
+  kind = "choice"
+  default = "menu"
+  title = "Power button"
+  desc = "What a short press of the power button does."
+  choices = [
+    { value = "menu", label = "Open session menu" },
+    { value = "poweroff", label = "Shut down" },
+    { value = "suspend", label = "Suspend" },
+    { value = "hibernate", label = "Hibernate" },
+    { value = "lock", label = "Lock screen" },
+    { value = "ignore", label = "Nothing" },
+  ]
+
+  [[section.field]]
+  key = "power.lid_ac"
+  kind = "choice"
+  default = "suspend"
+  title = "When the laptop lid closes (plugged in)"
+  desc = "Laptops only."
+  choices = [
+    { value = "suspend", label = "Suspend" },
+    { value = "hibernate", label = "Hibernate" },
+    { value = "lock", label = "Lock screen" },
+    { value = "screen_off", label = "Turn the screen off" },
+    { value = "ignore", label = "Nothing" },
+  ]
 
 [[section]]
 id = "idle"
 column = 0
 title = "When idle"
+
+  [[section.field]]
+  key = "power.dim_min"
+  kind = "slider"
+  default = 0
+  min = 0
+  max = 60
+  step = 1
+  unit = "min"
+  title = "Dim the screen after"
+  desc = "Lowers backlight brightness before turning the screen off. 0: never."
 
   [[section.field]]
   key = "power.screen_off_min"
@@ -58,6 +110,42 @@ column = 1
 title = "On battery"
 
   [[section.field]]
+  key = "power.battery.profile"
+  kind = "choice"
+  default = "keep"
+  title = "Automatic power profile"
+  desc = "Switch to this profile when unplugged, and restore the previous one on mains."
+  choices = [
+    { value = "keep", label = "Keep current" },
+    { value = "power-saver", label = "Power saver" },
+    { value = "balanced", label = "Balanced" },
+    { value = "performance", label = "Performance" },
+  ]
+
+  [[section.field]]
+  key = "power.battery.lid"
+  kind = "choice"
+  default = "suspend"
+  title = "When the laptop lid closes"
+  choices = [
+    { value = "suspend", label = "Suspend" },
+    { value = "hibernate", label = "Hibernate" },
+    { value = "lock", label = "Lock screen" },
+    { value = "screen_off", label = "Turn the screen off" },
+    { value = "ignore", label = "Nothing" },
+  ]
+
+  [[section.field]]
+  key = "power.battery.dim_min"
+  kind = "slider"
+  default = 2
+  min = 0
+  max = 60
+  step = 1
+  unit = "min"
+  title = "Dim the screen after"
+
+  [[section.field]]
   key = "power.battery.screen_off_min"
   kind = "slider"
   default = 5
@@ -69,6 +157,17 @@ title = "On battery"
   desc = "Laptops only."
 
   [[section.field]]
+  key = "power.battery.lock_min"
+  kind = "slider"
+  default = 3
+  min = 0
+  max = 120
+  step = 1
+  unit = "min"
+  title = "Lock the screen after"
+  desc = "0: use the general lock timeout."
+
+  [[section.field]]
   key = "power.battery.suspend_min"
   kind = "slider"
   default = 15
@@ -78,3 +177,47 @@ title = "On battery"
   unit = "min"
   title = "Suspend after"
   desc = "Laptops only."
+
+  [[section.field]]
+  key = "power.battery.low_pct"
+  kind = "slider"
+  default = 15
+  min = 5
+  max = 30
+  step = 1
+  unit = "%"
+  title = "Low battery warning at"
+
+  [[section.field]]
+  key = "power.battery.critical_pct"
+  kind = "slider"
+  default = 5
+  min = 2
+  max = 15
+  step = 1
+  unit = "%"
+  title = "Critical battery level"
+
+  [[section.field]]
+  key = "power.battery.critical_action"
+  kind = "choice"
+  default = "hibernate"
+  title = "When battery is critical"
+  choices = [
+    { value = "hibernate", label = "Hibernate" },
+    { value = "suspend", label = "Suspend" },
+    { value = "poweroff", label = "Shut down" },
+    { value = "ignore", label = "Notify only" },
+  ]
+
+  [[section.field]]
+  key = "power.battery.charge_limit"
+  kind = "slider"
+  state = "power.charge_limit"
+  default = 100
+  min = 50
+  max = 100
+  step = 5
+  unit = "%"
+  title = "Charge limit"
+  desc = "Stop charging at this level to prolong battery lifespan (requires hardware support and password)."

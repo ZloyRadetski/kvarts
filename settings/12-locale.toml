@@ -19,7 +19,7 @@ title = "System language"
   default = "en_US.UTF-8"
   apply = "kvarts-locale {value} {locale.format}"
   title = "Language"
-  desc = "Language of menus and messages (LANG). Only locales generated on this machine are listed."
+  desc = "Language of menus and messages (LANG). Missing locales from /etc/locale.gen are generated automatically (asks for your password)."
 
   [[section.field]]
   key = "locale.format"

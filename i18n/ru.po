@@ -25,6 +25,18 @@ msgid "is a \"{has}\" package, not \"{want}\""
 msgstr "это пакет для «{has}», а не для «{want}»"
 
 #: crates/kvarts-config/src/manifest.rs
+msgid "No extra permissions"
+msgstr "Дополнительные разрешения не требуются"
+
+#: crates/kvarts-config/src/manifest.rs
+msgid "Permissions: {list}"
+msgstr "Разрешения: {list}"
+
+#: crates/kvarts-config/src/manifest.rs
+msgid "⚠ Dangerous permissions: {list}"
+msgstr "⚠ Опасные разрешения: {list}"
+
+#: crates/kvarts-config/src/manifest.rs
 msgid "see the open windows"
 msgstr "видеть открытые окна"
 
@@ -197,6 +209,10 @@ msgid "is not installed"
 msgstr "не установлен"
 
 #: crates/kvarts-config/src/source.rs
+msgid "install"
+msgstr "установить"
+
+#: crates/kvarts-config/src/source.rs
 msgid "No frame"
 msgstr "Без рамки"
 
@@ -227,6 +243,18 @@ msgstr "Сплющивание"
 #: crates/kvarts-config/src/source.rs settings/20-appearance.toml
 msgid "Slide"
 msgstr "Выезд"
+
+#: crates/kvarts-config/src/state.rs crates/kvarts-taskmgr/src/main.rs settings/74-power.toml
+msgid "Performance"
+msgstr "Производительность"
+
+#: crates/kvarts-config/src/state.rs settings/74-power.toml
+msgid "Balanced"
+msgstr "Сбалансированный"
+
+#: crates/kvarts-config/src/state.rs settings/74-power.toml
+msgid "Power saver"
+msgstr "Энергосбережение"
 
 #: crates/kvarts-dialog/src/lib.rs crates/kvarts-filed/src/queue.rs
 msgid "Choose a folder"
@@ -617,7 +645,7 @@ msgstr "Нет метки «{name}»"
 msgid "System folder or partition is protected"
 msgstr "Системная папка или раздел защищены"
 
-#: crates/kvarts-filed/src/ops.rs
+#: crates/kvarts-filed/src/ops.rs crates/kvarts-settings/src/state.rs settings/90-about.toml
 msgid "Rename"
 msgstr "Переименовать"
 
@@ -869,7 +897,7 @@ msgstr "Перезагрузка"
 msgid "restart reboot"
 msgstr "перезагрузить перезагрузка"
 
-#: crates/kvarts-searchd/src/index.rs
+#: crates/kvarts-searchd/src/index.rs settings/74-power.toml
 msgid "Shut down"
 msgstr "Выключить"
 
@@ -893,7 +921,7 @@ msgstr "Fortnite"
 msgid "fortnite game easy anti-cheat eac"
 msgstr "фортнайт игра античит eac"
 
-#: crates/kvarts-searchd/src/index.rs
+#: crates/kvarts-searchd/src/index.rs settings/74-power.toml
 msgid "Lock screen"
 msgstr "Заблокировать"
 
@@ -968,6 +996,22 @@ msgstr "Откройте лаунчер, чтобы отменить тайме�
 #: crates/kvarts-sessiond/src/main.rs
 msgid "Shutdown timer cancelled"
 msgstr "Таймер выключения отменён"
+
+#: crates/kvarts-sessiond/src/power.rs
+msgid "Battery critically low ({pct}%). Plug in power."
+msgstr "Критический заряд батареи ({pct}%). Подключите питание."
+
+#: crates/kvarts-sessiond/src/power.rs
+msgid "Critical battery"
+msgstr "Критический заряд батареи"
+
+#: crates/kvarts-sessiond/src/power.rs
+msgid "Battery level is at {pct}%."
+msgstr "Уровень заряда батареи — {pct}%."
+
+#: crates/kvarts-sessiond/src/power.rs shell/qml/Kvarts/Controls/SystemStatus.qml
+msgid "Low battery"
+msgstr "Низкий заряд"
 
 #: crates/kvarts-settings/src/about.rs
 msgid "GiB"
@@ -1121,6 +1165,10 @@ msgstr "Установка"
 msgid "Install failed"
 msgstr "Не удалось установить"
 
+#: crates/kvarts-settings/src/main.rs
+msgid "has no Main.qml"
+msgstr "нет Main.qml"
+
 #: crates/kvarts-settings/src/main.rs settings/42-hidden.toml
 msgid "All monitors"
 msgstr "Все мониторы"
@@ -1228,6 +1276,10 @@ msgstr "Экраны такие же, как раньше"
 #: crates/kvarts-settings/src/main.rs crates/kvarts-taskmgr/src/main.rs shell/kvarts/modules/PickWindow.qml shell/kvarts/modules/WidgetEditor.qml
 msgid "Search"
 msgstr "Поиск"
+
+#: crates/kvarts-settings/src/main.rs settings/33-extensions.toml
+msgid "Extensions"
+msgstr "Расширения"
 
 #: crates/kvarts-settings/src/main.rs
 msgid "{used} used"
@@ -1604,6 +1656,30 @@ msgstr "Поиск устройств…"
 #: crates/kvarts-settings/src/main.rs
 msgid "Press Search to find nearby devices."
 msgstr "Нажмите «Искать устройства», чтобы найти устройства поблизости."
+
+#: crates/kvarts-settings/src/main.rs
+msgid "No extensions installed yet."
+msgstr "Расширения пока не установлены."
+
+#: crates/kvarts-settings/src/main.rs crates/kvarts-taskmgr/src/main.rs
+msgid "Running"
+msgstr "Выполняется"
+
+#: crates/kvarts-settings/src/main.rs settings/60-keyboard.toml shell/showcase/shell.qml
+msgid "Disabled"
+msgstr "Нельзя"
+
+#: crates/kvarts-settings/src/main.rs
+msgid "Won't run"
+msgstr "Не запустится"
+
+#: crates/kvarts-settings/src/main.rs
+msgid "Logs"
+msgstr "Логи"
+
+#: crates/kvarts-settings/src/main.rs
+msgid "⚠ Risk"
+msgstr "⚠ Опасно"
 
 #: crates/kvarts-settings/src/main.rs
 msgid "Mouse settings not applied"
@@ -1983,6 +2059,10 @@ msgstr "— не выбрано —"
 msgid "Type the date and time as 2026-12-21 14:05"
 msgstr "Введите дату и время так: 2026-12-21 14:05"
 
+#: crates/kvarts-settings/src/state.rs
+msgid "Use only letters, digits and hyphens (no spaces)"
+msgstr "Используйте только буквы, цифры и дефисы (без пробелов)"
+
 #: crates/kvarts-settings/src/state.rs settings/52-autostart.toml
 msgid "Autostart"
 msgstr "Автозапуск"
@@ -2028,6 +2108,18 @@ msgid "The password was not given, so nothing was changed."
 msgstr "Пароль не введён, поэтому ничего не изменилось."
 
 #: crates/kvarts-settings/src/updates.rs
+msgid "The lists of updates could not be read. Check the connection and try again."
+msgstr "Не удалось получить списки обновлений. Проверь соединение и попробуй ещё раз."
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "The system could not be updated. In a terminal, sudo pacman -Syu shows why."
+msgstr "Систему обновить не удалось. Причину покажет sudo pacman -Syu в терминале."
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "The Flatpak apps could not be updated. See the details."
+msgstr "Приложения Flatpak обновить не удалось. Смотри подробности."
+
+#: crates/kvarts-settings/src/updates.rs
 msgid "Kvarts did not run steadily after the update."
 msgstr "После обновления Kvarts работал неустойчиво."
 
@@ -2060,6 +2152,58 @@ msgid "{h} h ago"
 msgstr "{h} ч назад"
 
 #: crates/kvarts-settings/src/updates.rs
+msgid "{list} and {n} more"
+msgstr "{list} и ещё {n}"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "Updating the system"
+msgstr "Обновляется система"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "Updating Flatpak apps"
+msgstr "Обновляются приложения Flatpak"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "This can take a while. Do not turn the computer off"
+msgstr "Это может занять время. Не выключай компьютер"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "Packages: {list}"
+msgstr "Пакеты: {list}"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "Flatpak apps: {list}"
+msgstr "Приложения Flatpak: {list}"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "From the AUR, not updated from here: {list}"
+msgstr "Из AUR, отсюда не обновляются: {list}"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "Looking for updates…"
+msgstr "Ищутся обновления…"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "Not looked for updates yet"
+msgstr "Обновления ещё не проверялись"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "It is not known whether there are updates"
+msgstr "Неизвестно, есть ли обновления"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "Last look: {when}"
+msgstr "Последняя проверка: {when}"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "The system and the apps are updated"
+msgstr "Система и приложения обновлены"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "The system and the apps are up to date"
+msgstr "Система и приложения обновлены до последних версий"
+
+#: crates/kvarts-settings/src/updates.rs
 msgid "Check now"
 msgstr "Проверить сейчас"
 
@@ -2090,6 +2234,26 @@ msgstr "Не хватает пакетов"
 #: crates/kvarts-settings/src/updates.rs
 msgid "The version before is still on this computer"
 msgstr "Прежняя версия ещё есть на этом компьютере"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "System and apps"
+msgstr "Система и приложения"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "Update all"
+msgstr "Обновить всё"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "Restart to finish"
+msgstr "Чтобы закончить, перезагрузи компьютер"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "The new kernel or graphics driver is used only after that"
+msgstr "Новое ядро или драйвер видеокарты заработают только после этого"
+
+#: crates/kvarts-settings/src/updates.rs
+msgid "Restart…"
+msgstr "Перезагрузить…"
 
 #: crates/kvarts-settings/src/updates.rs
 msgid "Built from the sources, {commit}"
@@ -2184,16 +2348,8 @@ msgid "Kvarts {version} is available"
 msgstr "Доступен Kvarts {version}"
 
 #: crates/kvarts-settings/src/updates.rs
-msgid "Not looked for updates yet"
-msgstr "Обновления ещё не проверялись"
-
-#: crates/kvarts-settings/src/updates.rs
 msgid "No newer version"
 msgstr "Более новой версии нет"
-
-#: crates/kvarts-settings/src/updates.rs
-msgid "Last look: {when}"
-msgstr "Последняя проверка: {when}"
 
 #: crates/kvarts-settings/src/updates.rs
 msgid "The packages are installed"
@@ -2270,6 +2426,13 @@ msgstr[0] "{n} день назад"
 msgstr[1] "{n} дня назад"
 msgstr[2] "{n} дней назад"
 
+#: crates/kvarts-settings/src/updates.rs
+msgid "{n} update is available"
+msgid_plural "{n} updates are available"
+msgstr[0] "Доступно {n} обновление"
+msgstr[1] "Доступно {n} обновления"
+msgstr[2] "Доступно {n} обновлений"
+
 #: crates/kvarts-shelld/src/main.rs
 msgid "exit code {n}"
 msgstr "код выхода {n}"
@@ -2287,6 +2450,10 @@ msgid "stopped responding"
 msgstr "перестал отвечать"
 
 #: crates/kvarts-shelld/src/main.rs
+msgid "Package {name} disabled"
+msgstr "Пакет {name} отключён"
+
+#: crates/kvarts-shelld/src/main.rs
 msgid "{reason}. Nothing is left to fall back to. See the journal: journalctl --user -u {unit}"
 msgstr "{reason}. Откатываться больше не на что. Журнал: journalctl --user -u {unit}"
 
@@ -2297,10 +2464,6 @@ msgstr "{name} постоянно падает"
 #: crates/kvarts-shelld/src/main.rs
 msgid "The default package is used instead: {default}."
 msgstr "Вместо него работает стандартный пакет: {default}."
-
-#: crates/kvarts-shelld/src/main.rs
-msgid "Package {name} disabled"
-msgstr "Пакет {name} отключён"
 
 #: crates/kvarts-taskmgr/src/act.rs
 msgid "This one cannot be suspended"
@@ -2512,10 +2675,6 @@ msgid "Kernel threads"
 msgstr "Потоки ядра"
 
 #: crates/kvarts-taskmgr/src/main.rs
-msgid "Running"
-msgstr "Выполняется"
-
-#: crates/kvarts-taskmgr/src/main.rs
 msgid "Sleeping"
 msgstr "Ожидает"
 
@@ -2590,10 +2749,6 @@ msgstr "Разморозить"
 #: crates/kvarts-taskmgr/src/main.rs crates/kvarts-taskmgr/src/view.rs
 msgid "Processes"
 msgstr "Процессы"
-
-#: crates/kvarts-taskmgr/src/main.rs
-msgid "Performance"
-msgstr "Производительность"
 
 #: crates/kvarts-taskmgr/src/main.rs
 msgid "Select a process"
@@ -3039,8 +3194,8 @@ msgid "Language & region"
 msgstr "Язык и регион"
 
 #: settings/12-locale.toml
-msgid "Language of menus and messages (LANG). Only locales generated on this machine are listed."
-msgstr "Язык меню и сообщений (LANG). Показаны только локали, сгенерированные в системе."
+msgid "Language of menus and messages (LANG). Missing locales from /etc/locale.gen are generated automatically (asks for your password)."
+msgstr "Язык меню и сообщений (LANG). Недостающие локали из /etc/locale.gen создаются автоматически (потребуется пароль)."
 
 #: settings/12-locale.toml
 msgid "Language"
@@ -3162,7 +3317,7 @@ msgstr "Внешний вид"
 msgid "Theme"
 msgstr "Тема"
 
-#: settings/16-colors.toml settings/72-proxy.toml shell/qml/Kvarts/Controls/SwitchTile.qml shell/showcase/shell.qml
+#: settings/16-colors.toml settings/42-hidden.toml settings/60-keyboard.toml settings/61-mouse.toml settings/72-proxy.toml shell/qml/Kvarts/Controls/SwitchTile.qml shell/showcase/shell.qml
 msgid "Off"
 msgstr "Выкл"
 
@@ -3938,6 +4093,30 @@ msgstr "Часы или дата без подложки становятся с
 msgid "Text of widgets without a plate"
 msgstr "Текст виджетов без подложки"
 
+#: settings/33-extensions.toml
+msgid "Independent third-party packages (overlays, utilities, custom windows). Each enabled extension runs in its own isolated process with resource limits."
+msgstr "Независимые сторонние пакеты (оверлеи, утилиты, свои окна). Каждое включённое расширение работает в отдельном изолированном процессе с лимитами ресурсов."
+
+#: settings/33-extensions.toml
+msgid "Toggle extensions on or off. Open an extension's settings to configure it in real time."
+msgstr "Включайте и выключайте расширения. Откройте настройки расширения, чтобы менять его параметры в реальном времени."
+
+#: settings/33-extensions.toml
+msgid "Installed extensions"
+msgstr "Установленные расширения"
+
+#: settings/33-extensions.toml
+msgid "Stops every extension immediately without changing which ones are enabled."
+msgstr "Мгновенно останавливает все расширения, не меняя список включённых."
+
+#: settings/33-extensions.toml
+msgid "Safe mode (pause all extensions)"
+msgstr "Безопасный режим (поставить все расширения на паузу)"
+
+#: settings/33-extensions.toml
+msgid "Safety"
+msgstr "Безопасность"
+
 #: settings/40-notifications.toml
 msgid "Messages of programs: how they look, how long they stay and what is kept."
 msgstr "Сообщения программ: как выглядят, сколько висят и что хранится в истории."
@@ -4066,7 +4245,59 @@ msgstr "Скрывать заголовки скрытых окон"
 msgid "Hidden from screen sharing"
 msgstr "Скрыто с демонстрации экрана"
 
-#: settings/42-hidden.toml settings/66-windows.toml settings/78-weather.toml
+#: settings/42-hidden.toml
+msgid "Solid border"
+msgstr "Сплошная обводка"
+
+#: settings/42-hidden.toml
+msgid "Dashed border"
+msgstr "Пунктирная обводка"
+
+#: settings/42-hidden.toml
+msgid "Corner brackets"
+msgstr "Уголки"
+
+#: settings/42-hidden.toml
+msgid "Top badge"
+msgstr "Значок сверху"
+
+#: settings/42-hidden.toml
+msgid "Solid border and badge"
+msgstr "Сплошная обводка и значок"
+
+#: settings/42-hidden.toml
+msgid "Dashed border and badge"
+msgstr "Пунктирная обводка и значок"
+
+#: settings/42-hidden.toml
+msgid "Corner brackets and badge"
+msgstr "Уголки и значок"
+
+#: settings/42-hidden.toml
+msgid "Shown only while the screen is being shared or recorded, and never seen in the share or recording. A window shared on its own is not marked."
+msgstr "Показывается только во время демонстрации или записи экрана и не попадает в них. Окно, которым делятся отдельно, не отмечается."
+
+#: settings/42-hidden.toml
+msgid "Show while sharing"
+msgstr "Вид при демонстрации"
+
+#: settings/42-hidden.toml settings/66-frames.toml
+msgid "Border thickness"
+msgstr "Толщина обводки"
+
+#: settings/42-hidden.toml
+msgid "Empty: follow the screen indicator colour."
+msgstr "Пусто — взять цвет индикатора экрана."
+
+#: settings/42-hidden.toml
+msgid "Indicator colour"
+msgstr "Цвет индикатора"
+
+#: settings/42-hidden.toml
+msgid "Hidden window indicator"
+msgstr "Индикатор скрытых окон"
+
+#: settings/42-hidden.toml settings/66-windows.toml settings/74-power.toml settings/78-weather.toml
 msgid "Nothing"
 msgstr "Ничего"
 
@@ -4543,16 +4774,16 @@ msgid "Windows of the last session"
 msgstr "Окна прошлого сеанса"
 
 #: settings/60-keyboard.toml
-msgid "Layouts, the keys that switch them, and key repeat."
-msgstr "Раскладки, клавиши их смены и повтор клавиш."
+msgid "Layouts, variants, switching policy, XKB options and key repeat."
+msgstr "Раскладки, варианты, политика переключения, параметры XKB и повтор клавиш."
 
 #: settings/60-keyboard.toml
 msgid "Keyboard"
 msgstr "Клавиатура"
 
 #: settings/60-keyboard.toml
-msgid "The first one is what you start with. Four at most: the keyboard map holds no more."
-msgstr "Первая включается при входе. Не больше четырёх: больше не вмещает раскладочная карта клавиатуры."
+msgid "The first one is what you start with. Includes all XKB layouts and variants. Four at most."
+msgstr "Первая раскладка включается при входе. Доступны все раскладки и варианты XKB. Не более четырёх."
 
 #: settings/60-keyboard.toml
 msgid "Keyboard layouts"
@@ -4566,9 +4797,109 @@ msgstr "Можно и два модификатора без обычной кл
 msgid "Switch to the next layout"
 msgstr "Переключить на следующую раскладку"
 
+#: settings/60-keyboard.toml settings/71-animations.toml
+msgid "Everywhere"
+msgstr "Везде"
+
+#: settings/60-keyboard.toml
+msgid "Per desktop"
+msgstr "На рабочий стол"
+
+#: settings/60-keyboard.toml
+msgid "Per application"
+msgstr "На приложение"
+
+#: settings/60-keyboard.toml
+msgid "Per window"
+msgstr "На окно"
+
+#: settings/60-keyboard.toml
+msgid "Whether switching changes the layout everywhere or separately per window, app or desktop."
+msgstr "Меняет раскладку везде сразу или отдельно для каждого окна, приложения или рабочего стола."
+
+#: settings/60-keyboard.toml
+msgid "Switching policy"
+msgstr "Политика переключения"
+
 #: settings/60-keyboard.toml
 msgid "Layouts"
 msgstr "Раскладки"
+
+#: settings/60-keyboard.toml
+msgid "Caps Lock"
+msgstr "Caps Lock"
+
+#: settings/60-keyboard.toml
+msgid "Ctrl"
+msgstr "Ctrl"
+
+#: settings/60-keyboard.toml
+msgid "Escape"
+msgstr "Escape"
+
+#: settings/60-keyboard.toml
+msgid "Swap with Escape"
+msgstr "Поменять местами с Escape"
+
+#: settings/60-keyboard.toml
+msgid "Backspace"
+msgstr "Backspace"
+
+#: settings/60-keyboard.toml
+msgid "Caps Lock key"
+msgstr "Клавиша Caps Lock"
+
+#: settings/60-keyboard.toml
+msgid "Right Alt"
+msgstr "Правый Alt"
+
+#: settings/60-keyboard.toml
+msgid "Right Super"
+msgstr "Правый Super"
+
+#: settings/60-keyboard.toml
+msgid "Menu"
+msgstr "Menu"
+
+#: settings/60-keyboard.toml
+msgid "Combines keystrokes into special symbols (for example Compose + - + - + - = —)."
+msgstr "Объединяет нажатия в специальные символы (например, Compose + - + - + - = —)."
+
+#: settings/60-keyboard.toml
+msgid "Compose key"
+msgstr "Клавиша Compose"
+
+#: settings/60-keyboard.toml
+msgid "Swap Left Alt and Super"
+msgstr "Поменять местами левый Alt и Super"
+
+#: settings/60-keyboard.toml
+msgid "Leave unchanged"
+msgstr "Не менять"
+
+#: settings/60-keyboard.toml shell/kvarts/modules/EditorDepth.qml
+msgid "Turn on"
+msgstr "Включить"
+
+#: settings/60-keyboard.toml
+msgid "Turn off"
+msgstr "Выключать"
+
+#: settings/60-keyboard.toml
+msgid "NumLock at login"
+msgstr "NumLock при входе"
+
+#: settings/60-keyboard.toml
+msgid "Brightness of the laptop keyboard light."
+msgstr "Яркость подсветки клавиатуры ноутбука."
+
+#: settings/60-keyboard.toml
+msgid "Keyboard backlight"
+msgstr "Подсветка клавиатуры"
+
+#: settings/60-keyboard.toml
+msgid "Key behaviour"
+msgstr "Поведение клавиш"
 
 #: settings/60-keyboard.toml
 msgid "Time before a held key starts repeating."
@@ -4597,6 +4928,14 @@ msgstr "Мышь и тачпад"
 #: settings/61-mouse.toml
 msgid "The settings below are this device's."
 msgstr "Настройки ниже относятся к этому устройству."
+
+#: settings/61-mouse.toml
+msgid "Turn off to disable this mouse or touchpad."
+msgstr "Выключите, чтобы отключить эту мышь или тачпад."
+
+#: settings/61-mouse.toml
+msgid "Device enabled"
+msgstr "Устройство включено"
 
 #: settings/61-mouse.toml
 msgid "−1 slowest, +1 fastest."
@@ -4634,6 +4973,14 @@ msgstr "Одновременное нажатие левой и правой к�
 msgid "Middle click with two buttons"
 msgstr "Средний клик двумя кнопками"
 
+#: settings/61-mouse.toml
+msgid "Maximum pause between two clicks to count as a double click."
+msgstr "Наибольшая пауза между двумя нажатиями, чтобы они считались двойным щелчком."
+
+#: settings/61-mouse.toml
+msgid "Double-click interval"
+msgstr "Интервал двойного щелчка"
+
 #: settings/61-mouse.toml shell/kvarts/modules/ScreenPickOverlay.qml
 msgid "Pointer"
 msgstr "Курсор"
@@ -4651,12 +4998,84 @@ msgid "Natural scrolling"
 msgstr "Естественная прокрутка"
 
 #: settings/61-mouse.toml
+msgid "Two fingers"
+msgstr "Двумя пальцами"
+
+#: settings/61-mouse.toml
+msgid "Touchpad edge"
+msgstr "По краю тачпада"
+
+#: settings/61-mouse.toml
+msgid "Scroll method"
+msgstr "Способ прокрутки"
+
+#: settings/61-mouse.toml
+msgid "Hold the middle button and move the pointer to scroll."
+msgstr "Удерживайте среднюю кнопку и двигайте указатель для прокрутки."
+
+#: settings/61-mouse.toml
+msgid "Scroll while holding middle button"
+msgstr "Прокрутка при удержании средней кнопки"
+
+#: settings/61-mouse.toml
 msgid "Scrolling"
 msgstr "Прокрутка"
 
 #: settings/61-mouse.toml
 msgid "Tap to click"
 msgstr "Касание как щелчок"
+
+#: settings/61-mouse.toml
+msgid "Double-tap and hold to drag windows or text."
+msgstr "Двойное касание с удержанием для перетаскивания окон и текста."
+
+#: settings/61-mouse.toml
+msgid "Tap and drag"
+msgstr "Перетаскивание касанием"
+
+#: settings/61-mouse.toml
+msgid "Keep dragging briefly after lifting the finger."
+msgstr "Удерживать перетаскивание ещё мгновение после отрыва пальца."
+
+#: settings/61-mouse.toml
+msgid "Drag lock"
+msgstr "Фиксация перетаскивания"
+
+#: settings/61-mouse.toml
+msgid "Two-finger press"
+msgstr "Нажатие двумя пальцами"
+
+#: settings/61-mouse.toml
+msgid "Bottom-right corner"
+msgstr "Правый нижний угол"
+
+#: settings/61-mouse.toml
+msgid "How a clickpad tells a right click from a left click."
+msgstr "Как кликпад отличает правый щелчок от левого."
+
+#: settings/61-mouse.toml
+msgid "Right-click method"
+msgstr "Способ правого щелчка"
+
+#: settings/61-mouse.toml
+msgid "Swaps two-finger (middle) and three-finger (right) tap."
+msgstr "Меняет местами касание двумя пальцами (средняя кнопка) и тремя (правая)."
+
+#: settings/61-mouse.toml
+msgid "Two-finger tap is middle click"
+msgstr "Касание двумя пальцами — средняя кнопка"
+
+#: settings/61-mouse.toml
+msgid "Ignore accidental palm touches while using the keyboard."
+msgstr "Игнорировать случайные касания ладонью при наборе текста."
+
+#: settings/61-mouse.toml
+msgid "Disable while typing"
+msgstr "Отключать при наборе текста"
+
+#: settings/61-mouse.toml
+msgid "Disable when a mouse is plugged in"
+msgstr "Отключать при подключённой мыши"
 
 #: settings/61-mouse.toml
 msgid "Touchpad"
@@ -4670,9 +5089,29 @@ msgstr "Устройства вывода и ввода, громкость и �
 msgid "Sound"
 msgstr "Звук"
 
+#: settings/62-sound.toml
+msgid "Switches Bluetooth headphones (A2DP / headset) or HDMI and surround modes."
+msgstr "Переключает режимы Bluetooth-наушников (A2DP / гарнитура), HDMI и многоканального звука."
+
+#: settings/62-sound.toml
+msgid "Device profile"
+msgstr "Профиль устройства"
+
 #: settings/62-sound.toml shell/qml/Kvarts/Controls/OsdPopup.qml shell/showcase/shell.qml
 msgid "Volume"
 msgstr "Громкость"
+
+#: settings/62-sound.toml
+msgid "Over-amplification is enabled (up to 150%)."
+msgstr "Усиление выше 100% включено (до 150%)."
+
+#: settings/62-sound.toml
+msgid "Raises the limit to 150%. May distort quiet speakers or headphones."
+msgstr "Поднимает предел до 150%. На тихих динамиках или наушниках возможны искажения."
+
+#: settings/62-sound.toml
+msgid "Allow volume above 100%"
+msgstr "Разрешить громкость выше 100%"
 
 #: settings/62-sound.toml
 msgid "Silences the output device."
@@ -4681,6 +5120,34 @@ msgstr "Отключает звук на устройстве вывода."
 #: settings/62-sound.toml settings/75-shortcuts.toml shell/qml/Kvarts/Controls/GrainLevel.qml shell/qml/Kvarts/Controls/LevelRow.qml
 msgid "Mute"
 msgstr "Без звука"
+
+#: settings/62-sound.toml
+msgid "−100% left, 0% centre, +100% right."
+msgstr "−100% слева, 0% по центру, +100% справа."
+
+#: settings/62-sound.toml shell/showcase/Preview.qml shell/showcase/shell.qml
+msgid "Balance"
+msgstr "Баланс"
+
+#: settings/62-sound.toml
+msgid "Test"
+msgstr "Проверить"
+
+#: settings/62-sound.toml
+msgid "Plays a short left and right channel check."
+msgstr "Воспроизводит короткую проверку левого и правого каналов."
+
+#: settings/62-sound.toml
+msgid "Test speakers"
+msgstr "Проверка динамиков"
+
+#: settings/62-sound.toml
+msgid "Opens the live mixer for running programs."
+msgstr "Открывает живой микшер для запущенных программ."
+
+#: settings/62-sound.toml
+msgid "Volume per application"
+msgstr "Громкость по приложениям"
 
 #: settings/62-sound.toml
 msgid "One equalizer for all the sound of the system."
@@ -4697,6 +5164,10 @@ msgstr "Микрофон"
 #: settings/62-sound.toml
 msgid "Microphone volume"
 msgstr "Громкость микрофона"
+
+#: settings/62-sound.toml
+msgid "Mute microphone"
+msgstr "Выключить микрофон"
 
 #: settings/62-sound.toml
 msgid "Input"
@@ -4813,10 +5284,6 @@ msgstr "Обводить окна, закреплённые поверх ост�
 #: settings/66-frames.toml
 msgid "Border around pinned windows"
 msgstr "Обводка закреплённых окон"
-
-#: settings/66-frames.toml
-msgid "Border thickness"
-msgstr "Толщина обводки"
 
 #: settings/66-frames.toml
 msgid "Empty: follow the theme accent colour."
@@ -5217,10 +5684,6 @@ msgstr "Папка с kvarts.toml + Effect.qml (packages/animations/README.md)."
 #: settings/71-animations.toml
 msgid "Effect package from a file"
 msgstr "Пакет эффекта из файла"
-
-#: settings/71-animations.toml
-msgid "Everywhere"
-msgstr "Везде"
 
 #: settings/71-animations.toml
 msgid "Open and close"
@@ -5708,9 +6171,73 @@ msgstr "QML-пакет в ~/.local/share/kvarts/greeter."
 msgid "Login screen package"
 msgstr "Пакет экрана входа"
 
+#: settings/73-login.toml
+msgid "Start the desktop without asking for a password on boot. Takes effect when the login screen is applied again."
+msgstr "Запускать рабочий стол без запроса пароля при загрузке. Вступает в силу после повторного применения экрана входа."
+
+#: settings/73-login.toml
+msgid "Log in automatically"
+msgstr "Входить автоматически"
+
+#: settings/73-login.toml
+msgid "Automatic login"
+msgstr "Автовход"
+
 #: settings/74-power.toml
-msgid "What the computer does when nobody uses it. 0 minutes: never. A playing video holds all of it back."
-msgstr "Что делает компьютер, когда за ним никого нет. 0 минут — никогда. Идущее видео всё это откладывает."
+msgid "Power profile, buttons, lid action and what happens when nobody uses the computer. 0 minutes: never."
+msgstr "Профиль питания, кнопки, действие при закрытии крышки и поведение при простое. 0 минут: никогда."
+
+#: settings/74-power.toml
+msgid "Balance between speed, fan noise and battery life (requires power-profiles-daemon)."
+msgstr "Баланс между скоростью, шумом вентиляторов и временем работы от батареи (требуется power-profiles-daemon)."
+
+#: settings/74-power.toml
+msgid "Power profile"
+msgstr "Профиль питания"
+
+#: settings/74-power.toml
+msgid "Open session menu"
+msgstr "Открыть меню сеанса"
+
+#: settings/74-power.toml
+msgid "Suspend"
+msgstr "Сон"
+
+#: settings/74-power.toml
+msgid "Hibernate"
+msgstr "Гибернация"
+
+#: settings/74-power.toml
+msgid "What a short press of the power button does."
+msgstr "Действие при коротком нажатии кнопки питания."
+
+#: settings/74-power.toml
+msgid "Power button"
+msgstr "Кнопка питания"
+
+#: settings/74-power.toml
+msgid "Turn the screen off"
+msgstr "Выключить экран"
+
+#: settings/74-power.toml
+msgid "Laptops only."
+msgstr "Только для ноутбуков."
+
+#: settings/74-power.toml
+msgid "When the laptop lid closes (plugged in)"
+msgstr "При закрытии крышки (от сети)"
+
+#: settings/74-power.toml
+msgid "Power & buttons"
+msgstr "Питание и кнопки"
+
+#: settings/74-power.toml
+msgid "Lowers backlight brightness before turning the screen off. 0: never."
+msgstr "Снижает яркость подсветки перед выключением экрана. 0: никогда."
+
+#: settings/74-power.toml
+msgid "Dim the screen after"
+msgstr "Приглушать экран через"
 
 #: settings/74-power.toml
 msgid "Turn the screen off after"
@@ -5733,8 +6260,48 @@ msgid "When idle"
 msgstr "При простое"
 
 #: settings/74-power.toml
-msgid "Laptops only."
-msgstr "Только для ноутбуков."
+msgid "Keep current"
+msgstr "Оставить текущий"
+
+#: settings/74-power.toml
+msgid "Switch to this profile when unplugged, and restore the previous one on mains."
+msgstr "Переключаться на этот профиль при работе от батареи и возвращать прежний при подключении сети."
+
+#: settings/74-power.toml
+msgid "Automatic power profile"
+msgstr "Автоматический профиль питания"
+
+#: settings/74-power.toml
+msgid "When the laptop lid closes"
+msgstr "При закрытии крышки"
+
+#: settings/74-power.toml
+msgid "0: use the general lock timeout."
+msgstr "0: использовать общее время блокировки."
+
+#: settings/74-power.toml
+msgid "Low battery warning at"
+msgstr "Предупреждать о низком заряде при"
+
+#: settings/74-power.toml
+msgid "Critical battery level"
+msgstr "Критический уровень заряда"
+
+#: settings/74-power.toml
+msgid "Notify only"
+msgstr "Только уведомить"
+
+#: settings/74-power.toml
+msgid "When battery is critical"
+msgstr "При критическом заряде"
+
+#: settings/74-power.toml
+msgid "Stop charging at this level to prolong battery lifespan (requires hardware support and password)."
+msgstr "Останавливать зарядку на этом уровне для продления срока службы батареи (нужна поддержка железа и пароль)."
+
+#: settings/74-power.toml
+msgid "Charge limit"
+msgstr "Ограничение заряда"
 
 #: settings/74-power.toml settings/78-weather.toml
 msgid "On battery"
@@ -5759,6 +6326,14 @@ msgstr "Перейти на панель с клавиатуры"
 #: settings/75-shortcuts.toml
 msgid "Open the session menu"
 msgstr "Открыть меню питания"
+
+#: settings/75-shortcuts.toml
+msgid "Lock the screen"
+msgstr "Заблокировать экран"
+
+#: settings/75-shortcuts.toml
+msgid "Power button action"
+msgstr "Действие кнопки питания"
 
 #: settings/75-shortcuts.toml
 msgid "Open the clipboard history"
@@ -5985,6 +6560,38 @@ msgid "Desktop to the right"
 msgstr "Рабочий стол справа"
 
 #: settings/75-shortcuts.toml
+msgid "Switch to desktop 1"
+msgstr "Переключиться на рабочий стол 1"
+
+#: settings/75-shortcuts.toml
+msgid "Switch to desktop 2"
+msgstr "Переключиться на рабочий стол 2"
+
+#: settings/75-shortcuts.toml
+msgid "Switch to desktop 3"
+msgstr "Переключиться на рабочий стол 3"
+
+#: settings/75-shortcuts.toml
+msgid "Switch to desktop 4"
+msgstr "Переключиться на рабочий стол 4"
+
+#: settings/75-shortcuts.toml
+msgid "Move window to desktop 1"
+msgstr "Переместить окно на рабочий стол 1"
+
+#: settings/75-shortcuts.toml
+msgid "Move window to desktop 2"
+msgstr "Переместить окно на рабочий стол 2"
+
+#: settings/75-shortcuts.toml
+msgid "Move window to desktop 3"
+msgstr "Переместить окно на рабочий стол 3"
+
+#: settings/75-shortcuts.toml
+msgid "Move window to desktop 4"
+msgstr "Переместить окно на рабочий стол 4"
+
+#: settings/75-shortcuts.toml
 msgid "Overview and desktops"
 msgstr "Обзор и рабочие столы"
 
@@ -6125,6 +6732,14 @@ msgid "Set the time by hand"
 msgstr "Установить время вручную"
 
 #: settings/76-datetime.toml
+msgid "For dual-boot with Windows, which keeps the computer's clock in local time instead of UTC."
+msgstr "Для двойной загрузки с Windows, которая хранит системные часы в местном времени вместо UTC."
+
+#: settings/76-datetime.toml
+msgid "Hardware clock in local time"
+msgstr "Аппаратные часы в местном времени"
+
+#: settings/76-datetime.toml
 msgid "Setting the clock"
 msgstr "Установка часов"
 
@@ -6143,6 +6758,30 @@ msgstr "Часы в доке обновляются каждую секунду.
 #: settings/76-datetime.toml
 msgid "Show seconds"
 msgstr "Показывать секунды"
+
+#: settings/76-datetime.toml
+msgid "By language"
+msgstr "По языку"
+
+#: settings/76-datetime.toml
+msgid "Monday"
+msgstr "Понедельник"
+
+#: settings/76-datetime.toml
+msgid "Sunday"
+msgstr "Воскресенье"
+
+#: settings/76-datetime.toml
+msgid "Saturday"
+msgstr "Суббота"
+
+#: settings/76-datetime.toml
+msgid "Used in the panel calendar."
+msgstr "Используется в календаре панели."
+
+#: settings/76-datetime.toml
+msgid "First day of the week"
+msgstr "Первый день недели"
 
 #: settings/76-datetime.toml
 msgid "Clock on the desktop"
@@ -6697,8 +7336,8 @@ msgid "Available packages"
 msgstr "Доступные пакеты"
 
 #: settings/86-updates.toml
-msgid "New versions of Kvarts and the packages it needs."
-msgstr "Новые версии Kvarts и пакеты, которые ему нужны."
+msgid "New versions of Kvarts, the system and apps."
+msgstr "Новые версии Kvarts, системы и приложений."
 
 #: settings/86-updates.toml
 msgid "Updates"
@@ -6717,8 +7356,8 @@ msgid "Go back to the version before"
 msgstr "Вернуться на прежнюю версию"
 
 #: settings/86-updates.toml
-msgid "Kvarts asks GitHub for a new version and tells you. It installs nothing by itself"
-msgstr "Kvarts спросит у GitHub о новой версии и сообщит о ней. Сам он ничего не ставит"
+msgid "Looks for new versions of Kvarts, the system and apps. It installs nothing by itself"
+msgstr "Ищет новые версии Kvarts, системы и приложений. Сам ничего не устанавливает"
 
 #: settings/86-updates.toml
 msgid "Look once a day"
@@ -6781,12 +7420,20 @@ msgid "System disk"
 msgstr "Системный диск"
 
 #: settings/90-about.toml
+msgid "Drives"
+msgstr "Диски"
+
+#: settings/90-about.toml
 msgid "Up for"
 msgstr "Работает без выключения"
 
 #: settings/90-about.toml
 msgid "Computer"
 msgstr "Компьютер"
+
+#: settings/90-about.toml
+msgid "How this computer is called on the network. Changing it asks for your password."
+msgstr "Как этот компьютер называется в сети. Для изменения потребуется пароль."
 
 #: shell/greeter/shell.qml
 msgid "Sign-in failed. Check the name and the password."
@@ -6891,10 +7538,6 @@ msgstr "Ближнее смещается сильнее дальнего. За�
 #: shell/kvarts/modules/EditorDepth.qml
 msgid "Widgets can hide behind what is in the foreground of the wallpaper."
 msgstr "Виджеты могут прятаться за тем, что на переднем плане обоев."
-
-#: shell/kvarts/modules/EditorDepth.qml
-msgid "Turn on"
-msgstr "Включить"
 
 #: shell/kvarts/modules/EditorDepth.qml
 msgid "{mb} MB"
@@ -8388,10 +9031,6 @@ msgid "Battery"
 msgstr "Батарея"
 
 #: shell/qml/Kvarts/Controls/SystemStatus.qml
-msgid "Low battery"
-msgstr "Низкий заряд"
-
-#: shell/qml/Kvarts/Controls/SystemStatus.qml
 msgid "Full in"
 msgstr "До полной зарядки"
 
@@ -8594,10 +9233,6 @@ msgid "Saving"
 msgstr "Экономия"
 
 #: shell/showcase/Preview.qml shell/showcase/shell.qml
-msgid "Balance"
-msgstr "Баланс"
-
-#: shell/showcase/Preview.qml shell/showcase/shell.qml
 msgid "Full power"
 msgstr "Мощность"
 
@@ -8676,10 +9311,6 @@ msgstr "Нажато"
 #: shell/showcase/shell.qml
 msgid "Focus"
 msgstr "Фокус"
-
-#: shell/showcase/shell.qml
-msgid "Disabled"
-msgstr "Нельзя"
 
 #: shell/showcase/shell.qml
 msgid "Long"
@@ -9008,6 +9639,24 @@ msgstr "Уголь"
 #: themes/default.toml
 msgid "A drawing sheet: near-black, hairlines and cut corners. The Kvarts default."
 msgstr "Чертёжный лист: почти чёрный фон, тонкие линии и срезанные углы. Тема Kvarts по умолчанию."
+
+#~ msgid "Language of menus and messages (LANG). Only locales generated on this machine are listed."
+#~ msgstr "Язык меню и сообщений (LANG). Показаны только локали, сгенерированные в системе."
+
+#~ msgid "Layouts, the keys that switch them, and key repeat."
+#~ msgstr "Раскладки, клавиши их смены и повтор клавиш."
+
+#~ msgid "The first one is what you start with. Four at most: the keyboard map holds no more."
+#~ msgstr "Первая включается при входе. Не больше четырёх: больше не вмещает раскладочная карта клавиатуры."
+
+#~ msgid "What the computer does when nobody uses it. 0 minutes: never. A playing video holds all of it back."
+#~ msgstr "Что делает компьютер, когда за ним никого нет. 0 минут — никогда. Идущее видео всё это откладывает."
+
+#~ msgid "New versions of Kvarts and the packages it needs."
+#~ msgstr "Новые версии Kvarts и пакеты, которые ему нужны."
+
+#~ msgid "Kvarts asks GitHub for a new version and tells you. It installs nothing by itself"
+#~ msgstr "Kvarts спросит у GitHub о новой версии и сообщит о ней. Сам он ничего не ставит"
 
 #~ msgid "Primary layout"
 #~ msgstr "Основная раскладка"

@@ -22,8 +22,8 @@ pub(crate) const NO_CHOICE_SLOTS: [&str; 2] = ["greeter", "boot-splash"];
 /// Settings of the system itself, by the start of their key. A rice changes the look and nothing else: not the network, the
 /// keys, what is hidden from screen sharing or what starts with the session. `LOOK_KEYS` are the exceptions.
 pub(crate) const SYSTEM_KEYS: &[&str] = &[
-    "about.", "autostart.", "bluetooth.", "capture.", "catalog.", "clipboard.", "defaults.", "display.", "file_picker.", "general.", "keyboard.", "keys.", "locale.",
-    "looks.", "mouse.", "notifications.", "picker.", "polkit.", "power.", "privacy.", "proxy.", "record.", "rice.", "session.", "shelf.", "sound.", "taskbar.",
+    "about.", "autostart.", "bluetooth.", "capture.", "catalog.", "clipboard.", "defaults.", "display.", "extensions.", "file_picker.", "general.", "keyboard.", "keys.", "locale.",
+    "login.", "looks.", "mouse.", "notifications.", "picker.", "polkit.", "power.", "privacy.", "proxy.", "record.", "rice.", "session.", "shelf.", "sound.", "taskbar.",
     "text.", "time.", "updates.", "wifi.", "wm.",
 ];
 pub(crate) const LOOK_KEYS: &[&str] = &["wm.deco_radius", "wm.pin_border", "notifications.time_line", "looks.card_width", "looks.tilt", "looks.dim", "looks.visible"];

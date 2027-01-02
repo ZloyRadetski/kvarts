@@ -12,6 +12,7 @@
 #include <effect/offscreeneffect.h>
 #include <scene/scene.h>
 #include <wayland/surface.h>
+#include <window.h>
 
 #include <KConfigGroup>
 #include <KPluginFactory>
@@ -50,6 +51,11 @@ public:
 
     ~KvartsJelly() override
     {
+        for (auto &[w, soft] : m_soft) {
+            if (soft->published) {
+                w->setData(motion::JellyRole, QVariant());
+            }
+        }
         effects->makeOpenGLContextCurrent();
         m_soft.clear();
         m_shaders.reset();
@@ -99,6 +105,22 @@ public:
     void prePaintScreen(ScreenPrePaintData &data) override
     {
         m_view = data.view;
+        // One clock for all screens: each picture has a time of its own, and one that lay ahead would stop the springs.
+        // Every second is counted, also after a slow picture: a busy GPU must not leave the window bent for long.
+        // Stepped here rather than in prePaintWindow so a hidden window's live bend is ready for kvarts-veil on
+        // capture views (where KWin skips prePaintWindow for excluded windows).
+        const auto now = std::chrono::steady_clock::now();
+        const double factor = std::max(effects->animationTimeFactor(), 0.05); // the user's speed of all animations
+        for (auto &[w, soft] : m_soft) {
+            double seconds = 0;
+            if (soft->last) {
+                seconds = std::min(std::chrono::duration<double>(now - *soft->last).count(), 1.0) / factor;
+            }
+            soft->last = now;
+            soft->sheet.step(seconds);
+            soft->glass.step(seconds);
+            publishBend(w, *soft);
+        }
         data.mask |= PAINT_SCREEN_WITH_TRANSFORMED_WINDOWS;
         effects->prePaintScreen(data);
     }
@@ -106,20 +128,8 @@ public:
     void prePaintWindow(RenderView *view, EffectWindow *w, WindowPrePaintData &data) override
     {
         if (const auto it = m_soft.find(w); it != m_soft.end()) {
-            Soft &soft = *it->second;
-            // One clock for all screens: each picture has a time of its own, and one that lay ahead would stop the springs.
-            // Every second is counted, also after a slow picture: a busy GPU must not leave the window bent for long.
-            const auto now = std::chrono::steady_clock::now();
-            double seconds = 0;
-            if (soft.last) {
-                const double factor = std::max(effects->animationTimeFactor(), 0.05); // the user's speed of all animations
-                seconds = std::min(std::chrono::duration<double>(now - *soft.last).count(), 1.0) / factor;
-            }
-            soft.last = now;
-            soft.sheet.step(seconds);
-            soft.glass.step(seconds);
             data.setTransformed();
-            if (!soft.glass.gone()) {
+            if (!it->second->glass.gone()) {
                 data.setTranslucent(); // what lies under it has to be painted
             }
         }
@@ -156,6 +166,9 @@ public:
     {
         for (auto it = m_soft.begin(); it != m_soft.end();) {
             if (!it->second->held && it->second->sheet.still() && it->second->glass.gone()) {
+                if (it->second->published) {
+                    it->first->setData(motion::JellyRole, QVariant());
+                }
                 unredirect(it->first);
                 it = m_soft.erase(it);
             } else {
@@ -215,7 +228,35 @@ private:
         std::optional<std::chrono::steady_clock::time_point> last;
         bool held = true; // the button is still down
         bool resize = false;
+        bool published = false; // motion::JellyRole is set on the window
     };
+
+    static QByteArray packBend(const jelly::Sheet &sheet)
+    {
+        constexpr int N = jelly::Sheet::N;
+        QByteArray bend(N * N * 2 * sizeof(double), Qt::Uninitialized);
+        double *out = reinterpret_cast<double *>(bend.data());
+        for (int j = 0; j < N; ++j) {
+            for (int i = 0; i < N; ++i) {
+                const jelly::Vec d = sheet.shift(i, j);
+                *out++ = d.x;
+                *out++ = d.y;
+            }
+        }
+        return bend;
+    }
+
+    static void publishBend(EffectWindow *w, Soft &soft)
+    {
+        const bool hidden = w->window() && w->window()->excludeFromCapture();
+        if (hidden && !soft.sheet.still()) {
+            w->setData(motion::JellyRole, packBend(soft.sheet));
+            soft.published = true;
+        } else if (soft.published) {
+            w->setData(motion::JellyRole, QVariant());
+            soft.published = false;
+        }
+    }
 
     void readMaterial()
     {
@@ -274,18 +315,11 @@ private:
         if (it == m_soft.end() || !w->isMinimized()) {
             return;
         }
+        if (it->second->published) {
+            w->setData(motion::JellyRole, QVariant());
+        }
         if (effects->isEffectLoaded(QStringLiteral("kvartslamp"))) {
-            constexpr int N = jelly::Sheet::N;
-            QByteArray bend(N * N * 2 * sizeof(double), Qt::Uninitialized);
-            double *out = reinterpret_cast<double *>(bend.data());
-            for (int j = 0; j < N; ++j) {
-                for (int i = 0; i < N; ++i) {
-                    const jelly::Vec d = it->second->sheet.shift(i, j);
-                    *out++ = d.x;
-                    *out++ = d.y;
-                }
-            }
-            w->setData(motion::BendRole, bend);
+            w->setData(motion::BendRole, packBend(it->second->sheet));
         }
         unredirect(w);
         m_soft.erase(it);

@@ -27,10 +27,41 @@ Item {
 
     // Private secret buffer held only while PAM is spinning up; never exposed on `lock`.
     property string _pendingSecret: ""
+    property bool _hasPendingSecret: false
+    // kscreenlocker 6.8 never clears authenticator.promptForSecret after respond() or failed(),
+    // so track whether PAM actually has an unanswered pending prompt right now.
+    property bool _promptPending: false
     property bool _triedFallback: false
     property bool _emergency: false
     // what the system said since the last refusal ("the account is locked for 10 minutes" comes before the password)
     property string _said: ""
+
+    function _isAuthenticating() {
+        return _hasAuth && (typeof authenticator.state === "number" ? authenticator.state === 1 : true)
+    }
+
+    function _isIdle() {
+        return _hasAuth && (typeof authenticator.state === "number" ? authenticator.state === 0 : false)
+    }
+
+    function _sendResponse(password) {
+        root._promptPending = false
+        root._hasPendingSecret = false
+        root._pendingSecret = ""
+        _authWatchdog.restart()
+        authenticator.respond(password)
+    }
+
+    function _onPromptReady() {
+        if (!_hasAuth || authenticator.unlocked || root._isIdle()) return
+        if (root._hasPendingSecret) {
+            root._sendResponse(root._pendingSecret)
+        } else {
+            root._promptPending = true
+            lock.waiting = false
+            _authWatchdog.stop()
+        }
+    }
 
     function _say(message) {
         if (!message) return
@@ -65,23 +96,28 @@ Item {
         _authWatchdog.restart()
         if (authenticator.inPasswordDelay) {
             _pendingSecret = password
+            _hasPendingSecret = true
             return
         }
-        if (authenticator.promptForSecret && authenticator.promptForSecret.length > 0) {
-            authenticator.respond(password)
+        if (root._promptPending && root._isAuthenticating()) {
+            root._sendResponse(password)
         } else {
             _pendingSecret = password
+            _hasPendingSecret = true
             authenticator.startAuthenticating()
         }
     }
 
     Timer {
-        id: _authHeartbeat
-        interval: 500
+        id: _authRetry
+        interval: 300
         repeat: true
-        running: root._hasAuth && !authenticator.unlocked
+        running: root._hasAuth && root._hasPendingSecret && !authenticator.unlocked
         onTriggered: {
-            if (!authenticator.inPasswordDelay && (!authenticator.promptForSecret || authenticator.promptForSecret.length === 0)) {
+            if (authenticator.inPasswordDelay) return
+            if (root._promptPending && root._isAuthenticating()) {
+                root._sendResponse(root._pendingSecret)
+            } else if (!authenticator.busy && root._isIdle()) {
                 authenticator.startAuthenticating()
             }
         }
@@ -92,6 +128,8 @@ Item {
         interval: 10000
         onTriggered: {
             if (lock.waiting) {
+                root._promptPending = false
+                root._hasPendingSecret = false
                 root._pendingSecret = ""
                 lock.waiting = false
                 const I18n = lock   // the locker translates; named so that kvarts-i18n finds the string
@@ -207,22 +245,25 @@ Item {
         target: root._hasAuth ? authenticator : null
         function onPromptForSecretChanged() {
             if (!authenticator.promptForSecret || authenticator.promptForSecret.length === 0) return
-            if (root._pendingSecret.length > 0) {
-                const s = root._pendingSecret
-                root._pendingSecret = ""
-                _authWatchdog.restart()
-                authenticator.respond(s)
-            } else {
-                lock.waiting = false
-                _authWatchdog.stop()
-            }
+            // kscreenlocker 6.8 emits promptForSecretChanged before storing m_pendingPrompt,
+            // so defer responding/marking ready until the next event-loop turn.
+            Qt.callLater(root._onPromptReady)
         }
         function onPromptChanged() {
             if (authenticator.prompt) {
                 lock.prompt = authenticator.prompt
                 lock.info = authenticator.prompt
-                lock.waiting = false
-                _authWatchdog.stop()
+                Qt.callLater(function() {
+                    if (!root._hasAuth || authenticator.unlocked || root._isIdle()) return
+                    root._promptPending = true
+                    lock.waiting = false
+                    _authWatchdog.stop()
+                })
+            }
+        }
+        function onStateChanged() {
+            if (root._isIdle()) {
+                root._promptPending = false
             }
         }
         function onInfoMessageChanged() {
@@ -232,24 +273,20 @@ Item {
             root._say(authenticator.errorMessage)
         }
         function onFailed(what) {
-            if (what !== 0) return
+            if (Number(what || 0) !== 0) return
+            root._promptPending = false
+            root._hasPendingSecret = false
             root._pendingSecret = ""
             lock.waiting = false
             lock.info = root._said
             root._said = ""
             lock.failed = true
             _authWatchdog.stop()
-            if (!authenticator.inPasswordDelay) {
-                authenticator.startAuthenticating()
-            }
         }
         function onInPasswordDelayChanged() {
-            if (!authenticator.inPasswordDelay && !authenticator.unlocked) {
-                if (root._pendingSecret.length > 0 && authenticator.promptForSecret && authenticator.promptForSecret.length > 0) {
-                    const s = root._pendingSecret
-                    root._pendingSecret = ""
-                    _authWatchdog.restart()
-                    authenticator.respond(s)
+            if (!authenticator.inPasswordDelay && !authenticator.unlocked && root._hasPendingSecret) {
+                if (root._promptPending && root._isAuthenticating()) {
+                    root._sendResponse(root._pendingSecret)
                 } else {
                     authenticator.startAuthenticating()
                 }
@@ -257,6 +294,8 @@ Item {
         }
         function onSucceeded() {
             authenticator.stopAuthenticating()
+            root._promptPending = false
+            root._hasPendingSecret = false
             root._pendingSecret = ""
             root._said = ""
             lock.waiting = false
@@ -286,7 +325,13 @@ Item {
         }
     }
 
-    Component.onCompleted: _loadInitial()
+    Component.onCompleted: {
+        if (_hasAuth && _isAuthenticating() && !authenticator.busy && !authenticator.inPasswordDelay
+                && authenticator.promptForSecret && authenticator.promptForSecret.length > 0) {
+            _promptPending = true
+        }
+        _loadInitial()
+    }
 
     Rectangle {
         anchors.fill: parent

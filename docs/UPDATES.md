@@ -10,6 +10,7 @@ kvarts-update apply                    # download, check and install the newest 
 kvarts-update rollback                 # back to the version before
 kvarts-update rollback --with-settings # and to the settings you had then
 kvarts-update packages install         # the packages that Kvarts needs and this computer lacks
+kvarts-update system                   # update the whole system and the Flatpak apps
 kvarts-update status
 ```
 
@@ -43,6 +44,18 @@ notification, and the page a button. It runs `pacman -S --needed` with their nam
 It never refreshes the package lists by itself: on Arch, new lists without an update of the whole system break things. If pacman
 no longer finds a version, you are told to update the system first. `updates.check = false` does not switch this look off, for
 it asks nobody but pacman on this computer.
+
+## The system and apps
+
+The same page also updates the rest of the computer ([system.rs](../crates/kvarts-update/src/system.rs)). Kvarts' own
+programs are parts of Kvarts and need nothing of this.
+
+- The look is `checkupdates` (a list of its own, the one of the system stays as it is), `flatpak remote-ls --updates`, and
+  `paru -Qua` or `yay -Qua` where one of them is installed. The daily timer does it too, and shows no notification.
+- “Update all” (`kvarts-update system`) runs `pacman -Syu --noconfirm` after your password, then `flatpak update`. A question
+  pacman would answer with “no” (a conflict) stops it, and a terminal has to finish the job.
+- What is built from the AUR is only listed: its recipes are to be read before they run.
+- When KWin or Qt were replaced, the page asks for a new login; after a new kernel or NVIDIA driver, for a restart.
 
 ## If the desktop does not come up
 

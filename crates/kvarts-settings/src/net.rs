@@ -292,6 +292,12 @@ impl NetBridge {
         }
         {
             let tx = self.nm_tx.clone();
+            nu.on_set_autoconnect(move |ssid, on| {
+                let _ = tx.send(NmCommand::SetAutoconnect { ssid: ssid.to_string(), on });
+            });
+        }
+        {
+            let tx = self.nm_tx.clone();
             nu.on_clear_error(move || {
                 let _ = tx.send(NmCommand::ClearError);
             });

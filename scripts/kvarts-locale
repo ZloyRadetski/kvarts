@@ -1,8 +1,28 @@
 #!/bin/sh
 # kvarts-locale LANG [FORMATS]  — system-wide locale for the session. Written where both
 # systemd --user (environment.d) and the Kvarts session script pick it up; new apps follow at next login.
+# If a chosen UTF-8 locale is not generated yet, offers to uncomment it in /etc/locale.gen and run locale-gen via pkexec.
 LANG_=${1:-en_US.UTF-8}; FMT=${2:-}
 [ -z "$FMT" ] && FMT=$LANG_
+
+ensure_locale() {
+  loc="$1"
+  [ -n "$loc" ] || return 0
+  # validate strict locale token before passing to pkexec
+  case "$loc" in *[!A-Za-z0-9_.@-]*) return 0;; esac
+  norm=$(printf '%s' "$loc" | tr '[:upper:]' '[:lower:]' | tr -d '-')
+  if locale -a 2>/dev/null | tr '[:upper:]' '[:lower:]' | tr -d '-' | grep -qxF "$norm"; then
+    return 0
+  fi
+  [ -r /etc/locale.gen ] || return 0
+  if grep -qE "^#?[[:space:]]*${loc}[[:space:]]" /etc/locale.gen 2>/dev/null; then
+    pkexec sh -c 'set -e; loc="$1"; sed -i -E "s/^#[[:space:]]*(${loc}[[:space:]].*)/\1/" /etc/locale.gen; locale-gen' sh "$loc" >/dev/null 2>&1 || true
+  fi
+}
+
+ensure_locale "$LANG_"
+[ "$FMT" = "$LANG_" ] || ensure_locale "$FMT"
+
 mkdir -p "$HOME/.config/environment.d"
 CONF="$HOME/.config/environment.d/10-kvarts-locale.conf"
 before=$(cat "$CONF" 2>/dev/null)

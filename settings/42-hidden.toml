@@ -53,6 +53,47 @@ title = "Hidden from screen sharing"
   desc = "The panel shows the program's name instead."
 
 [[section]]
+id = "hidden-mark"
+column = 1
+title = "Hidden window indicator"
+
+  [[section.field]]
+  key = "privacy.hidden_mark"
+  kind = "choice"
+  default = "corners"
+  title = "Show while sharing"
+  desc = "Shown only while the screen is being shared or recorded, and never seen in the share or recording. A window shared on its own is not marked."
+  choices = [
+    { value = "off", label = "Off" },
+    { value = "outline", label = "Solid border" },
+    { value = "dashed", label = "Dashed border" },
+    { value = "corners", label = "Corner brackets" },
+    { value = "badge", label = "Top badge" },
+    { value = "outline_badge", label = "Solid border and badge" },
+    { value = "dashed_badge", label = "Dashed border and badge" },
+    { value = "corners_badge", label = "Corner brackets and badge" },
+  ]
+
+  [[section.field]]
+  key = "privacy.hidden_mark_width"
+  when = { key = "privacy.hidden_mark", is = ["outline", "dashed", "corners", "outline_badge", "dashed_badge", "corners_badge"] }
+  kind = "slider"
+  default = 2
+  min = 1
+  max = 8
+  step = 1
+  unit = "px"
+  title = "Border thickness"
+
+  [[section.field]]
+  key = "privacy.hidden_mark_color"
+  when = { key = "privacy.hidden_mark", is = ["outline", "dashed", "corners", "badge", "outline_badge", "dashed_badge", "corners_badge"] }
+  kind = "color"
+  default = ""
+  title = "Indicator colour"
+  desc = "Empty: follow the screen indicator colour."
+
+[[section]]
 id = "hidden-look"
 column = 0
 title = "What others see instead of a hidden window"

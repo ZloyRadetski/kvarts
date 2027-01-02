@@ -664,7 +664,7 @@ PanelWindow {
                         readonly property int dir: win.pos === "top" || win.pos === "left" ? 1 : -1
                         x: (win.titles ? 12 : (parent.width - width) / 2) + (win.vertical ? dir * lift : 0)
                         y: (parent.height - height) / 2 - (win.vertical ? 0 : 2) + (win.vertical ? 0 : dir * lift)
-                        app: task.modelData.app; size: win.taskIcon
+                        app: task.modelData.app; icon: Windows.iconOf(task.modelData); size: win.taskIcon
                         // magnification × press squeeze (Windows-11 style, as in the old Plasma bar)
                         // no squeeze when this click is about to minimise / restore: the dip / hop is the only feedback
                         property real press: win.anim && (ma.pressedButtons & Qt.LeftButton) && !task.allMinimized && !task.isActive ? 0.8 : 1
@@ -677,7 +677,7 @@ PanelWindow {
                             AppIcon {
                                 required property int index
                                 readonly property int depth: index + 1
-                                app: task.modelData.app; size: win.taskIcon
+                                app: task.modelData.app; icon: Windows.iconOf(task.modelData); size: win.taskIcon
                                 z: -depth; x: depth * 3.5; y: -depth * 3
                                 scale: 1 - depth * 0.06; opacity: depth === 1 ? 0.5 : 0.25
                             }

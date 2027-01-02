@@ -15,8 +15,18 @@ Item {
     implicitWidth: size; implicitHeight: size
 
     readonly property var entry: Apps.entry(app)
+    readonly property string entryIcon: {
+        const ei = entry ? entry.icon : ""
+        if (!ei) return ""
+        if (ei.startsWith("/")) {
+            const checked = Icons.path(ei)
+            if (Icons.found[ei] === "") return ""
+            return checked || ei
+        }
+        return ei
+    }
     readonly property string wmIcon: icon ? "" : Windows.iconFor(app)
-    readonly property string name: icon || wmIcon || Icons.app(app) || (entry ? entry.icon : "") || app
+    readonly property string name: icon || wmIcon || Icons.app(app) || entryIcon || app
     readonly property string last: {
         const clean = String(app || "").replace(/\.desktop$/i, "")
         const parts = clean.split(".")

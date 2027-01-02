@@ -274,5 +274,13 @@ file = "kvarts.toml"
 default = "kvarts"
 instances = "one"
 
+[[slot]]
+# standalone user extensions (overlays, utilities, custom windows): each enabled one runs in its own isolated unit
+id = "extension"
+kind = "extensions"
+file = "Main.qml"
+instances = "many"
+publish = "ext_pkgs.{id}"
+
 # Not slots yet (see §3 and the migration plan): wallpaper (pictures and wallpaper folders, not packages
 # with a manifest), window-animation (KWin effects, chosen by `anim.kwin_*`).

@@ -109,8 +109,25 @@ fn meant<S: AsRef<str>>(word: &str, known: impl IntoIterator<Item = S>) -> Strin
 /// Every problem of the widget package in `dir`, none if the desktop takes it as written.
 pub fn widget(dir: &Path) -> Vec<Finding> {
     let mut out = vec![];
-    package(dir, &mut out);
+    package_of(dir, "widgets", &mut out);
     options(&dir.join("options.toml"), &mut out);
+    out
+}
+
+/// Every problem of a standalone extension package in `dir`, none if Kvarts will install and run it as written.
+pub fn extension(dir: &Path) -> Vec<Finding> {
+    let mut out = vec![];
+    package_of(dir, "extensions", &mut out);
+    for (qml, line, what) in manifest::forbidden_qml(dir) {
+        out.push(finding(&qml, Some(line), format!("uses forbidden `{what}` (talk to the system through `import Kvarts`)")));
+    }
+    let settings = dir.join("settings.toml");
+    if settings.is_file() {
+        let text = std::fs::read_to_string(&settings).unwrap_or_default();
+        if let Err(e) = toml::from_str::<toml::Value>(&text) {
+            out.push(parse_error(&settings, &text, &e));
+        }
+    }
     out
 }
 
@@ -275,7 +292,7 @@ const META_KEYS: [&str; 6] = ["id", "name", "description", "author", "variant", 
 const FONT_KEYS: [&str; 2] = ["ui", "mono"];
 const SHAPE_KEYS: [&str; 5] = ["radius", "border", "cut", "latin", "continuous"];
 
-fn package(dir: &Path, out: &mut Vec<Finding>) {
+fn package_of(dir: &Path, kind: &str, out: &mut Vec<Finding>) {
     let Some(file) = manifest::file_in(dir) else {
         out.push(finding(dir, None, format!("no {}: not a package folder", manifest::FILE)));
         return;
@@ -287,7 +304,7 @@ fn package(dir: &Path, out: &mut Vec<Finding>) {
     }
     let Some(m) = Manifest::read(dir) else { return };
     let at = |name: &str| line_of(&text, None, name);
-    if let Some(p) = m.problem("widgets") {
+    if let Some(p) = m.problem(kind) {
         out.push(finding(&file, at(if matches!(p, manifest::Problem::WrongSlot(..)) { "slot" } else { "api" }), p.to_string()));
     }
     if !Manifest::valid_id(&m.id) {

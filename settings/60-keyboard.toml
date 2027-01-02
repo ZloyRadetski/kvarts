@@ -6,7 +6,7 @@ icon = "input-keyboard"
 tint = "grey"
 tag = "KEY"
 title = "Keyboard"
-subtitle = "Layouts, the keys that switch them, and key repeat."
+subtitle = "Layouts, variants, switching policy, XKB options and key repeat."
 
 [[section]]
 id = "layouts"
@@ -19,9 +19,9 @@ title = "Layouts"
   default = ["ru", "us", "ua"]
   # one keyboard map of XKB holds four layouts; the rest would be dropped without a word
   max = 4
-  apply = "kvarts-keyboard {keyboard.delay} {keyboard.rate} {@keyboard.layouts}"
+  apply = "kvarts-keyboard switch={keyboard.switch_mode} caps={keyboard.caps_lock} compose={keyboard.compose} swap_alt_win={keyboard.swap_alt_win} numlock={keyboard.numlock} {keyboard.delay} {keyboard.rate} {@keyboard.layouts}"
   title = "Keyboard layouts"
-  desc = "The first one is what you start with. Four at most: the keyboard map holds no more."
+  desc = "The first one is what you start with. Includes all XKB layouts and variants. Four at most."
 
   [[section.field]]
   # the key of KWin's own action; the name is where the Shortcuts page kept it before this row, so a choice made there stays
@@ -30,6 +30,85 @@ title = "Layouts"
   shortcut = "KDE Keyboard Layout Switcher/Switch to Next Keyboard Layout"
   title = "Switch to the next layout"
   desc = "Two modifiers alone work too, like Alt+Shift."
+
+  [[section.field]]
+  key = "keyboard.switch_mode"
+  kind = "choice"
+  default = "Global"
+  apply = "kvarts-keyboard switch={keyboard.switch_mode} caps={keyboard.caps_lock} compose={keyboard.compose} swap_alt_win={keyboard.swap_alt_win} numlock={keyboard.numlock} {keyboard.delay} {keyboard.rate} {@keyboard.layouts}"
+  title = "Switching policy"
+  desc = "Whether switching changes the layout everywhere or separately per window, app or desktop."
+  choices = [
+    { value = "Global", label = "Everywhere" },
+    { value = "Desktop", label = "Per desktop" },
+    { value = "WinClass", label = "Per application" },
+    { value = "Window", label = "Per window" },
+  ]
+
+[[section]]
+id = "options"
+title = "Key behaviour"
+
+  [[section.field]]
+  key = "keyboard.caps_lock"
+  kind = "choice"
+  default = ""
+  apply = "kvarts-keyboard switch={keyboard.switch_mode} caps={keyboard.caps_lock} compose={keyboard.compose} swap_alt_win={keyboard.swap_alt_win} numlock={keyboard.numlock} {keyboard.delay} {keyboard.rate} {@keyboard.layouts}"
+  title = "Caps Lock key"
+  choices = [
+    { value = "", label = "Caps Lock" },
+    { value = "ctrl:nocaps", label = "Ctrl" },
+    { value = "caps:escape", label = "Escape" },
+    { value = "caps:swapescape", label = "Swap with Escape" },
+    { value = "caps:backspace", label = "Backspace" },
+    { value = "caps:none", label = "Disabled" },
+  ]
+
+  [[section.field]]
+  key = "keyboard.compose"
+  kind = "choice"
+  default = ""
+  apply = "kvarts-keyboard switch={keyboard.switch_mode} caps={keyboard.caps_lock} compose={keyboard.compose} swap_alt_win={keyboard.swap_alt_win} numlock={keyboard.numlock} {keyboard.delay} {keyboard.rate} {@keyboard.layouts}"
+  title = "Compose key"
+  desc = "Combines keystrokes into special symbols (for example Compose + - + - + - = —)."
+  choices = [
+    { value = "", label = "Off" },
+    { value = "compose:ralt", label = "Right Alt" },
+    { value = "compose:rwin", label = "Right Super" },
+    { value = "compose:menu", label = "Menu" },
+    { value = "compose:caps", label = "Caps Lock" },
+  ]
+
+  [[section.field]]
+  key = "keyboard.swap_alt_win"
+  kind = "toggle"
+  default = false
+  apply = "kvarts-keyboard switch={keyboard.switch_mode} caps={keyboard.caps_lock} compose={keyboard.compose} swap_alt_win={keyboard.swap_alt_win} numlock={keyboard.numlock} {keyboard.delay} {keyboard.rate} {@keyboard.layouts}"
+  title = "Swap Left Alt and Super"
+
+  [[section.field]]
+  key = "keyboard.numlock"
+  kind = "choice"
+  default = "2"
+  apply = "kvarts-keyboard switch={keyboard.switch_mode} caps={keyboard.caps_lock} compose={keyboard.compose} swap_alt_win={keyboard.swap_alt_win} numlock={keyboard.numlock} {keyboard.delay} {keyboard.rate} {@keyboard.layouts}"
+  title = "NumLock at login"
+  choices = [
+    { value = "2", label = "Leave unchanged" },
+    { value = "0", label = "Turn on" },
+    { value = "1", label = "Turn off" },
+  ]
+
+  [[section.field]]
+  key = "keyboard.backlight"
+  kind = "slider"
+  state = "keyboard.backlight"
+  min = 0
+  max = 100
+  step = 10
+  unit = "%"
+  default = 0
+  title = "Keyboard backlight"
+  desc = "Brightness of the laptop keyboard light."
 
 [[section]]
 id = "repeat"
@@ -43,7 +122,7 @@ title = "Key repeat"
   step = 10
   unit = "ms"
   default = 600
-  apply = "kvarts-keyboard {keyboard.delay} {keyboard.rate} {@keyboard.layouts}"
+  apply = "kvarts-keyboard switch={keyboard.switch_mode} caps={keyboard.caps_lock} compose={keyboard.compose} swap_alt_win={keyboard.swap_alt_win} numlock={keyboard.numlock} {keyboard.delay} {keyboard.rate} {@keyboard.layouts}"
   title = "Delay"
   desc = "Time before a held key starts repeating."
 
@@ -55,5 +134,5 @@ title = "Key repeat"
   step = 1
   unit = "/s"
   default = 25
-  apply = "kvarts-keyboard {keyboard.delay} {keyboard.rate} {@keyboard.layouts}"
+  apply = "kvarts-keyboard switch={keyboard.switch_mode} caps={keyboard.caps_lock} compose={keyboard.compose} swap_alt_win={keyboard.swap_alt_win} numlock={keyboard.numlock} {keyboard.delay} {keyboard.rate} {@keyboard.layouts}"
   title = "Rate"

@@ -32,6 +32,15 @@ struct Seen {
     checking: bool,
 }
 
+/// The session asks "really?" and then does it.
+fn put_question(what: &'static str) {
+    std::thread::spawn(move || {
+        use kvarts_proto::{SessionCommand, SessionEvent};
+        let ask = SessionCommand::Ask { what: what.into() };
+        kvarts_ipc::blocking::call("session", &ask, Duration::from_secs(2), |_: SessionEvent| Some(()));
+    });
+}
+
 pub struct Updates {
     tx: Sender<Do>,
     active: Arc<AtomicBool>,
@@ -112,16 +121,12 @@ impl Updates {
         };
         u.on_check(run(&["check"]));
         u.on_update(run(&["apply"]));
+        u.on_update_system(run(&["system"]));
         u.on_cancel(run(&["cancel"]));
         u.on_add_packages(run(&["packages", "install"]));
         // the session menu puts the question, as everywhere
-        u.on_log_out(|| {
-            std::thread::spawn(|| {
-                use kvarts_proto::{SessionCommand, SessionEvent};
-                let ask = SessionCommand::Ask { what: "logout".into() };
-                kvarts_ipc::blocking::call("session", &ask, Duration::from_secs(2), |_: SessionEvent| Some(()));
-            });
-        });
+        u.on_log_out(|| put_question("logout"));
+        u.on_restart(|| put_question("reboot"));
         let weak = ui.as_weak();
         u.on_dismiss(move || {
             CLOSED.set(now());
@@ -161,6 +166,9 @@ fn problem(e: &Json) -> (String, String) {
         "packages" => tr("The packages could not be installed. Update the whole system first, then try again."),
         "system" => tr("This version needs a newer system. Update the whole system first, then try again."),
         "refused" => tr("The password was not given, so nothing was changed."),
+        "offline" => tr("The lists of updates could not be read. Check the connection and try again."),
+        "upgrade" => tr("The system could not be updated. In a terminal, sudo pacman -Syu shows why."),
+        "apps" => tr("The Flatpak apps could not be updated. See the details."),
         "unhealthy" => tr("Kvarts did not run steadily after the update."),
         "install" => tr("The installation failed."),
         "none" => tr("There is nothing to install."),
@@ -219,6 +227,48 @@ fn names(list: &Json) -> String {
     list.as_array().into_iter().flatten().filter_map(Json::as_str).collect::<Vec<_>>().join(", ")
 }
 
+/// The first names of a long list, and how many more there are.
+fn shortened(list: &Json) -> String {
+    const SHOWN: usize = 12;
+    let all: Vec<&str> = list.as_array().into_iter().flatten().filter_map(Json::as_str).collect();
+    let first = all[..all.len().min(SHOWN)].join(", ");
+    if all.len() > SHOWN { fill(&tr("{list} and {n} more"), &[("list", &first), ("n", &(all.len() - SHOWN))]) } else { first }
+}
+
+/// The packages of the system and the Flatpak apps: (what can be done, which they are, is there something to update)
+fn system(s: &Json, phase: &str, checking: bool, done: bool) -> (String, String, bool) {
+    let working = match phase {
+        "system" => Some(tr("Updating the system")),
+        "apps" => Some(tr("Updating Flatpak apps")),
+        _ => None,
+    };
+    if let Some(state) = working {
+        return (state, tr("This can take a while. Do not turn the computer off"), false);
+    }
+    let len = |k: &str| s[k].as_array().map_or(0, Vec::len);
+    let found = len("repo") + len("flatpak");
+    let mut hint: Vec<String> = [("repo", tr("Packages: {list}")), ("flatpak", tr("Flatpak apps: {list}")), ("aur", tr("From the AUR, not updated from here: {list}"))]
+        .into_iter()
+        .filter(|(k, _)| len(k) > 0)
+        .map(|(k, text)| fill(&text, &[("list", &shortened(&s[k]))]))
+        .collect();
+    let checked = s["checked"].as_u64().unwrap_or(0);
+    let state = if checking {
+        tr("Looking for updates…")
+    } else if found > 0 {
+        trn("{n} update is available", "{n} updates are available", found as u64).replace("{n}", &found.to_string())
+    } else if checked == 0 {
+        tr("Not looked for updates yet")
+    } else if !s["error"].is_null() {
+        tr("It is not known whether there are updates")
+    } else {
+        hint.insert(0, fill(&tr("Last look: {when}"), &[("when", &ago(checked))]));
+        if done { tr("The system and the apps are updated") } else { tr("The system and the apps are up to date") }
+    };
+    // without pacman and Flatpak there is nothing this row could be about
+    (state, hint.join("\n"), found > 0 && !checking)
+}
+
 fn draw(ui: &MainWindow) {
     SEEN.with_borrow(|seen| show(&ui.global::<UpdUi>(), seen));
 }
@@ -234,6 +284,11 @@ fn show(u: &UpdUi, seen: &Seen) {
     u.set_t_login_hint(ss(tr("The window manager still runs its old parts. Everything else is new already")));
     u.set_t_missing(ss(tr("Packages are missing")));
     u.set_t_back_hint(ss(tr("The version before is still on this computer")));
+    u.set_t_system(ss(tr("System and apps")));
+    u.set_t_update_all(ss(tr("Update all")));
+    u.set_t_reboot(ss(tr("Restart to finish")));
+    u.set_t_reboot_hint(ss(tr("The new kernel or graphics driver is used only after that")));
+    u.set_t_restart(ss(tr("Restart…")));
     let null = Json::Null;
     let s = seen.status.as_ref().unwrap_or(&null);
     let str = |v: &Json| v.as_str().unwrap_or_default().to_string();
@@ -255,6 +310,8 @@ fn show(u: &UpdUi, seen: &Seen) {
     let run = &s["run"];
     let phase = str(&run["phase"]);
     let busy = !phase.is_empty();
+    // the system is being updated: the row about Kvarts stays as it was
+    let elsewhere = matches!(phase.as_str(), "system" | "apps");
     let blocked = !s["blocked"].is_null();
     let checked = s["checked"].as_u64().unwrap_or(0);
     let outcome = &s["outcome"];
@@ -266,7 +323,7 @@ fn show(u: &UpdUi, seen: &Seen) {
 
     let (mut title, mut hint) = if seen.status.is_none() {
         (tr("Reading…"), String::new())
-    } else if busy {
+    } else if busy && !elsewhere {
         let target = str(&run["to"]);
         match phase.as_str() {
             "download" => (to(tr("Downloading Kvarts {version}"), &target), tr("You can go on working")),
@@ -294,7 +351,12 @@ fn show(u: &UpdUi, seen: &Seen) {
     } else {
         (tr("No newer version"), fill(&tr("Last look: {when}"), &[("when", &ago(checked))]))
     };
-    if done {
+    let (sys_state, sys_hint, sys_can) = system(&s["system"], &phase, seen.checking, done && outcome["what"] == "system");
+    u.set_sys_state(ss(if seen.status.is_none() { String::new() } else { sys_state }));
+    u.set_sys_hint(ss(sys_hint));
+    u.set_sys_can_update(sys_can && !busy);
+    u.set_reboot(s["reboot"] == true);
+    if done && outcome["what"] != "system" {
         match outcome["what"].as_str() {
             Some("packages") => title = tr("The packages are installed"),
             Some("rollback") => (title, hint) = (to(tr("Kvarts {version} is back"), &str(&outcome["to"])), tr("Open this window again to see its Settings")),
@@ -338,6 +400,8 @@ fn show(u: &UpdUi, seen: &Seen) {
         problem(&outcome["error"])
     } else if checked > closed && !busy && !seen.checking && !quiet(&s["error"]) {
         problem(&s["error"])
+    } else if s["system"]["checked"].as_u64().unwrap_or(0) > closed && !busy && !seen.checking && !quiet(&s["system"]["error"]) {
+        problem(&s["system"]["error"])
     } else {
         Default::default()
     };
@@ -371,7 +435,7 @@ mod tests {
 
     #[test]
     fn every_error_has_words() {
-        for code in ["network", "checksum", "damaged", "signature", "format", "space", "disk", "locked", "packages", "system", "refused", "unhealthy", "install", "none", "busy"] {
+        for code in ["network", "checksum", "damaged", "signature", "format", "space", "disk", "locked", "packages", "system", "refused", "unhealthy", "install", "none", "busy", "offline", "upgrade", "apps"] {
             assert_ne!(problem(&serde_json::json!({ "code": code, "text": "" })).0, problem(&Json::Null).0, "{code}");
         }
     }

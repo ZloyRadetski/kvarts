@@ -3,7 +3,7 @@ title: "Super+D minimizes windows itself, because the window manager's own show-
 author: ZloyRadetski
 date: 2027-01-01
 branch: architecture
-cost: { minutes: 112, tokens: 1053469 }
+cost: { minutes: 123, tokens: 1202284 }
 id: l-f69eebf2
 scope: repo
 status: active
@@ -38,6 +38,10 @@ Personal programs are not part of Kvarts.
   start only while KWin's own files hold no choice.
 - A new default key gives way to a key the person set or a program holds.
 Every write of the keyboard layouts and key repeat is announced to the window manager. Without that the file held the new list while the running session kept the old one until the next login.
+The user asked for the Updates page to update the system and every application. Kvarts' own applications (files, task manager, equalizer, settings) are parts of the Kvarts build and already come with a Kvarts update, so only system packages and Flatpak apps were added, under their own heading and their own button, apart from Kvarts' update with its rollback.
+System packages are always upgraded as a whole (never new lists without an upgrade), and looked up with a tool that keeps a package list of its own, so looking never touches the system's list.
+AUR packages are listed and not built: their recipes are meant to be read before they run, and a button cannot do that.
+No notification for system updates: on a rolling distribution it would come every day.
 
 ## Tried and ruled out
 - A tiny invisible desktop-type window in every shell process, so KWin treats them as the desktop: the launcher still ended the mode, and it cost about 100 MB of idle memory.
@@ -63,3 +67,6 @@ A write of the value the file already holds announces nothing. To push a list th
 Try such a change in a hidden KWin in the sandbox: it does not touch the person's keyboard.
 
 In the code: scripts/kvarts-keyboard (`kwriteconfig6 --notify`), test `the_keyboard_is_written_so_that_kwin_hears_it` in crates/kvarts-configd/src/main.rs.
+A phase that only installs packages must not count as a broken Kvarts update after a power loss; each new phase has to be added both to the "broke off" test and to the settling of leftover state.
+The real upgrade was not run by the assistant: it changes the user's system and asks for a password.
+In the code: crates/kvarts-update/src/system.rs, Run::broke and Updater::settle in crates/kvarts-update/src/main.rs; checkupdates (pacman-contrib), pacman -Syu --noconfirm, flatpak update, paru/yay -Qua.

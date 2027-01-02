@@ -89,7 +89,7 @@ fn run(path: std::path::PathBuf, rx: mpsc::Receiver<ConfigPreview>) {
 impl App {
     /// after every change of `pending`: hand the preview to the sending thread if it differs
     pub(crate) fn sync_preview(&self) {
-        let next = of(&self.reg, &self.pending.borrow());
+        let next = of(&self.reg(), &self.pending.borrow());
         if *self.preview.last.borrow() == next {
             return;
         }

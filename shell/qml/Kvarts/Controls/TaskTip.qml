@@ -218,7 +218,7 @@ PopupWindow {
                             }
                             onTriggered: Windows.activate(tile.win.id)
                         }
-                        AppIcon { id: icon; x: 6; y: 7; size: 16; app: root.group ? root.group.app : "" }
+                        AppIcon { id: icon; x: 6; y: 7; size: 16; app: root.group ? root.group.app : ""; icon: tile.win.icon || "" }
                         Text {
                             x: 28; anchors.verticalCenter: icon.verticalCenter
                             width: tile.width - x - (closeButton.visible ? 28 : 6)
@@ -255,7 +255,7 @@ PopupWindow {
                             }
                             // until the picture arrives (or if there is none)
                             AppIcon { anchors.centerIn: parent; visible: shot.opacity === 0
-                                      size: Math.min(40, frame.height - 12); app: root.group ? root.group.app : "" }
+                                      size: Math.min(40, frame.height - 12); app: root.group ? root.group.app : ""; icon: tile.win.icon || "" }
                             Icon { visible: !!tile.win.hidden; x: frame.width - width - 6; y: 6; size: 16; name: "view-hidden-symbolic"; color: Theme.dim }
                         }
                     }

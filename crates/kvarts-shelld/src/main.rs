@@ -108,6 +108,12 @@ struct State {
     gave_up: HashMap<String, Instant>,
     /// true once core startup slots (wallpaper + panel) have checked in, or after the startup deadline
     revealed: bool,
+    /// currently started standalone extensions: id → (signature, gpu)
+    exts: HashMap<String, (String, bool)>,
+    /// extensions waiting to start once `revealed` becomes true
+    pending_exts: HashMap<String, (String, bool)>,
+    /// latest known gpu flag for each installed extension id
+    ext_gpu: HashMap<String, bool>,
 }
 
 struct Core {
@@ -124,6 +130,14 @@ struct Core {
 
 fn log(m: impl std::fmt::Display) {
     eprintln!("kvarts-shelld: {m}");
+}
+
+fn ext_unit(id: &str, gpu: bool) -> String {
+    if gpu {
+        format!("kvarts-ext-gpu@{id}.service")
+    } else {
+        format!("kvarts-ext@{id}.service")
+    }
 }
 
 fn unit(slot: &str) -> String {
@@ -153,6 +167,97 @@ fn restart_slot(slot: &str) {
     systemctl(&["restart", &unit(slot)]);
 }
 
+enum ExtAction {
+    Start(String, bool),
+    Stop(String, bool),
+    Restart(String, bool),
+}
+
+fn run_ext_actions(actions: Vec<ExtAction>) {
+    for a in actions {
+        match a {
+            ExtAction::Start(id, gpu) => {
+                let u = ext_unit(&id, gpu);
+                log(format!("starting {u}"));
+                systemctl(&["reset-failed", &u]);
+                systemctl(&["start", &u]);
+            }
+            ExtAction::Stop(id, gpu) => {
+                let u = ext_unit(&id, gpu);
+                log(format!("stopping {u}"));
+                systemctl(&["stop", &u]);
+            }
+            ExtAction::Restart(id, gpu) => {
+                let u = ext_unit(&id, gpu);
+                log(format!("restarting {u}"));
+                systemctl(&["reset-failed", &u]);
+                systemctl(&["restart", &u]);
+            }
+        }
+    }
+}
+
+/// extract active extensions (`id → (sig, gpu)`) and all known `id → gpu` from configd's `ext_pkgs`
+fn parse_extensions(values: &Value) -> (HashMap<String, (String, bool)>, HashMap<String, bool>) {
+    let mut active = HashMap::new();
+    let mut gpus = HashMap::new();
+    if let Some(o) = values["ext_pkgs"].as_object() {
+        for (id, entry) in o {
+            if !kvarts_config::manifest::Manifest::valid_id(id) {
+                continue;
+            }
+            let gpu = entry["gpu"].as_bool().unwrap_or(false);
+            gpus.insert(id.clone(), gpu);
+            if entry["active"].as_bool().unwrap_or(false) {
+                let url = entry["url"].as_str().unwrap_or("");
+                let ver = entry["version"].as_str().unwrap_or("");
+                if !url.is_empty() {
+                    active.insert(id.clone(), (format!("{url}|{ver}|{gpu}"), gpu));
+                }
+            }
+        }
+    }
+    (active, gpus)
+}
+
+/// discover already-running extension units in systemd (for idempotent reconciliation after a shelld restart)
+fn discover_running_extensions() -> HashMap<String, bool> {
+    let out = systemctl(&["list-units", "--plain", "--no-legend", "--state=active,activating,reloading", "kvarts-ext@*.service", "kvarts-ext-gpu@*.service"]);
+    let mut running = HashMap::new();
+    for line in out.lines() {
+        let Some(unit_name) = line.split_whitespace().next() else { continue };
+        if let Some(id) = unit_name.strip_prefix("kvarts-ext-gpu@").and_then(|s| s.strip_suffix(".service")) {
+            running.insert(id.to_string(), true);
+        } else if let Some(id) = unit_name.strip_prefix("kvarts-ext@").and_then(|s| s.strip_suffix(".service")) {
+            running.insert(id.to_string(), false);
+        }
+    }
+    running
+}
+
+fn diff_extensions(old: &HashMap<String, (String, bool)>, new: &HashMap<String, (String, bool)>) -> Vec<ExtAction> {
+    let mut actions = vec![];
+    for (id, (_, old_gpu)) in old {
+        if !new.contains_key(id) {
+            actions.push(ExtAction::Stop(id.clone(), *old_gpu));
+        }
+    }
+    for (id, (new_sig, new_gpu)) in new {
+        match old.get(id) {
+            None => actions.push(ExtAction::Start(id.clone(), *new_gpu)),
+            Some((_, old_gpu)) if old_gpu != new_gpu => {
+                actions.push(ExtAction::Stop(id.clone(), *old_gpu));
+                actions.push(ExtAction::Start(id.clone(), *new_gpu));
+            }
+            Some((old_sig, _)) if old_sig != new_sig => {
+                actions.push(ExtAction::Restart(id.clone(), *new_gpu));
+            }
+            Some(_) => {}
+        }
+    }
+    actions
+}
+
 // ---- what configd says about the slots ---------------------------------------------
 
 /// `package|file|fallback_from` of what the slot resolves to, globally and on every monitor (sorted, no duplicates:
@@ -178,8 +283,50 @@ fn signature(values: &Value, slot: &str) -> String {
 }
 
 impl Core {
+    fn unit_of(&self, slot: &str) -> String {
+        if let Some(id) = slot.strip_prefix("ext:") {
+            let gpu = self.st.lock().unwrap().ext_gpu.get(id).copied().unwrap_or(false);
+            ext_unit(id, gpu)
+        } else {
+            unit(slot)
+        }
+    }
+
+    fn start_pending_extensions(&self) {
+        let desired = {
+            let mut st = self.st.lock().unwrap();
+            let desired = std::mem::take(&mut st.pending_exts);
+            st.exts = desired.clone();
+            desired
+        };
+        tokio::task::spawn_blocking(move || {
+            // reconcile with any extension units that were already running before shelld started:
+            // stop orphans that are no longer desired, start newly desired ones, leave matching active ones undisturbed
+            let running = discover_running_extensions();
+            let mut actions = vec![];
+            for (id, run_gpu) in &running {
+                match desired.get(id) {
+                    None => actions.push(ExtAction::Stop(id.clone(), *run_gpu)),
+                    Some((_, want_gpu)) if want_gpu != run_gpu => {
+                        actions.push(ExtAction::Stop(id.clone(), *run_gpu));
+                        actions.push(ExtAction::Start(id.clone(), *want_gpu));
+                    }
+                    Some(_) => {}
+                }
+            }
+            for (id, (_, want_gpu)) in &desired {
+                if !running.contains_key(id) {
+                    actions.push(ExtAction::Start(id.clone(), *want_gpu));
+                }
+            }
+            run_ext_actions(actions);
+        });
+    }
+
     fn on_config(&self, values: Value) {
         let mut restart = vec![];
+        let mut ext_actions = vec![];
+        let (desired_exts, ext_gpus) = parse_extensions(&values);
         {
             let mut st = self.st.lock().unwrap();
             let mut slot_global = HashMap::new();
@@ -210,9 +357,24 @@ impl Core {
             }
             st.slot_global = slot_global;
             st.slot_screens = slot_screens;
+            st.ext_gpu = ext_gpus;
+            if st.revealed {
+                ext_actions = diff_extensions(&st.exts, &desired_exts);
+                for a in &ext_actions {
+                    if let ExtAction::Stop(id, _) = a {
+                        st.beats.remove(&format!("ext:{id}"));
+                    }
+                }
+                st.exts = desired_exts;
+            } else {
+                st.pending_exts = desired_exts;
+            }
         }
         for slot in restart {
             tokio::task::spawn_blocking(move || restart_slot(&slot));
+        }
+        if !ext_actions.is_empty() {
+            tokio::task::spawn_blocking(move || run_ext_actions(ext_actions));
         }
     }
 
@@ -297,8 +459,13 @@ impl Core {
             match key.as_str() {
                 "details" => {
                     log(format!("details of {package} ({slot})"));
-                    // the slot's page of Settings shows why the default runs
-                    let page = match slot.as_str() { "panel" => "dock", "color-picker" => "picker", s => s };
+                    // the slot's page of Settings shows why the default runs (or the extension's own settings card)
+                    let page = match slot.as_str() {
+                        "panel" => "dock".to_string(),
+                        "color-picker" => "picker".to_string(),
+                        "extension" => format!("extensions#{package}"),
+                        s => s.to_string(),
+                    };
                     let _ = Command::new("kvarts-settings").arg(page).spawn().map(|mut c| std::thread::spawn(move || { let _ = c.wait(); }));
                 }
                 "enable" => {
@@ -340,10 +507,10 @@ fn signal_name(n: i32) -> String {
     .to_string()
 }
 
-/// how the slot's last run ended, and the last error line it logged
-fn describe_exit(slot: &str) -> String {
+/// how the unit's last run ended, and the last error line it logged
+fn describe_exit_unit(u: &str) -> String {
     let t = catalog();
-    let out = systemctl(&["show", &unit(slot), "-p", "ExecMainCode", "-p", "ExecMainStatus"]);
+    let out = systemctl(&["show", u, "-p", "ExecMainCode", "-p", "ExecMainStatus"]);
     let get = |k: &str| out.lines().find_map(|l| l.strip_prefix(&format!("{k}="))).and_then(|v| v.trim().parse::<i32>().ok()).unwrap_or(0);
     let (code, status) = (get("ExecMainCode"), get("ExecMainStatus"));
     let how = match code {
@@ -351,7 +518,7 @@ fn describe_exit(slot: &str) -> String {
         _ => kvarts_config::i18n::fill(&t.tr("exit code {n}"), &[("n", &status)]),
     };
     let log = Command::new("journalctl")
-        .args(["--user", "-u", &unit(slot), "--since", "-90s", "-n", "200", "-o", "cat", "--no-pager"])
+        .args(["--user", "-u", u, "--since", "-90s", "-n", "200", "-o", "cat", "--no-pager"])
         .output()
         .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
         .unwrap_or_default();
@@ -359,6 +526,10 @@ fn describe_exit(slot: &str) -> String {
     let last = log.lines().rev().map(strip_ansi).find(|l| l.contains(".qml") && (l.contains("ERROR") || l.contains("rror"))).map(|l| shorten(l.trim())).unwrap_or_default();
     let base = kvarts_config::i18n::fill(&t.tr("crashed 4 times in a minute ({how})"), &[("how", &how)]);
     if last.is_empty() { base } else { format!("{base}: {last}") }
+}
+
+fn describe_exit(slot: &str) -> String {
+    describe_exit_unit(&unit(slot))
 }
 
 fn strip_ansi(l: &str) -> String {
@@ -406,6 +577,44 @@ impl Core {
     }
 
     async fn failure(&self, slot: &str, cause: Cause) {
+        // standalone extensions (`ext:<id>`) have their own isolated unit and no fallback package
+        if let Some(ext_id) = slot.strip_prefix("ext:") {
+            if !kvarts_config::manifest::Manifest::valid_id(ext_id) {
+                return;
+            }
+            let t = catalog();
+            let u = self.unit_of(slot);
+            let reason = match &cause {
+                Cause::Crashed => tokio::task::spawn_blocking(move || describe_exit_unit(&u)).await.unwrap_or_default(),
+                Cause::Load { error, .. } => kvarts_config::i18n::fill(&t.tr("did not load: {error}"), &[("error", &shorten(error))]),
+                Cause::Hung => t.tr("stopped responding"),
+            };
+            log(format!("extension \"{ext_id}\" failed: {reason}"));
+            if kvarts_config::disabled::get("extension", ext_id).is_some() {
+                return;
+            }
+            if let Err(e) = kvarts_config::disabled::disable("extension", ext_id, &reason) {
+                log(format!("cannot save the disabled list: {e:#}"));
+                return;
+            }
+            // stop immediately so a broken extension does not keep restarting while configd picks up disabled.toml
+            let eid = ext_id.to_string();
+            {
+                let mut st = self.st.lock().unwrap();
+                st.exts.remove(&eid);
+                st.beats.remove(slot);
+            }
+            tokio::task::spawn_blocking(move || {
+                systemctl(&["stop", &ext_unit(&eid, false)]);
+                systemctl(&["stop", &ext_unit(&eid, true)]);
+            });
+            let summary = kvarts_config::i18n::fill(&t.tr("Package {name} disabled"), &[("name", &ext_id)]);
+            let id = self.notify(&summary, &reason, &[("details", t.tr("Details")), ("enable", t.tr("Enable again"))]).await;
+            if let Some(id) = id {
+                self.st.lock().unwrap().notes.insert(id, ("extension".to_string(), ext_id.to_string()));
+            }
+            return;
+        }
         // a package without a process of its own (the colour picker's look) can only fail to load
         let own = slot_names().iter().any(|s| s == slot);
         // the look switcher is also blamed for what happened to its host, see `close_looks`
@@ -476,7 +685,8 @@ impl Core {
                 }
                 log(format!("{slot} (pid {pid}) does not answer: killing it"));
                 // through systemd, never a raw kill of a pid: the unit is the slot's own
-                systemctl(&["kill", "--signal=KILL", &unit(&slot)]);
+                let u = self.unit_of(&slot);
+                let _ = tokio::task::spawn_blocking(move || systemctl(&["kill", "--signal=KILL", &u])).await;
                 let slot = if self.close_looks(&slot) { "looks".to_string() } else { slot };
                 let repeated = {
                     let mut st = self.st.lock().unwrap();
@@ -539,15 +749,27 @@ impl Core {
             ShellCommand::Alive { slot, pid: _ } => {
                 // the pid the client claims is ignored: the kernel's peer credentials (already verified at accept)
                 // must belong to that slot's own unit
-                let valid = peer_slot
-                    .as_deref()
-                    .is_some_and(|s| slot_names().iter().any(|k| k == &slot) && format!("kvarts-slot@{s}.service") == unit(&slot));
+                let valid = if slot.starts_with("ext:") {
+                    peer_slot.as_deref() == Some(slot.as_str())
+                } else {
+                    peer_slot
+                        .as_deref()
+                        .is_some_and(|s| slot_names().iter().any(|k| k == &slot) && format!("kvarts-slot@{s}.service") == unit(&slot))
+                };
                 let Some(pid) = peer.filter(|_| valid) else { return };
-                let mut st = self.st.lock().unwrap();
-                st.beats.insert(slot, (pid, Instant::now()));
-                if !st.revealed && st.beats.contains_key("wallpaper") && st.beats.contains_key("panel") {
-                    st.revealed = true;
-                    let _ = self.events.send(st.open.snapshot(&st.output, true));
+                let just_revealed = {
+                    let mut st = self.st.lock().unwrap();
+                    st.beats.insert(slot, (pid, Instant::now()));
+                    if !st.revealed && st.beats.contains_key("wallpaper") && st.beats.contains_key("panel") {
+                        st.revealed = true;
+                        let _ = self.events.send(st.open.snapshot(&st.output, true));
+                        true
+                    } else {
+                        false
+                    }
+                };
+                if just_revealed {
+                    self.start_pending_extensions();
                 }
             }
             ShellCommand::LoadFailed { slot, url, reason } => self.failure(&slot, Cause::Load { url, error: reason }).await,
@@ -629,10 +851,18 @@ async fn main() -> Result<()> {
     tokio::spawn(async move {
         // only for a desktop that never reports: told too early, the slots load after it and come in without animation
         tokio::time::sleep(Duration::from_secs(6)).await;
-        let mut st = c.st.lock().unwrap();
-        if !st.revealed {
-            st.revealed = true;
-            let _ = c.events.send(st.open.snapshot(&st.output, true));
+        let just_revealed = {
+            let mut st = c.st.lock().unwrap();
+            if !st.revealed {
+                st.revealed = true;
+                let _ = c.events.send(st.open.snapshot(&st.output, true));
+                true
+            } else {
+                false
+            }
+        };
+        if just_revealed {
+            c.start_pending_extensions();
         }
     });
     let c = core.clone();
@@ -839,6 +1069,56 @@ mod more_tests {
         assert_eq!(unit("panel"), "kvarts-slot@panel.service");
         assert_eq!(unit("session-menu"), "kvarts-slot@aux.service");
         assert_eq!(unit("aux"), "kvarts-slot@aux.service");
+        assert_eq!(ext_unit("activate-linux", false), "kvarts-ext@activate-linux.service");
+        assert_eq!(ext_unit("shader-hud", true), "kvarts-ext-gpu@shader-hud.service");
+    }
+
+    #[test]
+    fn extension_diff_starts_stops_restarts_and_switches_gpu() {
+        let mut old = HashMap::new();
+        old.insert("keep".into(), ("u1|1|false".into(), false));
+        old.insert("update".into(), ("u2|1|false".into(), false));
+        old.insert("drop".into(), ("u3|1|false".into(), false));
+        old.insert("flip".into(), ("u4|1|false".into(), false));
+
+        let mut new = HashMap::new();
+        new.insert("keep".into(), ("u1|1|false".into(), false));
+        new.insert("update".into(), ("u2|2|false".into(), false));
+        new.insert("add".into(), ("u5|1|true".into(), true));
+        new.insert("flip".into(), ("u4|1|true".into(), true));
+
+        let actions = diff_extensions(&old, &new);
+        let tags: Vec<String> = actions
+            .iter()
+            .map(|a| match a {
+                ExtAction::Start(id, g) => format!("start:{id}:{g}"),
+                ExtAction::Stop(id, g) => format!("stop:{id}:{g}"),
+                ExtAction::Restart(id, g) => format!("restart:{id}:{g}"),
+            })
+            .collect();
+        assert!(tags.contains(&"stop:drop:false".into()));
+        assert!(tags.contains(&"start:add:true".into()));
+        assert!(tags.contains(&"restart:update:false".into()));
+        assert!(tags.contains(&"stop:flip:false".into()));
+        assert!(tags.contains(&"start:flip:true".into()));
+        assert!(!tags.iter().any(|t| t.contains("keep")));
+    }
+
+    #[test]
+    fn parse_extensions_ignores_inactive_and_invalid_ids() {
+        let v = json!({
+            "ext_pkgs": {
+                "activate-linux": { "url": "file:///a/Main.qml", "version": "1.0.0", "gpu": false, "active": true },
+                "disabled-ext": { "url": "file:///b/Main.qml", "version": "1.0.0", "gpu": false, "active": false },
+                "../evil": { "url": "file:///c/Main.qml", "version": "1.0.0", "gpu": false, "active": true }
+            }
+        });
+        let (active, gpus) = parse_extensions(&v);
+        assert_eq!(active.len(), 1);
+        assert!(active.contains_key("activate-linux"));
+        assert_eq!(gpus.get("activate-linux"), Some(&false));
+        assert_eq!(gpus.get("disabled-ext"), Some(&false));
+        assert!(!gpus.contains_key("../evil"));
     }
 
     #[test]

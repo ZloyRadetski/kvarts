@@ -19,6 +19,7 @@ BACKUP = Path('/var/lib/kvarts/splash-previous')
 # The splash starts on the plain framebuffer of the firmware. When the graphics driver comes later, from the disk, it takes the
 # screen away and everything blinks. A driver in the initramfs comes before the first frame, so there is nothing to interrupt
 EARLY = Path('/etc/mkinitcpio.conf.d/20-kvarts-early-graphics.conf')
+PLYMOUTH_HOOK = Path('/etc/mkinitcpio.conf.d/15-kvarts-plymouth.conf')
 PLYMOUTHD = Path('/etc/plymouth/plymouthd.conf')
 DRIVERS = {'nvidia': 'nvidia? nvidia_modeset? nvidia_uvm? nvidia_drm?', 'amdgpu': 'amdgpu?', 'i915': 'i915?', 'xe': 'xe?'}
 SAFE = re.compile(r'[A-Za-z0-9_][A-Za-z0-9_.-]*')
@@ -59,13 +60,33 @@ def fail(msg):
     sys.exit(f'kvarts-splash: {msg}')
 
 
+def default_snapshot():
+    """Fallback values when kvarts-configd is not running yet (e.g. during a clean install from TTY or another DE)."""
+    candidates = [
+        Path.home() / '.local/share/kvarts/builtin/boot-splash/kvarts/splash.script',
+        Path(__file__).resolve().parent.parent / 'packages/boot-splash/kvarts/splash.script',
+    ]
+    pkg = next((p for p in candidates if p.is_file()), None)
+    if not pkg:
+        fail('no built-in boot-splash package found (run session/install.sh first)')
+    return {
+        'slots': {'boot-splash': {'id': 'kvarts', 'file': f'file://{pkg}'}},
+        'theme': {'colors': {'ink': '#ffffff', 'red': '#e2342a'}, 'fonts': {'mono': 'IBM Plex Mono'}},
+        'boot-splash': {},
+    }
+
+
 def snapshot():
-    s = socket.socket(socket.AF_UNIX)
-    try:
-        s.connect(os.environ['XDG_RUNTIME_DIR'] + '/kvarts/config.sock')
-        return json.loads(s.makefile().readline())['values']
-    except (OSError, KeyError, ValueError) as e:
-        fail(f'kvarts-configd does not answer: {e}')
+    runtime = os.environ.get('XDG_RUNTIME_DIR', '')
+    sock = Path(runtime) / 'kvarts/config.sock' if runtime else None
+    if sock and sock.is_socket():
+        try:
+            s = socket.socket(socket.AF_UNIX)
+            s.connect(str(sock))
+            return json.loads(s.makefile().readline())['values']
+        except (OSError, KeyError, ValueError):
+            pass
+    return default_snapshot()
 
 
 def inside(root, name):
@@ -267,6 +288,85 @@ def read_folder(source, wanted):
     return contents
 
 
+PLYMOUTH_HOOK_SNIPPET = """# written by kvarts-splash: insert plymouth hook after udev/systemd when not already present
+case " ${HOOKS[*]} " in *" plymouth "*) ;; *)
+  _kv_hooks=()
+  _kv_added=0
+  for _kv_h in "${HOOKS[@]}"; do
+    _kv_hooks+=("$_kv_h")
+    if [ "$_kv_added" = 0 ] && { [ "$_kv_h" = "udev" ] || [ "$_kv_h" = "systemd" ]; }; then
+      _kv_hooks+=(plymouth)
+      _kv_added=1
+    fi
+  done
+  [ "$_kv_added" = 1 ] || _kv_hooks=(plymouth "${_kv_hooks[@]}")
+  HOOKS=("${_kv_hooks[@]}")
+  unset _kv_hooks _kv_added _kv_h
+;; esac
+"""
+
+
+def ensure_plymouth_hook(on):
+    """Ensure mkinitcpio includes the `plymouth` hook via a drop-in (never edits /etc/mkinitcpio.conf)."""
+    if not PLYMOUTH_HOOK.parent.is_dir():
+        return
+    if on:
+        if Path('/usr/lib/initcpio/install/plymouth').is_file():
+            PLYMOUTH_HOOK.write_text(PLYMOUTH_HOOK_SNIPPET)
+            PLYMOUTH_HOOK.chmod(0o644)
+    else:
+        PLYMOUTH_HOOK.unlink(missing_ok=True)
+
+
+def add_cmdline_tokens(line, tokens=('quiet', 'splash')):
+    words = line.split()
+    for t in tokens:
+        if t not in words:
+            words.append(t)
+    return ' '.join(words)
+
+
+def ensure_splash_cmdline():
+    """Add `quiet splash` to GRUB, systemd-boot, or Limine kernel parameters when `splash` is missing."""
+    # 1. GRUB (/etc/default/grub)
+    grub = Path('/etc/default/grub')
+    if grub.is_file():
+        text = grub.read_text()
+        m = re.search(r'(?m)^(GRUB_CMDLINE_LINUX_DEFAULT=")(.*)"$', text)
+        if m and 'splash' not in m.group(2).split():
+            backup = grub.with_name('grub.before-kvarts')
+            if not backup.exists():
+                shutil.copyfile(grub, backup)
+            new_val = add_cmdline_tokens(m.group(2))
+            grub.write_text(text[:m.start()] + f'{m.group(1)}{new_val}"' + text[m.end():])
+            grub_cfg = Path('/boot/grub/grub.cfg')
+            if shutil.which('grub-mkconfig') and grub_cfg.is_file():
+                subprocess.run(['grub-mkconfig', '-o', str(grub_cfg)], check=False)
+
+    # 2. systemd-boot (/etc/kernel/cmdline or /boot/loader/entries/*.conf)
+    kcmd = Path('/etc/kernel/cmdline')
+    if kcmd.is_file():
+        text = kcmd.read_text().strip()
+        if 'splash' not in text.split():
+            kcmd.write_text(add_cmdline_tokens(text) + '\n')
+    entries = Path('/boot/loader/entries')
+    if entries.is_dir():
+        for entry in sorted(entries.glob('*.conf')):
+            if 'fallback' in entry.name.lower():
+                continue
+            text = entry.read_text()
+            m = re.search(r'(?m)^(options[ \t]+)(.*)$', text)
+            if m and 'splash' not in m.group(2).split():
+                entry.write_text(text[:m.start()] + f'{m.group(1)}{add_cmdline_tokens(m.group(2))}' + text[m.end():])
+
+    # 3. Limine (/etc/default/limine) — limine-mkinitcpio picks this up right afterwards
+    if LIMINE.is_file():
+        text = LIMINE.read_text()
+        m = re.search(r'(?m)^(KERNEL_CMDLINE\[default\]\+?=")(.*)"$', text)
+        if m and 'splash' not in m.group(2).split():
+            LIMINE.write_text(text[:m.start()] + f'{m.group(1)}{add_cmdline_tokens(m.group(2))}"' + text[m.end():])
+
+
 def root_install(source):
     """run as root: takes only plain png and script files, writes the .plymouth file itself"""
     contents = read_folder(source, lambda name: Path(name).suffix in ('.png', '.script'))
@@ -289,7 +389,9 @@ def root_install(source):
     stage.rename(theme)
     shutil.rmtree(old, ignore_errors=True)
     subprocess.run(['plymouth-set-default-theme', NAME], check=True)
+    ensure_plymouth_hook(True)
     early_graphics(True)
+    ensure_splash_cmdline()
     rebuild_initramfs()
 
 
@@ -298,6 +400,7 @@ def root_restore():
         fail('nothing to restore')
     shutil.rmtree(THEMES / NAME, ignore_errors=True)
     shutil.copytree(BACKUP, THEMES / NAME)
+    ensure_plymouth_hook(False)
     early_graphics(False)
     rebuild_initramfs()
 
@@ -602,11 +705,13 @@ def main():
         out = Path(args[2]) if len(args) == 3 else Path.home() / '.cache/kvarts/boot-splash'
         print(f'built "{build(out)}" in {out}')
     elif args == ['apply']:
+        elev = os.environ.get('ELEVATE') or 'pkexec'
         with tempfile.TemporaryDirectory() as tmp:
             build(Path(tmp))
-            subprocess.run(['pkexec', sys.executable, '-I', me, '--install', tmp], check=True)
+            subprocess.run([elev, sys.executable, '-I', me, '--install', tmp], check=True)
     elif args == ['restore']:
-        subprocess.run(['pkexec', sys.executable, '-I', me, '--restore'], check=True)
+        elev = os.environ.get('ELEVATE') or 'pkexec'
+        subprocess.run([elev, sys.executable, '-I', me, '--restore'], check=True)
     elif args[:1] == ['--install'] and len(args) == 2 and os.geteuid() == 0:
         root_install(args[1])
     elif args == ['--restore'] and os.geteuid() == 0:

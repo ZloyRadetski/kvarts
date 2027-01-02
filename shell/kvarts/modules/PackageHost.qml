@@ -54,6 +54,7 @@ Scope {
             const now = Date.now()
             if (now - host.lastClosed < 300) return
             host.lastClosed = now
+            if (host.slot.startsWith("ext:")) return
             if (host.closable) {
                 if (host.slot === "notifications") for (const n of Notifications.list) Notifications.dismiss(n.id)
                 else Shell.close(host.slot === "session-menu" ? "session_menu" : host.slot)

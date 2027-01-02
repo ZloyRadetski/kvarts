@@ -177,7 +177,12 @@ fn keys_look_like_dotted_lowercase_names() {
 
 #[test]
 fn live_fields_name_a_known_property() {
-    const KNOWN: [&str; 8] = ["device", "pointerAcceleration", "accelProfile", "leftHanded", "middleEmulation", "scrollFactor", "naturalScroll", "tapToClick"];
+    const KNOWN: [&str; 17] = [
+        "device", "enabled", "pointerAcceleration", "accelProfile", "leftHanded", "middleEmulation",
+        "scrollFactor", "naturalScroll", "scrollMethod", "scrollOnButtonDown",
+        "tapToClick", "tapAndDrag", "tapDragLock", "clickMethod", "lmrTapButtonMap",
+        "disableWhileTyping", "disableEventsOnExternalMouse",
+    ];
     for f in registry().fields() {
         if let Some(p) = &f.live {
             assert!(KNOWN.contains(&p.as_str()), "{}: unknown live property {p:?}", f.key);
@@ -331,7 +336,7 @@ fn apply_templates_use_balanced_braces() {
 
 #[test]
 fn info_fields_are_known_to_the_about_page() {
-    let known = ["about.os", "about.kvarts", "about.kwin", "about.kernel", "about.host", "about.model", "about.cpu", "about.gpu", "about.memory", "about.disk", "about.uptime"];
+    let known = ["about.os", "about.kvarts", "about.kwin", "about.kernel", "about.host", "about.model", "about.cpu", "about.gpu", "about.memory", "about.disk", "about.disks", "about.uptime"];
     for f in registry().fields().filter(|f| f.kind == Kind::Info) {
         assert!(known.contains(&f.key.as_str()) || !f.key.starts_with("about."), "{} has no value provider", f.key);
     }

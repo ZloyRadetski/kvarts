@@ -2,7 +2,13 @@
 import { Choice, Flows, Pal, Motion, Size, Style, Focus, Folding, Cut, Cropped, Cross, CrossGrid, Check, Chevron, Press, Cap, Tag, TickRuler, SectionHead, MetaStrip, Halftone, TreeGroup, TreePage, TreeSection, Panel, RowLine, Glyphs, GlyphPlate, NavPage, ScrollMark, Tile, Btn, ToggleCtl, SmallBtn, Stepper, SliderCtl, Segmented, Dropdown, TextCtl, SearchCtl, ResetBtn, Hint, HintFor, Hints, Ask, Corners } from "../../kvarts-ui/ui/kit.slint";
 export { Pal, Motion, Size, Style, Glyphs }
 
-export struct Card { value: string, label: string, desc: string, pics: [image], sw: [color], removable: bool, sample: bool, cover: bool }
+export struct Card { value: string, label: string, desc: string, perms: string, danger: string, pics: [image], sw: [color], removable: bool, sample: bool, cover: bool }
+// a standalone user extension entry on the Extensions page
+export struct ExtItem {
+    id: string, name: string, desc: string, meta: string, perms: string, danger: string,
+    enabled: bool, active: bool, disabled: bool, problem: string,
+    has-settings: bool, removable: bool, log: string,
+}
 // a setting of the user that covers the rice being put on; `on`: the rice's value is taken
 export struct OwnItem { title: string, mine: string, theirs: string, on: bool }
 export struct BindItem { t: string, tl: string, a: string, al: string, del: bool }
@@ -19,6 +25,7 @@ export struct Row {
     choices2: [Choice], items: [BindItem],
     z1: [Choice], z2: [Choice], z3: [Choice],
     cards: [Card], cw: float, ph: float,
+    exts: [ExtItem],
     // the chosen package, drawn large (value "" = this gallery has only cards)
     chosen: Card,
     // the technical text behind `label`, shown on request
@@ -160,6 +167,14 @@ export global Tr {
     in-out property <string> bt-looking: "Looking for devices…";
     in-out property <string> bt-hint: "Press Search to find nearby devices.";
     in-out property <string> bt-pair: "Pair";
+    in-out property <string> ext-none: "No extensions installed yet.";
+    in-out property <string> ext-running: "Running";
+    in-out property <string> ext-disabled: "Disabled";
+    in-out property <string> ext-broken: "Won't run";
+    in-out property <string> ext-configure: "Settings";
+    in-out property <string> ext-reenable: "Enable again";
+    in-out property <string> ext-logs: "Logs";
+    in-out property <string> danger-tag: "⚠ Risk";
 }
 
 export global NetUi {
@@ -190,6 +205,7 @@ export global NetUi {
     callback activate(string);
     callback disconnect(string);
     callback forget(string);
+    callback set-autoconnect(string, bool);
     callback share(string);
     callback clear-error();
     callback set-filter(string);
@@ -252,6 +268,18 @@ export global UpdUi {
     in property <string> t-missing;
     in property <string> t-back-hint;
     in property <string> t-notes;
+    // the packages of the system and the Flatpak apps
+    in property <string> sys-state;
+    in property <string> sys-hint;
+    in property <bool> sys-can-update;
+    in property <bool> reboot;
+    in property <string> t-system;
+    in property <string> t-update-all;
+    in property <string> t-reboot;
+    in property <string> t-reboot-hint;
+    in property <string> t-restart;
+    callback update-system();
+    callback restart();
     callback check();
     callback update();
     callback cancel();
@@ -302,7 +330,7 @@ component PkgCard inherits Rectangle {
         sample-height: root.ph > 0px ? root.ph + Size.s2 : Size.s1;
         name: root.card.label; note: root.card.desc; note-lines: 1;
         selected: root.selected;
-        aside: (root.card.sample ? 34px : 0px) + (root.card.removable ? (root.confirm ? del-m.preferred-width + 38px : 34px) : 0px);
+        aside: (root.card.danger != "" ? 76px : 0px) + (root.card.sample ? 34px : 0px) + (root.card.removable ? (root.confirm ? del-m.preferred-width + 38px : 34px) : 0px);
         clicked => { root.picked(); }
         if root.ph > 0px: Rectangle {
             background: Pal.sheet;
@@ -330,6 +358,13 @@ component PkgCard inherits Rectangle {
     HorizontalLayout {
         x: parent.width - self.width - (root.selected ? 32px : 10px); y: tile.sample-height + 7px; height: 24px * Size.k; width: self.preferred-width;
         spacing: 6px;
+        if root.card.danger != "": Cut {
+            size: Pal.r-tag; fill: Pal.well; line: Pal.red;
+            HorizontalLayout {
+                padding-left: 6px; padding-right: 6px;
+                Text { text: Tr.danger-tag; color: Pal.red-bright; font-family: Pal.mono; font-size: Size.micro; vertical-alignment: center; }
+            }
+        }
         if root.card.sample: SmallBtn { text: "▶"; clicked => { root.op("play:" + root.card.value); } }
         if root.card.removable && !root.confirm: SmallBtn { text: "×"; tip: Tr.tip-remove; clicked => { root.confirm = true; } }
         if root.card.removable && root.confirm: Cut {
@@ -358,7 +393,7 @@ component Featured inherits Rectangle {
     callback op(string);
     property <bool> wide: root.width >= 560px;
     property <length> pic-w: root.wide ? min(root.width / 2, 440px) : root.width;
-    height: root.wide ? root.pic-h : root.pic-h + words.preferred-height + Size.s3;
+    height: root.wide ? max(root.pic-h, words.preferred-height) : root.pic-h + words.preferred-height + Size.s3;
     Cropped {
         x: 0; y: 0; width: root.pic-w; height: root.pic-h;
         behind: Pal.sheet; line: Pal.line; size: Pal.r-tile;
@@ -372,11 +407,19 @@ component Featured inherits Rectangle {
     words := VerticalLayout {
         x: root.wide ? root.pic-w + Size.s4 : 0px; y: root.wide ? 0px : root.pic-h + Size.s3;
         width: root.wide ? root.width - root.pic-w - Size.s4 : root.width;
-        height: root.wide ? root.pic-h : self.preferred-height;
+        height: root.wide ? max(root.pic-h, self.preferred-height) : self.preferred-height;
         spacing: Size.s2; alignment: center;
         Text { text: root.card.label; color: Pal.ink-bright; font-size: Size.hero; font-weight: 700; overflow: elide; }
-        if root.card.desc != "": Text { text: root.card.desc; color: Pal.dim; font-size: Size.note; wrap: word-wrap; }
-        Rectangle { height: Size.s2; }
+        if root.card.desc != "": Text { text: root.card.desc; color: Pal.dim; font-size: Size.note; wrap: word-wrap; min-width: 0px; }
+        if root.card.perms != "": Text { text: root.card.perms; color: Pal.faint; font-family: Pal.mono; font-size: Size.label; wrap: word-wrap; min-width: 0px; }
+        if root.card.danger != "": Cut {
+            size: Pal.r-ctl; fill: Pal.well; line: Pal.red;
+            VerticalLayout {
+                padding: Size.s2;
+                Text { text: root.card.danger; color: Pal.red-bright; font-size: Size.note; wrap: word-wrap; min-width: 0px; }
+            }
+        }
+        Rectangle { height: Size.s1; }
         FlexboxLayout {
             spacing: Size.s2; alignment: start; cross-axis-line-alignment: start;
             Btn { text: Tr.install; clicked => { root.op("install"); } }
@@ -1076,6 +1119,99 @@ component ListCtl inherits VerticalLayout {
     }
 }
 
+component ExtRow inherits VerticalLayout {
+    in property <ExtItem> ext;
+    in property <bool> first;
+    callback op(string);
+    property <bool> show-log;
+    spacing: Size.s2;
+    if !root.first: RowLine { }
+    VerticalLayout {
+        padding-top: root.first ? 0px : Size.s2;
+        padding-bottom: Size.s1;
+        spacing: Size.s2;
+        HorizontalLayout {
+            spacing: Size.s3;
+            VerticalLayout {
+                horizontal-stretch: 1; min-width: 0px; spacing: 4px; alignment: center;
+                HorizontalLayout {
+                    spacing: Size.s2; alignment: start;
+                    Text {
+                        text: root.ext.name;
+                        color: root.ext.enabled ? Pal.ink-bright : Pal.dim;
+                        font-size: Size.row; font-weight: 600; vertical-alignment: center; overflow: elide;
+                        animate color { duration: Motion.change; }
+                    }
+                    if root.ext.problem != "": VerticalLayout {
+                        alignment: center;
+                        Tag { text: root.ext.disabled ? Tr.ext-disabled : Tr.ext-broken; }
+                    }
+                    if root.ext.problem == "" && root.ext.active: VerticalLayout {
+                        alignment: center;
+                        Tag { text: Tr.ext-running; }
+                    }
+                    if root.ext.danger != "": VerticalLayout {
+                        alignment: center;
+                        Cut {
+                            size: Pal.r-tag; fill: Pal.well; line: Pal.red;
+                            HorizontalLayout {
+                                padding-left: 6px; padding-right: 6px; height: 20px * Size.k;
+                                Text { text: Tr.danger-tag; color: Pal.red-bright; font-family: Pal.mono; font-size: Size.micro; vertical-alignment: center; }
+                            }
+                        }
+                    }
+                }
+                if root.ext.desc != "": Text { text: root.ext.desc; color: Pal.dim; font-size: Size.note; wrap: word-wrap; min-width: 0px; }
+                if root.ext.meta != "": Text { text: root.ext.meta; color: Pal.faint; font-family: Pal.mono; font-size: Size.label; wrap: word-wrap; min-width: 0px; }
+                if root.ext.perms != "": Text { text: root.ext.perms; color: Pal.dim; font-family: Pal.mono; font-size: Size.label; wrap: word-wrap; min-width: 0px; }
+            }
+            HorizontalLayout {
+                spacing: Size.s2; alignment: end;
+                if root.ext.has-settings: VerticalLayout { alignment: center; Btn { text: Tr.ext-configure; clicked => { root.op("open:" + root.ext.id); } } }
+                if root.ext.removable: VerticalLayout { alignment: center; SmallBtn { text: "×"; tip: Tr.tip-remove; clicked => { root.op("del:" + root.ext.id); } } }
+                VerticalLayout { alignment: center; ToggleCtl { title: root.ext.name; on: root.ext.enabled; toggled(v) => { root.op((v ? "on:" : "off:") + root.ext.id); } } }
+            }
+        }
+        if root.ext.danger != "": Cut {
+            size: Pal.r-ctl; fill: Pal.well; line: Pal.red;
+            VerticalLayout {
+                padding: Size.s2;
+                Text { text: root.ext.danger; color: Pal.red-bright; font-size: Size.note; wrap: word-wrap; min-width: 0px; }
+            }
+        }
+        if root.ext.problem != "": VerticalLayout {
+            spacing: Size.s2;
+            Text { text: root.ext.problem; color: Pal.red-bright; font-size: Size.note; wrap: word-wrap; min-width: 0px; }
+            HorizontalLayout {
+                spacing: Size.s2; alignment: start;
+                if root.ext.disabled: Btn { text: Tr.ext-reenable; primary: true; clicked => { root.op("enable:" + root.ext.id); } }
+                if root.ext.log != "": Btn { text: Tr.ext-logs; clicked => { root.show-log = !root.show-log; } }
+            }
+            if root.show-log && root.ext.log != "": Cut {
+                size: Pal.r-ctl; fill: Pal.well; line: Pal.line;
+                VerticalLayout {
+                    padding: Size.s2;
+                    Text { text: root.ext.log; color: Pal.dim; font-family: Pal.mono; font-size: Size.label; wrap: char-wrap; min-width: 0px; }
+                }
+            }
+        }
+    }
+}
+
+component ExtensionsCtl inherits VerticalLayout {
+    in property <[ExtItem]> exts;
+    callback op(string);
+    spacing: Size.s3;
+    HorizontalLayout {
+        spacing: Size.s2; alignment: start;
+        Btn { text: Tr.install; clicked => { root.op("install"); } }
+        Btn { text: Tr.install-dir; clicked => { root.op("installdir"); } }
+        Btn { text: Tr.folder; clicked => { root.op("folder"); } }
+    }
+    if root.exts.length == 0: Text { text: Tr.ext-none; color: Pal.dim; font-size: Size.note; wrap: word-wrap; min-width: 0px; }
+    for ext[i] in root.exts: ExtRow { ext: ext; first: i == 0; op(o) => { root.op(o); } }
+}
+
 component RowView inherits Rectangle {
     in property <Row> item;
     in property <bool> first;
@@ -1108,7 +1244,7 @@ component RowView inherits Rectangle {
                     Text { text: root.item.title; color: Pal.ink-bright; font-size: Size.body; font-weight: 500; vertical-alignment: center; wrap: word-wrap; min-width: 0px; }
                     if root.item.desc != "": Text { text: root.item.desc; color: Pal.dim; font-size: Size.note; wrap: word-wrap; min-width: 0px; }
                 }
-                if root.item.overridden && root.item.kind != "action" && root.item.kind != "packages": VerticalLayout { alignment: center; ResetBtn { tip: Tr.tip-reset; clicked => { root.reset(); } } }
+                if root.item.overridden && root.item.kind != "action" && root.item.kind != "packages" && root.item.kind != "extensions": VerticalLayout { alignment: center; ResetBtn { tip: Tr.tip-reset; clicked => { root.reset(); } } }
                 if root.item.kind == "color": VerticalLayout { alignment: center; ColorCtl { key: root.item.key; swatch: root.item.color; text: root.item.text; placeholder: root.item.label; edited(t) => { root.typed(t); } } }
                 if root.item.kind == "info": Text { text: root.item.display; color: Pal.ink; font-family: Pal.mono; font-size: Size.note; horizontal-alignment: right; vertical-alignment: center; wrap: word-wrap; horizontal-stretch: 2; min-width: 0px; }
                 if root.item.kind == "action": VerticalLayout { alignment: center; Btn { text: root.item.button; clicked => { root.action(); } } }
@@ -1158,6 +1294,10 @@ component RowView inherits Rectangle {
             if root.item.kind == "packages": PackagesCtl {
                 cards: root.item.cards; current: root.item.text; chosen: root.item.chosen; cw: root.item.cw * 1px; ph: root.item.ph * 1px;
                 picked(v) => { root.picked(v); } op(o) => { root.picked("op:" + o); }
+            }
+            if root.item.kind == "extensions": ExtensionsCtl {
+                exts: root.item.exts;
+                op(o) => { root.picked(o); }
             }
             if root.item.kind == "buttons": ButtonsCtl {
                 pool1: root.item.choices; pool2: root.item.choices2; left: root.item.z1; mid: root.item.z2; right: root.item.z3;
@@ -1312,7 +1452,7 @@ component AboutView inherits VerticalLayout {
     }
     // the hardware: rows like every settings row
     VerticalLayout {
-        Panel { for i in [4, 5, 6, 7]: DRow {
+        Panel { for i in [4, 5, 6, 7, 9]: DRow {
             first: i == 4;
             title: root.items[i].label;
             Text { text: root.items[i].value; color: Pal.ink; font-family: Pal.mono; font-size: Size.note; horizontal-alignment: right; overflow: elide; }
@@ -1373,7 +1513,7 @@ component ErrorBanner inherits Cut {
     }
 }
 
-// versions of Kvarts and its packages (updates.rs): what is installed, then one row for each thing that can be done
+// updates (updates.rs): the installed Kvarts, one row for each thing that can be done with it, then the system and apps
 component UpdatesView inherits VerticalLayout {
     spacing: Style.section-gap;
     alignment: start;
@@ -1413,6 +1553,20 @@ component UpdatesView inherits VerticalLayout {
             if UpdUi.back-title != "": DRow {
                 title: UpdUi.back-title; hint: UpdUi.t-back-hint;
                 Btn { text: UpdUi.t-go-back; clicked => { UpdUi.go-back(UpdUi.back); } }
+            }
+        }
+        if !Style.section-card: Rectangle { height: 1px; background: Pal.line; }
+    }
+    if UpdUi.sys-state != "": VerticalLayout {
+        GroupHead { title: UpdUi.t-system; }
+        Panel {
+            DRow {
+                first: true; title: UpdUi.sys-state; hint: UpdUi.sys-hint;
+                if UpdUi.sys-can-update: Btn { text: UpdUi.t-update-all; primary: !UpdUi.can-update && !UpdUi.login && !UpdUi.reboot && UpdUi.missing == ""; clicked => { UpdUi.update-system(); } }
+            }
+            if UpdUi.reboot: DRow {
+                title: UpdUi.t-reboot; hint: UpdUi.t-reboot-hint;
+                Btn { text: UpdUi.t-restart; primary: !UpdUi.can-update && !UpdUi.login; clicked => { UpdUi.restart(); } }
             }
         }
         if !Style.section-card: Rectangle { height: 1px; background: Pal.line; }
@@ -1722,6 +1876,10 @@ component WifiView inherits VerticalLayout {
                             Text { text: s.security; color: Pal.dim; font-family: Pal.mono; font-size: Size.label; vertical-alignment: center; }
                             VerticalLayout {
                                 alignment: center;
+                                ToggleCtl { title: "Auto-connect: " + s.ssid; on: s.autoconnect; toggled(v) => { NetUi.set-autoconnect(s.ssid, v); } }
+                            }
+                            VerticalLayout {
+                                alignment: center;
                                 Btn { text: "QR"; clicked => { NetUi.share(s.ssid); } }
                             }
                             VerticalLayout {
@@ -2006,6 +2164,19 @@ export component MainWindow inherits Window {
     in property <string> t-record;
     in property <string> t-record-hint;
 
+    in property <string> ext-back-label;
+    in property <string> ext-detail-meta;
+    in property <string> ext-detail-perms;
+    in property <string> ext-detail-danger;
+    in property <string> ext-detail-error;
+    in property <bool> ext-detail-disabled;
+    in property <string> ext-detail-log;
+    in property <string> consent-danger;
+    property <bool> ext-log-open;
+    changed ext-back-label => { root.ext-log-open = false; }
+
+    callback ext-back();
+    callback ext-reenable();
     callback open-group(string);
     callback filter-changed();
     callback consent-answer(bool);
@@ -2093,6 +2264,7 @@ export component MainWindow inherits Window {
                 if (e.text == "w" || e.text == "ц") { root.close-window(); return accept; }
             }
             if (e.text == Key.Escape && root.choosing) { root.choosing = false; return accept; }
+            if (e.text == Key.Escape && root.ext-back-label != "") { root.ext-back(); return accept; }
             reject
         }
 
@@ -2191,6 +2363,13 @@ export component MainWindow inherits Window {
                     opacity: root.entered ? 1 : 0;
                     animate y, opacity { duration: root.entered ? Motion.change : 0ms; easing: ease-out; }
 
+                    // ---- drill-down back bar when configuring a specific extension
+                    if root.ext-back-label != "": HorizontalLayout {
+                        padding-left: Size.s3; padding-right: Size.s2; spacing: Size.s2; alignment: start;
+                        Btn { text: root.ext-back-label; clicked => { root.ext-back(); } }
+                        if root.ext-detail-disabled: Btn { text: Tr.ext-reenable; primary: true; clicked => { root.ext-reenable(); } }
+                    }
+
                     // ---- the head of the page: its name, what it is about, real counts, and the bust
                     head := VerticalLayout {
                         if !Style.page-plain: sheet-head := HorizontalLayout {
@@ -2233,6 +2412,35 @@ export component MainWindow inherits Window {
                                 Text { text: root.page-title; color: Pal.ink-bright; wrap: word-wrap; font-size: Size.title; font-weight: 700; horizontal-alignment: center; min-width: 0px; }
                                 if root.page-subtitle != "": Text { text: root.page-subtitle; color: Pal.dim; wrap: word-wrap; font-size: Size.body; horizontal-alignment: center; min-width: 0px; }
                             } }
+                        }
+                    }
+                    if root.ext-back-label != "" && (root.ext-detail-meta != "" || root.ext-detail-perms != "" || root.ext-detail-danger != "" || root.ext-detail-error != ""): HorizontalLayout {
+                        padding-left: Size.s3; padding-right: Size.s2;
+                        Panel {
+                            VerticalLayout {
+                                padding-top: Size.s2; padding-bottom: Size.s2; spacing: Size.s2;
+                                if root.ext-detail-meta != "": Text { text: root.ext-detail-meta; color: Pal.faint; font-family: Pal.mono; font-size: Size.label; wrap: word-wrap; min-width: 0px; }
+                                if root.ext-detail-perms != "": Text { text: root.ext-detail-perms; color: Pal.dim; font-family: Pal.mono; font-size: Size.note; wrap: word-wrap; min-width: 0px; }
+                                if root.ext-detail-danger != "": Cut {
+                                    size: Pal.r-ctl; fill: Pal.well; line: Pal.red;
+                                    VerticalLayout {
+                                        padding: Size.s2;
+                                        Text { text: root.ext-detail-danger; color: Pal.red-bright; font-size: Size.note; wrap: word-wrap; min-width: 0px; }
+                                    }
+                                }
+                                if root.ext-detail-error != "": Text { text: root.ext-detail-error; color: Pal.red-bright; font-size: Size.note; wrap: word-wrap; min-width: 0px; }
+                                if root.ext-detail-log != "": HorizontalLayout {
+                                    alignment: start;
+                                    Btn { text: Tr.ext-logs; clicked => { root.ext-log-open = !root.ext-log-open; } }
+                                }
+                                if root.ext-log-open && root.ext-detail-log != "": Cut {
+                                    size: Pal.r-ctl; fill: Pal.well; line: Pal.line;
+                                    VerticalLayout {
+                                        padding: Size.s2;
+                                        Text { text: root.ext-detail-log; color: Pal.dim; font-family: Pal.mono; font-size: Size.label; wrap: char-wrap; min-width: 0px; }
+                                    }
+                                }
+                            }
                         }
                     }
                     if root.about-page || root.live-page: HorizontalLayout {
@@ -2377,12 +2585,19 @@ export component MainWindow inherits Window {
             ccol := VerticalLayout {
                 padding: Size.s4; spacing: 12px;
                 Text { text: Tr.consent-title; color: Pal.ink-bright; font-size: Size.title; font-weight: 700; wrap: word-wrap; }
+                if root.consent-danger != "": Cut {
+                    size: Pal.r-ctl; fill: Pal.well; line: Pal.red;
+                    VerticalLayout {
+                        padding: Size.s2;
+                        Text { text: root.consent-danger; color: Pal.red-bright; font-size: Size.note; wrap: word-wrap; min-width: 0px; }
+                    }
+                }
                 Text { text: root.consent; color: Pal.ink; font-size: Size.body; wrap: word-wrap; }
                 Text { text: Tr.consent-note; color: Pal.dim; font-size: Size.note; wrap: word-wrap; }
                 HorizontalLayout {
                     spacing: 8px; alignment: end;
                     Btn { text: Tr.fp-cancel; clicked => { root.consent-answer(false); } }
-                    Btn { text: Tr.consent-ok; clicked => { root.consent-answer(true); } }
+                    Btn { text: Tr.consent-ok; danger: root.consent-danger != ""; clicked => { root.consent-answer(true); } }
                 }
             }
         }

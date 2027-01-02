@@ -27,6 +27,7 @@ const USAGE: &str = "usage: kvarts-ctl launcher [toggle|open|close]
        kvarts-ctl icon [--stamp] NAME…     path of the icon of each name, read from disk afresh (Qt's cache goes stale)
        kvarts-ctl zones NAME…|--list       offset from UTC (seconds) of each time zone, or of all of them
        kvarts-ctl widget check DIR         what is wrong in a widget package, with file and line
+       kvarts-ctl ext list|enable ID|disable ID|off|on|check DIR   manage standalone user extensions
        kvarts-ctl pick-file [KIND] [--multiple] [--title T] [--start DIR] [--name NAME]   open the file chooser (KIND: file|image|video|audio|media|archive|folder|save)
        kvarts-ctl files [--select] [PATH…]  open the file manager at PATH (or Home)
        kvarts-ctl shelf [toggle|open|close] show or hide the shelf
@@ -54,6 +55,109 @@ fn widget_check(dir: &str) -> i32 {
         println!("{dir}: ok");
     }
     i32::from(!found.is_empty())
+}
+
+fn ext(args: &[&str]) -> i32 {
+    let set_config = |key: &str, value: serde_json::Value| -> bool {
+        let mut seen = 0;
+        let ok = kvarts_ipc::blocking::call::<_, ConfigEvent, ()>(
+            "config",
+            &ConfigCommand::Set { key: key.into(), value: value.clone(), screen: None },
+            Duration::from_millis(800),
+            |_| {
+                seen += 1;
+                (seen == 2).then_some(())
+            },
+        )
+        .is_some();
+        if ok || seen > 0 {
+            return true;
+        }
+        // configd not running: fall back to writing the profile store directly
+        let mut st = kvarts_config::Store::load();
+        st.set(key, &value);
+        st.save().is_ok()
+    };
+    let read_enabled = || -> Vec<String> {
+        let st = kvarts_config::Store::load();
+        st.get("extensions.enabled")
+            .and_then(|v| v.as_array().map(|a| a.iter().filter_map(|x| x.as_str().map(str::to_string)).collect()))
+            .unwrap_or_default()
+    };
+    match args {
+        ["list"] => {
+            let enabled = read_enabled();
+            let list = kvarts_config::packages::list("extensions");
+            if list.is_empty() {
+                println!("No extensions installed.");
+            }
+            for (id, dir, _) in list {
+                let m = kvarts_config::manifest::Manifest::read(&dir).unwrap_or_default();
+                let dis = kvarts_config::disabled::get("extension", &id);
+                let state = if let Some(why) = dis {
+                    format!("disabled ({why})")
+                } else if enabled.iter().any(|x| x == &id) {
+                    "enabled".into()
+                } else {
+                    "off".into()
+                };
+                let gpu = if m.gpu { " [gpu]" } else { "" };
+                println!("{id}\t{state}{gpu}\t{}", m.name.get("en"));
+            }
+            0
+        }
+        ["enable", id] => {
+            let _ = kvarts_config::disabled::enable("extension", id);
+            let mut list = read_enabled();
+            if !list.iter().any(|x| x == id) {
+                list.push((*id).to_string());
+            }
+            if set_config("extensions.enabled", serde_json::json!(list)) {
+                println!("Enabled extension {id}");
+                0
+            } else {
+                eprintln!("kvarts-ctl ext: could not save extensions.enabled");
+                1
+            }
+        }
+        ["disable", id] => {
+            let mut list = read_enabled();
+            list.retain(|x| x != id);
+            if set_config("extensions.enabled", serde_json::json!(list)) {
+                println!("Disabled extension {id}");
+                0
+            } else {
+                eprintln!("kvarts-ctl ext: could not save extensions.enabled");
+                1
+            }
+        }
+        ["off"] => {
+            // emergency stop: pause all extensions immediately via safe_mode and stop running systemd units
+            let _ = set_config("extensions.safe_mode", serde_json::json!(true));
+            let _ = std::process::Command::new("systemctl").args(["--user", "stop", "kvarts-ext@*.service", "kvarts-ext-gpu@*.service"]).status();
+            println!("Safe mode on: all extensions stopped.");
+            0
+        }
+        ["on"] => {
+            let _ = set_config("extensions.safe_mode", serde_json::json!(false));
+            println!("Safe mode off: enabled extensions will start.");
+            0
+        }
+        ["check", dir] => {
+            let found = kvarts_config::check::extension(std::path::Path::new(dir));
+            for f in &found {
+                println!("{f}");
+            }
+            if found.is_empty() {
+                println!("{dir}: ok");
+            }
+            i32::from(!found.is_empty())
+        }
+        _ => {
+            eprintln!("usage: kvarts-ctl ext list | enable <id> | disable <id> | off | on | check <dir>");
+            2
+        }
+    }
 }
 
 /// `[toggle|open|close]` of a popup; anything else is a usage error
@@ -90,6 +194,10 @@ fn main() {
         ["session-menu", rest @ ..] => popup("session_menu", rest),
         ["clipboard", rest @ ..] => popup("clipboard", rest),
         ["popup", name, rest @ ..] => popup(name, rest),
+        ["power-key"] => {
+            let ok = kvarts_ipc::blocking::call("session", &kvarts_proto::SessionCommand::PowerKey, Duration::from_secs(2), |_: kvarts_proto::SessionEvent| Some(())).is_some();
+            std::process::exit(i32::from(!ok));
+        }
         ["slot-failed", slot] => ShellCommand::SlotFailed { slot: slot.to_string() },
         ["wait-desktop"] => std::process::exit(wait_desktop()),
         ["icon", "--list"] => std::process::exit(icons::list()),
@@ -98,6 +206,7 @@ fn main() {
         ["zones", "--list"] => std::process::exit(zones::list()),
         ["zones", names @ ..] if !names.is_empty() => std::process::exit(zones::run(names)),
         ["widget", "check", dir] => std::process::exit(widget_check(dir)),
+        ["ext", rest @ ..] => std::process::exit(ext(rest)),
         ["pick-file", rest @ ..] => std::process::exit(pick_file(rest)),
         ["files", rest @ ..] => std::process::exit(open_files(rest)),
         ["terminal"] => std::process::exit(open_terminal()),

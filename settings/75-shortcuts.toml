@@ -37,6 +37,20 @@ title = "Shell"
   title = "Open the session menu"
 
   [[section.field]]
+  key = "keys.lock"
+  kind = "shortcut"
+  shortcut = "kvarts/lock"
+  default = ["Meta+L"]
+  title = "Lock the screen"
+
+  [[section.field]]
+  key = "keys.power_key"
+  kind = "shortcut"
+  shortcut = "kvarts/power_key"
+  default = ["Power Off"]
+  title = "Power button action"
+
+  [[section.field]]
   key = "keys.clipboard"
   kind = "shortcut"
   shortcut = "kvarts/clipboard"
@@ -402,6 +416,54 @@ title = "Overview and desktops"
   kind = "shortcut"
   shortcut = "kwin/Switch One Desktop to the Right"
   title = "Desktop to the right"
+
+  [[section.field]]
+  key = "keys.desktop_1"
+  kind = "shortcut"
+  shortcut = "kwin/Switch to Desktop 1"
+  title = "Switch to desktop 1"
+
+  [[section.field]]
+  key = "keys.desktop_2"
+  kind = "shortcut"
+  shortcut = "kwin/Switch to Desktop 2"
+  title = "Switch to desktop 2"
+
+  [[section.field]]
+  key = "keys.desktop_3"
+  kind = "shortcut"
+  shortcut = "kwin/Switch to Desktop 3"
+  title = "Switch to desktop 3"
+
+  [[section.field]]
+  key = "keys.desktop_4"
+  kind = "shortcut"
+  shortcut = "kwin/Switch to Desktop 4"
+  title = "Switch to desktop 4"
+
+  [[section.field]]
+  key = "keys.win_to_desktop_1"
+  kind = "shortcut"
+  shortcut = "kwin/Window to Desktop 1"
+  title = "Move window to desktop 1"
+
+  [[section.field]]
+  key = "keys.win_to_desktop_2"
+  kind = "shortcut"
+  shortcut = "kwin/Window to Desktop 2"
+  title = "Move window to desktop 2"
+
+  [[section.field]]
+  key = "keys.win_to_desktop_3"
+  kind = "shortcut"
+  shortcut = "kwin/Window to Desktop 3"
+  title = "Move window to desktop 3"
+
+  [[section.field]]
+  key = "keys.win_to_desktop_4"
+  kind = "shortcut"
+  shortcut = "kwin/Window to Desktop 4"
+  title = "Move window to desktop 4"
 
 [[section]]
 id = "tasks"

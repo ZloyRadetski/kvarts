@@ -11,7 +11,7 @@ use anyhow::{bail, Context, Result};
 use std::path::{Path, PathBuf};
 
 /// Kvarts' own folder kinds: `<root>/<id>/kvarts.toml` (+ preview.svg/png, + the payload), see `manifest`
-pub const SHELL_KINDS: [&str; 24] = ["decorations", "panels", "panel-parts", "widgets", "notifications", "launchers", "animations", "osd", "polkit", "session-menu", "clipboard", "shelves", "boot-splash", "greeter", "color-pickers", "file-pickers", "look-switchers", "switchers", "lockscreen", "snap", "overview", "recorder", "shortcuts", "weather"];
+pub const SHELL_KINDS: [&str; 25] = ["decorations", "panels", "panel-parts", "widgets", "extensions", "notifications", "launchers", "animations", "osd", "polkit", "session-menu", "clipboard", "shelves", "boot-splash", "greeter", "color-pickers", "file-pickers", "look-switchers", "switchers", "lockscreen", "snap", "overview", "recorder", "shortcuts", "weather"];
 
 pub enum Pic {
     File(PathBuf),
@@ -33,6 +33,10 @@ pub struct Card {
     pub author: String,
     /// why the package cannot run (it is skipped and the built-in one is used); shown on the card
     pub problem: Option<String>,
+    /// whether this card represents a code package with manifest permissions (`SHELL_KINDS`)
+    pub has_manifest: bool,
+    /// permissions declared in `kvarts.toml`
+    pub permissions: Vec<String>,
 }
 
 fn home() -> PathBuf {
@@ -186,6 +190,8 @@ pub fn cards(source: &str) -> Vec<Card> {
                         pics: preview_of(&dir),
                         removable: !builtin,
                         problem,
+                        has_manifest: true,
+                        permissions: m.permissions.clone(),
                         id,
                         ..Default::default()
                     }
@@ -950,6 +956,15 @@ pub fn install(kind: &str, from: &Path, accepted: bool) -> Result<Vec<String>> {
                         if let Some(p) = m.problem(kind) {
                             bail!("{}: {p}", m.id);
                         }
+                        if kind == "extensions" {
+                            if !r.join("Main.qml").is_file() {
+                                bail!("{}: has no Main.qml", m.id);
+                            }
+                            if let Some((f, line, what)) = manifest::forbidden_qml(&r).into_iter().next() {
+                                let name = f.file_name().unwrap_or_default().to_string_lossy();
+                                bail!("{}: {name}:{line} uses forbidden `{what}`", m.id);
+                            }
+                        }
                     }
                     roots.push((r, m));
                 }
@@ -957,8 +972,15 @@ pub fn install(kind: &str, from: &Path, accepted: bool) -> Result<Vec<String>> {
                     let asking: Vec<(String, Vec<String>)> = roots
                         .iter()
                         .filter_map(|(_, m)| m.as_ref())
-                        .filter(|m| !m.permissions.is_empty())
-                        .map(|m| (m.name.get(&crate::i18n::current().lang), m.permissions.clone()))
+                        .filter(|m| kind == "extensions" || !m.permissions.is_empty())
+                        .map(|m| {
+                            let mut perms = m.permissions.clone();
+                            if m.gpu {
+                                perms.push("GPU rendering".into());
+                            }
+                            let label = m.name.get(&crate::i18n::current().lang);
+                            (if label.is_empty() { m.id.clone() } else { label }, perms)
+                        })
                         .collect();
                     if !asking.is_empty() {
                         return Err(NeedsConsent(asking).into());

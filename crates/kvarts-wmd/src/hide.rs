@@ -9,7 +9,7 @@
 //! Not covered: a program sharing that very window (KWin shows it, the picker warns), and X11 programs reading each other.
 
 use crate::Shared;
-use kvarts_proto::{Command, ConfigEvent, Event, Look, Window};
+use kvarts_proto::{Command, ConfigEvent, Event, Look, PrivacyEvent, ScreencastKind, ScreencastTarget, Window};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::{
@@ -31,17 +31,64 @@ const VAULTS: &[&str] = &[
 ];
 
 const RULE: &str = "kvarts-hidden";
+const DEFAULT_MARK: &str = "corners";
+const DEFAULT_MARK_COLOR: &str = "#af52de";
+const MARKS: &[&str] = &["off", "outline", "dashed", "corners", "badge", "outline_badge", "dashed_badge", "corners_badge"];
 
 #[derive(Debug, Clone, PartialEq)]
-struct Lists { apps: BTreeSet<String>, vaults: BTreeSet<String>, notifications: bool, look: Look, looks: BTreeMap<String, Look> }
+struct Lists {
+    apps: BTreeSet<String>,
+    vaults: BTreeSet<String>,
+    notifications: bool,
+    look: Look,
+    looks: BTreeMap<String, Look>,
+    mark: String,
+    mark_width: u32,
+    mark_color: String,
+}
+
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+struct Sharing {
+    active: bool,
+    windows: BTreeSet<String>,
+}
 
 /// what the effect reads. It decides by itself, before the first frame of a window, so it gets the rules, not a list of windows
 #[derive(Default, Serialize, Deserialize)]
-struct Veil { look: Look, apps: BTreeMap<String, Look>, #[serde(default)] windows: BTreeMap<String, Look> }
+struct Veil {
+    look: Look,
+    apps: BTreeMap<String, Look>,
+    #[serde(default)]
+    windows: BTreeMap<String, Look>,
+    #[serde(default)]
+    sharing: bool,
+    #[serde(default)]
+    shared_windows: BTreeSet<String>,
+    #[serde(default)]
+    mark: String,
+    #[serde(default)]
+    mark_width: u32,
+    #[serde(default)]
+    mark_color: String,
+}
 
 /// looks chosen for single windows; after a restart they come back from the file
 static CHOSEN: LazyLock<Mutex<BTreeMap<String, Look>>> = LazyLock::new(|| Mutex::new(
     std::fs::read_to_string(veil_file()).ok().and_then(|s| serde_json::from_str::<Veil>(&s).ok()).unwrap_or_default().windows));
+
+static SHARING: LazyLock<Mutex<Sharing>> = LazyLock::new(|| Mutex::new(Sharing::default()));
+
+fn sharing_from(e: &PrivacyEvent) -> Sharing {
+    let PrivacyEvent::State { screen, casts, .. } = e;
+    let windows = casts.iter()
+        .filter(|c| c.kind != ScreencastKind::Replay)
+        .filter_map(|c| match &c.target {
+            ScreencastTarget::Window { id } => Some(id.clone()),
+            _ => None,
+        })
+        .collect();
+    Sharing { active: *screen, windows }
+}
 
 fn veil_file() -> std::path::PathBuf { kvarts_ipc::runtime_dir().join("veil.json") }
 
@@ -67,7 +114,13 @@ impl Lists {
         let looks = [("blurred_apps", Look::Blur), ("black_apps", Look::Black), ("absent_apps", Look::Absent)].into_iter()
             .flat_map(|(key, look)| names(key).into_iter().map(move |a| (a, look))).collect();
         let look = serde_json::from_value(p["hidden_look"].clone()).unwrap_or_default();
-        Lists { apps: names("hidden_apps"), vaults, notifications: p["hide_notifications"].as_bool().unwrap_or(true), look, looks }
+        let mark = p["hidden_mark"].as_str().filter(|s| MARKS.contains(s)).unwrap_or(DEFAULT_MARK).to_string();
+        let mark_width = p["hidden_mark_width"].as_u64().unwrap_or(2).clamp(1, 8) as u32;
+        let mark_color = p["hidden_mark_color"].as_str().map(str::trim).filter(|s| !s.is_empty())
+            .or_else(|| p["screen_color"].as_str().map(str::trim).filter(|s| !s.is_empty()))
+            .unwrap_or(DEFAULT_MARK_COLOR)
+            .to_string();
+        Lists { apps: names("hidden_apps"), vaults, notifications: p["hide_notifications"].as_bool().unwrap_or(true), look, looks, mark, mark_width, mark_color }
     }
 
     /// the same order as in the effect: the window, its program, the default
@@ -124,7 +177,17 @@ fn tell_effect(sh: &Shared) {
     let open: BTreeSet<String> = sh.state.lock().unwrap().windows.iter().map(|w| w.id.clone()).collect();
     let mut windows = chosen();
     if !open.is_empty() { windows.retain(|id, _| open.contains(id)); }
-    let Ok(text) = serde_json::to_string(&Veil { look: l.look, apps: l.looks.clone(), windows }) else { return };
+    let sharing = SHARING.lock().unwrap_or_else(|e| e.into_inner()).clone();
+    let Ok(text) = serde_json::to_string(&Veil {
+        look: l.look,
+        apps: l.looks.clone(),
+        windows,
+        sharing: sharing.active,
+        shared_windows: sharing.windows,
+        mark: l.mark.clone(),
+        mark_width: l.mark_width,
+        mark_color: l.mark_color.clone(),
+    }) else { return };
     if std::fs::read_to_string(veil_file()).is_ok_and(|now| now == text) { return }
     if let Err(e) = kvarts_config::store::write_atomic(&veil_file(), &text) { eprintln!("kvarts-wmd: veil.json: {e:#}"); }
     let _ = Process::new("busctl").args(["--user", "--timeout=5", "call", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects", "reconfigureEffect", "s", "kvartsveil"])
@@ -229,8 +292,31 @@ fn class_of(id: &str) -> Option<String> {
     kvarts_config::desktop::entry(id, "").map(|e| e.wm_class).filter(|c| !c.is_empty())
 }
 
-/// follows the settings: `kvarts-configd` sends them all after every change
+/// follows the settings and active screen shares: `kvarts-configd` sends settings after every change
 pub fn start(sh: Arc<Shared>) {
+    let sh_share = sh.clone();
+    tokio::spawn(async move {
+        let mut rx = crate::privacy::subscribe();
+        let update = |e: &PrivacyEvent| {
+            let next = sharing_from(e);
+            let changed = {
+                let mut cur = SHARING.lock().unwrap_or_else(|e| e.into_inner());
+                if *cur == next { false } else { *cur = next; true }
+            };
+            if changed {
+                let sh = sh_share.clone();
+                tokio::task::spawn_blocking(move || tell_effect(&sh));
+            }
+        };
+        update(&crate::privacy::current());
+        loop {
+            match rx.recv().await {
+                Ok(e) => update(&e),
+                Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => update(&crate::privacy::current()),
+                Err(tokio::sync::broadcast::error::RecvError::Closed) => break,
+            }
+        }
+    });
     tokio::spawn(async move {
         let mut last: Option<Lists> = None;
         loop {
@@ -318,6 +404,45 @@ mod tests {
         assert_eq!((look("discord", ""), look("both", ""), look("", "X"), look("other", "")), (Look::Black, Look::Black, Look::Absent, Look::Blur));
         assert_eq!(l.look(&win("discord", ""), &BTreeMap::from([("a".into(), Look::Absent)])), Look::Absent);
         assert_eq!(Lists::read(&json!({"privacy": {"hidden_look": "nonsense"}}), &|_| None).look, Look::Absent);
+    }
+
+    #[test]
+    fn hidden_mark_reads_defaults_color_fallback_and_clamps_width() {
+        let def = Lists::read(&Value::Null, &|_| None);
+        assert_eq!((def.mark.as_str(), def.mark_width, def.mark_color.as_str()), ("corners", 2, "#af52de"));
+
+        let v = json!({"privacy": {"hidden_mark": "dashed_badge", "hidden_mark_width": 99, "screen_color": "#00cc88"}});
+        let l = Lists::read(&v, &|_| None);
+        assert_eq!((l.mark.as_str(), l.mark_width, l.mark_color.as_str()), ("dashed_badge", 8, "#00cc88"));
+
+        let custom = json!({"privacy": {"hidden_mark": "nonsense", "hidden_mark_width": 0, "screen_color": "#00cc88", "hidden_mark_color": "#ff3b30"}});
+        let c = Lists::read(&custom, &|_| None);
+        assert_eq!((c.mark.as_str(), c.mark_width, c.mark_color.as_str()), ("corners", 1, "#ff3b30"));
+    }
+
+    #[test]
+    fn sharing_state_ignores_replay_and_lists_directly_shared_windows() {
+        use kvarts_proto::Screencast;
+        let cast = |id, kind, target| Screencast { id, kind, app: String::new(), target, since: 0 };
+        let replay_only = PrivacyEvent::State {
+            screen: false,
+            casts: vec![cast(1, ScreencastKind::Replay, ScreencastTarget::Output { name: "DP-1".into() })],
+            camera: false,
+            cameras: vec![],
+        };
+        assert_eq!(sharing_from(&replay_only), Sharing { active: false, windows: BTreeSet::new() });
+
+        let active = PrivacyEvent::State {
+            screen: true,
+            casts: vec![
+                cast(1, ScreencastKind::Replay, ScreencastTarget::Window { id: "{w-replay}".into() }),
+                cast(2, ScreencastKind::Share, ScreencastTarget::Window { id: "{w-shared}".into() }),
+                cast(3, ScreencastKind::Recording, ScreencastTarget::Output { name: "DP-1".into() }),
+            ],
+            camera: false,
+            cameras: vec![],
+        };
+        assert_eq!(sharing_from(&active), Sharing { active: true, windows: BTreeSet::from(["{w-shared}".into()]) });
     }
 
     /// needs kwriteconfig6 and an own config folder: XDG_CONFIG_HOME=/tmp/x cargo test -p kvarts-wmd rule_file -- --ignored

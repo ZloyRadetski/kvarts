@@ -26,7 +26,8 @@ Singleton {
     function app(id) { return id ? path("app:" + id) : "" }
     function url(path) {
         if (!path) return ""
-        if (found[path] === undefined) ask(path)
+        // runtime window icons from kvarts-wmd carry a monotonic revision in their filename and live in tmpfs
+        if (path.indexOf("/kvarts/win-icons/") < 0 && found[path] === undefined) ask(path)
         const r = revisions[path]
         return FilePick.url(path) + (r ? "?r=" + r : "")
     }

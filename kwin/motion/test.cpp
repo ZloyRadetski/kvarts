@@ -255,6 +255,17 @@ static void bend()
         CHECK(std::abs(x - 2 * std::clamp(u, 0.0, 1.0)) < 1e-9 && std::abs(y - 20 * std::clamp(v, 0.0, 1.0)) < 1e-9, "%g %g → %g %g", u, v, x, y);
     }
     CHECK(!motion::Bend::unpack(nullptr, 0), "nothing is no bend");
+    CHECK(!motion::Bend::unpack(reinterpret_cast<const char *>(b.d.data()), 3 * sizeof(double)), "truncated payload is rejected");
+    CHECK(!motion::Bend::unpack(reinterpret_cast<const char *>(b.d.data()), 10 * sizeof(double)), "non-square payload is rejected");
+    CHECK(c == b, "round-trip equality");
+    const motion::Bend::Extent e = c.extent(100, 200, 300, 400);
+    CHECK(std::abs(e.minX - 100) < 1e-9 && std::abs(e.minY - 200) < 1e-9, "min extent: %g %g", e.minX, e.minY);
+    CHECK(std::abs(e.maxX - 402) < 1e-9 && std::abs(e.maxY - 620) < 1e-9, "max extent: %g %g", e.maxX, e.maxY);
+    motion::Bend neg = b;
+    neg.d[0] = -15;
+    neg.d[1] = -25;
+    const motion::Bend::Extent en = neg.extent(100, 200, 300, 400);
+    CHECK(std::abs(en.minX - 85) < 1e-9 && std::abs(en.minY - 175) < 1e-9, "negative shift extent: %g %g", en.minX, en.minY);
 }
 
 static void backgrounds()

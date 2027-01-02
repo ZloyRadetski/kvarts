@@ -30,11 +30,13 @@ const TERMINAL: &str = "terminal";
 static RUNNING: AtomicUsize = AtomicUsize::new(0);
 
 /// shortcut name (under `kvarts/`) -> the program it starts
-const PROGRAMS: [(&str, &str); 13] = [
+const PROGRAMS: [(&str, &str); 15] = [
     ("taskmgr", "kvarts-taskmgr"),
     (TERMINAL, "kvarts-ctl terminal"),
     ("files", "kvarts-ctl files"),
     ("shelf", "kvarts-ctl shelf"),
+    ("lock", "loginctl lock-session"),
+    ("power_key", "kvarts-ctl power-key"),
     ("shot_region", "kvarts-shot region"),
     ("shot_window", "kvarts-shot window"),
     ("shot_screen", "kvarts-shot screen"),

@@ -182,11 +182,11 @@ impl App {
     }
 
     fn entries(&self, key: &str) -> Vec<String> {
-        self.reg.field(key).map(|f| list(&self.value(f))).unwrap_or_default()
+        self.reg().field(key).map(|f| list(&self.value(f))).unwrap_or_default()
     }
 
     pub(crate) fn shortcut_op(self: &Rc<Self>, key: &str, op: &str) {
-        let commands = self.reg.field(key).is_some_and(|f| f.kind == Kind::Commands);
+        let commands = self.reg().field(key).is_some_and(|f| f.kind == Kind::Commands);
         let mut entries = self.entries(key);
         let (verb, rest) = op.split_once(':').unwrap_or((op, ""));
         match verb {
@@ -343,7 +343,8 @@ impl App {
     /// give `name` to this field (or command row) and take it from everything else on the page
     fn assign(&self, key: &str, row: Option<usize>, name: &str) {
         let Some(code) = kvarts_keys::code(name) else { return };
-        let action = self.reg.field(key).and_then(|f| f.shortcut.as_deref()).and_then(Action::from_id);
+        let reg = self.reg();
+        let action = reg.field(key).and_then(|f| f.shortcut.as_deref()).and_then(Action::from_id);
         if action.as_ref().is_some_and(|a| a.component == DRAG) && kvarts_keys::mouse(name).is_none() {
             return;
         }
@@ -354,7 +355,7 @@ impl App {
         }
         let same = |k: &str| kvarts_keys::code(k) == Some(code);
         let mut taken: Vec<String> = vec![];
-        let fields: Vec<&Field> = self.reg.fields().filter(|f| matches!(f.kind, Kind::Shortcut | Kind::Commands)).collect();
+        let fields: Vec<&Field> = reg.fields().filter(|f| matches!(f.kind, Kind::Shortcut | Kind::Commands)).collect();
         for f in &fields {
             let before = list(&self.value(f));
             let after: Vec<String> = if f.kind == Kind::Commands {

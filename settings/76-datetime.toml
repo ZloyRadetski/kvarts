@@ -56,6 +56,13 @@ title = "Setting the clock"
   desc = "As 2026-12-21 14:05 or 21.12.2026 14:05, then press Set."
   button = "Set"
 
+  [[section.field]]
+  key = "time.local_rtc"
+  kind = "toggle"
+  state = "time.local_rtc"
+  title = "Hardware clock in local time"
+  desc = "For dual-boot with Windows, which keeps the computer's clock in local time instead of UTC."
+
 [[section]]
 id = "region"
 title = "Clock on the desktop"
@@ -73,3 +80,16 @@ title = "Clock on the desktop"
   default = false
   title = "Show seconds"
   desc = "The dock clock ticks every second."
+
+  [[section.field]]
+  key = "general.week_start"
+  kind = "choice"
+  default = "auto"
+  title = "First day of the week"
+  desc = "Used in the panel calendar."
+  choices = [
+    { value = "auto", label = "By language" },
+    { value = "monday", label = "Monday" },
+    { value = "sunday", label = "Sunday" },
+    { value = "saturday", label = "Saturday" },
+  ]

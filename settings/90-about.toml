@@ -77,7 +77,26 @@ title = "Computer"
   title = "System disk"
 
   [[section.field]]
+  key = "about.disks"
+  kind = "info"
+  transient = true
+  title = "Drives"
+
+  [[section.field]]
   key = "about.uptime"
   kind = "info"
   transient = true
   title = "Up for"
+
+[[section]]
+id = "name"
+title = "Computer name"
+
+  [[section.field]]
+  key = "about.hostname"
+  kind = "text"
+  state = "about.host"
+  transient = true
+  button = "Rename"
+  title = "Computer name"
+  desc = "How this computer is called on the network. Changing it asks for your password."

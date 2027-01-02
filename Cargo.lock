@@ -2769,7 +2769,7 @@ dependencies = [
 
 [[package]]
 name = "kvarts-authd"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "futures-util",
@@ -2784,7 +2784,7 @@ dependencies = [
 
 [[package]]
 name = "kvarts-clipd"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "kvarts-ipc",
@@ -2795,7 +2795,7 @@ dependencies = [
 
 [[package]]
 name = "kvarts-config"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "image",
@@ -2808,7 +2808,7 @@ dependencies = [
 
 [[package]]
 name = "kvarts-configd"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "kvarts-config",
@@ -2822,7 +2822,7 @@ dependencies = [
 
 [[package]]
 name = "kvarts-ctl"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "kvarts-config",
@@ -2835,7 +2835,7 @@ dependencies = [
 
 [[package]]
 name = "kvarts-cutout"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "image",
@@ -2846,7 +2846,7 @@ dependencies = [
 
 [[package]]
 name = "kvarts-deco"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "kvarts-proto",
@@ -2855,7 +2855,7 @@ dependencies = [
 
 [[package]]
 name = "kvarts-dialog"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "kvarts-config",
  "kvarts-ipc",
@@ -2865,7 +2865,7 @@ dependencies = [
 
 [[package]]
 name = "kvarts-equalizer"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "kvarts-config",
@@ -2882,7 +2882,7 @@ dependencies = [
 
 [[package]]
 name = "kvarts-filed"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "flate2",
@@ -2902,7 +2902,7 @@ dependencies = [
 
 [[package]]
 name = "kvarts-i18n"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "kvarts-config",
@@ -2911,7 +2911,7 @@ dependencies = [
 
 [[package]]
 name = "kvarts-ipc"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "serde",
@@ -2921,7 +2921,7 @@ dependencies = [
 
 [[package]]
 name = "kvarts-keys"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "serde",
@@ -2931,7 +2931,7 @@ dependencies = [
 
 [[package]]
 name = "kvarts-netd"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "futures-util",
@@ -2948,7 +2948,7 @@ dependencies = [
 
 [[package]]
 name = "kvarts-notifyd"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "futures-util",
@@ -2964,7 +2964,7 @@ dependencies = [
 
 [[package]]
 name = "kvarts-proto"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -2972,7 +2972,7 @@ dependencies = [
 
 [[package]]
 name = "kvarts-record-engine"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "gstreamer",
@@ -2985,7 +2985,7 @@ dependencies = [
 
 [[package]]
 name = "kvarts-recordd"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "futures-util",
@@ -3001,7 +3001,7 @@ dependencies = [
 
 [[package]]
 name = "kvarts-searchd"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "kvarts-config",
@@ -3015,7 +3015,7 @@ dependencies = [
 
 [[package]]
 name = "kvarts-sessiond"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "futures-util",
@@ -3032,7 +3032,7 @@ dependencies = [
 
 [[package]]
 name = "kvarts-settings"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "kvarts-config",
@@ -3051,7 +3051,7 @@ dependencies = [
 
 [[package]]
 name = "kvarts-shelld"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "futures-util",
@@ -3065,7 +3065,7 @@ dependencies = [
 
 [[package]]
 name = "kvarts-spectrum"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "libc",
@@ -3073,7 +3073,7 @@ dependencies = [
 
 [[package]]
 name = "kvarts-taskmgr"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "kvarts-config",
@@ -3090,14 +3090,14 @@ dependencies = [
 
 [[package]]
 name = "kvarts-ui"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "serde_json",
 ]
 
 [[package]]
 name = "kvarts-update"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "kvarts-config",
  "serde",
@@ -3107,7 +3107,7 @@ dependencies = [
 
 [[package]]
 name = "kvarts-wmd"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "bitflags 2.13.2",

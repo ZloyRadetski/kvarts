@@ -6,6 +6,7 @@
 //! it keeps one transparent, input-less surface per output (the "panel" the rectangle is relative to:
 //! a layer-shell surface covering the whole output, so the numbers are plain output coordinates) and,
 //! when the dock says where a task's icon is (`Command::Icon`), tells KWin for every window of the task.
+use crate::{appicon, Shared};
 use std::{
     collections::HashMap,
     os::fd::{AsFd, AsRawFd, FromRawFd, OwnedFd},
@@ -66,6 +67,8 @@ struct St {
     sent: HashMap<String, (String, Rect)>,
     /// outputs already complained about (once each)
     warned: std::collections::HashSet<String>,
+    /// window icon updates from `org_kde_plasma_window` (None in unit tests)
+    icons: Option<(Arc<Shared>, tokio::runtime::Handle)>,
 }
 
 /// the sending end: a message also wakes the lamp thread, which otherwise sleeps in `poll` without a timeout
@@ -95,7 +98,7 @@ pub fn pair() -> Option<(Tx, Receiver<Msg>)> {
 
 /// start the Wayland side; the returned sender takes the dock's reports. None: no usable compositor
 /// (the minimise effects then fly to wherever KWin falls back to).
-pub fn start() -> Option<Tx> {
+pub fn start(sh: Arc<Shared>, rt: tokio::runtime::Handle) -> Option<Tx> {
     let conn = Connection::connect_to_env().map_err(|e| eprintln!("kvarts-wmd: no Wayland display, minimise targets are off: {e}")).ok()?;
     let (tx, rx) = pair()?;
     let wake = tx.wake.clone();
@@ -103,7 +106,7 @@ pub fn start() -> Option<Tx> {
         .name("lamp".into())
         .spawn(move || {
             let mut conn = Some(conn);
-            keep(|| conn.take().map_or_else(|| Connection::connect_to_env().map_err(Into::into), Ok), &rx, &wake)
+            keep(|| conn.take().map_or_else(|| Connection::connect_to_env().map_err(Into::into), Ok), &rx, &wake, Some((sh, rt)))
         })
         .ok()?;
     Some(tx)
@@ -112,10 +115,10 @@ pub fn start() -> Option<Tx> {
 /// The daemon outlives a KWin that crashed, so the connection is made again with the next one. The dock starts anew
 /// then too; what it reports in between waits in `rx`. The targets of before are dropped: a new KWin gives its
 /// windows new ids.
-fn keep(mut connect: impl FnMut() -> anyhow::Result<Connection>, rx: &Receiver<Msg>, wake: &OwnedFd) -> ! {
+fn keep(mut connect: impl FnMut() -> anyhow::Result<Connection>, rx: &Receiver<Msg>, wake: &OwnedFd, icons: Option<(Arc<Shared>, tokio::runtime::Handle)>) -> ! {
     let mut said = String::new();
     loop {
-        if let Err(e) = connect().and_then(|conn| run(conn, rx, wake)) {
+        if let Err(e) = connect().and_then(|conn| run(conn, rx, wake, icons.clone())) {
             let e = format!("{e:#}");
             if e != said { eprintln!("kvarts-wmd: minimise targets lost KWin, connecting again: {e}"); }
             said = e;
@@ -124,7 +127,7 @@ fn keep(mut connect: impl FnMut() -> anyhow::Result<Connection>, rx: &Receiver<M
     }
 }
 
-fn run(conn: Connection, rx: &Receiver<Msg>, wake: &OwnedFd) -> anyhow::Result<()> {
+fn run(conn: Connection, rx: &Receiver<Msg>, wake: &OwnedFd, icons: Option<(Arc<Shared>, tokio::runtime::Handle)>) -> anyhow::Result<()> {
     let (globals, mut queue) = registry_queue_init::<St>(&conn)?;
     let qh = queue.handle();
     let missing = |what: &str| anyhow::anyhow!("KWin does not offer {what}");
@@ -144,7 +147,7 @@ fn run(conn: Connection, rx: &Receiver<Msg>, wake: &OwnedFd) -> anyhow::Result<(
     let buffer = pool.create_buffer(0, 1, 1, 4, wl_shm::Format::Argb8888, &qh, ());
     pool.destroy();
 
-    let mut st = St { compositor, viewporter, layer_shell, wm, buffer, outs: vec![], wins: HashMap::new(), want: HashMap::new(), misses: HashMap::new(), sent: HashMap::new(), warned: Default::default() };
+    let mut st = St { compositor, viewporter, layer_shell, wm, buffer, outs: vec![], wins: HashMap::new(), want: HashMap::new(), misses: HashMap::new(), sent: HashMap::new(), warned: Default::default(), icons };
     add_outputs(&globals, &qh, &mut st);
     let mut last_try = std::time::Instant::now();
     loop {
@@ -315,21 +318,65 @@ impl Dispatch<zwlr_layer_surface_v1::ZwlrLayerSurfaceV1, (usize, wl_surface::WlS
     }
 }
 
+impl Dispatch<org_kde_plasma_window_management::OrgKdePlasmaWindowManagement, ()> for St {
+    fn event(
+        st: &mut Self,
+        wm: &org_kde_plasma_window_management::OrgKdePlasmaWindowManagement,
+        e: org_kde_plasma_window_management::Event,
+        _: &(),
+        _: &Connection,
+        qh: &QueueHandle<Self>,
+    ) {
+        if let org_kde_plasma_window_management::Event::WindowWithUuid { uuid, .. } = e {
+            let id = uuid.trim_matches(|c| c == '{' || c == '}').to_string();
+            if !id.is_empty() && !st.wins.contains_key(&id) {
+                let win = wm.get_window_by_uuid(uuid, qh, id.clone());
+                st.wins.insert(id, win);
+            }
+        }
+    }
+}
+
 impl Dispatch<org_kde_plasma_window::OrgKdePlasmaWindow, String> for St {
     fn event(st: &mut Self, win: &org_kde_plasma_window::OrgKdePlasmaWindow, e: org_kde_plasma_window::Event, id: &String, _: &Connection, _: &QueueHandle<Self>) {
-        if let org_kde_plasma_window::Event::Unmapped = e {
-            // KWin does not know this window (yet), or it is gone: keep the target and ask again a few
-            // times, then give up
-            st.wins.remove(id);
-            st.sent.remove(id);
-            let n = st.misses.entry(id.clone()).or_insert(0);
-            *n += 1;
-            if *n >= 6 {
-                st.want.remove(id);
-                st.misses.remove(id);
-                st.sent.remove(id);
+        match e {
+            org_kde_plasma_window::Event::ThemedIconNameChanged { name } => {
+                if let Some((sh, _)) = &st.icons {
+                    appicon::set_compositor_themed(sh, id, &name);
+                }
             }
-            let _ = win;
+            org_kde_plasma_window::Event::IconChanged => {
+                if let Some((sh, rt)) = &st.icons {
+                    let mut fds = [0; 2];
+                    if unsafe { libc::pipe2(fds.as_mut_ptr(), libc::O_CLOEXEC) } == 0 {
+                        let read_fd = unsafe { OwnedFd::from_raw_fd(fds[0]) };
+                        let write_fd = unsafe { OwnedFd::from_raw_fd(fds[1]) };
+                        win.get_icon(write_fd.as_fd());
+                        drop(write_fd);
+                        appicon::read_compositor_icon(sh.clone(), rt, id.clone(), read_fd);
+                    }
+                }
+            }
+            org_kde_plasma_window::Event::Unmapped => {
+                // KWin does not know this window (yet), or it is gone: keep the target and ask again a few
+                // times, then give up
+                if let Some(old) = st.wins.remove(id) {
+                    old.destroy();
+                } else {
+                    win.destroy();
+                }
+                st.sent.remove(id);
+                if st.want.contains_key(id) {
+                    let n = st.misses.entry(id.clone()).or_insert(0);
+                    *n += 1;
+                    if *n >= 6 {
+                        st.want.remove(id);
+                        st.misses.remove(id);
+                        st.sent.remove(id);
+                    }
+                }
+            }
+            _ => {}
         }
     }
 }
@@ -351,7 +398,6 @@ ignore!(
     wp_viewporter::WpViewporter,
     wp_viewport::WpViewport,
     zwlr_layer_shell_v1::ZwlrLayerShellV1,
-    org_kde_plasma_window_management::OrgKdePlasmaWindowManagement,
 );
 
 #[cfg(test)]
@@ -374,6 +420,7 @@ mod tests {
                 },
                 &rx,
                 &wake,
+                None,
             )
         });
         for _ in 0..3 {

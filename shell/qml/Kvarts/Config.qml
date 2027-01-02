@@ -57,6 +57,10 @@ Singleton {
         return out
     }
     function screenName(screen) { return screen === undefined || screen === null ? "" : (typeof screen === "string" ? screen : (screen.name || "")) }
+    readonly property string extId: {
+        const s = Quickshell.env("KVARTS_SLOT") || ""
+        return s.startsWith("ext:") ? s.slice(4) : ""
+    }
     function get(path, fallback, screen) {
         const name = screenName(screen)
         if (name) {
@@ -67,11 +71,16 @@ Singleton {
         const v = dig(root.shown, path)
         return v === undefined || v === null ? fallback : v
     }
+    // shortcut for standalone extensions (`KVARTS_SLOT=ext:<id>`): reads `extensions.<id>.<key>`
+    function pkg(key, fallback, screen) {
+        return get(extId !== "" && key.indexOf(".") < 0 ? ("extensions." + extId + "." + key) : key, fallback, screen)
+    }
     // id of the monitor a screen is (its settings file), "" when configd does not know it yet
     function monitorOf(screen) { const s = dig(dig(root.values, "screens"), screenName(screen)); return s ? s.monitor : "" }
     // UI strings: Russian by default, English when the system language is not Russian
     function send(cmd) { sock.send(cmd) }
     function set(key, value, screen) { const s = screenName(screen); send(s ? { cmd: "set", key, value, screen: s } : { cmd: "set", key, value }) }
+    function setPkg(key, value, screen) { set(extId !== "" && key.indexOf(".") < 0 ? ("extensions." + extId + "." + key) : key, value, screen) }
     function reset(key, screen) { const s = screenName(screen); send(s ? { cmd: "reset", key, screen: s } : { cmd: "reset", key }) }
     function useProfile(name, copyFrom) { send(copyFrom ? { cmd: "profile", name, copy_from: copyFrom } : { cmd: "profile", name }) }
 

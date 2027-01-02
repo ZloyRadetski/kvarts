@@ -45,10 +45,31 @@ UNITS = {
 SHARE = Path.home() / '.local/share/kvarts'
 
 
+def default_snapshot():
+    """Fallback values when kvarts-configd is not running yet (e.g. during a clean install from TTY or another DE)."""
+    pkg = SHARE / 'builtin/greeter/kvarts/Main.qml'
+    if not pkg.is_file():
+        here = Path(__file__).resolve().parent.parent / 'packages/greeter/kvarts/Main.qml'
+        if here.is_file():
+            pkg = here
+    return {
+        'slots': {'greeter': {'id': 'kvarts', 'file': f'file://{pkg}'}},
+        'theme': {},
+        'greeter': {},
+    }
+
+
 def snapshot():
-    s = socket.socket(socket.AF_UNIX)
-    s.connect(os.environ['XDG_RUNTIME_DIR'] + '/kvarts/config.sock')
-    return json.loads(s.makefile().readline())['values']
+    runtime = os.environ.get('XDG_RUNTIME_DIR', '')
+    sock = Path(runtime) / 'kvarts/config.sock' if runtime else None
+    if sock and sock.is_socket():
+        try:
+            s = socket.socket(socket.AF_UNIX)
+            s.connect(str(sock))
+            return json.loads(s.makefile().readline())['values']
+        except (OSError, KeyError, ValueError):
+            pass
+    return default_snapshot()
 
 
 def chosen(values):
@@ -205,14 +226,17 @@ def export(out):
             shutil.copyfile(picture, out / ('picture' + picture.suffix))
             own['picture'] = str(SYSTEM / ('picture' + picture.suffix))
     (out / 'config.json').write_text(json.dumps(public))
-    translations = Path(os.environ['XDG_RUNTIME_DIR']) / 'kvarts/i18n.json'
-    if translations.is_file():
+    runtime = os.environ.get('XDG_RUNTIME_DIR', '')
+    translations = (Path(runtime) / 'kvarts/i18n.json') if runtime else None
+    if translations and translations.is_file():
         shutil.copyfile(translations, out / 'i18n.json')
     (out / 'greeter.json').write_text(json.dumps({'users': users(), 'sessions': sessions(),
                                                   # the login screen gets the user's picture only when it shows it
                                                   'desktop': desktop_pictures(values, out) if leave(values) == 'wave' else {},
                                                   'leave': leave(values),
-                                                  'leave_ms': leave_ms(values)}))
+                                                  'leave_ms': leave_ms(values),
+                                                  'autologin': bool(values.get('login', {}).get('autologin', False)),
+                                                  'autologin_user': pwd.getpwuid(os.getuid()).pw_name}))
     # keyboard layouts, mouse/touchpad settings and monitor arrangement, for the login screen's own KWin
     (out / 'config').mkdir(exist_ok=True)
     for name in ('kxkbrc', 'kcminputrc', 'kwinoutputconfig.json'):
@@ -554,6 +578,20 @@ def session():
     os.execvp(fallback[0], fallback)
 
 
+def greetd_config():
+    """Build /etc/greetd/config.toml, adding [initial_session] when login.autologin is enabled."""
+    cfg = CONFIG
+    try:
+        meta = json.loads((SYSTEM / 'greeter.json').read_text())
+        user = str(meta.get('autologin_user') or '')
+        if meta.get('autologin') and user and re.fullmatch(r'[a-z_][a-z0-9_-]*[$]?', user):
+            pwd.getpwnam(user)  # verify real local user
+            cfg += f'\n[initial_session]\ncommand = "/usr/local/bin/kvarts-session"\nuser = "{user}"\n'
+    except (OSError, ValueError, KeyError):
+        pass
+    return cfg
+
+
 def root_install(source):
     # run as root on a folder the user can write to: open it without following a link, never follow one inside it,
     # and build the copy next to the target (root only) so that the live files are replaced in one rename
@@ -584,6 +622,9 @@ def root_install(source):
     shutil.copyfile(os.path.realpath(__file__), BIN)
     BIN.chmod(0o755)
     if subprocess.run(['systemctl', '-q', 'is-enabled', 'greetd.service']).returncode == 0:
+        GREETD.parent.mkdir(exist_ok=True)
+        GREETD.write_text(greetd_config())
+        ensure_kwallet_pam()
         handover(True)
     # an empty file that belongs to the user who applied; the folder is root's, so it cannot become a link
     user = int(os.environ.get('PKEXEC_UID') or os.environ.get('SUDO_UID') or 0)
@@ -599,6 +640,52 @@ def unit_exists(unit: str) -> bool:
     return r.returncode == 0 and unit in r.stdout
 
 
+def ensure_kwallet_pam():
+    """Wire pam_kwallet5 into /etc/pam.d/greetd when kwallet-pam is installed so KWallet unlocks at login."""
+    pam = Path('/etc/pam.d/greetd')
+    if not Path('/usr/lib/security/pam_kwallet5.so').exists() or not pam.is_file():
+        return
+    text = pam.read_text()
+    if 'pam_kwallet5.so' in text:
+        return
+    backup = pam.with_name('greetd.before-kvarts')
+    if not backup.exists():
+        shutil.copyfile(pam, backup)
+    lines = text.splitlines()
+    out, auth_added, sess_added = [], False, False
+    for line in lines:
+        out.append(line)
+        s = line.strip()
+        if not auth_added and s.startswith('auth') and 'system-local-login' in s:
+            out.append('-auth      optional     pam_kwallet5.so')
+            auth_added = True
+        elif not sess_added and s.startswith('session') and 'system-local-login' in s:
+            out.append('-session   optional     pam_kwallet5.so auto_start')
+            sess_added = True
+    if not auth_added:
+        out.append('-auth      optional     pam_kwallet5.so')
+    if not sess_added:
+        out.append('-session   optional     pam_kwallet5.so auto_start')
+    pam.write_text('\n'.join(out) + '\n')
+
+
+KNOWN_DMS = ('plasmalogin.service', 'sddm.service', 'gdm.service', 'lightdm.service', 'ly.service', 'lxdm.service')
+PREVIOUS_DM = Path('/var/lib/kvarts-greeter/previous-dm')
+
+
+def active_dm():
+    """Return the currently enabled display manager unit (other than greetd), if any."""
+    link = Path('/etc/systemd/system/display-manager.service')
+    if link.is_symlink():
+        target = os.path.basename(os.readlink(link))
+        if target and target != 'greetd.service':
+            return target
+    for dm in KNOWN_DMS:
+        if unit_exists(dm) and subprocess.run(['systemctl', '-q', 'is-enabled', dm]).returncode == 0:
+            return dm
+    return None
+
+
 def enable():
     if not shutil.which('greetd') or not shutil.which('agreety'):
         fail('greetd is not installed (pacman -S greetd)')
@@ -608,11 +695,16 @@ def enable():
     if GREETD.is_file() and not backup.exists():
         shutil.copyfile(GREETD, backup)
     GREETD.parent.mkdir(exist_ok=True)
-    GREETD.write_text(CONFIG)
+    GREETD.write_text(greetd_config())
+    ensure_kwallet_pam()
     # only the next boot changes: the running login manager, and with it this session, is left alone
-    if unit_exists('plasmalogin.service'):
-        subprocess.run(['systemctl', 'disable', 'plasmalogin.service'], check=True)
-    subprocess.run(['systemctl', 'enable', 'greetd.service'], check=True)
+    prev = active_dm()
+    if prev:
+        PREVIOUS_DM.parent.mkdir(mode=0o755, exist_ok=True)
+        if not PREVIOUS_DM.exists():
+            PREVIOUS_DM.write_text(prev + '\n')
+        subprocess.run(['systemctl', 'disable', prev], check=False)
+    subprocess.run(['systemctl', 'enable', '--force', 'greetd.service'], check=True)
     handover(True)
 
 
@@ -625,8 +717,10 @@ def disable():
             if kernel.endswith('-eac'):     # with our login screen off its image is built without that splash
                 subprocess.run(['limine-mkinitcpio', kernel], check=True)
     subprocess.run(['systemctl', 'disable', 'greetd.service'], check=True)
-    if unit_exists('plasmalogin.service'):
-        subprocess.run(['systemctl', 'enable', 'plasmalogin.service'], check=True)
+    prev = PREVIOUS_DM.read_text().strip() if PREVIOUS_DM.is_file() else 'plasmalogin.service'
+    if prev and unit_exists(prev):
+        subprocess.run(['systemctl', 'enable', prev], check=True)
+    PREVIOUS_DM.unlink(missing_ok=True)
 
 
 def main():
@@ -639,9 +733,10 @@ def main():
     elif args[:1] == ['export'] and len(args) == 2:
         export(Path(args[1]).resolve())
     elif args == ['apply']:
+        elev = os.environ.get('ELEVATE') or 'pkexec'
         with tempfile.TemporaryDirectory() as tmp:
             export(Path(tmp))
-            subprocess.run(['pkexec', sys.executable, '-I', os.path.realpath(__file__), '--install', tmp], check=True)
+            subprocess.run([elev, sys.executable, '-I', os.path.realpath(__file__), '--install', tmp], check=True)
         tell_screens()
     elif args[:1] == ['--install'] and len(args) == 2 and root:
         root_install(args[1])
