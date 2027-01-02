@@ -10,6 +10,7 @@ permissions: {}
 
 env:
   CARGO_TERM_COLOR: always
+  RUSTFLAGS: -C link-arg=-fuse-ld=mold
   TAG: ${{ github.ref_name }}
 
 jobs:
@@ -24,7 +25,9 @@ jobs:
         shell: bash
     steps:
       - name: Update, and git for the checkout
-        run: pacman -Syu --noconfirm --needed git openssh
+        run: |
+          sed -i 's/^#*ParallelDownloads.*/ParallelDownloads = 10/' /etc/pacman.conf
+          pacman -Syu --noconfirm --needed git openssh
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -37,15 +40,13 @@ jobs:
           git fetch --force --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "refs/tags/$TAG:refs/tags/$TAG"
           packaging/release/kvarts-release check-tag "$TAG"
 
-      - name: Install packages
+      # only what cargo and pack need (KWin/Qt/GTK plugins are built on the target machine, not here)
+      - name: Install build packages
         run: |
           . packaging/arch/packages.sh
-          pacman -S --noconfirm --needed "${needed[@]}" "${build[@]}"
+          pacman -S --noconfirm --needed "${build[@]}" glib2 fontconfig gstreamer gst-plugins-base-libs libxkbcommon tar zstd mold
 
-      # no cache from other runs: they could have left something in it
-      - name: Test
-        run: cargo test --workspace --locked
-
+      # no cache from other runs: they could have left something in it; CI tests main separately
       - name: Build and pack
         run: |
           packaging/release/kvarts-release pack "$TAG" out

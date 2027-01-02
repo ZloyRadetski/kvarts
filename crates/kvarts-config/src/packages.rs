@@ -711,6 +711,9 @@ pub(crate) fn secure_tmp() -> Result<PathBuf> {
     use std::os::unix::fs::DirBuilderExt;
     use std::sync::atomic::{AtomicU64, Ordering};
     static N: AtomicU64 = AtomicU64::new(0);
+    #[cfg(test)]
+    let base = std::env::temp_dir().join(format!("kvarts-install-test-{}", std::process::id()));
+    #[cfg(not(test))]
     let base = std::env::var_os("XDG_RUNTIME_DIR")
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())
@@ -1120,7 +1123,27 @@ mod tests {
     fn install_list_remove() {
         let base = std::env::temp_dir().join(format!("kvarts-pkg-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
-        // SAFETY: the only test in this crate that touches the environment, single-threaded here
+        struct RestoreEnv(Vec<(&'static str, Option<std::ffi::OsString>)>);
+        impl Drop for RestoreEnv {
+            fn drop(&mut self) {
+                for (k, v) in &self.0 {
+                    // SAFETY: test-only env cleanup matching the set_var calls below
+                    unsafe {
+                        match v {
+                            Some(val) => std::env::set_var(k, val),
+                            None => std::env::remove_var(k),
+                        }
+                    }
+                }
+            }
+        }
+        let _restore = RestoreEnv(
+            ["XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_DATA_DIRS", "XDG_CACHE_HOME"]
+                .into_iter()
+                .map(|k| (k, std::env::var_os(k)))
+                .collect(),
+        );
+        // SAFETY: the only test in this crate that touches the environment, restored on drop
         unsafe {
             std::env::set_var("XDG_DATA_HOME", base.join("data"));
             std::env::set_var("XDG_CONFIG_HOME", base.join("config"));

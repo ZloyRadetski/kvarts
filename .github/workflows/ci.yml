@@ -10,6 +10,7 @@ permissions:
 
 env:
   CARGO_TERM_COLOR: always
+  RUSTFLAGS: -C link-arg=-fuse-ld=mold
 
 jobs:
   arch:
@@ -18,7 +19,9 @@ jobs:
     container: archlinux:base-devel
     steps:
       - name: Update, and git for the checkout
-        run: pacman -Syu --noconfirm --needed git
+        run: |
+          sed -i 's/^#*ParallelDownloads.*/ParallelDownloads = 10/' /etc/pacman.conf
+          pacman -Syu --noconfirm --needed git
 
       - uses: actions/checkout@v4
 
@@ -27,7 +30,7 @@ jobs:
         shell: bash
         run: |
           . packaging/arch/packages.sh
-          pacman -S --noconfirm --needed "${needed[@]}" "${build[@]}"
+          pacman -S --noconfirm --needed "${needed[@]}" "${build[@]}" mold
 
       - uses: Swatinem/rust-cache@v2
 
